@@ -17,7 +17,7 @@ import { AgentsError, type Looked, type Requirement, type SessionEvent } from ".
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, madeAnswer, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, upgradeAskedBy, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -1484,6 +1484,24 @@ describe("tafs cloud", () => {
     const home = await call(w, "GET", "/v1/home", { token: "ana" });
     expect(home.body.tafs[0]).toMatchObject({ waiting: 0 });
     expect(home.body.tafs[0].state).not.toBe("waiting");
+  });
+
+  // Needs you in one simple order, the newest at the top, on every app alike.
+  it("says Needs you's one order with Home, newest first across its lists, and says none while a part is unread", async () => {
+    const w = world();
+    w.account.held = [
+      { id: "h_old", subject: "rae", kind: "hold", created_at: "2026-10-28T08:00:00Z" },
+      { id: "exc-1", kind: "card_unit", subject: "rae", action: "answer_case", status: "held", count: 1, created_at: "2026-10-28T12:00:00Z",
+        last_at: "2026-10-28T12:00:00Z", breaches: [{ outcome: "amount_unit_mismatch", unit: "USD", card_unit: "EUR" }] },
+      { id: "h_new", subject: "rae", kind: "hold", created_at: "2026-10-28T10:00:00Z" },
+    ];
+    const home = (await call(w, "GET", "/v1/home", { token: "ana" })).body;
+    expect(home.needs_you_order).toEqual([{ list: "card_unit_exceptions", id: "exc-1" }, { list: "kiff_held", id: "h_new" }, { list: "kiff_held", id: "h_old" }]);
+    // A part that couldn't be read: no count, and no order an app could draw short.
+    w.account.unsure = "down";
+    const unread = (await call(w, "GET", "/v1/home", { token: "ana" })).body;
+    expect(unread.needs_you).toBeUndefined();
+    expect(unread.needs_you_order).toBeUndefined();
   });
 
   it("counts what Needs you lists for Home, and leaves the count out when KIFF's \"Did this happen?\" can't be read", async () => {
@@ -3738,6 +3756,7 @@ describe("Connect apps' contracts", () => {
     const coach = memoryCoach(() => w.now);
     w.tafs.held.set(`t_acme#${NEW}`, { id: NEW, name: "Chargebacks", job: "refunds", kiffAgent: "chargebacks", nameClaim: "c", created: "2026-10-14T09:00:00Z" });
     const ok = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
+    let agentsDown = false;
     const NOTION = { entry: "notion@1", vendor: "Notion", title: "Notion: pages and databases", how: "oauth", state: "available" };
     const first = { entries: [
       { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g-stripe", icon: "https://logos.example.com/stripe.png" },
@@ -3782,9 +3801,11 @@ describe("Connect apps' contracts", () => {
             { id: "g-old-sheets", status: "connected", tools: ["sheets.append"], request: { agent: "old-refunds" } },
             // Chargebacks' own Stripe connection: listed under Stripe, for that taf, with who keeps its sign-in.
             { id: "g-stripe", entry: "stripe@3", status: "connected", status_words: "Connected", custody: "planque", account_name: "Acme Ltd", since: "2026-11-20", tools: ["stripe.refund"], request: { agent: "chargebacks" } },
+            // Asked in a Coach chat for a taf that was never made: no taf of the account keeps its agent.
+            { id: "g-coach-stripe", entry: "stripe@3", status: "pending", status_words: "Waiting for your approval", since: "2026-11-21", used_by: "Deposit links", request: { agent: "deposit-links-q7k2m9x1" } },
           ] });
           if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
-          if (url.endsWith("/v1/me/agents")) return ok({ agents: [{ id: "old-refunds", recorded: true, archived_at: "2026-11-07T20:00:00Z", sources: ["record"] }] });
+          if (url.endsWith("/v1/me/agents")) return agentsDown ? new Response("{}", { status: 503 }) : ok({ agents: [{ id: "old-refunds", recorded: true, archived_at: "2026-11-07T20:00:00Z", sources: ["record"] }] });
           if (url.endsWith("/v1/me/mandates")) return ok({ mandates: [{ id: "m1", subject: "chargebacks", active: true, grants: [{ action: "stripe.refund" }] }] });
           return depsOf(w).fetch!(url, init);
         }) as Deps["fetch"] });
@@ -3840,6 +3861,15 @@ describe("Connect apps' contracts", () => {
     expect(removed.apps.find((a) => a.name === "Stripe")!.connections).toEqual([{ grant: "g-stripe", taf: { id: NEW, name: "Chargebacks" }, account: "Acme Ltd",
       route: { entry: "stripe@3", how: "oauth", holder: "tafs", holder_words: "tafs keeps it encrypted" }, health: { status: "connected", words: "Connected" }, since: "2026-11-20" }]);
     expect(removed.apps.find((a) => a.name === "Gmail")!.connections).toEqual([]);
+    // One that no taf of the account keeps, a removed one's apart: under the app, by planque's name for it, never a taf's.
+    expect(removed.apps.find((a) => a.name === "Stripe")!.others).toEqual([{ grant: "g-coach-stripe", used_by: "Deposit links",
+      health: { status: "pending", words: "Waiting for your approval" }, since: "2026-11-21" }]);
+    expect(removed.apps.find((a) => a.name === "Gmail")).not.toHaveProperty("others");
+    // With the removed tafs unread, a removed taf's connection can't be told from nobody's: none is said to be nobody's.
+    agentsDown = true;
+    const unread = await get("", "proof-1");
+    expect(unread.apps.some((a) => "others" in a)).toBe(false);
+    agentsDown = false;
     // Without it, nothing is said of connections, never an empty list.
     expect(page.apps.some((a) => "connections" in a)).toBe(false);
     // With the proof, the grants are read: no Chrome is paired, and the way says so.
@@ -12008,6 +12038,13 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w3.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([]);
   });
 
+  // A refusal's reason is written for Coach: on the card its person reads only that it didn't go through.
+  it("never shows a made taf's refusal reason to its person, and keeps it for Coach", () => {
+    const why = "the draft names a tool no grant has; draft it again from the connection's list";
+    expect(madeAnswer({ failed: why }, "en")).toEqual({ answer: `failed: ${why}`, words: "Approve · it didn't go through" });
+    expect(madeAnswer({ taf_id: "taf_1" }, "en")).toMatchObject({ answer: "approved", outcome: { taf_id: "taf_1" } });
+  });
+
   it("makes an improvement's version for the taf it improves, once, and answers with it; nothing goes live", async () => {
     const better = { type: "result", id: "better", text: "Rae checks first.", taf: { agent: "rae", name: "Rae", improves: RAE, draft: "drf_v9", note: "Reads a charge before refunding it" } };
     const { w, note, answer } = await paused(better);
@@ -18650,7 +18687,8 @@ describe("KIFF's word that a person approved a draft", () => {
           };
           const read = async (token?: string) => {
             const { body } = await ask("GET", "/v1/home", token);
-            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[], older: (body.coach_waiting_older?.count ?? 0) as number };
+            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[], older: (body.coach_waiting_older?.count ?? 0) as number,
+              olderLine: body.coach_waiting_older };
           };
           return { ...d, ask, read };
         }
@@ -18722,7 +18760,9 @@ describe("KIFF's word that a person approved a draft", () => {
           expect((await h.read()).waits).toBe(0);
           // A day on it waits again, and it's a day old: said in the one line of older ones, and counted nowhere.
           h.w.now = new Date(h.w.now.getTime() + 25 * 3600_000);
-          expect(await h.read()).toMatchObject({ waits: 0, older: 1 });
+          const later = await h.read();
+          expect(later).toMatchObject({ waits: 0, older: 1 });
+          contract("home-coach-waiting-older", "Home's Coach chats that have waited more than a day (GET /v1/home): one line with their number, counted nowhere; `words.open` opens Coach's own list of chats.", { coach_waiting_older: later.olderLine });
         });
 
         it("waits still where its yes can't be read", async () => {

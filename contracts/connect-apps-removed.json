@@ -107,6 +107,17 @@
             },
             "since": "2026-11-20"
           }
+        ],
+        "others": [
+          {
+            "grant": "g-coach-stripe",
+            "used_by": "Deposit links",
+            "health": {
+              "status": "pending",
+              "words": "Waiting for your approval"
+            },
+            "since": "2026-11-21"
+          }
         ]
       },
       {

@@ -48,6 +48,7 @@ import { accountHands, handsOf, heldSendsOf } from "./hands.js";
 import { stillOpen } from "./still-open.js";
 import { BUSY_RETRY_AFTER_S, rateRefused } from "./busy.js";
 import { newestFirst } from "./newest-first.js";
+import { needsYouOrder } from "./needs-you-order.js";
 import { COACH_WAITING_KEPT_MS, coachCounted, coachWaitingClear, coachWaitingOf, coachWaitingOlder, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
@@ -140,7 +141,7 @@ import { fileReport, reportInput, reportKey, type ReportsDeps } from "./reports.
 import { activityPage, ActivityError, representationTag, nextForCalled, type NextStep } from "./activity.js";
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
 import { JOB_INSTRUCTIONS_MAX, sitesMismatch } from "./instruction-sites.js";
-import { cloudSites, needingFirst, unfinishedOf } from "./connect-rows.js";
+import { cloudSites, needingFirst, otherConnections, unfinishedOf } from "./connect-rows.js";
 import { besideLater, ENDED_KEPT_MS, endedKey, type EndedRequest, endedView, MAY_HAVE_ENDED_MS, requestEnded } from "./request-ended.js";
 import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { knownPurpose, tafPurpose } from "./taf-purpose.js";
@@ -6450,20 +6451,34 @@ async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: Thre
 }
 
 /**
- * The chat's unanswered cards whose request for a connection ended (request-ended.ts), read with the person's own session, so
- * a computer that can't approve hears it as a phone does. Only a card that may have ended is read: one that another request
- * follows, or one that waited a day. One that wasn't read stays as it was. An ended one is kept, and not read again.
+ * The chat's cards whose request for a connection ended (request-ended.ts), read with the person's own session, so a computer
+ * that can't approve hears it as a phone does. An unanswered card is read where it may have ended: one that another request
+ * follows, or one that waited a day. An answered one, a yes that failed among them, only where a later card asks for the
+ * same app, and it's marked only once that one has taken its place: so a connection that didn't go through stands nowhere
+ * beside the one that did. One that wasn't read stays as it was. An ended one is kept, and not read again.
  */
 async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps): Promise<Map<ThreadComponent, EndedRequest>> {
   const out = new Map<ThreadComponent, EndedRequest>(), base = deps.planqueBase;
   if (!base) return out;
   const now = nowOf(deps);
-  const asks = components.flatMap((c) => {
+  // Every card that asks for a connection, in the chat's order: by its grant, or, a card that holds the connection and the
+  // taf's Card in one, by its draft alone, whose grants KIFF's read of it names (`job.connects`).
+  const cards = components.flatMap((c) => {
     const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
-    return (card?.type === "approval" || card?.type === "sign_in") && typeof card.grant === "string" && card.grant ? [{ c, grant: card.grant }] : [];
+    if (card?.type !== "approval" && card?.type !== "sign_in") return [];
+    const grant = typeof card.grant === "string" && card.grant ? card.grant : undefined;
+    const draft = typeof card.draft === "string" && card.draft ? card.draft : undefined;
+    return grant || draft ? [{ c, grant, draft }] : [];
   });
-  const mayHave = asks.filter(({ c, grant }, i) => !c.answer &&
-    (asks.slice(i + 1).some((l) => l.grant !== grant) || now.getTime() - Date.parse(c.at) >= MAY_HAVE_ENDED_MS)).slice(-OWN_GRANTS_MAX);
+  const asks = cards.flatMap((a) => (a.grant ? [{ c: a.c, grant: a.grant }] : []));
+  const after = (c: ThreadComponent) => cards.slice(cards.findIndex((a) => a.c === c) + 1);
+  const mayHave = asks.filter(({ c, grant }) => {
+    const followed = after(c).some((l) => l.grant !== grant);
+    return c.answer ? followed : followed || now.getTime() - Date.parse(c.at) >= MAY_HAVE_ENDED_MS;
+  }).slice(-OWN_GRANTS_MAX);
+  const drafts = new Map<string, Promise<string[]>>();
+  const grantsOf = (draft: string) => drafts.get(draft) ?? drafts.set(draft, within(draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS)
+    .then((d) => (d?.job?.connects ?? []).map((j) => j.grant).filter(Boolean)).catch(() => [])).get(draft)!;
   const reads = new Map<string, Promise<ApprovalGrant | undefined>>();
   const read = (id: string) => reads.get(id) ?? reads.set(id, within(readGrant(base, me.tenantID, bearer(event), id, deps.fetch ?? fetch), SIGNS_READ_MS).catch(() => undefined)).get(id)!;
   await Promise.all(mayHave.map(async ({ c, grant }) => {
@@ -6473,10 +6488,12 @@ async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: Thr
     const ended = kept ?? (one && requestEnded(one));
     if (!ended) return;
     // A newer request may stand since it was kept: each later one is held against it once, and one that wasn't read, at the next read.
-    const later = ended.why === "replaced" ? [] : [...new Set(asks.slice(asks.findIndex((a) => a.c === c) + 1).map((a) => a.grant))]
-      .filter((id) => id !== grant && !ended.looked.includes(id)).slice(-3);
+    const named = ended.why === "replaced" ? [] : (await Promise.all(after(c).map(async (a) => (a.grant ? [a.grant] : a.draft ? grantsOf(a.draft) : [])))).flat();
+    const later = [...new Set(named)].filter((id) => id !== grant && !ended.looked.includes(id)).slice(-3);
     const newer = (await Promise.all(later.map(read))).filter((g) => g !== undefined);
     const e = newer.length ? besideLater(ended, newer) : ended;
+    // An answered card stands as it was, but where a later card for the same app took its place.
+    if (c.answer && e.why !== "replaced") return;
     out.set(c, e);
     if (!kept || newer.length) await deps.coach?.put(key, e, new Date(now.getTime() + ENDED_KEPT_MS)).catch(() => undefined);
   }));
@@ -6524,8 +6541,9 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   const ended = endedRequests(event, me, components, deps);
   const { drafts, makes, waits } = await wholeCards(event, me, taf, components, deps);
   for (const [c, e] of await ended) {
-    if (c.answer) continue;
     const card = c.component as Record<string, unknown>, view = endedView(e, cardLang(event, c.session));
+    // An answered one keeps its answer, and says only that a later card took its place: there's nothing of it to sign.
+    if (c.answer) { c.component = { ...card, ended: view }; continue; }
     // `signs` says it to the apps already out: nothing to sign, and why, where they said the request couldn't be read.
     c.component = { ...card, ended: view, ...(card.type === "approval" ? { signs: { card: false, takes: "none", words: view.words } } : {}) };
   }
@@ -6849,8 +6867,10 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     const read = await within(draftInfo(bearer(event), id, deps.fetch, deps.kiffBase).then((draft) => ({ draft })), SIGNS_READ_MS).catch(() => undefined);
     drafts.set(id, read);
     const draft = read?.draft;
-    if (!draft || !cards || !draftUnfinished(draft)) return draft && { draft };
-    if (!keysToo) return { draft, said: notTheirsToApprove(cardLang(event, c.session)) };
+    if (!draft || !cards) return draft && { draft };
+    // A whole draft is only told its chat's language (wholeTakesLanguage), and only by whoever may approve it.
+    const whole = !draftUnfinished(draft);
+    if (!keysToo) return whole ? { draft } : { draft, said: notTheirsToApprove(cardLang(event, c.session)) };
     const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session), chatLang: toldCardLang(event, c.session) };
     const done = await within(draftWhole(draft, id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
     drafts.set(id, { draft: done.draft });
@@ -7697,12 +7717,13 @@ async function connectedElsewhere(event: HTTPEvent, me: KIFFIdentity, taf: Taf, 
 }
 
 /** The answer of an approval that holds its taf whole, once its yes was carried out: approved, or asked for again. Its `outcome` goes to the card of what was made (drawMade). */
-function madeAnswer(answer: unknown, lang: Lang): Partial<CardAnswer> | undefined {
+export function madeAnswer(answer: unknown, lang: Lang): Partial<CardAnswer> | undefined {
   const o = answer as { taf_id?: unknown; failed?: unknown; by_colleague?: unknown } | null | undefined, w = wordsIn(lang);
   if (typeof o?.taf_id === "string") return { answer: "approved", words: o.by_colleague === true ? w.approval_answer_approved_by_colleague : w.approval_answer_approved, outcome: { taf_id: o.taf_id } };
   if (typeof o?.failed !== "string") return undefined;
-  // What's written for Coach is never its person's to read: it shows another approval.
-  return o.failed.startsWith(APPROVAL_FIXES) ? { answer: "asked again", words: w.approval_answer_failed() } : { answer: `failed: ${o.failed}`, words: w.approval_answer_failed(o.failed) };
+  // What's written for Coach is never its person's to read: one Coach fixes shows another approval, and any other says only
+  // that it didn't go through, its reason kept in the answer for Coach.
+  return o.failed.startsWith(APPROVAL_FIXES) ? { answer: "asked again", words: w.approval_answer_failed() } : { answer: `failed: ${o.failed}`, words: w.approval_answer_failed() };
 }
 
 /** An `answered` event's body as the app shows it. */
@@ -16792,6 +16813,30 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const w = wordsIn(lang);
     return { count, words: count === 0 ? w.home_needs_you_none : w.home_needs_you(count, plural(lang, count)) };
   })();
+  // Needs you's one order (needs-you-order.ts), for every app to draw and none to sort: each part by its list and id, newest
+  // first, only when every part was read, so no app is given an order that's short.
+  const replyAt = new Map(heldReplies.map((h) => [h.reply.run, h.at]));
+  const needsYouOrdered = needsYou ? needsYouOrder([
+    ...kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").map((h) => ({ list: "kiff_held", id: h.id ?? "", since: h.created_at })),
+    ...unitExceptions.map((u) => ({ list: "card_unit_exceptions", id: u.id, since: kiff.held.find((h) => h.id === u.id)?.created_at })),
+    ...yourSteps.map((x) => ({ list: "your_steps", id: x.handoff, since: x.since })),
+    ...yourTurns.map((x) => ({ list: "your_turns", id: x.hand, since: x.since })),
+    ...heldSends.map((x) => ({ list: "held_sends", id: x.hand, since: x.since })),
+    ...coachWaiting.map((x) => ({ list: "coach_waiting", id: x.session, since: x.since })),
+    ...refusals.map((x) => ({ list: "refusals", id: x.id, since: x.since })),
+    ...repliesWaiting.map((x) => ({ list: "replies_waiting", id: x.run, since: x.since })),
+    // A door's held replies, by the row each taf's door light draws for them: its `reply_run`, the newest's run (with "and
+    // earlier" where one row stands for several), at the newest's time.
+    ...tafs.flatMap((_, i) => (lights[i] ?? []).flatMap((l) => {
+      const run = (l as { reply_run?: unknown }).reply_run;
+      return typeof run === "string" && run ? [{ list: "doors", id: run, since: replyAt.get(run.split("~")[0]!) }] : [];
+    })),
+    // A stopped sign-in waits since the run it held; one due soon hasn't begun to wait.
+    ...signIns.map((x) => ({ list: "sign_ins", id: x.id, ...(x.kind === "sign_in_stopped" && x.run_at ? { since: x.run_at } : {}) })),
+    ...reconnects.map((x) => ({ list: "reconnects", id: x.id })),
+    // A phone line to claim has no id of its own: one waits for each taf, named by its taf.
+    ...phoneLines.map((x) => ({ list: "phone_lines", id: x.taf.id })),
+  ]) : undefined;
   // Which tafs matter now (docs/api.md, Home): something of theirs in Needs you, or a run or change in the last 24 hours. Worked
   // out here from what Home already read, so the iPad's sidebar and every other app show the same tafs.
   const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns, ...refusals, ...repliesWaiting].map((s) => s.taf.id));
@@ -16817,7 +16862,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     ...(unread.size ? { unread: [...unread.keys()].sort() } : {}),
     // The older word for "ran_out" among them: the iPhone's, Linux's and Windows' apps that people have read it.
     ...(ranOut === undefined ? { ran_out_unread: true } : ranOut.length ? { ran_out: ranOut } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(coachWaitingOlderLine ? { coach_waiting_older: coachWaitingOlderLine } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(coachWaitingOlderLine ? { coach_waiting_older: coachWaitingOlderLine } : {}), ...(needsYou ? { needs_you: needsYou } : {}), ...(needsYouOrdered ? { needs_you_order: needsYouOrdered } : {}) };
 }
 
 /**
@@ -22093,10 +22138,20 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       // Only who manages a taf can sign in for it: nobody is told that somebody else's needs them.
       const manages = (taf: ConnectionTaf) => needs?.tafs.find((t) => t.id === taf.id)?.manage === true;
       // Those that need their person first, how many they are for the row, and the requests nobody finished (connect-rows.ts).
+      // An agent any taf of the account keeps, this person's to see or not, being set up or removed: its connections are
+      // named by their taf, or stand in removed_tafs, and never among `others`. Unknown when the tafs or the removed ones
+      // couldn't be read: then no `others` is said, rather than a taf's connections said to be nobody's.
+      const allTafs = await tafList().catch(() => undefined);
+      const known = allTafs && !removed.unread ? (() => {
+        const agents = new Set([...allTafs.flatMap((t) => (t.kiffAgent ? [t.kiffAgent] : [])), ...removed.removed.map((r) => r.agent)]);
+        // A taf's trial acts as "<agent>~trial" (kiff/tafs#247): its own.
+        return (agent: string) => { const own = agent.replace(/~trial$/, ""); return agents.has(own) || [...agents].some((k) => otherForm(own, k)); };
+      })() : undefined;
       const connectionRows = (app: Parameters<typeof appConnections>[0], grants: GrantView[], taf: (agent: string) => ConnectionTaf | undefined) => {
         const unfinished = unfinishedOf(app, grants, taf);
+        const others = known ? otherConnections(app, grants, known) : [];
         return { ...needingFirst(appConnections(app, grants, taf).map((c) => ({ ...c, route: { ...c.route, ...holderWords(c.route.holder) } })), manages, langOf(event)),
-          ...(unfinished.length ? { unfinished } : {}) };
+          ...(unfinished.length ? { unfinished } : {}), ...(others.length ? { others } : {}) };
       };
       const apps = oneRowPerApp(signedOutEntries(page.apps, needs?.grants, tafOf, (agent) => { const taf = tafOf?.(agent); return taf !== undefined && manages(taf); })).map(({ icon, proved: _proof, ...app }) => ({
         ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app),

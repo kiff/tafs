@@ -244,6 +244,8 @@ function widensOf(raw: unknown): WiderLine[] | undefined {
 
 /** A draft as tafs cloud reads it from KIFF (draftInfo). */
 export interface DraftRead {
+  /** KIFF has its chat's language, said once, and takes none again: KIFF's own lines on its card are in it. */
+  chatLangKept?: true;
   status: string;
   agent: string;
   version?: string;
@@ -327,7 +329,7 @@ export async function draftInfo(token: string, draftID: string, doFetch: Fetch =
 }
 
 /** What KIFF serves of a draft, as far as it's read here. */
-interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; actions?: unknown; retires?: unknown; widens?: unknown; confirmed_by?: unknown; confirmed_at?: unknown; card_ids?: unknown }
+interface KIFFDraft { chat_lang_kept?: unknown; status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; actions?: unknown; retires?: unknown; widens?: unknown; confirmed_by?: unknown; confirmed_at?: unknown; card_ids?: unknown }
 
 function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
@@ -347,6 +349,8 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
     // The rules its Cards were written from, and what they hold.
     ...madeOf(d),
     ...(Array.isArray(d.retires) ? { retires: d.retires.flatMap((c) => { const id = (c as { id?: unknown } | null)?.id; return typeof id === "string" ? [id] : []; }) } : {}),
+    // Its chat's language was said already, and KIFF takes it no more (kiff/cloud's completeDraft).
+    ...(d.chat_lang_kept === true ? { chatLangKept: true as const } : {}),
     ...(typeof d.confirmed_by === "string" && d.confirmed_by ? { confirmedBy: d.confirmed_by } : {}),
     ...(typeof d.confirmed_at === "string" && d.confirmed_at ? { confirmedAt: d.confirmed_at } : {}),
     ...(Array.isArray(d.card_ids) ? { cardIDs: d.card_ids.filter((c): c is string => typeof c === "string") } : {}),

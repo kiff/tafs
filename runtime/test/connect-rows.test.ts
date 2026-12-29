@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cloudSites, needingFirst, needsOf, unfinishedOf } from "../src/cloud/connect-rows.js";
+import { cloudSites, needingFirst, needsOf, otherConnections, unfinishedOf } from "../src/cloud/connect-rows.js";
 import type { Health } from "../src/cloud/sign-in-health.js";
 
 const TAFS: Record<string, { id: string; name: string }> = { a1: { id: "t1", name: "Rae" }, a2: { id: "t2", name: "Office pens" }, a3: { id: "t3", name: "Bills" } };
@@ -77,3 +77,30 @@ describe("the cloud browser's sites", () => {
     ], new Map(), tafOf, all)).toEqual([]);
   });
 });
+
+// An app's page named only its tafs' connections; the rest stood nowhere in tafs cloud's answer, so each app drew planque's
+// own list beside it, with raw ids, and some twice.
+describe("an app's connections that no taf names", () => {
+  const row = { routes: [{ entry: "stripe@1" }] };
+  const g = (id: string, agent: string, status: string, more: Record<string, unknown> = {}) =>
+    ({ id, entry: "stripe@1", status, request: { agent }, ...more });
+  const known = (agent: string) => ["rae", "hidden", "gone"].includes(agent);
+
+  it("lists those whose agent no taf of the account keeps, with planque's name and state, and none of a taf's", () => {
+    const got = otherConnections(row, [
+      g("grt_named", "drafted-1", "connected", { used_by: "  Job   deposit links ", status_words: "Working", since: "2026-12-24" }),
+      g("grt_waits", "drafted-2", "pending", { status_words: "Waiting for your approval" }),
+      g("grt_rae", "rae", "connected"), g("grt_hidden", "hidden", "connected"), g("grt_gone", "gone", "connected"),
+      g("grt_ended", "drafted-3", "failed"), g("grt_other_app", "drafted-4", "connected", { entry: "gmail@1" }),
+    ], known);
+    expect(got).toEqual([
+      { grant: "grt_named", used_by: "Job deposit links", health: { status: "connected", words: "Working" }, since: "2026-12-24" },
+      { grant: "grt_waits", health: { status: "pending", words: "Waiting for your approval" } },
+    ]);
+  });
+
+  it("never names a taf this person can't see: its agent is known, so it isn't anybody's other connection", () => {
+    expect(otherConnections(row, [g("grt_hidden", "hidden", "connected", { used_by: "Payroll" })], known)).toEqual([]);
+  });
+});
+

@@ -54,7 +54,7 @@ export const hr: Words = {
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? "Odloženo. Pronaći ćete ga u Prethodni razgovori." : form === "few" ? `Odložena su ${n} razgovora. Pronaći ćete ih u Prethodni razgovori.` : `Odloženo je ${n} razgovora. Pronaći ćete ih u Prethodni razgovori.`),
   coach_waiting_clear: "Odložite sve",
   coach_waiting_clear_title: (n: number) => `Završiti ${n} razgovora s Coachom koji čekaju?`,
-  coach_waiting_older: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} postavljanje s Coachem nije dovršeno.` : `${n} postavljanja s Coachem nisu dovršena.`),
+  coach_waiting_older: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} postavljanje s Coachem nije dovršeno.` : form === "few" ? `${n} postavljanja s Coachem nisu dovršena.` : `${n} postavljanja s Coachem nije dovršeno.`),
   coach_waiting_clear_text: "Ništa se ne odobrava niti šalje. Svaki razgovor završava, a veza koju je tražio, a koju nijedan taf ne koristi, povlači se.",
   coach_waiting_clear_no: "Zadržite",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Predlažem telefonski broj (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, zatim ${rate} po minuti. Odaberite:`,
