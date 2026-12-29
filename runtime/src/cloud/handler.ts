@@ -6461,14 +6461,24 @@ async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: Thr
   const out = new Map<ThreadComponent, EndedRequest>(), base = deps.planqueBase;
   if (!base) return out;
   const now = nowOf(deps);
-  const asks = components.flatMap((c) => {
+  // Every card that asks for a connection, in the chat's order: by its grant, or, a card that holds the connection and the
+  // taf's Card in one, by its draft alone, whose grants KIFF's read of it names (`job.connects`).
+  const cards = components.flatMap((c) => {
     const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
-    return (card?.type === "approval" || card?.type === "sign_in") && typeof card.grant === "string" && card.grant ? [{ c, grant: card.grant }] : [];
+    if (card?.type !== "approval" && card?.type !== "sign_in") return [];
+    const grant = typeof card.grant === "string" && card.grant ? card.grant : undefined;
+    const draft = typeof card.draft === "string" && card.draft ? card.draft : undefined;
+    return grant || draft ? [{ c, grant, draft }] : [];
   });
-  const mayHave = asks.filter(({ c, grant }, i) => {
-    const followed = asks.slice(i + 1).some((l) => l.grant !== grant);
+  const asks = cards.flatMap((a) => (a.grant ? [{ c: a.c, grant: a.grant }] : []));
+  const after = (c: ThreadComponent) => cards.slice(cards.findIndex((a) => a.c === c) + 1);
+  const mayHave = asks.filter(({ c, grant }) => {
+    const followed = after(c).some((l) => l.grant !== grant);
     return c.answer ? followed : followed || now.getTime() - Date.parse(c.at) >= MAY_HAVE_ENDED_MS;
   }).slice(-OWN_GRANTS_MAX);
+  const drafts = new Map<string, Promise<string[]>>();
+  const grantsOf = (draft: string) => drafts.get(draft) ?? drafts.set(draft, within(draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS)
+    .then((d) => (d?.job?.connects ?? []).map((j) => j.grant).filter(Boolean)).catch(() => [])).get(draft)!;
   const reads = new Map<string, Promise<ApprovalGrant | undefined>>();
   const read = (id: string) => reads.get(id) ?? reads.set(id, within(readGrant(base, me.tenantID, bearer(event), id, deps.fetch ?? fetch), SIGNS_READ_MS).catch(() => undefined)).get(id)!;
   await Promise.all(mayHave.map(async ({ c, grant }) => {
@@ -6478,8 +6488,8 @@ async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: Thr
     const ended = kept ?? (one && requestEnded(one));
     if (!ended) return;
     // A newer request may stand since it was kept: each later one is held against it once, and one that wasn't read, at the next read.
-    const later = ended.why === "replaced" ? [] : [...new Set(asks.slice(asks.findIndex((a) => a.c === c) + 1).map((a) => a.grant))]
-      .filter((id) => id !== grant && !ended.looked.includes(id)).slice(-3);
+    const named = ended.why === "replaced" ? [] : (await Promise.all(after(c).map(async (a) => (a.grant ? [a.grant] : a.draft ? grantsOf(a.draft) : [])))).flat();
+    const later = [...new Set(named)].filter((id) => id !== grant && !ended.looked.includes(id)).slice(-3);
     const newer = (await Promise.all(later.map(read))).filter((g) => g !== undefined);
     const e = newer.length ? besideLater(ended, newer) : ended;
     // An answered card stands as it was, but where a later card for the same app took its place.

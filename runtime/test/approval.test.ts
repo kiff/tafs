@@ -4226,6 +4226,26 @@ describe("each waiting approval card says what its fingerprint signs", () => {
       expect(await cardOf(w, "s2")).not.toHaveProperty("ended");
     });
 
+    // The hive job's chat: the second card held the connection and the taf's Card in one, by its draft and no grant, so the
+    // failed first one wasn't seen as followed, and stood as Needs you for a day.
+    it("takes a later card that holds only a draft as asking for the apps its draft connects", async () => {
+      for (const answered of [false, true]) {
+        const s = services();
+        s.grants = [over(), { ...grant({ status: "connected", vendor: "Stripe" }), id: "grt_cal2" }] as unknown as typeof s.grants;
+        s.drafts.drf_9 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: [],
+          connections: [{ grant: "grt_cal2", digest: "a".repeat(64), app: "Stripe", account: "", profile: "", tools: ["list_charges"] }] } as never;
+        const w = await world(s);
+        if (answered) {
+          const list = w.agents.events.get(w.stored.session)!;
+          list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered",
+            body: { id: "a1", type: "approval", wrote: "it isn't working on your side, what now?" } } as never);
+        }
+        w.agents.show(w.stored, { type: "approval", id: "a9", draft: "drf_9" });
+        const card = await cardOf(w);
+        expect(card.ended, String(answered)).toEqual({ at: AT, words: en.approval_replaced });
+      }
+    });
+
     it("says it on each kind of card, in the shape that every app reads", async () => {
       const s = services();
       const of = (id: string, vendor: string, more = {}) => ({ ...grant({ status: "failed", vendor }, { server: `mcp.${vendor.toLowerCase()}.example` }), events: over().events, id, ...more });
