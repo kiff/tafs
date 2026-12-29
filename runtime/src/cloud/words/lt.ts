@@ -389,6 +389,8 @@ export const lt: Words = {
   work_run_unfinished: (t: When) => `Vykdymas ${at(t)} sustojo pusiaukelėje: to, ką jis darė, bandoma nebebus`,
   health_streak: (n: number) => `Paskutinių ${n} jo suplanuotų vykdymų nepavyko pradėti`,
   health_streak_one: "Paskutinio jo suplanuoto vykdymo nepavyko pradėti",
+  health_key_refused: "KIFF nebepriima jo rakto, todėl jo suplanuoti vykdymai negali prasidėti",
+  health_do_make_again: "Paprašykite Coach sukurti jį iš naujo.",
   health_check_failing: (n: number, since: string, app?: string) => `Suplanuota patikra nepavyko perskaityti ${app ?? "programėlės"} ${n} kartus iš eilės, nuo: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Suplanuota patikra nepavyko perskaityti ${app ?? "programėlės"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Suplanuota patikra nepavyko ${n} kartus iš eilės, nuo: ${since}`,

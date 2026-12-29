@@ -389,6 +389,8 @@ export const hr: Words = {
   work_run_unfinished: (t: When) => `Izvođenje ${at(t)} zaustavilo se na pola puta: ono na čemu je radilo neće se ponovno pokušavati`,
   health_streak: (n: number) => `Njegovih zadnjih ${n} zakazanih izvođenja nije moglo započeti`,
   health_streak_one: "Njegovo zadnje zakazano izvođenje nije moglo započeti",
+  health_key_refused: "KIFF više ne prihvaća njegov ključ, pa njegova zakazana izvođenja ne mogu započeti",
+  health_do_make_again: "Zamolite Coacha da ga ponovno izradi.",
   health_check_failing: (n: number, since: string, app?: string) => `Zakazana provjera nije mogla pročitati ${app ?? "aplikaciju"} ${n} puta zaredom, od: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Zakazana provjera nije mogla pročitati ${app ?? "aplikaciju"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Zakazana provjera nije uspjela ${n} puta zaredom, od: ${since}`,

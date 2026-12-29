@@ -389,6 +389,8 @@ export const tr: Words = {
   work_run_unfinished: (t: When) => `${at(t)} çalıştırması yarıda durdu: üzerinde çalıştığı iş bir daha denenmeyecek`,
   health_streak: (n: number) => `Son ${n} zamanlanmış çalıştırması başlayamadı`,
   health_streak_one: "Son zamanlanmış çalıştırması başlayamadı",
+  health_key_refused: "KIFF artık anahtarını kabul etmiyor, bu yüzden zamanlanmış çalıştırmaları başlayamıyor",
+  health_do_make_again: "Coach'tan onu yeniden oluşturmasını isteyin.",
   health_check_failing: (n: number, since: string, app?: string) => `Zamanlanmış kontrol ${app ?? "uygulamayı"} art arda ${n} kez okuyamadı, şu zamandan beri: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Zamanlanmış kontrol ${app ?? "uygulamayı"} okuyamadı ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Zamanlanmış kontrol art arda ${n} kez başarısız oldu, şu zamandan beri: ${since}`,

@@ -389,6 +389,8 @@ export const lv: Words = {
   work_run_unfinished: (t: When) => `Izpilde ${at(t)} apstājās pusceļā: to, ar ko tā nodarbojās, vairs nemēģinās`,
   health_streak: (n: number) => `Tā pēdējās ${n} ieplānotās izpildes nevarēja sākties`,
   health_streak_one: "Tā pēdējā ieplānotā izpilde nevarēja sākties",
+  health_key_refused: "KIFF vairs nepieņem tā atslēgu, tāpēc tā ieplānotās izpildes nevar sākties",
+  health_do_make_again: "Palūdz Coach izveidot to no jauna.",
   health_check_failing: (n: number, since: string, app?: string) => `Ieplānotā pārbaude nevarēja nolasīt ${app ?? "lietotni"} ${n} reizes pēc kārtas, kopš: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Ieplānotā pārbaude nevarēja nolasīt ${app ?? "lietotni"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Ieplānotā pārbaude neizdevās ${n} reizes pēc kārtas, kopš: ${since}`,

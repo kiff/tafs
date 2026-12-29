@@ -396,6 +396,8 @@ export const it: Words = {
   work_run_unfinished: (t) => `L'esecuzione prevista ${at(t)} si è fermata a metà: ciò su cui stava lavorando non verrà ritentato`,
   health_streak: (n) => `Le sue ultime ${n} esecuzioni pianificate non sono potute partire`,
   health_streak_one: "La sua ultima esecuzione pianificata non è potuta partire",
+  health_key_refused: "KIFF non accetta più la sua chiave, quindi le sue esecuzioni pianificate non possono partire",
+  health_do_make_again: "Chiedi a Coach di crearlo di nuovo.",
   health_check_failing: (n, since, app) => `Il controllo previsto non è riuscito a leggere ${app ?? "l'app"} ${n} volte di seguito, da ${since}`,
   health_check_failing_one: (t, app) => `Il controllo previsto non è riuscito a leggere ${app ?? "l'app"} ${at(t)}`,
   health_check_stuck: (n, since) => `Il controllo previsto non è riuscito ${n} volte di seguito, da ${since}`,

@@ -389,6 +389,8 @@ export const sl: Words = {
   work_run_unfinished: (t: When) => `Zagon ${at(t)} se je ustavil na pol poti: tega, s čimer se je ukvarjal, ne bomo poskusili znova`,
   health_streak: (n: number) => `Njegovih zadnjih ${n} načrtovanih izvajanj se ni moglo začeti`,
   health_streak_one: "Njegovo zadnje načrtovano izvajanje se ni moglo začeti",
+  health_key_refused: "KIFF ne sprejema več njegovega ključa, zato se njegova načrtovana izvajanja ne morejo začeti",
+  health_do_make_again: "Prosite Coacha, naj ga ustvari znova.",
   health_check_failing: (n: number, since: string, app?: string) => `Načrtovano preverjanje ni moglo prebrati ${app ?? "aplikacije"} ${n}-krat zapored, od: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Načrtovano preverjanje ni moglo prebrati ${app ?? "aplikacije"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Načrtovano preverjanje ni uspelo ${n}-krat zapored, od: ${since}`,

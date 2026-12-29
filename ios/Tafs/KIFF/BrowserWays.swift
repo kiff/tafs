@@ -194,7 +194,7 @@ enum BrowserWays {
         let words: Words
 
         struct Words: Decodable, Equatable, Sendable {
-            /// "Signed in · checked today 07:00", "Needs you by Tue 2 Dec", "Stopped working at 07:55", "Not checked".
+            /// "Signed in", "Needs you by Tue 2 Dec", "Stopped working at 07:55", "Not checked".
             let line: String
             /// The answer to Why?, when tafs cloud gives one.
             let why: String?

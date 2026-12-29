@@ -396,6 +396,8 @@ export const nl: Words = {
   work_run_unfinished: (t) => `De run ${at(t)} is halverwege gestopt: waar het mee bezig was, wordt niet opnieuw geprobeerd`,
   health_streak: (n) => `De laatste ${n} geplande runs konden niet starten`,
   health_streak_one: "De laatste geplande run kon niet starten",
+  health_key_refused: "KIFF accepteert de sleutel niet meer, dus de geplande runs kunnen niet starten",
+  health_do_make_again: "Vraag Coach om het opnieuw te maken.",
   health_check_failing: (n, since, app) => `De geplande controle kon ${app ?? "de app"} ${n} keer achter elkaar niet lezen, sinds ${since}`,
   health_check_failing_one: (t, app) => `De geplande controle kon ${app ?? "de app"} ${at(t)} niet lezen`,
   health_check_stuck: (n, since) => `De geplande controle is ${n} keer achter elkaar mislukt, sinds ${since}`,

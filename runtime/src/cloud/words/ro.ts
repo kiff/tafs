@@ -389,6 +389,8 @@ export const ro: Words = {
   work_run_unfinished: (t: When) => `Rularea ${at(t)} s-a oprit pe jumătate: ce făcea nu va mai fi încercat`,
   health_streak: (n: number) => `Ultimele lui ${n} rulări programate nu au putut porni`,
   health_streak_one: "Ultima lui rulare programată nu a putut porni",
+  health_key_refused: "KIFF nu îi mai acceptă cheia, așa că rulările lui programate nu pot porni",
+  health_do_make_again: "Rugați-l pe Coach să îl creeze din nou.",
   health_check_failing: (n: number, since: string, app?: string) => `Verificarea programată nu a putut citi ${app ?? "aplicația"} de ${n} ori la rând, din: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Verificarea programată nu a putut citi ${app ?? "aplicația"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Verificarea programată a eșuat de ${n} ori la rând, din: ${since}`,

@@ -397,6 +397,8 @@ export const ja: Words = {
   work_run_unfinished: (t: When) => `${bare(t)}の実行は途中で停止しました：作業中だった内容は再試行されません`,
   health_streak: (n: number) => `直近${n}回の定期実行が開始できませんでした`,
   health_streak_one: "直近の定期実行が開始できませんでした",
+  health_key_refused: "KIFFがキーを受け付けなくなったため、定期実行を開始できません",
+  health_do_make_again: "Coachにもう一度作ってもらってください。",
   health_check_failing: (n: number, since: string, app?: string) => `定期チェックが${since}から${n}回続けて${app ?? "アプリ"}を読み込めませんでした`,
   health_check_failing_one: (t: When, app?: string) => `定期チェックが${at(t)}${app ?? "アプリ"}を読み込めませんでした`,
   health_check_stuck: (n: number, since: string) => `定期チェックが${since}から${n}回続けて失敗しました`,

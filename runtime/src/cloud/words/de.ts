@@ -396,6 +396,8 @@ export const de: Words = {
   work_run_unfinished: (t) => `Der Lauf ${at(t)} hat mittendrin aufgehört: woran er gearbeitet hat, wird nicht erneut versucht`,
   health_streak: (n) => `Seine letzten ${n} geplanten Läufe konnten nicht starten`,
   health_streak_one: "Sein letzter geplanter Lauf konnte nicht starten",
+  health_key_refused: "KIFF nimmt seinen Schlüssel nicht mehr an, deshalb können seine geplanten Läufe nicht starten",
+  health_do_make_again: "Bitte Coach, ihn neu anzulegen.",
   health_check_failing: (n, since, app) => `Die geplante Prüfung konnte ${app ?? "die App"} ${n}-mal hintereinander nicht lesen, seit ${since}`,
   health_check_failing_one: (t, app) => `Die geplante Prüfung konnte ${app ?? "die App"} ${at(t)} nicht lesen`,
   health_check_stuck: (n, since) => `Die geplante Prüfung ist ${n}-mal hintereinander fehlgeschlagen, seit ${since}`,

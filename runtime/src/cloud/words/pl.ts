@@ -396,6 +396,8 @@ export const pl: Words = {
   work_run_unfinished: (t) => `Uruchomienie ${at(t)} zatrzymało się w połowie: to, nad czym pracowało, nie zostanie ponowione`,
   health_streak: (n) => `Zaplanowane uruchomienia, które nie mogły wystartować, z rzędu: ${n}`,
   health_streak_one: "Ostatnie zaplanowane uruchomienie nie mogło wystartować",
+  health_key_refused: "KIFF nie przyjmuje już jego klucza, więc jego zaplanowane uruchomienia nie mogą wystartować",
+  health_do_make_again: "Poproś Coacha, by utworzył go ponownie.",
   health_check_failing: (n, since, app) => `Zaplanowane sprawdzenie nie mogło odczytać aplikacji${app ? ` ${app}` : ""} ${n} razy z rzędu, od ${since}`,
   health_check_failing_one: (t, app) => `Zaplanowane sprawdzenie nie mogło odczytać aplikacji${app ? ` ${app}` : ""} ${at(t)}`,
   health_check_stuck: (n, since) => `Zaplanowane sprawdzenie nie powiodło się ${n} razy z rzędu, od ${since}`,

@@ -506,6 +506,8 @@ export const ar: Partial<Words> = {
   work_run_unfinished: (t) => `توقف تشغيل ${bare(t)} في منتصفه: لن تُعاد محاولة ما كان يعمل عليه`,
   health_streak: (n) => `تعذّر بدء آخر ${n} تشغيلات مجدولة له`,
   health_streak_one: "تعذّر بدء آخر تشغيل مجدول له",
+  health_key_refused: "لم يعد KIFF يقبل مفتاحه، لذلك لا يمكن أن تبدأ تشغيلاته المجدولة",
+  health_do_make_again: "اطلب من Coach إنشاءه من جديد.",
   health_check_failing: (n, since, app) => `تعذّر على الفحص المجدول قراءة ${app ?? "التطبيق"} ${n} مرات متتالية، منذ ${since}`,
   health_check_failing_one: (t, app) => `تعذّر على الفحص المجدول قراءة ${app ?? "التطبيق"} في ${bare(t)}`,
   health_check_stuck: (n, since) => `فشل الفحص المجدول ${n} مرات متتالية، منذ ${since}`,

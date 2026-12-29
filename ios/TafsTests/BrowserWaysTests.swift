@@ -102,7 +102,7 @@ final class BrowserWaysTests: XCTestCase {
     func testHomeReadsEachSignInItemOnItsOwn() throws {
         let home = try decode(SignInNeeds.self, #"""
         [{"kind":"sign_in_soon","grant":"grt_1","site":"portal.example","needs_you_by":"2026-12-02T09:00:00Z","taf":{"id":"taf_1","name":"Month end"},
-          "words":{"eyebrow":"Sign-in · needs you soon","title":"Your sign-in at portal.example","line":"Needs you by Tue 2 Dec","sign_in":"Sign in again","later":"Later","why":"At 07:00, tafs opened one page.","why_title":"Why?"}},
+          "words":{"eyebrow":"Sign-in · needs you soon","title":"Your sign-in at portal.example","line":"Needs you by Tue 2 Dec","sign_in":"Sign in again","later":"Later","why":"The site set your saved sign-in to end on 2 Dec.","why_title":"Why?"}},
          {"kind":"sign_in_stopped","grant":"grt_2","site":"shop.example","taf":{"id":"taf_2","name":"Payroll"},
           "words":{"title":"Your sign-in at shop.example","line":"Payroll's 06:00 run waits for you.","sign_in":"Sign in again","skip":"Skip this run","why_title":"Why?"}},
          {"kind":"sign_in_stopped","grant":"grt_3","site":"a.example","taf":{"id":"taf_3","name":"No skip"},

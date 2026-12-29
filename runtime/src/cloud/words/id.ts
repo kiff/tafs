@@ -389,6 +389,8 @@ export const id: Words = {
   work_run_unfinished: (t: When) => `Proses ${at(t)} berhenti di tengah jalan: yang sedang dikerjakannya tidak akan dicoba lagi`,
   health_streak: (n: number) => `${n} proses terjadwal terakhirnya tidak bisa dimulai`,
   health_streak_one: "Proses terjadwal terakhirnya tidak bisa dimulai",
+  health_key_refused: "KIFF tidak lagi menerima kuncinya, jadi proses terjadwalnya tidak bisa dimulai",
+  health_do_make_again: "Minta Coach membuatnya lagi.",
   health_check_failing: (n: number, since: string, app?: string) => `Pemeriksaan terjadwal tidak bisa membaca ${app ?? "aplikasi"} ${n} kali berturut-turut, sejak: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Pemeriksaan terjadwal tidak bisa membaca ${app ?? "aplikasi"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Pemeriksaan terjadwal gagal ${n} kali berturut-turut, sejak: ${since}`,

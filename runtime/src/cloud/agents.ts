@@ -249,6 +249,7 @@ export interface Fired {
   /**
    * A `failed_check`'s cause, from kiff/agents: `reason`, why the read couldn't be used, and `vendor`, how the app answered a
    * read it refused, its HTTP status and canonical code only ("400 FAILED_PRECONDITION"), never its words.
+   * A `failed_unworked`'s `reason` is `key_refused` where KIFF no longer takes the taf's key: no run was made.
    */
   reason?: string;
   vendor?: string;

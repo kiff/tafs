@@ -389,6 +389,8 @@ export const hu: Words = {
   work_run_unfinished: (t: When) => `A futás (${at(t)}) félúton leállt: amin dolgozott, azt nem próbálják újra`,
   health_streak: (n: number) => `Az utolsó ${n} ütemezett futása nem tudott elindulni`,
   health_streak_one: "Az utolsó ütemezett futása nem tudott elindulni",
+  health_key_refused: "A KIFF már nem fogadja el a kulcsát, ezért az ütemezett futásai nem tudnak elindulni",
+  health_do_make_again: "Kérd meg a Coachot, hogy hozza létre újra.",
   health_check_failing: (n: number, since: string, app?: string) => `Az ütemezett ellenőrzés ${n} egymást követő alkalommal nem tudta beolvasni: ${app ?? "az alkalmazást"}, ettől kezdve: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Az ütemezett ellenőrzés nem tudta beolvasni: ${app ?? "az alkalmazást"}, ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Az ütemezett ellenőrzés ${n} egymást követő alkalommal sikertelen volt, ettől kezdve: ${since}`,

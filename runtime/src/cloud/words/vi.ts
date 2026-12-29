@@ -389,6 +389,8 @@ export const vi: Words = {
   work_run_unfinished: (t: When) => `Lượt chạy lúc ${at(t)} dừng giữa chừng: việc nó đang làm sẽ không được thử lại`,
   health_streak: (n: number) => `${n} lần chạy theo lịch gần nhất của nó không thể bắt đầu`,
   health_streak_one: "Lần chạy theo lịch gần nhất của nó không thể bắt đầu",
+  health_key_refused: "KIFF không còn chấp nhận khóa của nó, nên các lần chạy theo lịch của nó không thể bắt đầu",
+  health_do_make_again: "Hãy nhờ Coach tạo lại nó.",
   health_check_failing: (n: number, since: string, app?: string) => `Bước kiểm tra theo lịch không đọc được ${app ?? "ứng dụng"} ${n} lần liên tiếp, từ: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Bước kiểm tra theo lịch không đọc được ${app ?? "ứng dụng"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Bước kiểm tra theo lịch thất bại ${n} lần liên tiếp, từ: ${since}`,

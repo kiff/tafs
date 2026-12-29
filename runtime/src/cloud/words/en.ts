@@ -454,6 +454,8 @@ export const en = {
   work_run_unfinished: (t: When) => `${The(t)} run stopped part-way: what it was working on won't be tried again`,
   health_streak: (n: number) => `Its last ${n} scheduled runs couldn't start`,
   health_streak_one: "Its last scheduled run couldn't start",
+  health_key_refused: "KIFF no longer accepts its key, so its scheduled runs can't start",
+  health_do_make_again: "Have Coach make it again.",
   health_check_failing: (n: number, since: string, app?: string) => `The scheduled check couldn't read ${app ?? "the app"} ${n} times in a row, since ${since}`,
   health_check_failing_one: (t: When, app?: string) => `The scheduled check couldn't read ${app ?? "the app"} at ${bare(t)}`,
   health_check_stuck: (n: number, since: string) => `The scheduled check failed ${n} times in a row, since ${since}`,

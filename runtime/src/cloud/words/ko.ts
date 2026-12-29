@@ -394,6 +394,8 @@ export const ko: Words = {
   work_run_unfinished: (t: When) => `${bare(t)} 실행이 도중에 멈췄습니다: 작업하던 내용은 다시 시도하지 않습니다`,
   health_streak: (n: number) => `최근 예약 실행 ${n}회가 시작하지 못했습니다`,
   health_streak_one: "최근 예약 실행이 시작하지 못했습니다",
+  health_key_refused: "KIFF가 더 이상 키를 받지 않아 예약 실행을 시작할 수 없습니다",
+  health_do_make_again: "Coach에게 다시 만들어 달라고 하세요.",
   health_check_failing: (n: number, since: string, app?: string) => `예약 확인이 ${since}부터 ${n}회 연속 ${app ?? "앱"}을(를) 읽지 못했습니다`,
   health_check_failing_one: (t: When, app?: string) => `예약 확인이 ${at(t)} ${app ?? "앱"}을(를) 읽지 못했습니다`,
   health_check_stuck: (n: number, since: string) => `예약 확인이 ${since}부터 ${n}회 연속 실패했습니다`,

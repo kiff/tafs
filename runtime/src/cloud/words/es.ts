@@ -396,6 +396,8 @@ export const es: Words = {
   work_run_unfinished: (t) => `La ejecución prevista ${at(t)} se detuvo a medias: aquello en lo que trabajaba no se volverá a intentar`,
   health_streak: (n) => `Sus últimas ${n} ejecuciones programadas no pudieron empezar`,
   health_streak_one: "Su última ejecución programada no pudo empezar",
+  health_key_refused: "KIFF ya no acepta su clave, así que sus ejecuciones programadas no pueden empezar",
+  health_do_make_again: "Pide a Coach que lo cree de nuevo.",
   health_check_failing: (n, since, app) => `La revisión prevista no pudo leer ${app ?? "la app"} ${n} veces seguidas, desde ${since}`,
   health_check_failing_one: (t, app) => `La revisión prevista no pudo leer ${app ?? "la app"} ${at(t)}`,
   health_check_stuck: (n, since) => `La revisión prevista falló ${n} veces seguidas, desde ${since}`,

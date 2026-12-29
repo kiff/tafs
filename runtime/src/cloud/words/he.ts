@@ -504,6 +504,8 @@ export const he: Partial<Words> = {
   work_run_unfinished: (t) => `ההפעלה של ${bare(t)} נעצרה באמצע: מה שעבדה עליו לא ינוסה שוב`,
   health_streak: (n) => `${n} ההפעלות המתוזמנות האחרונות שלו לא הצליחו להתחיל`,
   health_streak_one: "ההפעלה המתוזמנת האחרונה שלו לא הצליחה להתחיל",
+  health_key_refused: "KIFF כבר לא מקבל את המפתח שלו, ולכן ההפעלות המתוזמנות שלו לא יכולות להתחיל",
+  health_do_make_again: "יש לבקש מ-Coach ליצור אותו מחדש.",
   health_check_failing: (n, since, app) => `הבדיקה המתוזמנת לא הצליחה לקרוא את ${app ?? "האפליקציה"} ${n} פעמים ברצף, מאז ${since}`,
   health_check_failing_one: (t, app) => `הבדיקה המתוזמנת לא הצליחה לקרוא את ${app ?? "האפליקציה"} ב-${bare(t)}`,
   health_check_stuck: (n, since) => `הבדיקה המתוזמנת נכשלה ${n} פעמים ברצף, מאז ${since}`,

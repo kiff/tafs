@@ -396,6 +396,8 @@ export const fr: Words = {
   work_run_unfinished: (t) => `L'exécution prévue ${at(t)} s'est arrêtée en cours de route : le travail en cours ne sera pas repris`,
   health_streak: (n) => `Ses ${n} dernières exécutions planifiées n'ont pas pu démarrer`,
   health_streak_one: "Sa dernière exécution planifiée n'a pas pu démarrer",
+  health_key_refused: "KIFF n'accepte plus sa clé, donc ses exécutions planifiées ne peuvent pas démarrer",
+  health_do_make_again: "Demandez à Coach de le créer à nouveau.",
   health_check_failing: (n, since, app) => `La vérification prévue n'a pas pu lire ${app ?? "l'app"} ${n} fois de suite, depuis ${since}`,
   health_check_failing_one: (t, app) => `La vérification prévue n'a pas pu lire ${app ?? "l'app"} ${at(t)}`,
   health_check_stuck: (n, since) => `La vérification prévue a échoué ${n} fois de suite, depuis ${since}`,

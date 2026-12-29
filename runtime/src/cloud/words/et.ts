@@ -389,6 +389,8 @@ export const et: Words = {
   work_run_unfinished: (t: When) => `Käivitus ${at(t)} peatus poolel teel: seda, millega see tegeles, ei proovita uuesti`,
   health_streak: (n: number) => `Selle viimast ${n} ajastatud käivitust ei saanud alustada`,
   health_streak_one: "Selle viimast ajastatud käivitust ei saanud alustada",
+  health_key_refused: "KIFF ei võta selle võtit enam vastu, seega ei saa selle ajastatud käivitused alata",
+  health_do_make_again: "Palu Coachil see uuesti luua.",
   health_check_failing: (n: number, since: string, app?: string) => `Ajastatud kontroll ei saanud ${app ?? "rakendust"} lugeda ${n} korda järjest, alates: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Ajastatud kontroll ei saanud ${app ?? "rakendust"} lugeda ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Ajastatud kontroll ebaõnnestus ${n} korda järjest, alates: ${since}`,

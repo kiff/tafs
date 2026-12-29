@@ -389,6 +389,8 @@ export const bg: Words = {
   work_run_unfinished: (t: When) => `Изпълнението ${at(t)} спря по средата: това, по което работеше, няма да се опитва отново`,
   health_streak: (n: number) => `Последните му ${n} планирани изпълнения не можаха да започнат`,
   health_streak_one: "Последното му планирано изпълнение не можа да започне",
+  health_key_refused: "KIFF вече не приема ключа му, затова планираните му изпълнения не могат да започнат",
+  health_do_make_again: "Помолете Coach да го създаде отново.",
   health_check_failing: (n: number, since: string, app?: string) => `Планираната проверка не можа да прочете ${app ?? "приложението"} ${n} пъти поред, от: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Планираната проверка не можа да прочете ${app ?? "приложението"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Планираната проверка се провали ${n} пъти поред, от: ${since}`,

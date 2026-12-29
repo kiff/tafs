@@ -389,6 +389,8 @@ export const th: Words = {
   work_run_unfinished: (t: When) => `การรัน${at(t)}หยุดกลางคัน: สิ่งที่มันกำลังทำอยู่จะไม่ถูกลองอีก`,
   health_streak: (n: number) => `การทำงานตามกำหนดเวลา ${n} ครั้งล่าสุดของมันเริ่มไม่ได้`,
   health_streak_one: "การทำงานตามกำหนดเวลาครั้งล่าสุดของมันเริ่มไม่ได้",
+  health_key_refused: "KIFF ไม่รับกุญแจของมันแล้ว การทำงานตามกำหนดเวลาจึงเริ่มไม่ได้",
+  health_do_make_again: "ขอให้ Coach สร้างมันขึ้นใหม่",
   health_check_failing: (n: number, since: string, app?: string) => `การตรวจสอบตามกำหนดเวลาอ่าน${app ?? "แอป"}ไม่ได้ ${n} ครั้งติดต่อกัน ตั้งแต่: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `การตรวจสอบตามกำหนดเวลาอ่าน${app ?? "แอป"}ไม่ได้ ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `การตรวจสอบตามกำหนดเวลาล้มเหลว ${n} ครั้งติดต่อกัน ตั้งแต่: ${since}`,

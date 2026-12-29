@@ -389,6 +389,8 @@ export const zhHant: Words = {
   work_run_unfinished: (t: When) => `${at(t)} 的執行中途停止：它正在處理的內容不會再重試`,
   health_streak: (n: number) => `它最近 ${n} 次排程執行都無法開始`,
   health_streak_one: "它最近一次排程執行無法開始",
+  health_key_refused: "KIFF 已不再接受它的金鑰，因此它的排程執行無法開始",
+  health_do_make_again: "請 Coach 重新建立它。",
   health_check_failing: (n: number, since: string, app?: string) => `排程檢查連續 ${n} 次無法讀取${app ?? "應用程式"}，自：${since}`,
   health_check_failing_one: (t: When, app?: string) => `排程檢查無法讀取${app ?? "應用程式"}，${at(t)}`,
   health_check_stuck: (n: number, since: string) => `排程檢查連續 ${n} 次失敗，自：${since}`,

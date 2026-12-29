@@ -389,6 +389,8 @@ export const sk: Words = {
   work_run_unfinished: (t: When) => `Spustenie ${at(t)} sa zastavilo v polovici: to, na čom pracovalo, sa znova skúšať nebude`,
   health_streak: (n: number) => `Jeho posledných ${n} naplánovaných behov sa nepodarilo spustiť`,
   health_streak_one: "Jeho posledný naplánovaný beh sa nepodarilo spustiť",
+  health_key_refused: "KIFF už neprijíma jeho kľúč, takže jeho naplánované behy sa nemôžu spustiť",
+  health_do_make_again: "Požiadajte Coacha, aby ho vytvoril znova.",
   health_check_failing: (n: number, since: string, app?: string) => `Naplánovaná kontrola nemohla načítať ${app ?? "aplikáciu"} ${n}× po sebe, od: ${since}`,
   health_check_failing_one: (t: When, app?: string) => `Naplánovaná kontrola nemohla načítať ${app ?? "aplikáciu"} ${at(t)}`,
   health_check_stuck: (n: number, since: string) => `Naplánovaná kontrola zlyhala ${n}× po sebe, od: ${since}`,

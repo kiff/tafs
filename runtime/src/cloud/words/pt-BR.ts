@@ -263,6 +263,8 @@ export const ptBR: Partial<Words> = {
   work_run_unfinished: (t) => `A execução prevista ${at(t)} parou no meio: aquilo em que estava trabalhando não voltará a ser tentado`,
   health_streak: (n) => `Suas últimas ${n} execuções agendadas não conseguiram começar`,
   health_streak_one: "Sua última execução agendada não conseguiu começar",
+  health_key_refused: "O KIFF não aceita mais a chave dele, então suas execuções agendadas não podem começar",
+  health_do_make_again: "Peça ao Coach para criá-lo de novo.",
   health_check_failing: (n, since, app) => `A verificação prevista não conseguiu ler ${app ?? "o app"} ${n} vezes seguidas, desde ${since}`,
   health_check_failing_one: (t, app) => `A verificação prevista não conseguiu ler ${app ?? "o app"} ${at(t)}`,
   health_dropped: "Uma execução agendada parou no meio, e aquilo em que estava trabalhando não voltará a ser tentado",

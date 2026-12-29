@@ -504,6 +504,8 @@ export const ur: Partial<Words> = {
   work_run_unfinished: (t) => `${bare(t)} کا رن بیچ میں رک گیا: جس پر یہ کام کر رہا تھا اسے دوبارہ نہیں آزمایا جائے گا`,
   health_streak: (n) => `اس کے آخری ${n} طے شدہ رن شروع نہیں ہو سکے`,
   health_streak_one: "اس کا آخری طے شدہ رن شروع نہیں ہو سکا",
+  health_key_refused: "KIFF اب اس کی کلید قبول نہیں کرتا، اس لیے اس کے طے شدہ رن شروع نہیں ہو سکتے",
+  health_do_make_again: "Coach سے کہیں کہ اسے دوبارہ بنائے۔",
   health_check_failing: (n, since, app) => `طے شدہ جانچ ${since} سے لگاتار ${n} بار ${app ?? "ایپ"} کو نہیں پڑھ سکی`,
   health_check_failing_one: (t, app) => `طے شدہ جانچ ${bare(t)} پر ${app ?? "ایپ"} کو نہیں پڑھ سکی`,
   health_check_stuck: (n, since) => `طے شدہ جانچ ${since} سے لگاتار ${n} بار ناکام ہوئی`,
