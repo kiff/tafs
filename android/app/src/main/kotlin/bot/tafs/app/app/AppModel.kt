@@ -439,6 +439,8 @@ data class AppState(
   /** Where each taf's work stands, as tafs cloud says, once read; and why it couldn't be read, or a Send again didn't go. */
   val works: Map<String, bot.tafs.app.kiff.TafWork> = emptyMap(),
   val workErrors: Map<String, String> = emptyMap(),
+  /** Each taf's Card tab as KIFF said it last ([loadCardInForce]); null once it was asked and there's nothing of it to draw. */
+  val cardsInForce: Map<String, bot.tafs.app.kiff.CardInForce?> = emptyMap(),
   /** The requests whose reply is being sent again, by run. */
   val sendingAgain: Set<String> = emptySet(),
   /** The tafs whose Run now is on its way, so a second tap starts nothing. */
@@ -3591,6 +3593,24 @@ class AppModel(
       return
     }
     if (generation == shownGeneration()) _state.update { it.copy(works = it.works + (tafId to work), workErrors = it.workErrors - tafId) }
+  }
+
+  /**
+   * Reads what a taf may do by its Cards in force, for its Card tab. One that can't be read now leaves the lines drawn before and
+   * takes what was left of each limit away, since that's no longer known; with none before, the tab is as it was without them.
+   */
+  suspend fun loadCardInForce(tafId: String) {
+    val taf = _state.value.taf(tafId)?.takeIf { it.cloudId != null } ?: return
+    if (_state.value.mode != Mode.kiff) return
+    val generation = shownGeneration()
+    val read = try {
+      kiff.cardInForce(taf.id)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      _state.value.cardsInForce[tafId]?.copy(left = emptyList())
+    }
+    if (generation == shownGeneration()) _state.update { it.copy(cardsInForce = it.cardsInForce + (tafId to read)) }
   }
 
   /**

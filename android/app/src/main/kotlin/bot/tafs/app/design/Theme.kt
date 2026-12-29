@@ -51,6 +51,9 @@ object Theme {
   val dim: Color get() = pick(0xFF736D7F, 0xFF96918A)
   val line: Color get() = if (dark) Color(0xFFF2EFE9).copy(alpha = 0.12f) else Color(0xFF1B1726).copy(alpha = 0.10f)
   val amber = Color(0xFFFF8A1F)
+  /** Where a taf waits for its person, on its Card tab: a warm ground and its edge (design: the Card tab, B). */
+  val yours: Color get() = pick(0xFFFFF3E6, 0xFF3A2614)
+  val yoursLine: Color get() = pick(0xFFF0C9A0, 0xFF6B4320)
 
   /** Amber as text: the amber itself is 2.2:1 on the light background, this 4.5:1 (kiff/tafs#210), and lighter on dark. */
   val amberText: Color get() = pick(0xFFB35500, 0xFFF0A45A)

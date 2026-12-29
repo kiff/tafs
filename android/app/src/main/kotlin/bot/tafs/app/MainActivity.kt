@@ -864,6 +864,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       routeLeft = model::routeLeft,
       loadReport = model::loadReport,
       loadWork = model::loadWork,
+      loadCardInForce = model::loadCardInForce,
       loadItems = model::loadItems,
       setDraft = model::setDraft,
       sendAgain = model::sendAgain,
