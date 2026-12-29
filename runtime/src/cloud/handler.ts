@@ -9993,12 +9993,27 @@ export async function withFactsSaid(me: KIFFIdentity, session: string, text: str
   return `${COACH_LINES}\n${lines.join("\n")}\nThe owner says: ${text}`;
 }
 
+/** How long a message to Coach waits for the account's connections, read again (signedInSince): past it what's kept stands, with its hour. */
+const SIGNED_IN_SINCE_MS = 3000;
+
+/**
+ * Reads again which apps are signed out, with the session a person's message comes with, before Coach answers it: whoever signed
+ * in again a minute ago isn't sent to do it twice. Only while something is kept as signed out, so no other message waits for it.
+ */
+async function signedInSince(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise<void> {
+  const kept = await keptSignedOut(deps.coach, me.tenantID, nowOf(deps)), base = deps.planqueBase;
+  if (!base || !kept || !Object.keys(kept.agents).length) return;
+  await within(accountConnections(deps.fetch ?? fetch, base, me.tenantID, bearer(event))
+    .then((conns) => keepSignedOut(deps.coach, me.tenantID, conns, nowOf(deps))), SIGNED_IN_SINCE_MS).catch((err: unknown) => console.error(`coach signed out: ${errorKind(err)}`));
+}
+
 /**
  * A message in a Setup chat that goes on, before the lines every Coach message carries: the chat's own notes, then the
  * facts that changed.
  */
 async function continuedTurn(me: KIFFIdentity, coach: Taf, session: string, text: string, event: HTTPEvent, deps: Deps): Promise<string> {
-  const [noted, facts] = await Promise.all([withChatNotes(me, session, text, deps), chatFacts(me, coach, event, deps, chatTafs(me, event, deps))]);
+  const [noted, facts] = await Promise.all([withChatNotes(me, session, text, deps), chatFacts(me, coach, event, deps, chatTafs(me, event, deps)),
+    signedInSince(me, event, deps)]);
   return withFactsSaid(me, session, noted, facts, deps);
 }
 

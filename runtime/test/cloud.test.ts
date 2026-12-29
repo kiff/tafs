@@ -16175,6 +16175,30 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect((await said()).at(-1)).not.toContain("Buying:");
   });
 
+  // Whoever signs in again and asks Coach a minute later isn't sent to do it twice: Coach's own read has no session of theirs.
+  it("reads again what's signed out with each message to Coach while something is, and at no other", async () => {
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    let status = "needs_reconnect", reads = 0, down = false;
+    const deps = { ...planque(w, () => { reads++; return down ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "Stripe", kind: "vendor_sign_in", status }] }), { status: 200 }); }), coach };
+    const kept = async () => (await coach.get("t_acme#signed-out") as { agents?: unknown } | undefined)?.agents;
+    const started = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "Refund what I tell you", new_chat: true });
+    expect(await kept()).toEqual({ rae: ["Stripe"] });
+    // One that can't be read leaves what's kept, and the message goes on.
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    down = true;
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and now?", session: started.session });
+    said.mockRestore();
+    expect(await kept()).toEqual({ rae: ["Stripe"] });
+    down = false; status = "connected";
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "I signed in again", session: started.session });
+    expect(await kept()).toEqual({});
+    const before = reads;
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "thanks", session: started.session });
+    expect(reads).toBe(before);
+  });
+
   // In tafs cloud's envelope already (a chat's notes before it), the line goes before the envelope's own marker, the first:
   // words of the person's holding the same marker never take it (a review's should, 21 Dec).
   it("tells Coach the kept address at the start, and a later turn the refused connection's note and what changed since", async () => {
