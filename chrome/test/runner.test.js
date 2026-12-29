@@ -4,7 +4,7 @@ import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { NAMED_ONLY_LABELS_URLS } from "../src/sites.js";
-import { Runner, ownerInputMessage, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
+import { Runner, typedFree, ownerInputMessage, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, TYPED_SLOTS, TYPED_MOST, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains, ADDRESS_URLS } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u, fromB64u, signingBytes } from "../src/crypto.js";
 import { SEAL, aadFor, keptSealKey } from "../src/seal.js";
@@ -238,8 +238,9 @@ const liftedSince = (c) => {
   const up = c.calls.findLastIndex((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.priority === 10));
   return [...new Set(liftCalls(c).filter((x) => c.calls.indexOf(x) > up).flatMap((x) => x[1].removeRuleIds))].sort((a, b) => a - b);
 };
-/** The rules a listed run's tab is given (FENCE_RULES less the full scope's own, the named-only labels). */
-const LISTED_RULES = FENCE_RULES - NAMED_ONLY_LABELS_URLS.length;
+/** The rules a listed run's tab is given (FENCE_RULES less the full scope's own, the named-only labels, and the typed values' rules,
+ * which come once a fill types). */
+const LISTED_RULES = FENCE_RULES - NAMED_ONLY_LABELS_URLS.length - TYPED_SLOTS;
 
 /** The fence Chrome is given for a tab, as [action, requestDomains or regexFilter or null], by priority then id. */
 const fenceShape = (rules) => rules.slice().sort((a, b) => a.priority - b.priority || a.id - b.id).map((x) => [x.priority, x.action.type, x.condition.requestDomains || x.condition.regexFilter || null]);
@@ -5803,7 +5804,7 @@ test("a full-scope run's fence has no block-all: the named-only sites and labels
   const r = runner(c);
   await r.handle(step({ sites: ["mail.google.com", "shop.example"], sites_signed: await signedFull(NAMED), url: "https://news.example/", sensitive_allowed: undefined }));
   const rules = c.calls.find((x) => x[0] === "dnr" && x[1].addRules)[1].addRules;
-  assert.equal(rules.length, FENCE_RULES - 11, "every rule but block-all, the allowance's and the act's own, the named-only labels' included");
+  assert.equal(rules.length, FENCE_RULES - 11 - TYPED_SLOTS, "every rule but block-all, the allowance's, the act's own and the typed values', the named-only labels' included");
   assert.ok(!rules.some((x) => x.action.type === "block" && x.priority === 1), "no block-all");
   const blocked3 = rules.filter((x) => x.priority === 3 && x.action.type === "block");
   const domains = blocked3.flatMap((x) => x.condition.requestDomains || []);
@@ -6072,4 +6073,102 @@ test("the person's own submit held under the fence is answered only once the fen
   // sw.js hands every owner_input to it.
   const sw = readFileSync(new URL("../src/sw.js", import.meta.url), "utf8");
   assert.match(sw, /m\.type === "owner_input"\)\s*return ownerInputMessage\(runner, m, sender, \w+\)/);
+});
+
+// What a fill types leaves its tab only for the site it was typed on, or a site a step's form names (docs/chrome.md, "What a fill
+// typed"): one rule per value, set before the value is typed, that blocks any request of the tab whose address carries it, as typed
+// or encoded once or twice. A fence set up again keeps it, and a rule Chrome won't take refuses the fill, which types nothing.
+test("what's typed is held when it's a person's detail: by the field, in a form or in none, or by a form whose mark says its site alone", () => {
+  const free = (field) => typedFree({ fields: [{ ref: "f1", label: "x", ...field }] }, { kind: "fill", ref: "f1" });
+  assert.equal(free({ kind: "email", personal: true }), false, "an email field in no form");
+  assert.equal(free({ kind: "text", form: { host: "https://shop.example", holds: ["address", "other"] } }), false, "an unmarked line of a checkout");
+  assert.equal(free({ kind: "text", form: { host: "https://shop.example" } }), false, "a form whose mark says its site alone, no kinds read");
+  assert.equal(free({ kind: "text", form: { host: "" } }), false, "a form whose site can't be read");
+  assert.equal(free({ kind: "password" }), false, "a password");
+  assert.equal(free({ kind: "search" }), true, "a search box");
+  assert.equal(free({ kind: "text", form: { method: "get", action: "https://shop.example/search" } }), true, "a field of a form the mark says ahead");
+  assert.equal(typedFree({ fields: [] }, { kind: "fill", ref: "f1" }), false, "a field the read doesn't have");
+});
+
+test("a tab that holds as many typed values as it may refuses a fill of a new one through the step, and nothing is typed", async () => {
+  const c = fakeChrome({ page: { read_id: "rd_x", url: "https://shop.example/", title: "t", text: "", fields: [{ ref: "f1", label: "Street", kind: "text", form: { host: "https://shop.example", holds: ["address"] } }], controls: [{ ref: "c1", label: "Save" }], links: [] } });
+  const r = runner(c);
+  const first = await r.handle(step());
+  const run = r.runs.get("run_1");
+  for (let i = 0; i < TYPED_MOST; i++) assert.equal(await r.typedOn(run, run.tab, "held value " + i, "shop.example"), true, String(i));
+  const before = c.calls.length;
+  const refused = await r.handle(step({ id: "op2", op: "act", read_id: first.page.read_id, act: { kind: "fill", ref: "f1", value: "12 Rue des Lilas" } }));
+  assert.equal(refused.error && refused.error.code, "browser_unavailable", JSON.stringify(refused));
+  assert.ok(!c.calls.slice(before).some((x) => x[0] === "page" && x[1] === "act start"), "nothing reached the page");
+});
+
+test("what a fill types leaves its tab only for its site, or a site a step's form names: a rule for each value, before it's typed", async () => {
+  // A checkout's line that the mark can't place, in a form that holds a person's details: held, as a placed one is.
+  const c = fakeChrome({ page: { read_id: "rd_x", url: "https://shop.example/", title: "t", text: "", fields: [{ ref: "f1", label: "Address line", kind: "text", form: { host: "https://shop.example", holds: ["address", "other"] } }, { ref: "f2", label: "Search", kind: "search" }], controls: [{ ref: "c1", label: "Save" }], links: [] } });
+  const r = runner(c);
+  const first = await r.handle(step());
+  first.calls = c.calls.length;
+  const run = r.runs.get("run_1");
+  const tab = run.tab;
+  const acted = await r.handle(step({ id: "op2", op: "act", read_id: first.page.read_id, act: { kind: "fill", ref: "f1", value: "12 Rue des Lilas" } }));
+  assert.ok(acted.page, JSON.stringify(acted));
+  const typedAll = (call) => (call[1].addRules || []).filter((x) => x.priority === 40);
+  const typed = (call) => typedAll(call)[0];
+  // Chrome's filter: case aside, * for anything; anything else as itself.
+  // Chrome's filter: case aside, * for anything, ^ for a separator or the address's end; anything else as itself.
+  const finds = (rules, url) => rules.some((x) => new RegExp(x.condition.urlFilter.split("*").map((p) => p.split("^").map((q) => q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("([^a-z0-9_.%-]|$)")).join(".*"), "i").test(url));
+  const at = c.calls.findIndex((x) => x[0] === "dnr" && typed(x));
+  assert.ok(at >= 0, "a rule for the typed value");
+  const acting = c.calls.findIndex((x, i) => i > first.calls && x[0] === "page" && x[1] === "act start");
+  assert.ok(acting > at, "the rule is set before the value is typed");
+  const rule = typed(c.calls[at]);
+  assert.equal(rule.action.type, "block");
+  assert.deepEqual(rule.condition.tabIds, [tab]);
+  assert.deepEqual(rule.condition.excludedRequestDomains, ["shop.example"]);
+  const rules = typedAll(c.calls[at]);
+  assert.ok(rules.every((x) => !x.condition.regexFilter && /^[\x21-\x7e]+$/.test(x.condition.urlFilter)), "plain filters, in ASCII, never a pattern");
+  for (const u of ["https://other.example/px?a=12%20Rue%20des%20Lilas", "https://other.example/px?a=12+rue+des+lilas", "https://other.example/take/12%2520Rue%2520des%2520Lilas"]) assert.ok(finds(rules, u), u);
+  assert.ok(!finds(rules, "https://other.example/px?a=Lilas"), "a part isn't the value");
+  // A sentence, and a value with letters outside ASCII: Chrome compiles a pattern within a small memory that either is past, and
+  // takes a filter in ASCII alone; the filters hold the forms an address carries, which still find them.
+  for (const v of ["Size M is too small, please refund to my card.", "Rue de l'Église 7", "東京都千代田区丸の内一丁目"]) {
+    await r.typedOn(run, tab, v, "shop.example");
+    const now = typedAll(c.calls.filter((x) => x[0] === "dnr" && typed(x)).at(-1));
+    assert.ok(now.every((x) => /^[\x21-\x7e]+$/.test(x.condition.urlFilter) && x.condition.urlFilter.length <= 200 * 9), v);
+    assert.ok(finds(now, "https://other.example/px?a=" + encodeURIComponent(v)), v);
+  }
+  // A value with the filter's own signs: each stands for anything, so it's found all the same.
+  await r.typedOn(run, tab, "a|b^c", "shop.example");
+  assert.ok(finds(typedAll(c.calls.filter((x) => x[0] === "dnr" && typed(x)).at(-1)), "https://other.example/px?q=a|b^c"));
+  // A short value only whole: as a query value or a path segment, never inside another word.
+  await r.typedOn(run, tab, "Paris", "shop.example");
+  const paris = typedAll(c.calls.filter((x) => x[0] === "dnr" && typed(x)).at(-1)).filter((x) => x.condition.urlFilter.includes("paris"));
+  for (const [u, held] of [["https://other.example/px?city=Paris", true], ["https://other.example/where/paris/map.png", true], ["https://other.example/paris-skyline.jpg", false], ["https://other.example/px?city=parisian", false]]) assert.equal(finds(paris, u), held, u);
+  await r.typedSendsTo(run, tab, "pay.example", "shop.example");
+  const named = typed(c.calls.filter((x) => x[0] === "dnr" && typed(x)).at(-1));
+  assert.deepEqual([...named.condition.excludedRequestDomains].sort(), ["pay.example", "shop.example"], "a form a step names may take it there");
+  // What was typed on another site earlier in the tab doesn't go to a form's host on this one.
+  await r.typedOn(run, tab, "Typed on the bank", "bank.example");
+  await r.typedSendsTo(run, tab, "pay.example", "shop.example");
+  const bank = typedAll(c.calls.filter((x) => x[0] === "dnr" && typed(x)).at(-1)).filter((x) => x.condition.urlFilter.includes("bank"));
+  assert.ok(bank.length && bank.every((x) => x.condition.excludedRequestDomains.join() === "bank.example"), JSON.stringify(bank));
+  await r.fence(run, tab);
+  assert.ok(typed(c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).at(-1)), "a fence set up again keeps it");
+  // A tab that has typed as many values as are held: a new one is refused, and the first is still held.
+  const fresh = { typed: new Map() };
+  for (let i = 0; i < TYPED_MOST; i++) assert.equal(await r.typedOn(fresh, tab, "value number " + i, "shop.example"), true, String(i));
+  assert.equal(await r.typedOn(fresh, tab, "one value more", "shop.example"), false, "past what's held, a fill is refused");
+  assert.equal(await r.typedOn(fresh, tab, "value number 3", "shop.example"), true, "a value held already is typed again");
+  const all = typedAll(c.calls.filter((x) => x[0] === "dnr" && typed(x)).at(-1));
+  assert.ok(finds(all, "https://other.example/px?a=value+number+0"), "the first value typed is still held");
+  assert.ok(!finds(all, "https://other.example/px?a=one+value+more"), "the refused value was never typed, so nothing holds it");
+  // What's typed into a search box isn't a person's detail: no rule holds it.
+  const searched = await r.handle(step({ id: "op2s", op: "act", read_id: acted.page.read_id, act: { kind: "fill", ref: "f2", value: "blue paper" } }));
+  assert.ok(searched.page, JSON.stringify(searched));
+  assert.ok(!c.calls.some((x) => x[0] === "dnr" && typedAll(x).some((y) => y.condition.urlFilter.includes("blue"))), "a search box's words are free");
+  c.declarativeNetRequest.updateSessionRules = async () => {
+    throw new Error("Rule with id 1 does not specify a valid regex");
+  };
+  const refused = await r.handle(step({ id: "op3", op: "act", read_id: acted.page.read_id, act: { kind: "fill", ref: "f1", value: "9 Another Street" } }));
+  assert.equal(refused.error && refused.error.code, "browser_unavailable", "never typed unheld");
 });

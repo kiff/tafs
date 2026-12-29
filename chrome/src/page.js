@@ -713,6 +713,37 @@
    * `method` and `action` are the submitter's own `formmethod` and `formaction` when it has them, else the form's; a method that
    * can't be read is `post`, the strictest. The page's structure decides; never a word on the page.
    */
+  // The kinds of a person's detail a form has a field for, for a mark that says its site alone (planque's browser.FormHolds, in
+  // that order): by the field's input type and autocomplete token, never a word on it; a password, card or code field as kindOf
+  // finds it. A box to tick, a radio or a select sends one of the page's own values, and a hidden field the page's own: neither
+  // is anybody's detail. Any other field it can't place is "other". The worker's read gives the same (vectors/browser-acts.json).
+  const HOLDS = ["name", "address", "email", "phone", "password", "card", "code", "file", "other"];
+  const NAME_AUTOCOMPLETE = ["name", "given-name", "additional-name", "family-name", "honorific-prefix", "honorific-suffix", "nickname"];
+  const ADDRESS_AUTOCOMPLETE = ["street-address", "address-line1", "address-line2", "address-line3", "address-level1", "address-level2", "address-level3", "address-level4", "postal-code", "country", "country-name"];
+  function holdOf(x) {
+    const type = (x.getAttribute("type") || "").toLowerCase();
+    if (x.tagName === "INPUT" && type === "file") return "file";
+    const kind = kindOf(x);
+    if (kind === "password" || kind === "card" || kind === "code") return kind;
+    const ac = (x.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/);
+    if (ac.includes("email") || (x.tagName === "INPUT" && type === "email")) return "email";
+    if (ac.some((w) => w.startsWith("tel")) || (x.tagName === "INPUT" && type === "tel")) return "phone";
+    if (ac.some((w) => NAME_AUTOCOMPLETE.includes(w))) return "name";
+    if (ac.some((w) => ADDRESS_AUTOCOMPLETE.includes(w))) return "address";
+    if (x.tagName === "SELECT" || (x.tagName === "INPUT" && (type === "checkbox" || type === "radio"))) return null;
+    return "other";
+  }
+  function holdsOf(fields) {
+    const kinds = new Set();
+    for (const x of fields) {
+      const type = (x.getAttribute("type") || "").toLowerCase();
+      if (x.disabled || (x.tagName === "INPUT" && FORM_UNHELD.has(type))) continue;
+      const k = holdOf(x);
+      if (k) kinds.add(k);
+    }
+    return HOLDS.filter((k) => kinds.has(k));
+  }
+
   function formSends(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
     const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
@@ -734,7 +765,6 @@
     }
     const raw = to ? to.href : "";
     const host = { mark: { host: to && to.protocol === "https:" ? to.origin : "" }, method, action: raw };
-    if (method === "post") return host;
     const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
     const held = fields.some((x) => {
       const type = (x.getAttribute("type") || "").toLowerCase();
@@ -743,6 +773,8 @@
       const kind = kindOf(x);
       return kind === "password" || kind === "card" || kind === "code" || personalField(x);
     });
+    if (held && host.mark.host && method !== "dialog") host.mark.holds = holdsOf(fields);
+    if (method === "post") return host;
     let shown = "";
     if (to) {
       to.search = "";
@@ -895,7 +927,12 @@
   function sameMark(got, want) {
     if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
     const keys = Object.keys(want).sort().join();
-    if (keys === "host") return !!got.host && got.host === want.host;
+    // A form that holds a person's details says which kinds, read again here at the submit: a field the page added since the
+    // read, or a form swapped in, is another mark, and the step is refused (guard.js `sameForm`, the same rule).
+    if (keys === "host") return !!got.host && got.host === want.host && !got.holds;
+    if (keys === "holds,host") {
+      return !!got.host && got.host === want.host && Array.isArray(got.holds) && Array.isArray(want.holds) && got.holds.length === want.holds.length && got.holds.every((h, i) => h === want.holds[i]);
+    }
     const search = keys === "action,enctype,fields,method,search";
     if (keys !== "action,method" && keys !== "action,enctype,fields,method" && !search) return false;
     if (search && (want.search !== true || got.search !== true)) return false;
@@ -1951,8 +1988,9 @@
     const check = (e) => {
       const submitter = e.submitter || null;
       if (expected.host !== undefined) {
+        // Its site, and what it holds of a person, read again at the submit: a field added since the read is another mark.
         const goes = formSends(submitter, e.target);
-        if (goes && goes.action && new URL(goes.action).origin === expected.host) return;
+        if (goes && goes.action && new URL(goes.action).origin === expected.host && sameMark(goes.mark, want)) return;
         stop(e);
         return;
       }
