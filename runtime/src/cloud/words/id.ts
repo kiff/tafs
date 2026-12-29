@@ -249,7 +249,7 @@ export const id: Words = {
   browse_health_soon: (day) => `Perlu Anda paling lambat ${day}`,
   browse_health_stopped: (time) => `Berhenti berfungsi pukul ${time}`,
   browse_health_stopped_on: (day) => `Berhenti berfungsi ${day}`,
-  browse_health_unknown: "Belum diperiksa",
+  browse_health_unknown: "Belum diketahui",
   browse_health_why_soon: (day) => `Situs mengatur info masuk tersimpan Anda berakhir pada ${day}.`,
   browse_sign_in_title: (site) => `Login Anda di ${site}`,
   browse_sign_in_eyebrow_soon: "Login · segera perlu Anda",

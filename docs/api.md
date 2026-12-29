@@ -611,7 +611,7 @@ for every site.
   - **By site, for the cloud browser's page:** `cloud_sites: [{site, tafs: [{id, name, grant, health?}], tafs_words, needs?:
     {n, words}}]`, each site once, with the tafs that open it (`tafs_words`: "Rae and Office pens"). Each taf keeps a sign-in
     of its own at a site, so its `health` and its `grant` are its own. `health` is there only where planque saw something:
-    never "Not checked", and none where nobody signed in. Sites and tafs that need their person come first, then by name. A taf the reader can't see isn't
+    never "Not known yet", and none where nobody signed in. Sites and tafs that need their person come first, then by name. A taf the reader can't see isn't
     named, nor a site that only it opens. `cloud_sign_in: {title, words}` is the `site_sign_in` action, once for the page.
     `saved_sign_ins` stays for the apps already out.
   - The taf's setup has the same `health` on each site of a `cloud` connection: `connections[].sites[]: {site, health}`,
@@ -624,7 +624,7 @@ for every site.
   | `signed_in` | `signed_in`, and `expires_at` absent or more than 3 days off | none | "Signed in · 07:00", or its day: "Signed in · 27 Nov" |
   | `needs_you_soon` | `signed_in`, and `expires_at` within 3 days | `expires_at` | "Needs you by Tue 2 Dec" |
   | `stopped` | `signed_out` | `checked_at` | "Stopped working at 07:55", or its day |
-  | `unknown` | `unknown`: planque can't tell | none | "Not checked" |
+  | `unknown` | `unknown`: planque can't tell | none | "Not known yet" |
 
   - **`words.why`** answers Why?, for `needs_you_soon` alone: "The site set your saved sign-in to end on 2 Dec." A `stopped`
     one has none: that it ended was seen, and not why.

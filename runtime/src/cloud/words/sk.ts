@@ -249,7 +249,7 @@ export const sk: Words = {
   browse_health_soon: (day) => `Potrebuje vás do ${day}`,
   browse_health_stopped: (time) => `Prestalo fungovať o ${time}`,
   browse_health_stopped_on: (day) => `Prestalo fungovať ${day}`,
-  browse_health_unknown: "Neskontrolované",
+  browse_health_unknown: "Zatiaľ nie je známe",
   browse_health_why_soon: (day) => `Web nastavil koniec vášho uloženého prihlásenia na ${day}.`,
   browse_sign_in_title: (site) => `Vaše prihlásenie na ${site}`,
   browse_sign_in_eyebrow_soon: "Prihlásenie · čoskoro vás bude potrebovať",

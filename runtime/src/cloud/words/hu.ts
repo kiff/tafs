@@ -249,7 +249,7 @@ export const hu: Words = {
   browse_health_soon: (day) => `Szükség van rád eddig: ${day}`,
   browse_health_stopped: (time) => `${time}-kor leállt`,
   browse_health_stopped_on: (day) => `Leállt: ${day}`,
-  browse_health_unknown: "Nincs ellenőrizve",
+  browse_health_unknown: "Még nem ismert",
   browse_health_why_soon: (day) => `Az oldal a mentett bejelentkezésed lejártát erre állította: ${day}.`,
   browse_sign_in_title: (site) => `A bejelentkezésed itt: ${site}`,
   browse_sign_in_eyebrow_soon: "Bejelentkezés · hamarosan kell",

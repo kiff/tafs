@@ -249,7 +249,7 @@ export const zhHant: Words = {
   browse_health_soon: (day) => `需要您在 ${day} 前處理`,
   browse_health_stopped: (time) => `${time} 起停止運作`,
   browse_health_stopped_on: (day) => `${day} 起停止運作`,
-  browse_health_unknown: "未檢查",
+  browse_health_unknown: "尚不清楚",
   browse_health_why_soon: (day) => `該網站將您儲存的登入設定為在 ${day} 到期。`,
   browse_sign_in_title: (site) => `您在 ${site} 的登入`,
   browse_sign_in_eyebrow_soon: "登入 · 很快需要您",

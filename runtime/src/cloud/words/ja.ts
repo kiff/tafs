@@ -257,7 +257,7 @@ export const ja: Words = {
   browse_health_soon: (day) => `${day} までに対応が必要です`,
   browse_health_stopped: (time) => `${time} に使えなくなりました`,
   browse_health_stopped_on: (day) => `${day} に使えなくなりました`,
-  browse_health_unknown: "未確認",
+  browse_health_unknown: "まだ不明",
   browse_health_why_soon: (day) => `サイトは保存されたサインインの終了日を ${day} に設定しています。`,
   browse_sign_in_title: (site) => `${site} のサインイン`,
   browse_sign_in_eyebrow_soon: "ログイン・まもなく対応が必要",

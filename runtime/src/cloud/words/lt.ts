@@ -249,7 +249,7 @@ export const lt: Words = {
   browse_health_soon: (day) => `Jūsų reikės iki ${day}`,
   browse_health_stopped: (time) => `Nustojo veikti ${time}`,
   browse_health_stopped_on: (day) => `Nustojo veikti ${day}`,
-  browse_health_unknown: "Nepatikrinta",
+  browse_health_unknown: "Dar nežinoma",
   browse_health_why_soon: (day) => `Svetainė nustatė, kad jūsų išsaugotas prisijungimas baigsis ${day}.`,
   browse_sign_in_title: (site) => `Jūsų prisijungimas prie ${site}`,
   browse_sign_in_eyebrow_soon: "Prisijungimas · netrukus prireiks jūsų",

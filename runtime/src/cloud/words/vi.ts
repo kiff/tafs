@@ -249,7 +249,7 @@ export const vi: Words = {
   browse_health_soon: (day) => `Cần bạn trước ${day}`,
   browse_health_stopped: (time) => `Ngừng hoạt động lúc ${time}`,
   browse_health_stopped_on: (day) => `Ngừng hoạt động ngày ${day}`,
-  browse_health_unknown: "Chưa kiểm tra",
+  browse_health_unknown: "Chưa rõ",
   browse_health_why_soon: (day) => `Trang web đặt phiên đăng nhập đã lưu của bạn hết hạn vào ${day}.`,
   browse_sign_in_title: (site) => `Đăng nhập của bạn tại ${site}`,
   browse_sign_in_eyebrow_soon: "Đăng nhập · sắp cần bạn",

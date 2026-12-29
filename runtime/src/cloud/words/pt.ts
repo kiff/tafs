@@ -256,7 +256,7 @@ export const pt: Words = {
   browse_health_soon: (day) => `Precisa de si até ${day}`,
   browse_health_stopped: (time) => `Funcionamento parado às ${time}`,
   browse_health_stopped_on: (day) => `Funcionamento parado a ${day}`,
-  browse_health_unknown: "Não verificada",
+  browse_health_unknown: "Ainda não se sabe",
   browse_health_why_soon: (day) => `O site definiu o fim da sua sessão guardada para ${day}.`,
   browse_sign_in_title: (site) => `A sua sessão em ${site}`,
   browse_sign_in_eyebrow_soon: "Sessão · vai precisar de si em breve",

@@ -249,7 +249,7 @@ export const bg: Words = {
   browse_health_soon: (day) => `Нужни сте до ${day}`,
   browse_health_stopped: (time) => `Спря да работи в ${time}`,
   browse_health_stopped_on: (day) => `Спря да работи на ${day}`,
-  browse_health_unknown: "Не е проверено",
+  browse_health_unknown: "Все още не се знае",
   browse_health_why_soon: (day) => `Сайтът е задал запазеното ви влизане да изтече на ${day}.`,
   browse_sign_in_title: (site) => `Вашето влизане в ${site}`,
   browse_sign_in_eyebrow_soon: "Вход · скоро ще ви трябва",

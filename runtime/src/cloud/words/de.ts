@@ -256,7 +256,7 @@ export const de: Words = {
   browse_health_soon: (day) => `Braucht dich bis ${day}`,
   browse_health_stopped: (time) => `Gestoppt um ${time}`,
   browse_health_stopped_on: (day) => `Gestoppt am ${day}`,
-  browse_health_unknown: "Nicht geprüft",
+  browse_health_unknown: "Noch nicht bekannt",
   browse_health_why_soon: (day) => `Die Website lässt deine gespeicherte Anmeldung am ${day} enden.`,
   browse_sign_in_title: (site) => `Deine Anmeldung bei ${site}`,
   browse_sign_in_eyebrow_soon: "Anmeldung · braucht dich bald",

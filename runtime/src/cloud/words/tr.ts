@@ -249,7 +249,7 @@ export const tr: Words = {
   browse_health_soon: (day) => `En geç ${day} tarihine kadar size ihtiyaç var`,
   browse_health_stopped: (time) => `${time} itibarıyla çalışmayı durdurdu`,
   browse_health_stopped_on: (day) => `${day} tarihinde çalışmayı durdurdu`,
-  browse_health_unknown: "Kontrol edilmedi",
+  browse_health_unknown: "Henüz bilinmiyor",
   browse_health_why_soon: (day) => `Site, kayıtlı oturumunuzun ${day} tarihinde sona ermesini ayarlamış.`,
   browse_sign_in_title: (site) => `${site} oturumunuz`,
   browse_sign_in_eyebrow_soon: "Oturum açma · yakında size ihtiyaç var",

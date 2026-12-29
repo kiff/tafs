@@ -410,7 +410,7 @@ export const ur: Partial<Words> = {
   browse_health_soon: (day) => `${day} تک آپ کی ضرورت ہے`,
   browse_health_stopped: (time) => `${time} پر کام کرنا بند کر دیا`,
   browse_health_stopped_on: (day) => `${day} کو کام کرنا بند کر دیا`,
-  browse_health_unknown: "چیک نہیں کیا گیا",
+  browse_health_unknown: "ابھی معلوم نہیں",
   browse_health_why_soon: (day) => `سائٹ نے آپ کا محفوظ سائن ان ${day} کو ختم ہونے کے لیے مقرر کیا ہے۔`,
   browse_sign_in_title: (site) => `${site} پر آپ کا سائن ان`,
   browse_sign_in_eyebrow_soon: "سائن ان · جلد آپ کی ضرورت ہے",

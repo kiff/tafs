@@ -249,7 +249,7 @@ export const et: Words = {
   browse_health_soon: (day) => `Vajab sind hiljemalt ${day}`,
   browse_health_stopped: (time) => `Lakkas töötamast kell ${time}`,
   browse_health_stopped_on: (day) => `Lakkas töötamast ${day}`,
-  browse_health_unknown: "Kontrollimata",
+  browse_health_unknown: "Pole veel teada",
   browse_health_why_soon: (day) => `Sait on määranud sinu salvestatud sisselogimise lõppema ${day}.`,
   browse_sign_in_title: (site) => `Sinu sisselogimine saidil ${site}`,
   browse_sign_in_eyebrow_soon: "Sisselogimine · vajab sind varsti",

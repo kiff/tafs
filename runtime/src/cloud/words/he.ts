@@ -410,7 +410,7 @@ export const he: Partial<Words> = {
   browse_health_soon: (day) => `נדרשת פעולה שלך עד ${day}`,
   browse_health_stopped: (time) => `הפסיק לעבוד ב-${time}`,
   browse_health_stopped_on: (day) => `הפסיק לעבוד ב${day}`,
-  browse_health_unknown: "לא נבדק",
+  browse_health_unknown: "עדיין לא ידוע",
   browse_health_why_soon: (day) => `האתר קבע שההתחברות השמורה שלך תסתיים ב-${day}.`,
   browse_sign_in_title: (site) => `ההתחברות שלך ב-${site}`,
   browse_sign_in_eyebrow_soon: "התחברות · נדרשת פעולה בקרוב",

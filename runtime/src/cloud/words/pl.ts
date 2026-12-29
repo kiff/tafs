@@ -256,7 +256,7 @@ export const pl: Words = {
   browse_health_soon: (day) => `Czeka na Ciebie do ${day}`,
   browse_health_stopped: (time) => `Zatrzymane o ${time}`,
   browse_health_stopped_on: (day) => `Zatrzymane ${day}`,
-  browse_health_unknown: "Nie sprawdzono",
+  browse_health_unknown: "Jeszcze nie wiadomo",
   browse_health_why_soon: (day) => `Witryna ustawiła koniec Twojego zapisanego logowania na ${day}.`,
   browse_sign_in_title: (site) => `Twoje logowanie w ${site}`,
   browse_sign_in_eyebrow_soon: "Logowanie · wkrótce będzie Cię potrzebować",

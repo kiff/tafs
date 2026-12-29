@@ -249,7 +249,7 @@ export const sl: Words = {
   browse_health_soon: (day) => `Potrebna je vaša prijava do ${day}`,
   browse_health_stopped: (time) => `Nehalo delovati ob ${time}`,
   browse_health_stopped_on: (day) => `Nehalo delovati ${day}`,
-  browse_health_unknown: "Ni preverjeno",
+  browse_health_unknown: "Še ni znano",
   browse_health_why_soon: (day) => `Spletno mesto je nastavilo, da vaša shranjena prijava poteče ${day}.`,
   browse_sign_in_title: (site) => `Vaša prijava na ${site}`,
   browse_sign_in_eyebrow_soon: "Prijava · kmalu vas bo potrebovala",

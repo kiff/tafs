@@ -412,7 +412,7 @@ export const ar: Partial<Words> = {
   browse_health_soon: (day) => `يحتاجك قبل ${day}`,
   browse_health_stopped: (time) => `توقف عن العمل في ${time}`,
   browse_health_stopped_on: (day) => `توقف عن العمل في ${day}`,
-  browse_health_unknown: "لم يُفحص",
+  browse_health_unknown: "غير معروف بعد",
   browse_health_why_soon: (day) => `حدّد الموقع انتهاء تسجيل دخولك المحفوظ في ${day}.`,
   browse_sign_in_title: (site) => `تسجيل دخولك في ${site}`,
   browse_sign_in_eyebrow_soon: "تسجيل الدخول · يحتاجك قريبًا",

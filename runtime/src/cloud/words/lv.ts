@@ -249,7 +249,7 @@ export const lv: Words = {
   browse_health_soon: (day) => `Tevi vajag līdz ${day}`,
   browse_health_stopped: (time) => `Pārstāja darboties plkst. ${time}`,
   browse_health_stopped_on: (day) => `Pārstāja darboties ${day}`,
-  browse_health_unknown: "Nav pārbaudīts",
+  browse_health_unknown: "Vēl nav zināms",
   browse_health_why_soon: (day) => `Vietne ir iestatījusi, ka tava saglabātā pierakstīšanās beidzas ${day}.`,
   browse_sign_in_title: (site) => `Tava pierakstīšanās vietnē ${site}`,
   browse_sign_in_eyebrow_soon: "Pierakstīšanās · drīz vajadzēs tevi",

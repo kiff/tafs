@@ -256,7 +256,7 @@ export const it: Words = {
   browse_health_soon: (day) => `Ti aspetta entro il ${day}`,
   browse_health_stopped: (time) => `Fermato alle ${time}`,
   browse_health_stopped_on: (day) => `Fermato il ${day}`,
-  browse_health_unknown: "Non controllato",
+  browse_health_unknown: "Non si sa ancora",
   browse_health_why_soon: (day) => `Il sito ha fissato la fine del tuo accesso salvato al ${day}.`,
   browse_sign_in_title: (site) => `Il tuo accesso a ${site}`,
   browse_sign_in_eyebrow_soon: "Accesso · avrà bisogno di te a breve",

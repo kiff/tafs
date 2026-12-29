@@ -191,7 +191,7 @@ export const ptBR: Partial<Words> = {
   browse_health_soon: (day) => `Precisa de você até ${day}`,
   browse_health_stopped: (time) => `Parou de funcionar às ${time}`,
   browse_health_stopped_on: (day) => `Parou de funcionar em ${day}`,
-  browse_health_unknown: "Não verificado",
+  browse_health_unknown: "Ainda não se sabe",
   browse_health_why_soon: (day) => `O site definiu o fim do seu login salvo para ${day}.`,
   browse_sign_in_title: (site) => `Seu login em ${site}`,
   browse_sign_in_eyebrow_soon: "Login · vai precisar de você em breve",

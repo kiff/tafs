@@ -254,7 +254,7 @@ export const ko: Words = {
   browse_health_soon: (day) => `${day}까지 확인이 필요합니다`,
   browse_health_stopped: (time) => `${time}에 작동이 멈췄습니다`,
   browse_health_stopped_on: (day) => `${day}에 작동이 멈췄습니다`,
-  browse_health_unknown: "확인 안 됨",
+  browse_health_unknown: "아직 알 수 없음",
   browse_health_why_soon: (day) => `사이트가 저장된 로그인의 만료일을 ${day}로 정해 두었습니다.`,
   browse_sign_in_title: (site) => `${site} 로그인`,
   browse_sign_in_eyebrow_soon: "로그인 · 곧 확인 필요",

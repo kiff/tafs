@@ -34,7 +34,7 @@ describe("a saved sign-in's health", () => {
     for (const v of [{ site: "a.example", verdict: "unknown" as const, checked_at: "2026-11-28T06:00:00Z" }, { site: "a.example", verdict: "unknown" as const, kept: false }, { site: "a.example", verdict: "signed_in" as const }]) {
       const h = healthOf(v, now, PARIS);
       expect(h.state).toBe("unknown");
-      expect(h.words).toEqual({ line: "Not checked" });
+      expect(h.words).toEqual({ line: "Not known yet" });
       expect(h).not.toHaveProperty("needs_you_by");
     }
   });

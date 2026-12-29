@@ -65,7 +65,7 @@ final class BrowserWaysTests: XCTestCase {
                  {"way":"tablet","words":{"title":"A tablet","line":"Not a way this app knows."}},
                  {"way":"cloud","words":{"line":"No title."}}],
          "saved_sign_ins":[{"grant":"grt_1","site":"supplier-portal.example","used_by":["Month end"],"used_by_words":"used by Month end","health":{"state":"needs_you_soon","words":{"line":"Needs you by Tue 2 Dec","why":"The site set your saved sign-in to end on 2 Dec."}},"sign_in":{"title":"Sign in again"}},
-                           {"grant":"grt_1","site":"books.example","health":{"state":"mystery","words":{"line":"Not checked"}}},
+                           {"grant":"grt_1","site":"books.example","health":{"state":"mystery","words":{"line":"Not known yet"}}},
                            {"grant":"grt_2","site":"shop.example","health":{"state":"stopped"}},
                            {"site":"no-grant.example"}]}
         """#)

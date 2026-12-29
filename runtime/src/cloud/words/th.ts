@@ -249,7 +249,7 @@ export const th: Words = {
   browse_health_soon: (day) => `ต้องการคุณภายใน ${day}`,
   browse_health_stopped: (time) => `หยุดทำงานเมื่อ ${time}`,
   browse_health_stopped_on: (day) => `หยุดทำงานเมื่อ ${day}`,
-  browse_health_unknown: "ยังไม่ได้ตรวจ",
+  browse_health_unknown: "ยังไม่ทราบ",
   browse_health_why_soon: (day) => `เว็บไซต์ตั้งให้การลงชื่อเข้าใช้ที่บันทึกไว้หมดอายุวันที่ ${day}`,
   browse_sign_in_title: (site) => `การลงชื่อเข้าใช้ของคุณที่ ${site}`,
   browse_sign_in_eyebrow_soon: "การเข้าสู่ระบบ · จะต้องใช้คุณเร็ว ๆ นี้",

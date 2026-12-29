@@ -293,7 +293,7 @@ export const en = {
   browse_health_soon: (day: string) => `Needs you by ${day}`,
   browse_health_stopped: (time: string) => `Stopped working at ${time}`,
   browse_health_stopped_on: (day: string) => `Stopped working on ${day}`,
-  browse_health_unknown: "Not checked",
+  browse_health_unknown: "Not known yet",
   browse_health_why_soon: (day: string) => `The site set your saved sign-in to end on ${day}.`,
   browse_sign_in_title: (site: string) => `Your sign-in at ${site}`,
   browse_sign_in_eyebrow_soon: "Sign-in · needs you soon",
