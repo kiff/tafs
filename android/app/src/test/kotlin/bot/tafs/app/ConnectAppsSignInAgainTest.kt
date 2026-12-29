@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -94,5 +95,38 @@ class ConnectAppsSignInAgainTest {
     }
     compose.onNodeWithText(ConnectAppsWords.yourConnections("Stripe")).assertIsDisplayed()
     assertEquals("opened once, and told so", 1, opened)
+  }
+
+  /** A connection planque describes (its title, health and actions), signed out or working, for [stripe]. */
+  private fun described(id: String, agent: String, status: String, words: String) = KiffClient.json.decodeFromString<Grant>(
+    """{"id":"$id","status":"$status","entry":"$stripe","title":"Stripe · acct_1","health":{"state":"${if (status == "connected") "ok" else "signed_out"}","ok":${status == "connected"},"words":"$words"},""" +
+      """"actions":[{"id":"sign_in_again","words":"Sign in again","how":"approve"},{"id":"remove","words":"Remove access","how":"delete"}],""" +
+      """"request":{"server":"https://backend.composio.dev/api/v3.1","agent":"$agent","tools":[]}}""",
+  )
+
+  @Test fun aDescribedConnectionSignedOutHasItsOwnSignInAgainOnTheSheet() {
+    val tafs = listOf(taf("refunds", "Refunds on my word"), taf("unpaid", "Monday unpaid invoices"))
+    val out = described("g_out", "refunds", "needs_reconnect", "Stripe was signed out on 29 Dec")
+    val working = described("g_ok", "unpaid", "connected", "Working · last used 27 Dec")
+    assertTrue("both are planque's rows", out.rowFromPlanque && working.rowFromPlanque)
+    val app = ConnectApps.App(stripe, "Stripe", "Stripe", state = "needs_reconnect", grant = "g_out")
+    val state = AppState(
+      mode = Mode.kiff, ready = true, connectApps = ConnectApps(listOf(app)), tafs = tafs,
+      access = tafs.associate { it.id to bot.tafs.app.kiff.Access(use = true, manage = true) }, grants = listOf(out, working),
+    )
+    val signedInAgain = mutableListOf<String>()
+    compose.setContent {
+      TafsTheme {
+        ConnectAppsSheet(state, load = {}, onConnect = { _, _, _ -> }, onAskCoach = {}, onClose = {}, onSignInAgain = { signedInAgain += it.id })
+      }
+    }
+    compose.onNodeWithText("Stripe").performClick()
+    compose.onNodeWithText("Stripe was signed out on 29 Dec", useUnmergedTree = true).assertIsDisplayed()
+    // One button, on the signed-out row alone, and it signs in again that very connection: never the one that works.
+    val fixes = compose.onAllNodesWithTag(bot.tafs.app.views.DESCRIBED_FIX, useUnmergedTree = true).fetchSemanticsNodes()
+    assertEquals("on the signed-out row alone", 1, fixes.size)
+    fixes.single().config[SemanticsActions.OnClick].action?.invoke()
+    compose.waitForIdle()
+    assertEquals(listOf("g_out"), signedInAgain)
   }
 }

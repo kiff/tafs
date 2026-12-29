@@ -88,6 +88,8 @@ import bot.tafs.app.design.TafAvatar
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.OutlineButton
 import bot.tafs.app.design.Panel
+import bot.tafs.app.design.Eyebrow
+import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.brandBackground
 import bot.tafs.app.design.scaled
 import bot.tafs.app.app.AppModel
@@ -163,6 +165,8 @@ internal const val OPEN_CHAT_LOOK_MS = 60_000L
 @Composable
 private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, modifier: Modifier) {
   val taf = state.taf(tafId)
+  val ranOut = actions.ranOut?.collectAsState()?.value.orEmpty()
+  val ranOutErrors = actions.ranOutErrors?.collectAsState()?.value.orEmpty()
   LaunchedEffect(tafId) { actions.loadChat(tafId) }
   // A phone with no push address, or whose person said no to alerts, hears no live update: the open chat looks again by itself,
   // so a line written elsewhere shows within a minute, as on the computers (docs/approvals.md).
@@ -584,6 +588,10 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
           unread.forEachIndexed { i, m ->
             item(key = steerKey(i)) { SteeredWords(m.text, steerLine(st.paused, coach = tafId == COACH_CHAT, name = taf?.name)) }
           }
+        }
+        // Questions of this taf's that ran out (docs/api.md › A question that ran out): a week in its chat, counted nowhere.
+        if (tafId != COACH_CHAT) ranOut.filter { it.taf?.id == taf?.cloudId && taf?.cloudId != null }.forEach { r ->
+          item(key = RAN_OUT + r.id) { RanOutCard(r, ranOutErrors[r.id], actions.pressRanOut) }
         }
         // What tafs cloud holds of the owner's in this chat (docs/chat.md): it goes by itself once the taf is done.
         state.chatSteering[tafId]?.held?.let { held -> item(key = "held") { SteeredWords(held.text, ChatWords.HELD) } }
@@ -1234,6 +1242,37 @@ private fun AskCoachCard(text: String, ask: ((String) -> Unit)?) {
 
 /** The row of the [i]th message the run at work hasn't read yet. */
 internal fun steerKey(i: Int): String = "steer|$i"
+
+/** The key and tag of a question that ran out, with its hold's id ([RanOutCard]). */
+internal const val RAN_OUT = "ran-out-"
+
+/**
+ * A question that ran out, in its taf's chat (design/a-question-that-ran-out-mockup, the owner's yes of 29 December): what it was
+ * and how much, the taf's words for it, that nothing was done, when it was asked and when it ran out; Do it now and Leave it.
+ * Neither is signed: Do it now has the taf look again and ask anew, so no old question is ever approved from here.
+ */
+@Composable
+internal fun RanOutCard(r: bot.tafs.app.kiff.RanOut, error: String?, press: suspend (bot.tafs.app.kiff.RanOut, Boolean) -> Boolean) {
+  val scope = androidx.compose.runtime.rememberCoroutineScope()
+  var busy by remember(r.id) { mutableStateOf(false) }
+  val go: (Boolean) -> Unit = { now -> busy = true; scope.launch { try { press(r, now) } finally { busy = false } } }
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.fillMaxWidth().testTag(RAN_OUT + r.id)) {
+    Eyebrow(Words.NeedsYou.RanOut.label, Theme.amberText)
+    Text(r.amount?.takeIf { it.isNotBlank() }?.let { r.title + " · " + it } ?: r.title, style = scaled(16, FontWeight.Bold, Theme.ink))
+    // The taf's own words for what it was for.
+    r.about?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.soft)) }
+    Text(
+      if (r.money) Words.NeedsYou.RanOut.nothingPaid else Words.NeedsYou.RanOut.nothingDone,
+      style = scaled(14, color = Theme.ink),
+      modifier = Modifier.fillMaxWidth().background(Theme.ink.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).padding(10.dp),
+    )
+    r.askedAt?.let { Text(Words.NeedsYou.RanOut.asked(time = bot.tafs.app.model.answerByWords(it)), style = scaled(13, color = Theme.dim)) }
+    r.ranOutAt?.let { Text(Words.NeedsYou.RanOut.ranOut(time = bot.tafs.app.model.answerByWords(it)), style = scaled(13, color = Theme.dim)) }
+    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+    PrimaryButton(Words.NeedsYou.RanOut.doItNow, { go(true) }, Modifier.fillMaxWidth(), enabled = !busy)
+    OutlineButton(Words.NeedsYou.RanOut.leaveIt, { go(false) }, Modifier.fillMaxWidth(), enabled = !busy)
+  }
+}
 
 /** The line under a message the run hasn't read yet: Coach's, a named taf's, or a taf with no name; at its next step, or once it carries on. */
 internal fun steerLine(paused: Boolean, coach: Boolean, name: String?): String = when {

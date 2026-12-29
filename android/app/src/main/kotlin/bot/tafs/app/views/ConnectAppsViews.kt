@@ -377,7 +377,10 @@ fun ConnectAppsSheet(
               // planque describes it: its title, who uses it and its health; the row opens its detail, where its actions are.
               // One tafs cloud says was made under a taf that doesn't use the app: said, and always the app's own row, so it can be ended.
               val misplaced = app.misplaced.firstOrNull { it.grant == g.id }
-              if (g.rowFromPlanque && misplaced == null) { DescribedConnectionRow(g, app.displayName, state, holderLine(app, g.id)) { detail = g }; return@forEach }
+              if (g.rowFromPlanque && misplaced == null) {
+                DescribedConnectionRow(g, app.displayName, state, holderLine(app, g.id), onFix = if (g.takesKey) onReplaceKey else onSignInAgain) { detail = g }
+                return@forEach
+              }
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
                   Text(ConnectAppsWords.rowTitle(app.displayName, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
@@ -1142,11 +1145,20 @@ internal const val CONNECTION_CHROME = "connection-chrome"
 private fun app0(state: AppState, g: bot.tafs.app.kiff.Grant): String = bot.tafs.app.model.ConnectionWords.appName(g, state.connectApps)
 
 /**
- * A connection as planque describes it (planque's `title`, `used_by`, `health`): no id, no button beside it. A tap opens its detail,
- * where planque's actions are; Remove is never beside the row.
+ * A connection as planque describes it (planque's `title`, `used_by`, `health`): no id. A tap opens its detail, where planque's
+ * actions are; Remove is never beside the row. One that's signed out has its own Sign in again under its words (a key's, Replace
+ * key), as Connect apps is drawn (a signed-out connection says when, with its own button): without it, the row's words say it's
+ * signed out and nothing on it says what to tap.
  */
 @Composable
-internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, state: AppState, holder: String? = null, onOpen: () -> Unit) {
+internal fun DescribedConnectionRow(
+  g: bot.tafs.app.kiff.Grant,
+  app: String,
+  state: AppState,
+  holder: String? = null,
+  onFix: ((bot.tafs.app.kiff.Grant) -> Unit)? = null,
+  onOpen: () -> Unit,
+) {
   Column(
     Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onOpen).padding(vertical = 4.dp),
     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -1156,9 +1168,17 @@ internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, sta
     g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
     holder?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     pickedFilesLine(g)?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(PICKED_FILES)) }
+    if (g.needsReconnect && onFix != null) Text(
+      if (g.takesKey) bot.tafs.app.model.ConnectionWords.REPLACE_KEY else bot.tafs.app.model.ConnectionWords.SIGN_IN_AGAIN,
+      style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+      modifier = Modifier.heightIn(min = 44.dp).testTag(DESCRIBED_FIX).confirms().tapping(enabled = state.connecting == null) { onFix(g) }.padding(top = 6.dp),
+    )
     state.coachNotes[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
+
+/** A signed-out described connection's own Sign in again (or Replace key), for tests. */
+internal const val DESCRIBED_FIX = "described-fix"
 
 /** The files a connection that reaches only picked files may act on, by their titles ("Reaches only: Budget, Leads"); none for any other. */
 internal fun pickedFilesLine(g: bot.tafs.app.kiff.Grant): String? =

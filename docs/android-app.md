@@ -238,6 +238,15 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
   doesn't show, that count shows there too, with the same link, even when tafs cloud sent no `rest`
   (`AppState.briefNeedsYouLine`). It's matched by item, never by count: held calls by KIFF's id and steps by their hand-off
   against the brief's `ref`, so a brief showing as many decisions as Needs you holds, but different ones, still shows the line. A held call's alert opens Needs you's list over the brief.
+- **The tab opens on the page it will show, and only the person moves it** (`bellPage`, `NeedsYouPageTest`). The brief is read
+  after the list, so until it's read, or tried (`AppModel.briefRead`, a refresh that failed counts as tried), the tab says
+  `common.loading` under a computer's asks, and draws neither page. Then it opens on the brief, or on Needs you's list, and keeps
+  that page while it's open: a brief read once the list is in front doesn't cover it, and the tab stays named Needs you
+  (`tabTitle`'s kept page). A held call's alert, before any brief is read, keeps the list. Leaving the tab, or tapping it again,
+  lets it choose anew. A kept brief whose last decision was answered gives way to the list.
+- **Needs you's list says "Nothing is waiting" only once it's read** (`needsYouRead`, from `listLoaded` and `listUnread`): until
+  this account's first read ends it says `common.loading`; a first read that failed says `home.couldnt_load_from_kiff`, with
+  Try again, which reads again. As iPhone and iPad's `NotRead`, in the same words.
 - **Later** (`POST /v1/brief/decisions/{id}/later`) moves a card to the next brief only once tafs cloud took it; refused, the
   card stays and the alert says why. Never on an urgent decision, whatever was sent (`Decision.laterShown`, and the model
   refuses it too).
@@ -1064,6 +1073,15 @@ to say, in `status_words`. On the taf's Card tab its
 connection says the same, with **Sign in again**: one approval, then the vendor's own page
 (`AppModel.reconnect`), and "Connected" only once planque answers connected.
 
+**The Card tab** asks KIFF what the taf may do by all its Cards in force (`GET /v1/me/agents/{agent}/card-lines?include=use`,
+`CardInForce`) and draws it as it came, in this order: the job and what starts it; one band with what asks its person first and what's
+left of each limit, a meter only where KIFF read the use; what goes ahead, four lines and the rest behind "N more"; then, small, what
+it can't, its accounts and who issued it; and "Change it with Coach". The band is calm where KIFF says that nothing asks
+(`asks_none`), with KIFF's own stop small under it, and where the lines couldn't be read it holds KIFF's reason alone. The app works
+out none of these sentences: one that KIFF didn't send isn't drawn. A failed read later keeps the lines and drops what was left.
+From 640 dp the band and the list stand side by side. Where KIFF has no such answer (one from before, no Card, a line this build
+doesn't know), and for a revoked taf, the tab is the Card and its lines as below.
+
 **A Card in force in KIFF's own words** (tafs cloud's `CardView.lines`, from KIFF's mandates read): the Card tab draws the
 front Card's limits from KIFF's lines when it sends them, as its owner signed it: what it opens and its purchase rule
 ("Buys: asks you each time · up to €5.00 a purchase · …"). They're drawn as sent (`KiffCardLines`), each line `visible`, in
@@ -1507,6 +1525,9 @@ before its confirmation (`trial-check-moved`). The install carries `{tool, grant
 `/trial/install`, and tafs cloud moves the check only to that read. The app keeps the first answer for that version, because
 its own Install asks for the switch again. It forgets it on Cancel, on Go back, and once the version is live. Any other shape
 reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
+**A version its person said no to** (`GET …/versions` marks it `declined: true`, with `declined_words`) is listed with
+those words in place of **Try it** and **Install this version** (`version-declined-N`); from a tafs cloud that sends the mark
+and no words it says "Declined". Before, it kept both buttons, and the no was said only when one was pressed (Android 1.111.0).
 **The trial's install dialog draws the Card its yes signs:** it reads the
 trial's draft from KIFF as it opens (`trialDraft`) and draws its lines under "Its Card", and its Install button stands only
 once they're drawn ("This trial's Card couldn't be read." in its place otherwise). The install signs that version alone: a draft
@@ -2014,6 +2035,23 @@ taf has it. The app decides nothing about it.
   test catches: `ask_owner` left out of `isTafCard`; a row with no chat kept; a choice sent as a `confirm`; the empty
   line drawn beside a question; a sign-out, or an account switch, that keeps the last account's rows; the taf id dropped from the row filter; a choice
   sent without its chat; `ask_owner` left out of the kinds the thread keeps; an `openChat` that leaves the section kept.
+
+## A question that ran out
+
+As drawn in `design/a-question-that-ran-out-mockup` (the owner's yes of 29 December). Home is asked with `can=ran_out`
+(`HOME_CAN`), and its `ran_out` list ([api.md](api.md#ran-out)) is kept apart from AppState (`AppModel.ranOut`), set with each
+Home read and emptied on a sign-out or an account switch. With `ran_out_unread` what was shown stays. Each row is read on its own
+(`EachRanOut`): one with no id, taf, title or either time is left out, never the rest, and one per hold.
+
+- **Where it's drawn:** in its taf's chat only (`RanOutCard`, `views/TafChatView.kt`), never in Needs you, and counted nowhere:
+  "Not answered in time", its title with KIFF's amount, the taf's words for what it was for, "Nothing was paid." for a call that
+  moved money or else "Nothing was done.", when it was asked and when it ran out.
+- **Do it now** (`…/holds/{hold}/again`) has the taf start again with that one piece of work and ask anew, and the chat is read
+  again; **Leave it** (`…/leave`). Neither is signed and neither answers the old question. Either takes it away; so does
+  `ran_out_over`. Any other refusal is said on its card, in tafs cloud's words.
+- **Tests:** `RanOutTest` (tafs cloud's `contracts/home-ran-out.json` read whole; a row that isn't whole left out alone; the
+  card's lines and both buttons; Leave it's route; `ran_out_over` and another refusal; unread keeps what was shown) and
+  `RefreshTest` (Home asks with `ran_out`).
 
 ## A newer version
 
@@ -2688,13 +2726,21 @@ test phone the ask was read, ran out twice, and nothing on the tab showed it. Th
 that didn't go through come with them, and the list doesn't say nothing waits while they stand. The tab reads them again
 when it's opened, when the app comes back, on a pull of the brief or the list, on a push, and every half minute while
 tafs is in front (`AppModel.lookForAsksWhileInFront`, run while the screen is resumed, never in the background), so a
-request shows with nothing pressed, and one that came while a read failed comes back by itself. The asks are read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
+request shows with nothing pressed, and one that came while a read failed comes back by itself. The asks are read from KIFF's `GET /v1/me/asks?for=me&says=who_asks` with every refresh, and again when a push says
 `change: "computer_ask"`, each time with its frame (`AppModel.loadAsks`). A read that fails is never taken for nothing
 asked: the list stays as last read, Needs you says "Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval." with Try again
 (`AppModel.asksUnread`), and the screen doesn't say nothing waits. The log keeps each read's outcome under `tafs.asks`:
 how many are open and how many are ready to draw (a frame was made for them, not that the screen shows them), or the failed read's status, never an ask's content; and each ask drawn with no frame, by its act's kind and the step that said no (`no_act`, `planque_not_ready`, `grant_not_read`, `grant_not_waiting`, `digest_differs`, `body_differs`, `profile_words_unread`, …).
 
 - **Where it stands, and what it says** (kiff/tafs#4040's lines, the iPhone's too): an open ask is first on the Needs you tab, above the brief or every older card, since it runs out in minutes; while one waits, Home's first line names the computer, "Work Mac is waiting for your approval." (`approval.ask_waiting_home`, `HOME_ASK_WAITING`), and a tap opens Needs you. An ask for a Card says whose it is under its title, "For Leave requests." (`approval.ask_for_taf`, `askTafName`): the taf its draft's agent is, as this phone lists it, and nothing when the phone doesn't list it. Decline asks for the fingerprint with its own words on the sheet, "Declines the request from Work Mac. Nothing is approved." (`approval.ask_decline_sheet`), never Approve's (`HomeAskWaitingTest`, `AskPanelTest`).
+- **A computer no phone paired** (signed in through the browser): the phone says it shows who asks (`says=who_asks`),
+  so KIFF may ask it. Such an ask carries `unpaired: {since}`, and in place of "This comes from {device}." it says
+  "Asked from a computer signed in to your account, and not paired with this phone." with "{computer} · signed in since
+  {time}", KIFF's own record (`AskFrom`). Under Decline, **This wasn't me** is the signed decline with `{"reason":"not_me"}`;
+  KIFF's `signed_out` is said as "Declined, and that computer is signed out.", else "Declined, but that computer is still
+  signed in. Sign it out in Devices." It's never offered, nor sent, for a computer this phone paired (`AppModel.declineAsk`).
+  Tests: `AsksModelTest` (the read says who asks; This wasn't me signed, signed out or not; never for a paired computer; a
+  plain Decline sends no reason).
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
   body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch or
   live, or a trial's install. On KIFF's gateway: Coach's tools step (`POST /v1/connections/batch`), only when every

@@ -85,6 +85,25 @@ val NOTHING_SENT get() = Words.NeedsYou.nothingSent
 internal const val HELD_UNREAD = "needs-you-held-unread"
 internal const val HELD_UNREADABLE = "needs-you-held-unreadable"
 
+/** Needs you's line in place of "Nothing is waiting" before its lists are read, and when they couldn't be. */
+internal const val NEEDS_YOU_READING = "needs-you-reading"
+internal const val NEEDS_YOU_UNREAD = "needs-you-unread"
+
+/** Whether Needs you's lists were read: each way the read can end has its own words, as on iPhone and iPad (`ListRead`). */
+enum class ListRead { Reading, Unread, Read }
+
+/**
+ * Where this account's lists stand ([AppState.listLoaded], [AppState.listUnread]): reading until the first read ends, unread when
+ * it failed with nothing kept. Only a list that was read can say "Nothing is waiting": said of a list still being read, it
+ * sends away somebody whose answer is waiting. Outside KIFF the lists are the app's own, and read.
+ */
+internal fun needsYouRead(state: AppState): ListRead = when {
+  state.mode != Mode.kiff -> ListRead.Read
+  !state.listLoaded -> ListRead.Reading
+  state.listUnread -> ListRead.Unread
+  else -> ListRead.Read
+}
+
 /** The tag on the asks drawn above the Needs you tab ([ComputerAsks]). */
 internal const val COMPUTER_ASKS = "computer-asks"
 
@@ -109,6 +128,8 @@ fun ComputerAsks(
   askError: String? = null,
   /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: nothing is drawn. */
   onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)?,
+  /** "This wasn't me" on a computer's ask that no phone paired: declines it and signs that computer out. */
+  onNotMe: ((bot.tafs.app.kiff.Ask) -> Unit)? = null,
   /** The last read of the asks failed (AppModel.asksUnread). */
   asksUnread: Boolean = false,
   /** Reads the asks again, from the failed read's Try again. */
@@ -146,7 +167,7 @@ fun ComputerAsks(
             else if (frame is bot.tafs.app.kiff.AskFrame.Draft) draftAskTitle(frame.draft)
             else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
           AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask),
-            refused = (frame as? bot.tafs.app.kiff.AskFrame.Version)?.refused) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+            refused = (frame as? bot.tafs.app.kiff.AskFrame.Version)?.refused, notMe = onNotMe?.let { f -> { f(ask) } }) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
         }
       }
       // A computer's ask this phone couldn't read is said, with the way to read again: never drawn as nothing asked.
@@ -385,9 +406,14 @@ fun NeedsYouView(
     }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
     if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && first == null) {
+      // Before the lists are read, or when they couldn't be, that's what it says: never "Nothing is waiting" of a list not read.
+      val listRead = needsYouRead(state)
+      if (listRead != ListRead.Read) item(key = "list-not-read") {
+        ListNotRead(listRead) { pullScope.launch { refreshing = true; try { onRefresh() } finally { refreshing = false } } }
+      }
       // Nothing waiting: the owner's board 6, above the screen's own line.
-      item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
-      item {
+      if (listRead == ListRead.Read) item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
+      if (listRead == ListRead.Read) item {
         Panel {
           Text(Words.NeedsYou.nothingWaiting, style = scaled(15, FontWeight.SemiBold, Theme.ink))
           Text(
@@ -438,6 +464,19 @@ internal const val HELD_APPROVE = "held-approve"
 
 /** The held card's other choices: next steps, Change, Refuse. */
 internal const val HELD_CHOICES = "held-choices"
+
+/** In "Nothing is waiting"'s place: that the lists are being read, or that they couldn't be, with Try again (as iPhone's `NotRead`). */
+@Composable
+private fun ListNotRead(read: ListRead, onRetry: () -> Unit) {
+  Panel {
+    if (read == ListRead.Reading) {
+      Text(Words.Common.loading, style = scaled(15, FontWeight.SemiBold, Theme.dim), modifier = Modifier.testTag(NEEDS_YOU_READING))
+    } else {
+      Text(Words.Home.couldntLoadFromKiff, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NEEDS_YOU_UNREAD))
+      OutlineButton(Words.Common.tryAgain, onRetry, Modifier.fillMaxWidth())
+    }
+  }
+}
 
 /**
  * Approve once's words: with the strong biometric this phone will ask for, or plain "Approve once" when it would be the screen
@@ -1001,6 +1040,8 @@ internal fun AskPanel(
   unchecked: Boolean = false,
   /** tafs cloud's words for why a version can't be made ready, drawn under "can't be approved here". */
   refused: String? = null,
+  /** "This wasn't me", for an ask from a computer no phone paired ([bot.tafs.app.kiff.Ask.unpaired]). */
+  notMe: (() -> Unit)? = null,
   answer: (Boolean, String) -> Unit,
 ) {
   val biometry = LocalBiometry.current
@@ -1011,7 +1052,7 @@ internal fun AskPanel(
     Eyebrow(Words.NeedsYou.title, Theme.amberText)
     val heldFrame = frame is bot.tafs.app.kiff.AskFrame.Held && held != null
     // A held call's ask says first where it comes from (approval.asked_from_device, as on iPhone), then the call itself.
-    if (heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
+    if (heldFrame) AskFrom(ask)
     if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     // tafs cloud's own words for why the version can't be made ready, as it sent them.
@@ -1063,11 +1104,36 @@ internal fun AskPanel(
       }
       null -> {}
     }
-    if (!heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
+    if (!heldFrame) AskFrom(ask)
     if (title != null) ApprovalGate { PrimaryButton(Words.Approval.approveWith(biometry), { sending = true; answer(true, reason) }, Modifier.fillMaxWidth(), enabled = !sending) }
     OutlineButton(Words.Coach.Approval.decline, { sending = true; answer(false, reason) }, Modifier.fillMaxWidth().confirms(), color = Theme.no, enabled = !sending)
+    if (ask.unpaired != null && notMe != null) {
+      OutlineButton(Words.Approval.Unpaired.notMe, { sending = true; notMe() }, Modifier.fillMaxWidth().confirms().testTag(ASK_NOT_ME + ask.id), color = Theme.no, enabled = !sending)
+    }
   }
 }
+
+/**
+ * Where a computer's ask comes from: a computer this phone paired, by its name; one no phone paired (KIFF's `unpaired`), said as
+ * such, with its name and since when it's signed in, from KIFF's own record and never the ask's words.
+ */
+@Composable
+private fun AskFrom(ask: bot.tafs.app.kiff.Ask) {
+  val unpaired = ask.unpaired
+  if (unpaired == null) {
+    Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
+    return
+  }
+  Column(Modifier.testTag(ASK_UNPAIRED + ask.id)) {
+    Text(Words.Approval.Unpaired.asked, style = scaled(14, FontWeight.SemiBold, Theme.amberText))
+    val since = unpaired.sinceAt?.let { bot.tafs.app.model.answerByWords(it) }
+    Text(if (since != null) Words.Approval.Unpaired.computer(computer = askComputer(ask), `when` = since) else askComputer(ask), style = scaled(14, color = Theme.soft))
+  }
+}
+
+/** The tags on an unpaired computer's lines and on its "This wasn't me", with the ask's id. */
+const val ASK_UNPAIRED = "ask-unpaired-"
+const val ASK_NOT_ME = "ask-not-me-"
 
 /** The tag on what an ask shows before it's signed, with the ask's id after it. */
 const val ASK_FRAME = "ask-frame-"
