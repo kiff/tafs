@@ -1523,6 +1523,19 @@ describe("tafs cloud", () => {
 
     const withCoach = (w: World) => w.tafs.held.set("t_acme#taf-22222222222222222222", { id: "taf-22222222222222222222", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
 
+    // Coach reads its tafs with no person's session, so what a Home reads of their apps is kept for it.
+    it("keeps which apps are signed out for Coach, and leaves what's kept where planque can't be read", async () => {
+      const coach = memoryCoach(() => world().now), kept = async () => (await coach.get("t_acme#signed-out") as { agents?: unknown } | undefined)?.agents;
+      const planque = (status: string) => (url: string) => url.endsWith("/connections")
+        ? new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "Stripe", kind: "vendor_sign_in", status }] }), { status: 200 }) : undefined;
+      await homeOf({ planque: planque("needs_reconnect"), deps: () => ({ coach }) });
+      expect(await kept()).toEqual({ rae: ["Stripe"] });
+      await homeOf({ planque: (url) => url.endsWith("/connections") ? down() : undefined, deps: () => ({ coach }) });
+      expect(await kept()).toEqual({ rae: ["Stripe"] });
+      await homeOf({ planque: planque("connected"), deps: () => ({ coach }) });
+      expect(await kept()).toEqual({});
+    });
+
     it("names nothing, and counts, when all of it was read", async () => {
       const { home, log } = await homeOf({ api: withCoach }, "can=reconnect,ran_out,phone_line");
       expect([home.unread, home.needs_you?.count, log]).toEqual([undefined, 0, []]);
@@ -12265,6 +12278,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
       const live = (t: Handed) => vs(t.w).find((v) => v.live)?.n;
       const standing = (t: Handed) => t.w.agents.switching.get(`t_acme|${RAE}`);
 
+      it.each([["told by the person's own words", "chat-lang"], ["said by Coach alone", "notice-lang"], ["said by nobody", undefined]])("tells KIFF the language of the chat that the change was made in, %s", async (_, key) => {
+        const t = await handed();
+        const { chat } = t.w.tafs.held.get(`t_acme#${RAE}`)!.madeIn!["2"]!;
+        if (key) await t.deps.coach!.put(`t_acme#${key}#${chat}`, { lang: "nl", at: "2026-10-29T09:00:00Z" }, new Date("2027-10-29T09:00:00Z"));
+        expect((await ready(t, { headers: { "accept-language": "en" } })).status).toBe(200);
+        expect(t.w.account.completed).toEqual([{ id: "drf_v2", suggested: MARKS, ...(key ? { chat_lang: "nl" } : {}) }]);
+      });
+
       it("makes the Card ready, then one signature installs both: the taf stops, KIFF takes the Card, the version is live", async () => {
         const t = await handed();
         const r = await ready(t);
@@ -14567,6 +14588,82 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((await home(deps)).coach_waiting).toBeUndefined();
   });
 
+  // Four "runs" pages failed at once on 29 December: the data store refused a burst for its rate, and the person saw an
+  // error. That's a wait and one more try: 503 with a Retry-After, which every app takes as "try again in a moment".
+  it("answers a burst its own data store refused for its rate as busy, to try again, and any other fault as before", async () => {
+    const w = world();
+    const deps = depsOf(w);
+    const get = deps.tafs.get.bind(deps.tafs);
+    let fault: Error | undefined;
+    deps.tafs.get = async (tenant, id) => { if (fault) throw fault; return get(tenant, id); };
+    const refused = (name: string) => Object.assign(new Error("Rate exceeded"), { name, $metadata: { httpStatusCode: 400 } });
+    for (const name of ["ThrottlingException", "ProvisionedThroughputExceededException"]) {
+      fault = refused(name);
+      const out = await handle({ rawPath: `/v1/tafs/${RAE}/runs`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+      expect([out.statusCode, JSON.parse(out.body).code, out.headers?.["retry-after"]], name).toEqual([503, "busy", "2"]);
+    }
+    // Wrapped as a cause, the same.
+    fault = Object.assign(new Error("read failed"), { cause: refused("ThrottlingException") });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(503);
+    // The same name with no answer from Amazon behind it, or another fault: as before.
+    fault = Object.assign(new Error("x"), { name: "ThrottlingException" });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(500);
+    fault = refused("ValidationException");
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(500);
+    fault = undefined;
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(200);
+  });
+
+  // What's out of date leaves Needs you at its end. A Coach chat's request that planque ended (a
+  // sign-in's window ran out, it was turned down elsewhere) can't be approved any more, though the chat goes on.
+  it("leaves a Coach chat out of Needs you and its count once planque has ended the request its card asks a yes for", async () => {
+    const approval = { id: "approve-card-2", type: "approval", grant: "g1", reason: "Approve the reading-only rules" };
+    const { w, deps: base } = await paused(approval);
+    w.account.unsure = 0;
+    let status = "pending";
+    const asked: string[] = [];
+    const deps = { ...base, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      const path = url.slice("https://planque.test".length);
+      if (path === "/v1/accounts/t_acme/connections") return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      if (path === "/v1/accounts/t_acme/hands") return new Response(JSON.stringify({ hands: [] }), { status: 200 });
+      if (path === "/v1/accounts/t_acme/grants/g1") {
+        asked.push(path);
+        return new Response(JSON.stringify({ id: "g1", status, digest: "d", request: { agent: "refunds-x", server: "https://mcp.example.test" } }), { status: 200 });
+      }
+      return new Response("{}", { status: 404 });
+    }) as Deps["fetch"] };
+    type Home = { needs_you?: { count: number }; coach_waiting?: unknown[] };
+    const home = async () => JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana" } }, deps)).body) as Home;
+    // Still open at planque: it waits, and counts.
+    const open = await home();
+    expect([open.coach_waiting?.length, open.needs_you?.count]).toEqual([1, 1]);
+    // Ended there: out of the list and the number, and kept, so the next Home doesn't ask planque again.
+    status = "failed";
+    const ended = await home();
+    expect([ended.coach_waiting, ended.needs_you?.count]).toEqual([undefined, 0]);
+    expect(await deps.coach.get("t_acme#request-ended#g1")).toMatchObject({ why: "over" });
+    asked.length = 0;
+    expect((await home()).coach_waiting).toBeUndefined();
+    expect(asked).toEqual([]);
+  });
+
+  // A read that fails or is slow ends nothing: what can't be told to be over still waits.
+  it("keeps a Coach chat in Needs you when planque can't say whether its request ended", async () => {
+    const { w, deps: base } = await paused({ id: "approve-card-2", type: "approval", grant: "g1" });
+    w.account.unsure = 0;
+    const deps = { ...base, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      if (url.endsWith("/connections")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      if (url.endsWith("/hands")) return new Response(JSON.stringify({ hands: [] }), { status: 200 });
+      return new Response("{}", { status: 503 });
+    }) as Deps["fetch"] };
+    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting?: unknown[] };
+    expect(home.coach_waiting).toHaveLength(1);
+  });
+
   // Five rows that read the same, "why can't I remove them, or clear them all?"
   it("names each waiting chat as Coach's history does, with what it waits for and since when", async () => {
     const { w, run, deps } = await paused({ id: "approve-card-2", type: "approval", grant: "g1" });
@@ -15095,6 +15192,36 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(next.body.new_session).toBe(true);
     expect(next.body.session).not.toBe(done);
     expect(w.agents.calls.at(-1)).toMatch(new RegExp(`^startRun ${COACH} new`));
+  });
+
+  // 29 December, the hive job: after its first run Coach asked in the chat, by itself, whether to change how the taf reads
+  // the forecast. The person's "Yes please." went to a new chat, twice, where Coach couldn't see what it was for.
+  it("keeps a handed-over Coach chat going where Coach has spoken to its person since, in a run of its own, until they answer", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const first = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Pick a dry day for the hives", new_chat: true } });
+    const chat = first.body.session as string;
+    const add = (run: string, kind: string, body: unknown) => {
+      const list = w.agents.events.get(chat) ?? [];
+      list.push({ session: chat, run, seq: list.length + 1, time: w.now.toISOString(), kind, body } as never);
+      w.agents.events.set(chat, list);
+    };
+    const send = async (text: string) => {
+      const r = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text, session: chat, new_chat_after_handover: true } });
+      return r.body.session === chat;
+    };
+    // Handed over, and Coach's closing words in that same run: a new job written here gets a chat of its own.
+    add("r_made", "answered", { id: "res1", type: "result", answer: { taf_id: "taf_9" }, answered_by: "tafs cloud" });
+    add("r_made", "agent_message", { text: "It's set up." });
+    expect(await send("Another job: count my invoices")).toBe(false);
+    // Coach speaks again in a run of its own, after the taf's first run, and asks: the answer goes where it was asked.
+    add("r_after", "agent_message", { text: "Shall I change how it reads the forecast?" });
+    expect(await send("Yes please.")).toBe(true);
+    // Once the person has answered there, and Coach answered them in that run of theirs, a new job opens a new chat again.
+    add("r_reply", "owner_message", { text: "Yes please." });
+    add("r_reply", "agent_message", { text: "Done: it reads the forecast by the site's links now." });
+    expect(await send("Another job: count my invoices")).toBe(false);
   });
 
   /** A Coach chat that made a taf before, and a message to it from an app that follows the new chat: where it went. */
@@ -16170,6 +16297,30 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(last.split("Buying:")).toHaveLength(2);
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "thanks" });
     expect((await said()).at(-1)).not.toContain("Buying:");
+  });
+
+  // Whoever signs in again and asks Coach a minute later isn't sent to do it twice: Coach's own read has no session of theirs.
+  it("reads again what's signed out with each message to Coach while something is, and at no other", async () => {
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    let status = "needs_reconnect", reads = 0, down = false;
+    const deps = { ...planque(w, () => { reads++; return down ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "Stripe", kind: "vendor_sign_in", status }] }), { status: 200 }); }), coach };
+    const kept = async () => (await coach.get("t_acme#signed-out") as { agents?: unknown } | undefined)?.agents;
+    const started = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "Refund what I tell you", new_chat: true });
+    expect(await kept()).toEqual({ rae: ["Stripe"] });
+    // One that can't be read leaves what's kept, and the message goes on.
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    down = true;
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and now?", session: started.session });
+    said.mockRestore();
+    expect(await kept()).toEqual({ rae: ["Stripe"] });
+    down = false; status = "connected";
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "I signed in again", session: started.session });
+    expect(await kept()).toEqual({});
+    const before = reads;
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "thanks", session: started.session });
+    expect(reads).toBe(before);
   });
 
   // In tafs cloud's envelope already (a chat's notes before it), the line goes before the envelope's own marker, the first:
@@ -17528,7 +17679,7 @@ describe("GET /v1/brief and Later", () => {
     return { w, ask };
   };
 
-  it("lists the held calls and steps as decisions, the urgent first, in the account's time zone and the reader's language", async () => {
+  it("lists the held calls and steps as decisions, newest first, an urgent one marked in its place, in the account's time zone and the reader's language", async () => {
     const { ask } = setUp();
     const r = await ask("GET", "/v1/brief");
     expect(r.status).toBe(200);
@@ -17536,19 +17687,19 @@ describe("GET /v1/brief and Later", () => {
     expect(r.body).toMatchObject({ at: "2026-10-29T07:00:00.000Z", next_at: "2026-10-29T17:00:00.000Z", done: [], rest: { count: 0, words: "Nothing else." },
       words: { title: "Your brief", decisions: "Decisions", done: "Done", rest: "The rest" } });
     expect(r.body.decisions).toEqual([
-      { id: "step:ho_1", question: "Approve 3 supplier payments", answers: [{ words: "Done", answer: "done", recommended: false }, { words: "Skip it", answer: "skip", recommended: false }],
-        meanwhile: "Its run waits for this step.", deadline: "2026-10-29T13:00:00.000Z", deadline_words: "by 14:00", urgent: true, ref: { kind: "step", id: "ho_1", taf: RAE } },
       { id: "hold:h1", question: "Refund order 1042, €80", answers: [{ words: "Approve", answer: "approve", recommended: false }, { words: "Refuse", answer: "refuse", recommended: false }],
         meanwhile: "Nothing is done until you answer.", urgent: false, later: { words: "Later" }, ref: { kind: "hold", id: "h1", taf: RAE } },
+      { id: "step:ho_1", question: "Approve 3 supplier payments", answers: [{ words: "Done", answer: "done", recommended: false }, { words: "Skip it", answer: "skip", recommended: false }],
+        meanwhile: "Its run waits for this step.", deadline: "2026-10-29T13:00:00.000Z", deadline_words: "by 14:00", urgent: true, ref: { kind: "step", id: "ho_1", taf: RAE } },
     ]);
     expect(r.body.more).toBeUndefined();
     expect(r.body.credits).toBeUndefined();
-    contract("brief", "GET /v1/brief, Your brief, at 11:00 in Paris: a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`), and a held call with Later.", r.body);
+    contract("brief", "GET /v1/brief, Your brief, at 11:00 in Paris: newest first: a held call with Later, and a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`).", r.body);
     const de = await ask("GET", "/v1/brief", { headers: { "accept-language": "de" } });
     expect(de.body.words).toEqual({ title: "Dein Briefing", decisions: "Entscheidungen", done: "Erledigt", rest: "Der Rest" });
     // The deadline in words, in the account's zone (Paris: 14:00) and the reader's language.
-    expect(de.body.decisions[0].deadline_words).toBe("bis 14:00");
-    expect(de.body.decisions[1]).toMatchObject({ meanwhile: "Bis du antwortest, passiert nichts.", answers: [{ words: "Genehmigen" }, { words: "Ablehnen" }], later: { words: "Später" } });
+    expect(de.body.decisions[1].deadline_words).toBe("bis 14:00");
+    expect(de.body.decisions[0]).toMatchObject({ meanwhile: "Bis du antwortest, passiert nichts.", answers: [{ words: "Genehmigen" }, { words: "Ablehnen" }], later: { words: "Später" } });
     // A label no taf carries narrows the brief to nothing.
     expect((await ask("GET", "/v1/brief", { query: "label=lbl_none" })).body).toMatchObject({ decisions: [], rest: { count: 0 } });
   });
@@ -17564,7 +17715,7 @@ describe("GET /v1/brief and Later", () => {
     w.account.access = { rae: { ...no, use: true }, bo: no };
     const r = (await ask("GET", "/v1/brief")).body;
     // Only Rae's step and hold: Bo isn't shared with her, so its step isn't hers to decide and it isn't counted in the rest.
-    expect(r.decisions.map((d: { id: string }) => d.id)).toEqual(["step:ho_1", "hold:h1"]);
+    expect(r.decisions.map((d: { id: string }) => d.id)).toEqual(["hold:h1", "step:ho_1"]);
     expect(r.rest.count).toBe(0);
   });
 
@@ -17578,7 +17729,7 @@ describe("GET /v1/brief and Later", () => {
     expect(await ask("POST", "/v1/brief/decisions/hold%3Ah1/later")).toEqual({ status: 200, body: { id: "hold:h1", until: "2026-10-29T17:00:00.000Z" } });
     expect((await ask("POST", "/v1/brief/decisions/hold%E0%A4%A/later")).status).toBe(404);
     // It's Ana's brief alone: another person on the account still sees the decision she put off.
-    expect((await ask("GET", "/v1/brief", { token: "owner" })).body.decisions.map((d: { id: string }) => d.id)).toEqual(["step:ho_1", "hold:h1"]);
+    expect((await ask("GET", "/v1/brief", { token: "owner" })).body.decisions.map((d: { id: string }) => d.id)).toEqual(["hold:h1", "step:ho_1"]);
     // At 18:00 Paris it's back (the step has expired by then and left).
     w.now = new Date("2026-10-29T17:00:00Z");
     expect((await ask("GET", "/v1/brief")).body.decisions.map((d: { id: string }) => d.id)).toContain("hold:h1");
@@ -18499,7 +18650,7 @@ describe("KIFF's word that a person approved a draft", () => {
           };
           const read = async (token?: string) => {
             const { body } = await ask("GET", "/v1/home", token);
-            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[] };
+            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[], older: (body.coach_waiting_older?.count ?? 0) as number };
           };
           return { ...d, ask, read };
         }
@@ -18569,8 +18720,9 @@ describe("KIFF's word that a person approved a draft", () => {
           }
           h.run.requirements = [old];
           expect((await h.read()).waits).toBe(0);
+          // A day on it waits again, and it's a day old: said in the one line of older ones, and counted nowhere.
           h.w.now = new Date(h.w.now.getTime() + 25 * 3600_000);
-          expect((await h.read()).waits).toBe(1);
+          expect(await h.read()).toMatchObject({ waits: 0, older: 1 });
         });
 
         it("waits still where its yes can't be read", async () => {
@@ -20952,7 +21104,12 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect((await t.read()).component.options).toHaveLength(2);
     // Its check still finds no work there, so its first try stays one that failed.
     expect(t.w.tafs.held.get(key)!.firstLook).toBe("failed");
+    // It couldn't take the look as Coach asked it: that says nothing of the taf, which has its Start back and is told as not tried yet.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push({ ...refused, vendor: "400" });
+    expect((await t.read()).component.options).toHaveLength(2);
+    expect(t.w.tafs.held.get(key)).not.toHaveProperty("lookRefused");
+    expect(t.w.tafs.held.get(key)!.firstLook).toBe("none");
     // The app answers: the same tap starts it.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     expect(await t.start()).toBe(value);

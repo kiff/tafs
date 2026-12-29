@@ -37,7 +37,7 @@ describe("Your brief (design v2.1 §7)", () => {
     for (const k of ["money_today", "halt", "blocked", "ask_at_once"] as const) expect(isUrgent(hold("a", { [k]: true }), next)).toBe(true);
   });
 
-  it("lists the urgent first, by the nearest deadline, then the newest first; recommends one answer only with a why; offers Later only for what can wait", () => {
+  it("lists everything newest first, by when it began to wait, an urgent one in its place and marked; recommends one answer only with a why; offers Later only for what can wait", () => {
     const now = new Date("2026-11-16T09:30:00Z");
     const next = new Date("2026-11-16T17:00:00Z");
     const out = briefDecisions([
@@ -50,10 +50,11 @@ describe("Your brief (design v2.1 §7)", () => {
       hold("twice", { answers: [{ words: "A", answer: "a", recommended: true }, { words: "B", answer: "b", recommended: true }] }),
       hold("stuck", { can_wait: false, laterWhy: "It expires before the next brief" }),
     ], now, next, new Map(), W);
-    // A deadline past the next brief ("late") puts nothing above what came after it.
-    expect(out.map((d) => d.id)).toEqual(["hold:eleven", "hold:noon", "hold:halt", "hold:old", "hold:late", "hold:equal", "hold:twice", "hold:stuck"]);
-    expect(out[0]).toMatchObject({ urgent: true });
-    expect(out[0]!.later).toBeUndefined();
+    // One simple order, the newest at the top: a deadline marks a decision urgent, and moves it nowhere. One that doesn't say
+    // since when comes last.
+    expect(out.map((d) => d.id)).toEqual(["hold:halt", "hold:noon", "hold:eleven", "hold:old", "hold:late", "hold:equal", "hold:twice", "hold:stuck"]);
+    expect(out.find((d) => d.id === "hold:eleven")).toMatchObject({ urgent: true });
+    expect(out.find((d) => d.id === "hold:eleven")!.later).toBeUndefined();
     // No why: the answers are equals, and no why is shown.
     const equal = out.find((d) => d.id === "hold:equal")!;
     expect(equal.answers.every((a) => !a.recommended)).toBe(true);
@@ -64,6 +65,23 @@ describe("Your brief (design v2.1 §7)", () => {
     expect(out.find((d) => d.id === "hold:stuck")).toMatchObject({ now_why: "It expires before the next brief" });
     expect(out.find((d) => d.id === "hold:stuck")!.later).toBeUndefined();
     expect(out.find((d) => d.id === "hold:old")).toMatchObject({ later: { words: "Later" }, why: "It's 30 days late" });
+  });
+
+  // One simple order, the latest at the top: the newest request is the one looked for.
+  it("puts the newest at the top whatever its kind, and shows each thing once", () => {
+    const now = new Date("2026-11-16T09:30:00Z");
+    const next = new Date("2026-11-16T17:00:00Z");
+    const ofTaf = (id: string, kind: "connection" | "check", since?: string): BriefDecisionIn => ({ ...hold(`${kind}-${id}`, since ? { since } : {}),
+      id: `${kind}:${id}`, ref: { kind, id, taf: "taf-a" }, blocked: true });
+    const out = briefDecisions([
+      hold("first", { since: "2026-11-16T07:00:00Z" }),
+      hold("second", { since: "2026-11-16T08:00:00Z", deadline: "2026-11-16T10:00:00Z" }),
+      hold("third", { since: "2026-11-16T09:00:00Z" }),
+      hold("third", { since: "2026-11-16T09:00:00Z" }),
+      ofTaf("stripe", "connection"), ofTaf("taf-a", "check", "2026-11-16T09:10:00Z"),
+    ], now, next, new Map(), W);
+    expect(out.map((d) => d.id)).toEqual(["hold:third", "hold:second", "hold:first", "connection:stripe"]);
+    expect(out.find((d) => d.id === "hold:second")).toMatchObject({ urgent: true });
   });
 
   it("keeps a decision put off with Later out until its brief, unless it turned urgent; refuses Later for what's urgent or can't wait", () => {

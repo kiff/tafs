@@ -42,6 +42,8 @@ import { stillToCome } from "./triggers.js";
 export interface ApprovalGrant {
   id: string;
   status: string;
+  /** Where a new sign-in on it stands while one is under way (`signed_in`: not confirmed yet), beside `status`; absent otherwise. */
+  new_sign_in?: string;
   /** Why a `failed` request ended, as planque's code: `declined`, its person said no to it. Absent: anything else, or an older one. */
   failed_cause?: string;
   digest: string;
@@ -3394,7 +3396,9 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   // one-use code; unconfirmed, planque revokes it. So it's "not yet", never approved and never failed: the ask waits
   // again for the phone's report after its confirm, with a new signature (this one's read is spent), and Coach hears
   // nothing yet (go-to-market job 1, 13 Nov).
-  if (grant?.status === "signed_in") {
+  // A new sign-in on a connection that had one: planque says where it stands beside the connection's own status, which
+  // stays "sign in again" until the confirm (`new_sign_in`; an older planque says none).
+  if (grant?.status === "signed_in" || grant?.new_sign_in === "signed_in") {
     await ctx.store.put(key, pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     await ctx.store.remove(`${key}#taken`);
     throw new ApprovalError(409, W.confirmFirst, "sign_in_not_confirmed");

@@ -67,7 +67,20 @@ describe("the account's connections, as Coach starts with them", () => {
       "- Help desk, for Bo: key, api https://api.example/openapi.json; holds: tafs keeps it encrypted; listed",
     ]);
     const many = Array.from({ length: MAX_CONNECTIONS + 5 }, (_, i) => ({ ...stripe, agent: `a${i}` }));
-    expect(connectionLines(many, new Map(many.map((c) => [c.agent, c.agent])))).toHaveLength(MAX_CONNECTIONS);
+    const cut = connectionLines(many, new Map(many.map((c) => [c.agent, c.agent])));
+    expect(cut).toHaveLength(MAX_CONNECTIONS + 1);
+    expect(cut.at(-1)).toBe("- 5 more connections, not listed here.");
+    expect(connectionLines(many.slice(0, MAX_CONNECTIONS), new Map(many.map((c) => [c.agent, c.agent])))).toHaveLength(MAX_CONNECTIONS);
+  });
+
+  // An account with more connections than are listed: Coach sent a person to a taf whose app was signed out, and said how to
+  // use it (29 Dec).
+  it("lists what's signed out first, wherever planque has it, and the rest in planque's order", () => {
+    const many: AccountConnection[] = Array.from({ length: MAX_CONNECTIONS + 5 }, (_, i) => ({ ...stripe, agent: `a${i}` }));
+    many[MAX_CONNECTIONS + 2] = { ...stripe, agent: "refunds", status: "needs_reconnect" };
+    const lines = connectionLines(many, new Map(many.map((c) => [c.agent, c.agent])));
+    expect(lines[0]).toBe("- Stripe, for refunds: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted; signed out: no taf can use it until it's signed in again");
+    expect(lines.slice(1, 4).map((l) => l.slice(0, 16))).toEqual(["- Stripe, for a0", "- Stripe, for a1", "- Stripe, for a2"]);
   });
 
   // The emulator, 27 Nov: Coach offered to reuse a connection set up on demand and asked "how many a day"; planque's

@@ -54,6 +54,7 @@ export const bg: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Отложено. Ще го намерите в Предишни разговори." : `${n} чата са отложени. Ще ги намерите в Предишни разговори.`),
   coach_waiting_clear: "Отлагане на всички",
   coach_waiting_clear_title: (n: number) => `Да приключите ли ${n} чакащи чата с Coach?`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 настройка с Coach не е завършена." : `${n} настройки с Coach не са завършени.`),
   coach_waiting_clear_text: "Нищо не се одобрява и не се изпраща. Всеки чат приключва, а връзка, която е поискал и която никой taf не използва, се оттегля.",
   coach_waiting_clear_no: "Запазване",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Предлагам телефонен номер (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, след това ${rate} на минута. Изберете:`,

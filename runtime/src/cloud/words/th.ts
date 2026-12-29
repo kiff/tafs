@@ -54,6 +54,7 @@ export const th: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "พักไว้แล้ว คุณจะพบได้ในการสนทนาก่อนหน้า." : `พักแชต ${n} รายการไว้แล้ว คุณจะพบได้ในการสนทนาก่อนหน้า.`),
   coach_waiting_clear: "พักทั้งหมดไว้",
   coach_waiting_clear_title: (n: number) => `จบแชต Coach ที่รออยู่ ${n} รายการหรือไม่`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => `การตั้งค่ากับ Coach ${n} รายการยังไม่เสร็จ`,
   coach_waiting_clear_text: "จะไม่มีสิ่งใดถูกอนุมัติหรือส่ง แชตแต่ละรายการจะจบลง และการเชื่อมต่อที่แชตนั้นขอไว้ซึ่งไม่มี taf ใดใช้จะถูกถอนกลับ",
   coach_waiting_clear_no: "เก็บไว้",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `ขอแนะนำสายโทรศัพท์ (${country}, ${type}): ${creditsMonth}, ${minutesIncluded} จากนั้นนาทีละ ${rate} เลือกหนึ่งอย่าง:`,

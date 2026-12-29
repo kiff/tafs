@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Run } from "../src/cloud/agents.js";
-import { coachWaitingOf, waitedSince, waitingOn } from "../src/cloud/coachwaiting.js";
+import { coachCounted, coachWaitingOf, coachWaitingOlder, waitedSince, waitingOn } from "../src/cloud/coachwaiting.js";
 import { LANGUAGES, plural, wordsIn } from "../src/cloud/words/index.js";
 
 const now = new Date("2026-11-14T10:00:00Z");
@@ -133,3 +133,36 @@ describe("since when a line waits", () => {
       .toBe("Refunds: Coach is waiting for your approval since 14 Nov.");
   });
 });
+
+// Needs you holds and counts only what an answer can still change, and what's over leaves it at its end.
+describe("a waiting Coach chat in Needs you", () => {
+  const asks = (grant: string) => run({ type: "approval", title: "Connect Gmail", grant });
+
+  it("leaves once the request its card asks a yes for has ended, though its chat goes on; another card of it still waits", () => {
+    expect(coachWaitingOf([asks("grt_1")], "coach", "u_ana", now)).toHaveLength(1);
+    expect(coachWaitingOf([asks("grt_1")], "coach", "u_ana", now, "en", "UTC", new Map(), [], new Set(["grt_1"]))).toEqual([]);
+    expect(waitingOn(asks("grt_1"), now, new Set(["grt_1"]))).toBeUndefined();
+    // Another request's end changes nothing.
+    expect(coachWaitingOf([asks("grt_1")], "coach", "u_ana", now, "en", "UTC", new Map(), [], new Set(["grt_2"]))).toHaveLength(1);
+    // A question beside it still waits on its person, and names itself.
+    const both = asks("grt_1");
+    both.requirements!.push({ ...both.requirements![0]!, call_id: "q2", input: { id: "q2", type: "questions", questions: [{ id: "a", text: "Which day?" }] } });
+    const [row] = coachWaitingOf([both], "coach", "u_ana", now, "en", "UTC", new Map(), [], new Set(["grt_1"]));
+    expect(row!.words.line).toContain("Which day");
+  });
+
+  it("is counted on its first day, and after it said in one line with the others, counted nowhere", () => {
+    const at = (session: string, updated: string) => ({ ...run({ type: "approval" }), id: `r_${session}`, session, updated }) as Run;
+    const rows = coachWaitingOf([at("today", "2026-11-14T09:00:00Z"), at("a_day", "2026-11-13T10:00:00Z"), at("older", "2026-11-12T20:00:00Z")], "coach", "u_ana", now);
+    const { counted, older } = coachCounted(rows, now);
+    expect(counted.map((r) => r.session)).toEqual(["today"]);
+    expect(older.map((r) => r.session)).toEqual(["a_day", "older"]);
+    expect(coachWaitingOlder(older)).toEqual({ count: 2, words: { line: "2 setups with Coach aren't finished.", open: "Open Coach" } });
+    expect(coachWaitingOlder([])).toBeUndefined();
+  });
+
+  it("says that line in every language, with its number where it's more than one or two", () => {
+    for (const lang of LANGUAGES) expect(wordsIn(lang).coach_waiting_older(5, plural(lang, 5)), lang).toContain("5");
+  });
+});
+

@@ -9,7 +9,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -3181,6 +3181,19 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s.grants = [grant({ status: "listed" })];
     expect((await w.report({ result: "listed" })).body).toMatchObject({ answer: NEXT });
     expect(w.told()).toMatchObject({ answer: NEXT });
+  });
+
+  // A new sign-in on a connection that had one: planque's list keeps saying "sign in again" until the confirm, and says beside
+  // it where the new sign-in stands. Not confirmed yet is "not yet" there too, never failed.
+  it("a new sign-in planque says isn't confirmed yet is not yet, whatever the connection's own status says", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "needs_reconnect", new_sign_in: "signed_in" } as Partial<ApprovalGrant>)];
+    const early = await w.report({ result: "connected" });
+    expect([early.status, (early.body as { code?: string }).code]).toEqual([409, "sign_in_not_confirmed"]);
+    expect(w.told()).toBeUndefined();
+    s.grants = [grant({ status: "connected" })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
   });
 
   it("a sign-in confirmed after the report's read is approved on the phone's next report, never read twice with one proof", async () => {
@@ -9360,10 +9373,47 @@ describe("a draft KIFF made from the rules", () => {
     if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
     await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "pt-BR" });
     expect(asked.map((b) => ["chat_lang" in b, b.chat_lang])).toEqual([[want !== undefined, want]]);
-    // Kept beside what the person's words told, and never as their own: the next message is still read for itself.
-    const kept = await w.coach.get(`t_acme#chat-lang#${w.stored.session}`) as { lang?: string; coach?: string } | undefined;
-    expect(kept?.lang).toBe(told);
-    expect(kept?.coach).toBe(["nl", "pt", "en", "zh-Hant", "es"].find((l) => l === coach));
+    // Kept apart from what the person's words told, and never as their own: the next message is still read for itself.
+    const kept = async (of: string) => (await w.coach.get(`t_acme#${of}#${w.stored.session}`) as { lang?: string } | undefined)?.lang;
+    expect(await kept("chat-lang")).toBe(told);
+    expect(await kept("notice-lang")).toBe(["nl", "pt", "en", "zh-Hant", "es"].find((l) => l === coach));
+  });
+
+  // A chat that stands open gets its card as it comes, before any read of the chat: a card of a Portuguese chat was finished so,
+  // and KIFF's lines on it were in English (29 Dec).
+  it.each([["nl", undefined, "nl"], [undefined, "pt", "pt"], [undefined, undefined, undefined]])("tells KIFF the language of a chat that stands open as its card comes: one that told %s, where Coach's notice says %s, is %s", async (told, coach, want) => {
+    const { s, w } = await opened({ missing: ["suggested"] }, coach === undefined ? {} : { lang: coach });
+    const asked: Completing[] = [];
+    s.complete = (id, body) => {
+      asked.push(body);
+      const { missing: _was, ...whole } = s.drafts[id] as Record<string, unknown>;
+      s.drafts[id] = { ...whole, version: "v4" } as never;
+      return new Response(JSON.stringify({ id, ...s.drafts[id] }), { status: 200 });
+    };
+    if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+    const card = { type: "approval", id: "a2", grant: "g_1", draft: "drf_1" };
+    w.agents.resumed.push({ event: "run", data: { id: w.stored.id, session: w.stored.session } }, { event: "event", data: { kind: "component", body: card } });
+    const r = await handleStream({
+      rawPath: `/v1/tafs/${COACH}/runs/${w.stored.id}/stream`, requestContext: { http: { method: "GET" } },
+      headers: { authorization: "Bearer ana", "planque-device-signature": PROOF, "accept-language": "en" },
+    }, w.deps());
+    let out = "";
+    for await (const part of r.body as AsyncIterable<string | Uint8Array>) out += typeof part === "string" ? part : Buffer.from(part).toString("utf8");
+    expect(out).toContain('"draft_version":"v4"');
+    expect(asked.map((b) => ["chat_lang" in b, b.chat_lang])).toEqual([[want !== undefined, want]]);
+  });
+
+  it.each([["nl", undefined, "nl"], [undefined, "nl", "nl"], [undefined, undefined, undefined], ["tl", undefined, undefined]])("says on its card the language of a chat that told %s, where Coach's notice says %s: %s", async (told, coach, want) => {
+    const { w } = await opened({}, coach === undefined ? {} : { lang: coach });
+    if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+    const card = async () => ((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "en" })).body.components as Array<{ component: Record<string, unknown>; answer?: unknown }>)
+      .find((c) => c.component.id === "a2")!;
+    expect((await card()).component.lang).toBe(want);
+    // Answered, it has nothing left to ask planque for.
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "a2", type: "approval", answer: "declined", words: "Declined" } } as never);
+    const after = await card();
+    expect([!!after.answer, "lang" in after.component]).toEqual([true, false]);
   });
 
   it("words the yes as its card was, where Coach's notice alone said the language", async () => {
@@ -9373,15 +9423,19 @@ describe("a draft KIFF made from the rules", () => {
     expect(r.note).toBe(wordsIn("nl").approval_out_of_date);
   });
 
-  it("writes nothing over a chat's language that couldn't be read", async () => {
+  it("keeps what a message told while the chat was being read", async () => {
     const { w } = await opened({}, { lang: "en" });
-    const place = `t_acme#chat-lang#${w.stored.session}`, get = w.coach.get.bind(w.coach);
-    await w.coach.put(place, { lang: "nl", at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
-    w.coach.get = async (key: string) => { if (key === place) throw new Error("throttled"); return get(key); };
+    const place = `t_acme#chat-lang#${w.stored.session}`, get = w.coach.get.bind(w.coach), until = new Date(NOW.getTime() + 86_400_000);
+    // The person writes in Dutch between the read of the record and its write.
+    w.coach.get = async (key: string) => {
+      const was = await get(key);
+      if (key === place) await w.coach.put(place, { lang: "nl", at: NOW.toISOString() }, until);
+      return was;
+    };
     await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
     w.coach.get = get;
     expect(await get(place)).toMatchObject({ lang: "nl" });
-    expect(await get(place)).not.toHaveProperty("coach");
+    expect(await get(`t_acme#notice-lang#${w.stored.session}`)).toMatchObject({ lang: "en" });
   });
 
   it("signs nothing still missing what only its person's session can say", async () => {

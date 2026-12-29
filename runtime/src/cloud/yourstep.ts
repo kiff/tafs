@@ -13,6 +13,7 @@
 import type { Requirement, Run } from "./agents.js";
 import type { AccountConnection } from "./connections.js";
 import { vendorName } from "./steps.js";
+import { stillOpen } from "./still-open.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
 /** kiff/agents' tool through which a taf hands its owner a step. */
@@ -118,12 +119,13 @@ function handedAt(q: Requirement, r: Run): string {
  * The open steps one run waits on, in the run's order. `reach` is what the taf's connections vouch for (vendorReach):
  * a link shows only when its host is vouched for. Without it, no link shows.
  */
-export function yourStepsOf(r: Run, lang: Lang = "en", reach: readonly string[] = []): YourStepView[] {
+export function yourStepsOf(r: Run, now: Date, lang: Lang = "en", reach: readonly string[] = []): YourStepView[] {
   if (r.status !== "PAUSED") return [];
   const w = wordsIn(lang);
   const out: YourStepView[] = [];
   for (const q of r.requirements ?? []) {
-    if (q.tool !== YOUR_STEP_TOOL || !q.exception || q.answered) continue;
+    // Past its end it can't be done any more, so it's nobody's step (stillOpen).
+    if (q.tool !== YOUR_STEP_TOOL || !q.exception || q.answered || !stillOpen(q.expires, now)) continue;
     const input = (q.input ?? {}) as { what?: unknown; why?: unknown; link?: unknown };
     const what = typeof input.what === "string" ? input.what.trim() : "";
     const why = typeof input.why === "string" ? input.why.trim() : "";
@@ -142,4 +144,10 @@ export function yourStepsOf(r: Run, lang: Lang = "en", reach: readonly string[] 
 /** Whether a requirement is a step handed to the owner, not a call KIFF held. */
 export function isYourStep(q: { tool?: string }): boolean {
   return q.tool === YOUR_STEP_TOOL;
+}
+
+/** How many of a paused run's steps are past their end, unanswered: out of Needs you, and counted for its log alone. */
+export function stepsPast(r: Run, now: Date): number {
+  if (r.status !== "PAUSED") return 0;
+  return (r.requirements ?? []).filter((q) => q.tool === YOUR_STEP_TOOL && q.exception && !q.answered && !stillOpen(q.expires, now)).length;
 }

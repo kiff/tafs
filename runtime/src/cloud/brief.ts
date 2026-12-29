@@ -145,18 +145,22 @@ export function isUrgent(d: BriefDecisionIn, nextAt: Date): boolean {
 export type LaterSet = ReadonlyMap<string, string>;
 
 /**
- * The brief's decisions: the urgent ones first, by the nearest deadline; after them, and where no deadline decides, the
- * newest first, as Needs you lists them (newest-first.ts). One put off with Later stays out until its brief comes, unless
+ * The brief's decisions in one simple order, the newest first, by when each began to wait, as Needs you lists them
+ * (newest-first.ts); an urgent one is marked, and stands in its place, never in a band above the rest: the request just
+ * made is the one looked for. Each thing once: a taf's failing check gives way where the
+ * same taf's sign-in is asked for, which is why it fails. One put off with Later stays out until its brief comes, unless
  * it has turned urgent. At most one answer is recommended, and none without a why.
  */
 export function briefDecisions(all: readonly BriefDecisionIn[], now: Date, nextAt: Date, later: LaterSet, w: Pick<BriefWords, "later">): BriefDecision[] {
-  return all
+  const signIn = new Set(all.filter((d) => d.ref.kind === "connection").map((d) => d.ref.taf));
+  const once = [...new Map(all.filter((d) => !(d.ref.kind === "check" && signIn.has(d.ref.taf))).map((d) => [d.id, d])).values()];
+  return once
     .filter((d) => {
       const until = later.get(d.id);
       return !until || Date.parse(until) <= now.getTime() || isUrgent(d, nextAt);
     })
     .map((d) => ({ d, urgent: isUrgent(d, nextAt) }))
-    .sort((a, b) => Number(b.urgent) - Number(a.urgent) || (a.urgent ? cmp(a.d.deadline, b.d.deadline) : 0) || newestFirst(a.d, b.d))
+    .sort((a, b) => newestFirst(a.d, b.d))
     .map(({ d, urgent }) => {
       let recommended = d.why ? d.answers.findIndex((a) => a.recommended) : -1;
       if (recommended >= 0 && d.answers.filter((a) => a.recommended).length > 1) recommended = -1;
@@ -197,7 +201,7 @@ export interface Brief {
 /**
  * Builds the brief. `label` narrows decisions and cases to its tafs; each label's `count` and `waiting` are of the whole
  * account, before the label filter, so the other labels' dots still say where to look. A decision put off with Later
- * still counts as waiting: it's put off, not answered. Every urgent decision is shown; only the others are capped.
+ * still counts as waiting: it's put off, not answered. Every urgent decision is shown, in its place; only the others are capped.
  */
 export function buildBrief(input: {
   now: Date;
@@ -219,8 +223,8 @@ export function buildBrief(input: {
   const { at, next_at } = briefTimes(input.now, input.timeZone, input.slots);
   const inLabel = (t: { labels?: string[] }) => !input.label || (t.labels ?? []).includes(input.label);
   const all = briefDecisions(input.decisions.filter((d) => inLabel(d.taf)), input.now, next_at, input.later, input.words);
-  const urgent = all.filter((d) => d.urgent);
-  const shown = [...urgent, ...all.filter((d) => !d.urgent).slice(0, Math.max(0, BRIEF_DECISIONS - urgent.length))];
+  let room = Math.max(0, BRIEF_DECISIONS - all.filter((d) => d.urgent).length);
+  const shown = all.filter((d) => d.urgent || room-- > 0);
   const more = all.length - shown.length;
   const groups = new Map<string, Brief["done"][number]>();
   for (const c of input.cases.filter((x) => inLabel(x.taf))) {

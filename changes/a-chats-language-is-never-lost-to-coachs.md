@@ -1,0 +1,11 @@
+- **The language you've just written in is never lost** (tafs cloud, no app update): a message sent while its chat was being read could lose it until the next one. And a new taf that was held for a look Coach had asked wrongly has its Start back, and says that it wasn't tried yet ([docs/languages.md](../docs/languages.md)).
+- **"Approved by somebody else on the team" in Brazilian Portuguese** says it as Brazil does (tafs cloud, no app update).
+- **An app's own approval can be read in its chat's language:** its card says which that is, for the apps' next versions ([docs/languages.md](../docs/languages.md)).
+- **A change's card is in its chat's language too:** KIFF's own lines on it followed the account's (tafs cloud, no app update).
+- **A new taf's card is in its chat's language in a chat that stands open:** a card that came while the chat was on screen had KIFF's own lines in the account's language (tafs cloud, no app update).
+- **Coach says when a taf's app is signed out:** it pointed to a taf that could reach nothing, and said how much it could still do that day (tafs cloud, no app update).
+- **Needs you holds only what you can still answer, on every app:** a step whose time is over, a cart nobody can send any more, and a Coach chat whose sign-in request has ended leave it at their end; a setup left with Coach for more than a day is said in one line and counted nowhere (tafs cloud, no app update) ([docs/api.md](../docs/api.md#still-open)).
+- **A page that met a burst of requests says to try again in a moment,** in place of an error (tafs cloud, no app update).
+- **A new sign-in on an app that had one** is never taken as failed before its confirm (tafs cloud, no app update).
+- **Your brief lists what waits newest first,** in one simple order: an urgent one is marked where it stands, and a taf's failing check no longer shows beside the sign-in it's waiting for (tafs cloud, no app update) ([docs/missions.md](../docs/missions.md#your-brief)).
+- **An answer to Coach goes where Coach asked it:** after a taf was made, a question Coach asked about its first run was answered in a new chat, where Coach couldn't see what the yes was for (tafs cloud, no app update) ([docs/coach.md](../docs/coach.md)).
