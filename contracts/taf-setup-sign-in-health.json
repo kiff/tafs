@@ -4,7 +4,7 @@
     "connections": [
       {
         "id": "grt_cloud",
-        "name": "portal.example, shop.example",
+        "name": "portal.example, shop.example, news.example",
         "status": "connected",
         "status_words": "Connected",
         "reconnect": false,
@@ -28,7 +28,7 @@
               "needs_you_by": "2026-11-30T06:00:00.000Z",
               "words": {
                 "line": "Needs you by Mon 30 Nov",
-                "why": "At 06:00, tafs opened one page of the site with your saved sign-in, without clicking anything. The site set your saved sign-in to end on 30 Nov."
+                "why": "The site set your saved sign-in to end on 30 Nov."
               }
             }
           },
@@ -39,10 +39,12 @@
               "checked_at": "2026-11-28T06:55:00.000Z",
               "needs_you_by": "2026-11-28T06:55:00.000Z",
               "words": {
-                "line": "Stopped working at 06:55",
-                "why": "At 06:55, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again."
+                "line": "Stopped working at 06:55"
               }
             }
+          },
+          {
+            "site": "news.example"
           }
         ],
         "action_words": "1 action",
@@ -71,7 +73,7 @@
       },
       {
         "id": "grt_chrome",
-        "name": "portal.example, shop.example",
+        "name": "portal.example, shop.example, news.example",
         "status": "connected",
         "status_words": "Connected",
         "reconnect": false,
@@ -89,6 +91,9 @@
           },
           {
             "site": "shop.example"
+          },
+          {
+            "site": "news.example"
           }
         ],
         "action_words": "1 action",
@@ -133,7 +138,8 @@
     "browsing": {
       "sites": [
         "portal.example",
-        "shop.example"
+        "shop.example",
+        "news.example"
       ],
       "way": "cloud",
       "way_words": {
@@ -144,7 +150,7 @@
         "words": {
           "button": "Use your Chrome instead"
         },
-        "ask": "Change Rae to use my Chrome for portal.example, shop.example."
+        "ask": "Change Rae to use my Chrome for portal.example, shop.example, news.example."
       }
     }
   }
