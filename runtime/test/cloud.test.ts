@@ -12875,8 +12875,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
 
     it("gives a taf what its person typed to Coach, word for word, when KIFF counts them alone", async () => {
       const t = await told([ROSA, AMOUNT], { people: [ANA] });
+      // Coach's own words in the same chat: never the person's, in the instructions or beside them.
+      const session = t.w.agents.runs.find((r) => r.id === t.run)!.session!;
+      const list = t.w.agents.events.get(session) ?? [];
+      list.push({ session, run: t.run, seq: list.length + 1, time: t.w.now.toISOString(), kind: "agent_message", body: { text: "I'll write to Rosa every Monday." } } as never);
+      t.w.agents.events.set(session, list);
       await t.note();
       expect(readWords(keptWordsIn(t.instructions())!)).toEqual([{ said: ROSA }, { said: AMOUNT }]);
+      // The same words as data beside the instructions, with whose they are, for kiff/agents to count as theirs.
+      const def = t.w.agents.agents.get(`t_acme|${NEW}`)!;
+      expect(def.own_words).toEqual([{ said: ROSA }, { said: AMOUNT }]);
+      expect(def.own_words_by).toBe("u_ana");
       expect(t.taf().ownWords).toMatchObject({ by: "u_ana" });
       expect(t.taf().ownWords!.out).toBeUndefined();
     });

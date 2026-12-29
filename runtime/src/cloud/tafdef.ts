@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { disclosureLine, disclosureLines, type Job, systemPrompt } from "../jobs.js";
 import { KIFF_SKILL } from "../kiff-skill.js";
-import { ownWordsPart } from "./own-words.js";
+import { ownWordsField, ownWordsPart } from "./own-words.js";
 import { ACTION_PLACES_INTRO, placesInstructions, type VendorPlace } from "./places.js";
 import { type AgentDefinition, type Effort, EVENT_KINDS, type EventKind, KEEP, type KeepRule } from "./agents.js";
 import { TAF_WORDING } from "./taf-wording.js";
@@ -288,11 +288,13 @@ export function keepRules(): AgentDefinition["keep"] {
   return keep;
 }
 
-export function definition(tafID: string, job: Job, opts: { budgetCents?: number; ownerNotes?: string; actionResults?: VendorPlace[]; ownWords?: string; skills?: Array<{ name: string; version: string }> } = {}): AgentDefinition {
+export function definition(tafID: string, job: Job, opts: { budgetCents?: number; ownerNotes?: string; actionResults?: VendorPlace[]; ownWords?: string; ownWordsBy?: string; skills?: Array<{ name: string; version: string }> } = {}): AgentDefinition {
   const budget = opts.budgetCents ?? DEFAULT_BUDGET_CENTS;
   if (!Number.isInteger(budget) || budget <= 0) throw new Error("the budget is a whole number of cents above zero");
   return {
     instructions: instructions(job, opts.ownerNotes, opts.actionResults, opts.ownWords),
+    // The same words as data of their own, with whose they are: never without a person to name.
+    ...ownWordsOf(opts.ownWords, opts.ownWordsBy),
     model: MODEL,
     price: { ...PRICE },
     max_tokens: MAX_TOKENS,
@@ -377,4 +379,10 @@ export function discloseIn(job: Pick<Job, "disclose">): Array<{ tool: string; fi
 function linesOf(job: Pick<Job, "writesFor">): { lines?: Record<string, string> } {
   const lines = disclosureLines(job);
   return Object.keys(lines).length ? { lines } : {};
+}
+
+/** The definition's `own_words` and `own_words_by`, or nothing where either is missing. */
+function ownWordsOf(text?: string, by?: string): { own_words?: ReturnType<typeof ownWordsField>; own_words_by?: string } {
+  const words = ownWordsField(text);
+  return words.length && by?.trim() ? { own_words: words, own_words_by: by } : {};
 }

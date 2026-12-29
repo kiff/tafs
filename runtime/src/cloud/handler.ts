@@ -2836,7 +2836,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const approvedTools = await approvedForLater(me.tenantID, agentID, deps);
   const skills = tafSkills(factsOf(approvedTools));
   const ownWords = versionWords(undefined, said, true);
-  const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, ownWords: ownWords?.text, skills, ...(handsOff.length ? { actionResults: handsOff } : {}) });
+  const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, ownWords: ownWords?.text, ownWordsBy: ownWords?.by, skills, ...(handsOff.length ? { actionResults: handsOff } : {}) });
   // Its colour: the first no other taf of the account has (kiff/tafs#91).
   const color = freeColor((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB && t.color !== undefined).map((t) => t.color!));
   const taf: Taf = {
@@ -11397,7 +11397,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     // A new version speaks the taf's own language, or the one it was changed to; the live taf takes it once it's installed
     // (keepNotes).
     const changedTo = saidLang(body.owner_lang);
-    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: changedTo ?? setUpLang(taf) ?? await languageKept(me.tenantID, deps), ...(changedTo ? { ownerLangFrom: "owner" as const } : {}) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, ownWords: ownWords?.text, skills: tafSkills(factsOf(taf.approvedTools)) });
+    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: changedTo ?? setUpLang(taf) ?? await languageKept(me.tenantID, deps), ...(changedTo ? { ownerLangFrom: "owner" as const } : {}) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, ownWords: ownWords?.text, ownWordsBy: ownWords?.by, skills: tafSkills(factsOf(taf.approvedTools)) });
   } catch (err) {
     throw new HTTPError(409, `its definition can't be built: ${(err as Error).message}`);
   }
