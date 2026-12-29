@@ -333,16 +333,25 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(ownerWords(both)).toBe("quelle date ?");
   });
 
-  it("says a taf's owner's language in its instructions when it isn't English, and reads it back", () => {
+  // 28 Dec: it promised that Coach would ask for the app again, and Coach had tried and couldn't.
+  it("says of a connection from an earlier chat what's so, in every language, and nothing of what Coach does next", () => {
+    for (const lang of LANGUAGES) {
+      const line = wordsIn(lang).approval_earlier_connection("Outlook");
+      expect(line, lang).toContain("Outlook");
+      expect(line, lang).not.toMatch(/Coach/i);
+    }
+  });
+
+  it("says a taf's owner's language in its instructions, English too, and reads each back", () => {
     const job = jobById("refunds");
     expect(systemPrompt(job)).not.toContain("Your owner reads");
-    expect(systemPrompt({ ...job, ownerLang: "en" })).toBe(systemPrompt(job));
+    for (const lang of LANGUAGES) expect(ownerLanguageIn(systemPrompt({ ...job, ownerLang: lang })), lang).toBe(lang);
     const pl = systemPrompt({ ...job, ownerLang: "pl" });
     expect(pl).toContain(`\n\n${ownerLanguageLine("pl")}\n\n`);
     expect(ownerLanguageIn(pl)).toBe("pl");
     expect(ownerLanguageIn(systemPrompt({ ...job, ownerLang: "pt" }))).toBe("pt");
     expect(ownerLanguageIn(systemPrompt(job))).toBeUndefined();
-    expect(ownerLanguageLine("en")).toBeUndefined();
+    expect(ownerLanguageLine("en")).toMatch(/^Your owner reads English \(en\): write what's for them in it/);
   });
 
   it("writes a door's page, the calendar, a trial and a card's steps in the language", () => {

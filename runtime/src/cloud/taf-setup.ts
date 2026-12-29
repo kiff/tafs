@@ -196,8 +196,11 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
   const w = wordsIn(lang);
   const grants = input.grants.filter((g) => g.request.agent === input.agent && (["connected", "listed", "signed_in", "needs_reconnect"].includes(g.status) || (g.status === "pending" && g.signed_in === true)));
   const names = new Map(grants.map((g) => [g.id, appDisplayName(g, lang)]));
+  // What Coach looked with while it set the taf up is the taf's own too where its Cards name it: a job of one read has no other tool.
+  const carded = new Set(input.rules.map((r) => r.action));
+  const own = (t: { name?: string; tool: string; setup_reads?: boolean }) => !t.setup_reads || carded.has(t.name || t.tool);
   const owners = new Map<string, string>();
-  for (const g of grants) for (const t of ["connected", "needs_reconnect"].includes(g.status) ? g.request.tools ?? [] : []) if (!t.setup_reads) owners.set(t.name || t.tool, g.id);
+  for (const g of grants) for (const t of ["connected", "needs_reconnect"].includes(g.status) ? g.request.tools ?? [] : []) if (own(t)) owners.set(t.name || t.tool, g.id);
   const steps = input.knob.what.filter((s) => s.id !== "what_ask").map((s) => {
     const grant = s.tool ? owners.get(s.tool) : undefined;
     return { number: s.step, label: s.label, words: repeats(s.words, s.label) ? "" : s.words, ...(grant ? { grant, app: names.get(grant) } : {}), running: Boolean(s.tool && s.tool === input.running) };
@@ -205,7 +208,7 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
   const cutoff = input.now.getTime() - 7 * 86400_000;
   const calls = input.calls.filter((c) => c.actor_id === input.agent && Date.parse(c.created_at) >= cutoff);
   const connections = grants.map((g) => {
-    const actions = (["connected", "needs_reconnect"].includes(g.status) ? g.request.tools ?? [] : []).filter((t) => !t.setup_reads).map((t) => {
+    const actions = (["connected", "needs_reconnect"].includes(g.status) ? g.request.tools ?? [] : []).filter(own).map((t) => {
       const name = t.name || t.tool;
       const used = input.knob.what.filter((s) => s.tool === name);
       const limits = limitsOf(input.rules.filter((r) => r.action === name), lang);
@@ -226,7 +229,8 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
       // A live view of the taf's browser is planque's hosted browser: the owner's own Chrome keeps its own sign-ins.
       ...(g.provider === "browser" && g.status === "connected" && wayOf(g) === "cloud" ? { site_sign_in: siteSignIn(lang) } : {}),
       ...wayFields(g, lang),
-      action_words: actions.length ? w.setup_actions(actions.length, plural(lang, actions.length)) : w.setup_choose_actions,
+      // The one line that every app draws under the name: an app that waits says so there, and never reads as in.
+      action_words: actions.length ? w.setup_actions(actions.length, plural(lang, actions.length)) : g.status === "pending" ? w.setup_status_pending : w.setup_choose_actions,
       actions, steps: steps.filter((s) => s.grant === g.id).map((s) => s.number), workflow_steps: steps.filter((s) => s.grant === g.id),
       running: Boolean(input.running && tools.has(input.running)),
       stats: { calls: ownCalls.length, done, held, complete: input.statsComplete,
@@ -246,7 +250,7 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
 }
 
 /**
- * What the plain Remove access stops, by connection: a connected one of the taf's whose tools (setup reads aside) its Cards
+ * What the plain Remove access stops, by connection: a connected one of the taf's whose tools its Cards
  * in force name (`inForce`: what the live version, or the taf before any version, runs under), and one a Card draft still
  * waiting for the owner names (`waiting`, undefined when it couldn't be read: no line for it then). A connection whose
  * tools aren't known has none. It only words the confirmation; nothing is removed or refused here.
@@ -255,7 +259,7 @@ export function removalStops(grants: ReadonlyArray<GrantView>, agent: string, in
   const out = new Map<string, { live: boolean; waiting: boolean }>();
   for (const g of grants) {
     if (g.request.agent !== agent || g.status !== "connected") continue;
-    const names = (g.request.tools ?? []).filter((t) => !t.setup_reads && t.name?.trim()).map((t) => t.name!.trim().toLowerCase());
+    const names = (g.request.tools ?? []).filter((t) => t.name?.trim()).map((t) => t.name!.trim().toLowerCase());
     const live = names.some((n) => inForce.has(n));
     const wait = waiting !== undefined && names.some((n) => waiting.has(n));
     if (live || wait) out.set(g.id, { live, waiting: wait });

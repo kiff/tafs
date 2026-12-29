@@ -1,0 +1,3 @@
+Novedades:
+• tafs ya no deja de responder después de cerrar un panel: Atrás, el teclado y la escritura vuelven a funcionar.
+• Mientras tafs está abierto, encuentra por sí mismo una solicitud de tu computadora.

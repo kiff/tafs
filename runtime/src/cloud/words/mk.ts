@@ -37,6 +37,7 @@ export const mk: Partial<Words> = {
   ai_consent_paused_not_given: "Паузиран: дозволата за користење вештачка интелигенција за извршувањата на овој taf е повлечена. Продолжува штом повторно се дозволи или штом го преземе некој што управува со tafови.",
   ai_consent_paused_left: "Паузиран: лицето чија согласност за вештачка интелигенција ја користеа неговите извршувања веќе не е на сметката. Продолжува штом го преземе некој што управува со tafови.",
   push_ask_body: "Твојот компјутер бара твое одобрение. Отвори tafs за да видиш за што станува збор.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Барање од ${computer} беше испратено до ${phone}, додаден на ${day}. Тој беше избран на тој компјутер. Ако тоа не бевте вие, отворете го tafs и одјавете го тој компјутер.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Ниедна апликација не е поврзана и нема Card, па не може да дејствува во ниедна апликација ниту да префрла пари. Одобрете за да го поставите.",
   refusal_making_paused: (time: string) => `Coach направи многу денес, па правењето нови tafs е паузирано до ${time}. Сè што е направено досега останува.`,
@@ -146,7 +147,7 @@ export const mk: Partial<Words> = {
   approval_no_grant: "Нема врска со таа ознака.",
   approval_removed_tafs_connection: (app: string) => `Оваа врска со ${app} припаѓа на taf што е отстранет, па не се користи за овој. Coach наместо тоа поврзува ${app} за овој taf.`,
   approval_other_tafs_connection: (app: string) => `Овој Card е за друг taf, а не за taf-от на оваа врска со ${app}. Coach повторно го прикажува одобрувањето со сопствената врска на овој taf.`,
-  approval_earlier_connection: (app: string) => `Оваа врска со ${app} е започната во претходен разговор, па тука не продолжува. Coach повторно бара ${app} за овој taf.`,
+  approval_earlier_connection: (app: string) => `Оваа врска со ${app} е започната во претходен разговор, па тука не продолжува.`,
   approval_cards_not_issued: (why: string) => `KIFF не ги издаде Cards на taf-от: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} е поврзан. Следно, неговиот Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} сè уште го чека своето одобрување. Прво одобри го ${vendor}; овој Card доаѓа со последната апликација.`,

@@ -36,6 +36,7 @@ export const mn: Partial<Words> = {
   ai_consent_paused_not_given: "Түр зогссон: энэ taf-ын ажиллагаанд хиймэл оюун ашиглах зөвшөөрлийг цуцалсан. Дахин зөвшөөрөх эсвэл taf удирддаг хэн нэгэн хариуцаж авмагц үргэлжилнэ.",
   ai_consent_paused_left: "Түр зогссон: ажиллагаандаа хиймэл оюуны зөвшөөрлийг нь ашиглаж байсан хүн бүртгэлд байхгүй болсон. taf удирддаг хэн нэгэн хариуцаж авмагц үргэлжилнэ.",
   push_ask_body: "Таны компьютер зөвшөөрөл хүсэж байна. Юу болохыг харахын тулд tafs-ыг нээнэ үү.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer}-с ирсэн хүсэлтийг ${day}-нд нэмсэн ${phone} руу илгээлээ. Үүнийг тэр компьютер дээр сонгосон. Хэрэв энэ та биш байсан бол tafs-ийг нээгээд тэр компьютерыг гаргана уу.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Ямар ч апп холбогдоогүй бөгөөд Card байхгүй тул аль ч апп дээр үйлдэл хийх, мөнгө шилжүүлэх боломжгүй. Тохируулахын тулд зөвшөөрнө үү.",
   refusal_making_paused: (time: string) => `Coach өнөөдөр их зүйл хийсэн тул шинэ tafs хийх нь ${time} хүртэл түр зогсоно. Одоог хүртэл хийсэн бүх зүйл хадгалагдана.`,
@@ -145,7 +146,7 @@ export const mn: Partial<Words> = {
   approval_no_grant: "Ийм таниулбартай холболт алга.",
   approval_removed_tafs_connection: (app: string) => `Энэ ${app} холболт устгагдсан taf-ынх тул энэ taf-д ашиглагдахгүй. Coach оронд нь энэ taf-д ${app}-ыг холбоно.`,
   approval_other_tafs_connection: (app: string) => `Энэ Card энэ ${app} холболтынхоос өөр taf-д зориулагдсан. Coach зөвшөөрлийг энэ taf-ын өөрийн холболттой дахин харуулна.`,
-  approval_earlier_connection: (app: string) => `Энэ ${app} холболт өмнөх чатад эхэлсэн тул энд үргэлжлэхгүй. Coach энэ taf-д ${app}-ыг дахин хүснэ.`,
+  approval_earlier_connection: (app: string) => `Энэ ${app} холболт өмнөх чатад эхэлсэн тул энд үргэлжлэхгүй.`,
   approval_cards_not_issued: (why: string) => `KIFF taf-ын Card-уудыг олгосонгүй: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} холбогдлоо. Дараа нь түүний Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} өөрийн зөвшөөрлийг хүлээсээр байна. Эхлээд ${vendor}-ыг зөвшөөрнө үү; энэ Card сүүлийн апптай хамт ирнэ.`,

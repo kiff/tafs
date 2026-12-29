@@ -37,6 +37,7 @@ export const ca: Partial<Words> = {
   ai_consent_paused_not_given: "En pausa: s'ha retirat l'ús de la IA per a les execucions d'aquest taf. Continuarà quan es torni a permetre, o quan algú que gestiona taf se'n faci càrrec.",
   ai_consent_paused_left: "En pausa: la persona el consentiment d'IA de la qual feien servir les seves execucions ja no és al compte. Continuarà quan algú que gestiona taf se'n faci càrrec.",
   push_ask_body: "El teu ordinador et demana l'aprovació. Obre tafs per veure de què es tracta.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Una sol·licitud de ${computer} s'ha enviat a ${phone}, afegit el ${day}. S'ha triat en aquell ordinador. Si no has estat tu, obre tafs i tanca la sessió d'aquell ordinador.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "No hi ha cap app connectada i no té Card, així que no pot actuar en cap app ni moure diners. Aprova per configurar-lo.",
   refusal_making_paused: (time: string) => `Coach ha fet molt avui, així que fer més tafs s'atura fins a les ${time}. Tot el que s'ha fet fins ara es conserva.`,
@@ -146,7 +147,7 @@ export const ca: Partial<Words> = {
   approval_no_grant: "No hi ha cap connexió amb aquest identificador.",
   approval_removed_tafs_connection: (app: string) => `Aquesta connexió de ${app} és d'un taf que s'ha eliminat, així que no s'utilitza per a aquest. Coach connecta ${app} per a aquest taf.`,
   approval_other_tafs_connection: (app: string) => `Aquest Card és per a un altre taf que no és el d'aquesta connexió de ${app}. Coach torna a mostrar l'aprovació amb la connexió pròpia d'aquest taf.`,
-  approval_earlier_connection: (app: string) => `Aquesta connexió de ${app} es va començar en un xat anterior, així que aquí no es reprèn. Coach torna a demanar ${app} per a aquest taf.`,
+  approval_earlier_connection: (app: string) => `Aquesta connexió de ${app} es va començar en un xat anterior, així que aquí no es reprèn.`,
   approval_cards_not_issued: (why: string) => `KIFF no ha emès els Cards del taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} està connectat. Ara, el seu Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} encara espera la seva pròpia aprovació. Aprova primer ${vendor}; aquest Card arriba amb l'última app.`,

@@ -1306,9 +1306,15 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(back.next).toContain("runs so already. Say so, show no card");
     expect(back.next).toContain(`Version ${signs} isn't over: it brings something new to sign, so it waits in the Versions of Refunds`);
     expect(back.next).not.toContain("nothing of it was installed");
-    // Turned down, it waits no more.
-    w.tafs.held.set(`${T}#${RAE}`, { ...held(), withdrawn: [signs] });
-    expect((await w.tool("version_install", { taf: RAE, n: signs + 1 })).json.next).not.toContain("isn't over");
+    // Turned down, by its person or taken back, it waits no more.
+    const next = async () => (await w.tool("version_install", { taf: RAE, n: signs + 1 })).json.next;
+    const before = held();
+    expect(await next()).toContain(`Version ${signs} isn't over`);
+    for (const over of [{ withdrawn: [signs] }, { declined: [{ n: signs, by: "u_ana", at: "2026-10-20T10:00:00Z" }] }]) {
+      w.tafs.held.set(`${T}#${RAE}`, { ...before, ...over });
+      expect(await next()).toContain("runs so already");
+      expect(await next()).not.toContain("isn't over");
+    }
   });
 
   it("says when it can't tell yet whether a change waits: what runs wasn't read, or another version is being installed", async () => {

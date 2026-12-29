@@ -155,13 +155,16 @@ export const en = {
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
   approval_gone: "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
+  /** A request that ended: its button, and the person's words that it sends to the same chat for Coach to ask anew. */
+  request_ask_again: "Ask again",
+  request_ask_again_ask: (app: string) => `I still want to connect ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
   approval_digest_mismatch: "This request doesn't match what it asks for. Nothing was approved.",
   approval_no_grant: "There's no connection with that id.",
   approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.",
   approval_removed_tafs_connection: (app: string) => `This ${app} connection belongs to a taf that was removed, so it isn't used for this one. Coach connects ${app} for this taf instead.`,
   approval_other_tafs_connection: (app: string) => `This Card is for another taf than this ${app} connection. Coach shows the approval again with this taf's own connection.`,
-  approval_earlier_connection: (app: string) => `This ${app} connection was started in an earlier chat, so it isn't resumed here. Coach asks for ${app} again, for this taf.`,
+  approval_earlier_connection: (app: string) => `This ${app} connection was started in an earlier chat, so it isn't resumed here.`,
   approval_cards_not_issued: (why: string) => `KIFF didn't issue the taf's Cards: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} is connected. Next, its Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} still waits for its own approval. Approve ${vendor} first; this Card comes with the last app.`,
@@ -195,6 +198,8 @@ export const en = {
   },
   /** Connect apps: a connection started for a taf that doesn't use the app (not_needed), and the tafs unread (tafs_unread). */
   connect_not_needed: (taf: string) => `${taf} doesn't use this app. Coach can set it up for ${taf}.`,
+  /** Connect apps: an app's or a site's tafs whose sign-in ended, or ends soon: the one by its name, several by their number. */
+  connect_needs_you: (n: number, _form: Intl.LDMLPluralRule, taf: string) => (n === 1 ? `${taf} needs you to sign in` : `${n} tafs need you to sign in`),
   connect_tafs_unread: "Your tafs couldn't be read just now, so nothing was connected. Try again in a moment.",
   /** A first check that ran before the taf's key was stored: said in place of the store's own words. */
   check_key_not_ready: "its key wasn't ready yet; it checks again at its next time",
@@ -437,6 +442,8 @@ export const en = {
   work_provider_refused: "the provider didn't take it",
   work_skipped_busy: (t: When) => `Skipped ${the(t)} run: the last one was still working`,
   work_skipped_late: (t: When) => `Skipped ${the(t)} run: it came too late to run`,
+  // A firing that came at its hour, and that our own server couldn't begin before it was too late (kiff/agents' reason not_begun).
+  work_skipped_not_begun: (t: When) => `Skipped ${the(t)} run: tafs couldn't start it at its hour, and later was too late`,
   work_skipped_too_large: (t: When) => `Skipped ${the(t)} run: its work was too big for one run`,
   work_skipped_credits: (t: When) => `Skipped ${the(t)} run: your account's tafs wait for credits`,
   work_skipped_sign_in: (t: When) => `Held ${the(t)} run: its saved sign-in at a site stopped working`,
@@ -761,6 +768,7 @@ export const en = {
   push_held_body: (action: string) => `${action} waits for your answer. Nothing is sent until you approve.`,
   // A computer that can't sign asks its phone: the alert names no item, amount or computer, since it goes through Apple's or Google's servers.
   push_ask_body: "Your computer asks for your approval. Open tafs to see it.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `A request from ${computer} was sent to ${phone}, added ${day}. It was picked on that computer. If that wasn't you, open tafs and sign that computer out.`,
   push_a_call: "A call",
   push_signed_out: (who: string, taf: string) => `${who} signed ${taf} out · sign in again`,
   push_a_provider: "A provider",

@@ -33,8 +33,6 @@ NODE_OPTIONS	same
 PLANQUE_URL	own	its own planque; production goes by the code's own
 SEALED_CLAIM_SECRET_ID	each	its own secrets, by where they're kept
 SEALED_CLAIM_SECRET_REGION	same
-TAFS_CHAT_HANDLING	same
-TAFS_CHAT_HANDLING_TENANTS	own	accounts, by name
 TAFS_CHAT_STATE_LINES	same
 TAFS_CHAT_STATE_LINES_TENANTS	own	accounts, by name
 TAFS_DOOR_STEER	same

@@ -36,6 +36,7 @@ export const ne: Partial<Words> = {
   ai_consent_paused_not_given: "पज गरिएको: यो taf का रनहरूका लागि AI प्रयोगको अनुमति फिर्ता लिइयो। फेरि अनुमति दिइनेबित्तिकै, वा taf व्यवस्थापन गर्ने कसैले यसको जिम्मा लिनेबित्तिकै यो जारी रहन्छ।",
   ai_consent_paused_left: "पज गरिएको: जसको AI सहमति यसका रनहरूले प्रयोग गर्थे, ती व्यक्ति अब खातामा छैनन्। taf व्यवस्थापन गर्ने कसैले यसको जिम्मा लिनेबित्तिकै यो जारी रहन्छ।",
   push_ask_body: "तपाईंको कम्प्युटरले तपाईंको स्वीकृति माग्दैछ। हेर्न tafs खोल्नुहोस्।",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer} बाट एउटा अनुरोध ${phone} मा पठाइयो, जुन ${day} मा थपिएको थियो। यो त्यही कम्प्युटरमा छानिएको थियो। यदि यो तपाईं होइन भने, tafs खोल्नुहोस् र त्यो कम्प्युटर साइन आउट गर्नुहोस्।`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "कुनै एप जोडिएको छैन र यसको कुनै Card छैन, त्यसैले यसले कुनै पनि एपमा काम गर्न वा पैसा सार्न सक्दैन। यसलाई सेट अप गर्न स्वीकृत गर्नुहोस्।",
   refusal_making_paused: (time: string) => `Coach ले आज धेरै बनाएको छ, त्यसैले थप tafs बनाउने काम ${time} सम्म रोकिएको छ। अहिलेसम्म बनाइएका सबै राखिएका छन्।`,
@@ -145,7 +146,7 @@ export const ne: Partial<Words> = {
   approval_no_grant: "त्यो आईडी भएको कुनै जडान छैन।",
   approval_removed_tafs_connection: (app: string) => `यो ${app} जडान हटाइएको taf को हो, त्यसैले यो यसका लागि प्रयोग हुँदैन। Coach यसको सट्टा यो taf का लागि ${app} जोड्छ।`,
   approval_other_tafs_connection: (app: string) => `यो Card यो ${app} जडानको भन्दा अर्कै taf का लागि हो। Coach यो taf को आफ्नै जडानसहित स्वीकृति फेरि देखाउँछ।`,
-  approval_earlier_connection: (app: string) => `यो ${app} जडान अघिल्लो च्याटमा सुरु भएको थियो, त्यसैले यहाँ जारी हुँदैन। Coach यो taf का लागि फेरि ${app} माग्छ।`,
+  approval_earlier_connection: (app: string) => `यो ${app} जडान अघिल्लो च्याटमा सुरु भएको थियो, त्यसैले यहाँ जारी हुँदैन।`,
   approval_cards_not_issued: (why: string) => `KIFF ले taf का Card हरू जारी गरेन: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} जोडियो। अब, यसको Card।`,
   approval_other_app_first: (vendor: string) => `${vendor} अझै आफ्नै स्वीकृति कुरिरहेको छ। पहिले ${vendor} स्वीकृत गर्नुहोस्; यो Card अन्तिम एपसँगै आउँछ।`,

@@ -878,6 +878,17 @@ line is the card's `title` too, since Android draws no `words` over a Card KIFF 
 is dropped. This same read asks planque to connect the apps, one read at a time and for at most 5 s, for a person who can manage
 Cards and has agreed to AI use.
 
+**A card whose request ended** says so once, for every app (`endedRequests`, `request-ended.ts`): nobody answered the request
+in time, it was turned down on another device, or a newer one for the same app took its place. The card carries
+`ended: {at?, words, again?: {words: {button}, ask}}`: when the connection service ended it, the line ("This request is no longer
+open…", or "A newer card replaced this one."), and, unless a newer one stands or its person said no, a button that sends `ask`
+to the same chat as the person's own words ("I still want to connect Stripe."). It opens and connects nothing by itself. An
+approval card also has `signs: {"card": false, "takes": "none", "words"}`, which the apps already out draw. A request that
+couldn't be read isn't one that ended: that card stays as it was, with Try again.
+It's read with the person's session, so a computer that can't approve hears it too, and only for a card that may have ended:
+one that another request follows in the chat, or one that has waited a day. That one ended is kept for 30 days and not read again;
+each later request in the chat is held against it once, so the button goes when a newer one takes its place.
+
 ### The Start card
 
 A new taf waits for its person's Start ([tafs.md](tafs.md)). Coach shows the card, a `confirm` with `starts` (the taf's
@@ -1040,7 +1051,8 @@ continue; the app closes the thread with a line for it). `capped` carries the tw
 that read only those. A job run's report may carry `delivered`, tafs
 cloud's one line on where its result went; Android draws it above the taf's words, as written
 (`ChatMessage.delivered`), and nothing where none comes. A taf message with `note: true` is tafs cloud's own
-line, not the taf's words (the week-one note; "Continued after a break: …" where a chat that went quiet carries on): Android
+line, not the taf's words (the week-one note; "Continued after a break: …" where a chat that went quiet carries on; "Skipped the 09:00 run: tafs
+couldn't start it at its hour, and later was too late"): Android
 draws it as a quiet centred line, whole, with no bubble and no actions, whatever its `kind`, and never counts it as the taf's
 answer (`ChatMessage.Kind.note`). An owner's message is never a note. It may carry `counted` too: the run's count
 from its record (kiff/agents' `tally`, summed over its tools), in tafs cloud's words, "From the Record —
@@ -1057,6 +1069,12 @@ note: true}`: `at` is when its first run began, `text` tafs cloud's words in the
 break: the taf can still see the last messages above.", `chat_continued`). The apps draw it as a quiet divider, as sent; an
 app that doesn't know the kind draws it as a note. Only such a chat has one: never a first chat, nor one after a chat the
 person put away.
+
+**A job that tafs couldn't start** (kiff/agents' firing `skipped_missed` with `reason: not_begun`): the whole thread, and not
+one chat of it, has `{id: "not-begun.<the hour it was due, in milliseconds>", at, from: "taf", kind: "message", text, session, note: true}`
+for each of the last 7 days: `at` is when the job was given up, `text` the line its page has (`work_skipped_not_begun`), in the
+reader's language. A job that came late, or found the last one still working, is on the page alone. Where the firings can't be
+read, the thread comes without the line, and the next read has it.
 
 **A connection the server refused** (`refused`, on the message that carries the run's `work`): when a
 connection Coach asked for in that run was refused by the connection server, and no request for the
@@ -1239,7 +1257,9 @@ note: it's dropped if the run writes again after its tools or shows a card (the 
 itself), and goes out as `text` only if the run ends first, and then only the last one. In the
 stored thread a message its run's tool calls follow (`preToolLines`) is a note too, however long:
 it isn't a message when anything follows those calls (the run writing again, a card, the owner's
-answer to one, a pause). Only a run's final words reach the chat, so a retry or a self-correction
+answer to one, a pause). kiff/agents marks such a message `before_calls`, and one without the mark was its turn's last
+(`NOTES_SAID_SINCE`), so it stays whatever comes after: the words that asked for an approval stand above what the run said
+once it was given, though the approved call is recorded again between them. Only a run's final words reach the chat, so a retry or a self-correction
 Coach wrote before a card never does. A run that ends with no words after its tools keeps its last
 note as its message. One that ended in an error (`ERROR`, its `error` event) keeps none: the note breaks off in the
 middle of the work, and `failed` says that there's no answer, and why. Read while the run is still going (kiff/agents says `RUNNING` or `PENDING`), that last note
@@ -1303,40 +1323,35 @@ message and a line where a day starts, with none of its code). Coach's chat is t
 
 ## What I'm handling
 
-The taf's open work, beside its chat, so the person reads what it's on without opening Activity. It's one block of the
-chat: served only while `TAFS_CHAT_HANDLING` is on (off by default), and no other block reads it. With
-`TAFS_CHAT_HANDLING_TENANTS` set (tenant ids, `;` between them), only those accounts get it, as a test account does
-before everyone; on with no list, every account; off, none, whatever the list says.
+The taf's open work, one line beside its chat, so the person reads what it's on without opening Activity. Every account
+has it, and no other block reads it.
 
-- **`handling`** on `GET /v1/tafs/{id}/conversation`: `[{item, kind, state, line, since, door?}]`.
-  - `item` is a case's id (`kind: "case"`) or a run's (`kind: "run"`). The apps open the item by its id for the rest.
-  - `state` is `waiting_on_you`, `working` or `waiting_on_them`. `line` is tafs cloud's own words for that state, in the
-    person's language ("Needs you", "Working on it", "Waiting for them"). It never holds a writer's name, subject or
-    words, or a taf's reason.
-  - `since` is when the item last moved.
-  - `door`, on a case only, is the door it came in by, in the person's language: "email" in each language's own word,
-    any other door by its app's name, as the case list's source line names it. The apps draw it as "From {door}"
-    (`chat.handling.case_from`). It's left out on a run, and on a case whose door can't be named. It's never the writer,
-    the subject or an address. Activity's case rows are unchanged.
-- **What it lists:** the taf's open cases (waiting on the person, working, or waiting on the other side), and its
-  paused scheduled runs. A paused run a case stands for is listed once, as that case. A run paused on the person (a card
+- **`handling_count`** on `GET /v1/tafs/{id}/conversation`: `{open, need_you, line}`, from every open item. `line` is the
+  chat's line whole, in the person's language, from `handling_line` ("Handling 11 · 2 need you", "Handling 3"): each
+  language puts its own order, separator and plurals, and no app joins them. A tap opens [the full page](#the-full-page).
+  With nothing open it isn't served.
+- **What it counts:** the taf's open cases (waiting on the person, working, or waiting on the other side), and its
+  paused scheduled runs. A paused run a case stands for is counted once, as that case. A run paused on the person (a card
   for their answer, or a call KIFF holds for them) waits on them; one that waits on nothing but a vendor's event waits on
   the other side.
-- **Order:** what needs the person first, then the rest, each newest first. At most 20 items; `more` counts the rest.
-- **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
-- **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
-  out; anything else that fails gives an empty list, never a failed chat.
-- **`handling_count`** on the same read: `{open, need_you, line}`, from every open item (never only the first 20). `line`
-  is the chat's line whole, in the person's language, from `handling_line` ("Handling 11 · 2 need you", "Handling 3"):
-  each language puts its own order, separator and plurals, and no app joins them. With nothing open it isn't served.
+- **Computed on each read, never stored:** a case that's handled or closed leaves the count on the next read. It's read
+  beside the thread, each case once and none of them worded, so the chat waits no longer for it, however many there are.
+- **Who sees it:** someone who manages the taf. A runs read that fails leaves the runs out; anything else that fails
+  serves no line, never a failed chat.
+- **The rows that stood in the chat** (`handling` and `more`, at most 20) aren't served any more: the page holds them. An
+  app that knows only those draws nothing.
 
 ### The full page
 
-`GET /v1/tafs/{id}/handling?cursor=&limit=`, under the same switch (off, or an account not in the list: 404) and for the
-same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, items}], next?}`.
+`GET /v1/tafs/{id}/handling?cursor=&limit=`, for the same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, items}], next?}`.
 
-- **Items** are the chat's items with closed cases too (`state` also `handled` or `closed`, with "Handled" and "Closed"),
-  each with `open`: `{screen: "case", taf, case}`; for a run waiting on the person, `{screen: "needs_you", taf, run, hold?}`,
+- **Items** are what the line counts, with closed cases too: `{item, kind, state, line, since, door?, open}`.
+  - `item` is a case's id (`kind: "case"`) or a run's (`kind: "run"`). `state` is `waiting_on_you`, `working`,
+    `waiting_on_them`, `handled` or `closed`, and `line` is tafs cloud's own words for it, in the person's language ("Needs
+    you", "Working on it"). It never holds a writer's name, subject or words, or a taf's reason. `since` is when it last moved.
+  - `door`, on a case only, is the door it came in by, in the person's language, as the case list names it. The apps draw it
+    as "From {door}" (`chat.handling.case_from`). It's left out when the door can't be named, and is never an address.
+  - `open` is where a tap goes: `{screen: "case", taf, case}`; for a run waiting on the person, `{screen: "needs_you", taf, run, hold?}`,
   Needs you at that run's card, where its answer is (`hold`: KIFF's id for the first held call it waits on, the id Needs
   you's held cards are keyed by; none for a card, whose answer is in the chat, and then Needs you opens at the top) (Activity is a record with no buttons); for a run waiting on
   someone else, `{screen: "activity", taf, run}`, its record.
@@ -1351,20 +1366,16 @@ same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, 
   a newer item never shifts a later page; a cursor tafs cloud didn't make is a 400. An app refreshes the head with no
   cursor, and de-duplicates by `item` across pages, keeping the newest.
 - A taf keeps its newest 100 cases, so a page holds at most a few pages' worth.
-- **How the apps draw it (Mac, Android, iPhone and iPad):** a block above the thread, drawn only when a list is served and
-  not empty, so with the switch off there's none. Each row shows its `line` as served, then what names it in the account's
-  own words only: a case's door ("From email", `chat.handling.case_from`, only once `door` is served) or "A scheduled run"
-  (`chat.handling.run`, since a schedule has no name that is words in every language), and when it last moved; `more`
-  shows as "N more" (`chat.handling.more`). On the Mac and Android a case's row opens the case; on the iPhone and iPad a
-  row opens nothing yet. On Android a run's row opens what its `open` names: the run's own steps over the taf's Activity,
-  or, for a run waiting on the person, Needs you, where its answer is (at the top: Android doesn't scroll to `hold`'s card
-  yet). Elsewhere a run's row opens nothing. A row whose target names another taf, or a screen the build doesn't know,
+- **How the apps draw it:** the chat's line above the thread, while `handling_count` is served; a tap opens the page. A
+  page's row shows its `line` as served, then what names it in the account's own words only: a case's door ("From email",
+  `chat.handling.case_from`, only once `door` is served) or "A scheduled run" (`chat.handling.run`, since a schedule has no
+  name that is words in every language), and when it last moved. On Android a run's row opens what its `open` names: the
+  run's own steps over the taf's Activity, or, for a run waiting on the person, Needs you, where its answer is (at the top:
+  Android doesn't scroll to `hold`'s card yet). A row whose target names another taf, or a screen the build doesn't know,
   opens nothing and draws no chevron. On Android a read of the page that fails says why with Try again (the head again when
-  none was read, else the next page) (Android: `HandlingPage.Open`, `HandlingScreenTest`). A row with no id, no line or an unknown kind is left out, and the
-  rest still draw; a list that can't be read is none. Direction marks are dropped from what's shown, and a line of only
-  marks is none. On the Mac and Android the block is capped in height and scrolls on its own, so the thread stays in
-  view; on the iPhone and iPad it's the thread's first item and scrolls with it. It's never in Coach's chat. Android keeps each taf's list as its latest thread read served it, and drops all of them on an account change.
-  (iPhone/iPad: `TafsCloud.Handling`, `HandlingBlock`.)
+  none was read, else the next page) (Android: `HandlingPage.Open`, `HandlingScreenTest`). A row with no id, no line or an
+  unknown kind is left out, and the rest still draw. Direction marks are dropped from what's shown, and a line of only
+  marks is none. It's never in Coach's chat.
 
 ## State lines
 

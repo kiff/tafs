@@ -36,6 +36,7 @@ export const km: Partial<Words> = {
   ai_consent_paused_not_given: "បានផ្អាក៖ ការអនុញ្ញាតឱ្យប្រើ AI សម្រាប់ការដំណើរការរបស់ taf នេះត្រូវបានដកវិញ។ វានឹងបន្ត នៅពេលវាត្រូវបានអនុញ្ញាតម្តងទៀត ឬនរណាម្នាក់ដែលគ្រប់គ្រង taf ទទួលបន្ទុកវា។",
   ai_consent_paused_left: "បានផ្អាក៖ មនុស្សដែលការដំណើរការរបស់វាប្រើការយល់ព្រមលើ AI របស់គាត់ លែងនៅក្នុងគណនីទៀតហើយ។ វានឹងបន្ត នៅពេលនរណាម្នាក់ដែលគ្រប់គ្រង taf ទទួលបន្ទុកវា។",
   push_ask_body: "កុំព្យូទ័ររបស់អ្នកកំពុងស្នើសុំការអនុម័តពីអ្នក។ បើក tafs ដើម្បីមើល។",
+  push_ask_passed: (computer: string, phone: string, day: string) => `សំណើពី ${computer} ត្រូវបានផ្ញើទៅ ${phone} ដែលបានបន្ថែមនៅ ${day}។ វាត្រូវបានជ្រើសរើសនៅលើកុំព្យូទ័រនោះ។ ប្រសិនបើមិនមែនជាអ្នកទេ សូមបើក tafs ហើយចាកចេញកុំព្យូទ័រនោះ។`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "មិនមានកម្មវិធីណាត្រូវបានភ្ជាប់ ហើយវាគ្មាន Card ទេ ដូច្នេះវាមិនអាចធ្វើសកម្មភាពក្នុងកម្មវិធីណា ឬផ្លាស់ទីប្រាក់បានទេ។ យល់ព្រមដើម្បីរៀបចំវា។",
   refusal_making_paused: (time: string) => `ថ្ងៃនេះ Coach បានបង្កើតច្រើនហើយ ដូច្នេះការបង្កើត tafs បន្ថែមត្រូវផ្អាករហូតដល់ ${time}។ អ្វីៗដែលបានបង្កើតរហូតមកដល់ពេលនេះត្រូវបានរក្សាទុក។`,
@@ -145,7 +146,7 @@ export const km: Partial<Words> = {
   approval_no_grant: "គ្មានការតភ្ជាប់ដែលមានលេខសម្គាល់នោះទេ។",
   approval_removed_tafs_connection: (app: string) => `ការតភ្ជាប់ ${app} នេះជារបស់ taf មួយដែលត្រូវបានលុបចោល ដូច្នេះវាមិនត្រូវបានប្រើសម្រាប់ taf នេះទេ។ Coach តភ្ជាប់ ${app} សម្រាប់ taf នេះជំនួសវិញ។`,
   approval_other_tafs_connection: (app: string) => `Card នេះសម្រាប់ taf ផ្សេងទៀត មិនមែន taf នៃការតភ្ជាប់ ${app} នេះទេ។ Coach បង្ហាញការអនុម័តម្តងទៀត ជាមួយការតភ្ជាប់ផ្ទាល់របស់ taf នេះ។`,
-  approval_earlier_connection: (app: string) => `ការតភ្ជាប់ ${app} នេះត្រូវបានចាប់ផ្តើមក្នុងការសន្ទនាមុន ដូច្នេះវាមិនបន្តនៅទីនេះទេ។ Coach ស្នើសុំ ${app} ម្តងទៀតសម្រាប់ taf នេះ។`,
+  approval_earlier_connection: (app: string) => `ការតភ្ជាប់ ${app} នេះត្រូវបានចាប់ផ្តើមក្នុងការសន្ទនាមុន ដូច្នេះវាមិនបន្តនៅទីនេះទេ។`,
   approval_cards_not_issued: (why: string) => `KIFF មិនបានចេញ Card របស់ taf ទេ៖ ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} បានតភ្ជាប់ហើយ។ បន្ទាប់មក Card របស់វា។`,
   approval_other_app_first: (vendor: string) => `${vendor} នៅតែរង់ចាំការអនុម័តផ្ទាល់របស់វា។ សូមអនុម័ត ${vendor} ជាមុនសិន; Card នេះមកជាមួយកម្មវិធីចុងក្រោយ។`,

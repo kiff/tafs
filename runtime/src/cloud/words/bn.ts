@@ -36,6 +36,7 @@ export const bn: Partial<Words> = {
   ai_consent_paused_not_given: "বিরতিতে আছে: এই taf-এর রানগুলোর জন্য AI ব্যবহারের অনুমতি প্রত্যাহার করা হয়েছে। আবার অনুমতি দেওয়া হলে, অথবা tafs পরিচালনা করেন এমন কেউ এর দায়িত্ব নিলে এটি চলবে।",
   ai_consent_paused_left: "বিরতিতে আছে: যাঁর AI সম্মতি এর রানগুলো ব্যবহার করত, তিনি আর অ্যাকাউন্টে নেই। tafs পরিচালনা করেন এমন কেউ এর দায়িত্ব নিলে এটি চলবে।",
   push_ask_body: "আপনার কম্পিউটার আপনার অনুমোদন চাইছে। দেখতে tafs খুলুন।",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer} থেকে একটি অনুরোধ ${phone}-এ পাঠানো হয়েছে, যেটি ${day} তারিখে যোগ করা হয়েছিল। সেটি ওই কম্পিউটারেই বেছে নেওয়া হয়েছিল। এটি আপনি না হলে tafs খুলুন এবং ওই কম্পিউটারটি সাইন আউট করুন।`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "কোনো অ্যাপ সংযুক্ত নেই এবং এর কোনো Card নেই, তাই এটি কোনো অ্যাপে কাজ করতে বা টাকা সরাতে পারে না। সেট আপ করতে অনুমোদন করুন।",
   refusal_making_paused: (time: string) => `Coach আজ অনেক কিছু বানিয়েছে, তাই আরও tafs বানানো ${time} পর্যন্ত বন্ধ থাকছে। এখন পর্যন্ত যা বানানো হয়েছে সব রাখা আছে।`,
@@ -145,7 +146,7 @@ export const bn: Partial<Words> = {
   approval_no_grant: "ওই আইডি দিয়ে কোনো সংযোগ নেই।",
   approval_removed_tafs_connection: (app: string) => `এই ${app} সংযোগটি সরিয়ে দেওয়া একটি taf-এর, তাই এটি এর জন্য ব্যবহার হয় না। Coach বরং এই taf-এর জন্য ${app} সংযুক্ত করে।`,
   approval_other_tafs_connection: (app: string) => `এই Card এই ${app} সংযোগের থেকে আলাদা একটি taf-এর জন্য। Coach এই taf-এর নিজের সংযোগ দিয়ে অনুমোদনটি আবার দেখায়।`,
-  approval_earlier_connection: (app: string) => `এই ${app} সংযোগটি আগের একটি চ্যাটে শুরু হয়েছিল, তাই এখানে আবার চালু হয় না। Coach এই taf-এর জন্য আবার ${app} চায়।`,
+  approval_earlier_connection: (app: string) => `এই ${app} সংযোগটি আগের একটি চ্যাটে শুরু হয়েছিল, তাই এখানে আবার চালু হয় না।`,
   approval_cards_not_issued: (why: string) => `KIFF taf-এর Card দেয়নি: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} সংযুক্ত হয়েছে। এরপর, এর Card।`,
   approval_other_app_first: (vendor: string) => `${vendor} এখনও নিজের অনুমোদনের অপেক্ষায়। আগে ${vendor} অনুমোদন করুন; এই Card শেষ অ্যাপের সঙ্গে আসে।`,

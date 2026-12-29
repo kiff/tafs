@@ -1,0 +1,1 @@
+- **The chat of a taf with much mail opens as fast as any other** (tafs cloud, no app update): the line of what it's handling no longer costs more with each case kept ([docs/chat.md](../docs/chat.md#what-im-handling)).

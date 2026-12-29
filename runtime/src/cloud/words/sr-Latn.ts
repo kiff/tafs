@@ -37,6 +37,7 @@ export const srLatn: Partial<Words> = {
   ai_consent_paused_not_given: "Pauzirano: upotreba AI-ja za izvršavanja ovog tafa je povučena. Nastavlja kad se ponovo dozvoli ili kad ga preuzme neko ko upravlja tafovima.",
   ai_consent_paused_left: "Pauzirano: osoba čiju su AI saglasnost koristila njegova izvršavanja više nije na nalogu. Nastavlja kad ga preuzme neko ko upravlja tafovima.",
   push_ask_body: "Vaš računar traži vaše odobrenje. Otvorite tafs da biste videli o čemu se radi.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Zahtev sa računara ${computer} poslat je na ${phone} (dodat: ${day}). Izabran je na tom računaru. Ako to niste bili vi, otvorite tafs i odjavite taj računar.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Nijedna aplikacija nije povezana i nema Card, pa ne može da deluje ni u jednoj aplikaciji niti da pomera novac. Odobrite da biste ga podesili.",
   refusal_making_paused: (time: string) => `Coach je danas napravio mnogo, pa je pravljenje novih tafs pauzirano do ${time}. Sve dosad napravljeno ostaje.`,
@@ -146,7 +147,7 @@ export const srLatn: Partial<Words> = {
   approval_no_grant: "Nema veze sa tom oznakom.",
   approval_removed_tafs_connection: (app: string) => `Ova veza sa ${app} pripada taf-u koji je uklonjen, pa se ne koristi za ovaj. Coach umesto toga povezuje ${app} za ovaj taf.`,
   approval_other_tafs_connection: (app: string) => `Ovaj Card je za drugi taf, a ne za taf ove veze sa ${app}. Coach ponovo prikazuje odobrenje sa sopstvenom vezom ovog taf-a.`,
-  approval_earlier_connection: (app: string) => `Ova veza sa ${app} započeta je u ranijem razgovoru, pa se ovde ne nastavlja. Coach ponovo traži ${app} za ovaj taf.`,
+  approval_earlier_connection: (app: string) => `Ova veza sa ${app} započeta je u ranijem razgovoru, pa se ovde ne nastavlja.`,
   approval_cards_not_issued: (why: string) => `KIFF nije izdao Cards ovog taf-a: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} je povezan. Sledeće, njegov Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} još čeka sopstveno odobrenje. Prvo odobrite ${vendor}; ovaj Card dolazi sa poslednjom aplikacijom.`,

@@ -74,7 +74,7 @@ function billingPanel(x, { w, longDate }) {
  * `balance` and `credits` (read again) and `period`. `phone` says whether the phone's buying line shows.
  */
 export function usageView({ w, x, phone, longDate }) {
-  return h("main", { class: "usage" },
+  return h("main", { class: "usage wide" },
     // The title in the bar, as the iPad's `navigationTitle`.
     h("header", { class: "top chat-bar" }, h("h1", { class: "chat-title" }, w("usage.title"))),
     balancePanel(x, { w, phone }),

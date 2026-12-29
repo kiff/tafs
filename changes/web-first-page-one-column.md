@@ -1,0 +1,1 @@
+- **On the web, the first page keeps one column, centred in any window:** its words, the tick and Continue stand together, no longer spread from one edge of a wide window to the other (web, not yet served).

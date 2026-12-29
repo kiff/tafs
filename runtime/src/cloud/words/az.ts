@@ -37,6 +37,7 @@ export const az: Partial<Words> = {
   ai_consent_paused_not_given: "Fasilədədir: bu taf-ın işləmələri üçün süni intellektin istifadəsinə icazə geri götürülüb. Yenidən icazə veriləndə və ya taf-ları idarə edən kimsə onu öz üzərinə götürəndə davam edəcək.",
   ai_consent_paused_left: "Fasilədədir: işləmələrinin süni intellekt razılığından istifadə etdiyi şəxs artıq hesabda deyil. taf-ları idarə edən kimsə onu öz üzərinə götürəndə davam edəcək.",
   push_ask_body: "Kompüteriniz təsdiqinizi istəyir. Nə olduğunu görmək üçün tafs-ı açın.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer} kompüterindən sorğu ${phone} telefonuna göndərildi (əlavə edilib: ${day}). Bu, həmin kompüterdə seçilib. Bu siz deyilsinizsə, tafs-ı açın və həmin kompüterdən çıxış edin.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin.",
   refusal_making_paused: (time: string) => `Coach bu gün çox şey hazırladı, ona görə də yeni tafs hazırlamaq ${time} vaxtına qədər dayanır. İndiyədək hazırlanan hər şey saxlanılır.`,
@@ -146,7 +147,7 @@ export const az: Partial<Words> = {
   approval_no_grant: "Bu identifikatorla bağlantı yoxdur.",
   approval_removed_tafs_connection: (app: string) => `Bu ${app} bağlantısı silinmiş bir taf-a aiddir, ona görə də bunun üçün istifadə olunmur. Coach bu taf üçün ${app}-ı ayrıca qoşur.`,
   approval_other_tafs_connection: (app: string) => `Bu Card bu ${app} bağlantısından fərqli bir taf üçündür. Coach təsdiqi bu taf-ın öz bağlantısı ilə yenidən göstərir.`,
-  approval_earlier_connection: (app: string) => `Bu ${app} bağlantısı əvvəlki çatda başlanıb, ona görə də burada davam etdirilmir. Coach bu taf üçün ${app}-ı yenidən istəyir.`,
+  approval_earlier_connection: (app: string) => `Bu ${app} bağlantısı əvvəlki çatda başlanıb, ona görə də burada davam etdirilmir.`,
   approval_cards_not_issued: (why: string) => `KIFF taf-ın Card-larını vermədi: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} qoşuldu. Növbəti, onun Card-ı.`,
   approval_other_app_first: (vendor: string) => `${vendor} hələ də öz təsdiqini gözləyir. Əvvəlcə ${vendor}-u təsdiq edin; bu Card sonuncu tətbiqlə gəlir.`,

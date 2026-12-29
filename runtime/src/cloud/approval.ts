@@ -586,7 +586,7 @@ export interface FinishedDraft { draft: DraftRead; said?: Refused }
  * they agreed, and what of them wasn't their idea.
  */
 export async function draftFinished(draft: DraftRead, draftID: string, given: Given,
-  ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "lang" | "sleep">): Promise<FinishedDraft> {
+  ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "lang" | "chatLang" | "sleep">): Promise<FinishedDraft> {
   const { made, version } = draft;
   // Marks are said of the rules their person read, and of no others.
   if (!draftUnfinished(draft) || !made || !version || rulesDigest(given.rules) !== made.digest || !staysAgree(made, given)) return { draft };
@@ -596,7 +596,7 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   const { to } = where;
   if (lacks && !to) return { draft, said: deliveryUnsaid(approvalWords(ctx.lang)) };
   const base = ctx.kiffBase ?? KIFF_API;
-  const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now);
+  const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now, ctx.chatLang);
   const marks = marksIn(made.rules, { rules: given.rules, marks: marksOfDraft(made, given) });
   let done = await say(marks);
   if (done && "unheld" in done) {
@@ -1898,6 +1898,8 @@ export interface DecideContext {
   fetch: Fetch;
   now: Date;
   newID: () => string;
+  /** The language the card's chat told, for KIFF's own lines on it (`chat_lang`): unset where it isn't sure. */
+  chatLang?: Lang;
   /** The approving request's language (its Accept-Language): the notes and the reasons in an answer are in it. */
   lang?: Lang;
   /** The card holds its taf whole: once KIFF issued its draft, what makes that taf connects its apps, and nothing here does. */
@@ -2569,7 +2571,7 @@ export type JobDraft = DraftRead & { job: NonNullable<DraftRead["job"]> };
 export const isJob = (draft: DraftRead | undefined): draft is JobDraft => !!draft?.job;
 
 /** The words an app draws on an approval card take this many characters (HANDS_OFF_WORDS_MAX): names past it are counted. */
-function appsSaid(say: (apps: string) => string, apps: string[], lang?: Lang): string {
+export function appsSaid(say: (apps: string) => string, apps: string[], lang?: Lang): string {
   const all = say(new Intl.ListFormat(lang ?? "en", { type: "conjunction" }).format(apps));
   return all.length <= HANDS_OFF_WORDS_MAX || apps.length < 2 ? all : say(`${apps[0]} +${apps.length - 1}`);
 }
@@ -2723,6 +2725,8 @@ export async function connectApproved(draftID: string, draft: DraftRead, connect
     const g = grants.find((x) => x.id === c.grant);
     if (g) await noteConnected(ctx.store, ctx.tenant, { ...g, status: "connected" }, ctx.now);
   }
+  // Nothing of this yes waits any more: one that changed or closed has its own approval, and the first yes can't connect it.
+  await ctx.store.remove(appsWaitKey(ctx.tenant, draftID));
   // Its Card is approved for every app of the job, so this conversation approves no other draft over any (redraftRefusal).
   if (ctx.session) {
     for (const c of connects) {
@@ -3010,6 +3014,12 @@ export function cardTimeOf(v: unknown): CardTime | undefined {
 
 export const sameTime = (a: CardTime | undefined, b: CardTime | undefined): boolean =>
   a?.once === b?.once && a?.cron === b?.cron && a?.at_setup?.on === b?.at_setup?.on;
+
+/**
+ * Kept from KIFF's word of a yes until each app that it names is in, or is known to need an approval of its own: a taf of that
+ * draft is made only with them (setupDraftKey).
+ */
+export const appsWaitKey = (tenant: string, draft: string) => `${tenant}#apps-wait#${draft}`;
 
 /**
  * What a draft was put to the phone's signature with (keepHandsOff): its hand-off, none included, and when its card said the

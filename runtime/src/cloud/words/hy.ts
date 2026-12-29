@@ -37,6 +37,7 @@ export const hy: Partial<Words> = {
   ai_consent_paused_not_given: "Դադարեցված է․ այս taf-ի գործարկումների համար AI-ի օգտագործման թույլտվությունը հետ է կանչվել։ Այն կշարունակվի, հենց որ նորից թույլատրվի, կամ այն ստանձնի tafs կառավարող որևէ մեկը։",
   ai_consent_paused_left: "Դադարեցված է․ այն անձը, որի AI համաձայնությունն օգտագործում էին դրա գործարկումները, այլևս հաշվում չէ։ Այն կշարունակվի, հենց որ այն ստանձնի tafs կառավարող որևէ մեկը։",
   push_ask_body: "Ձեր համակարգիչը խնդրում է ձեր հաստատումը։ Բացեք tafs-ը՝ տեսնելու համար։",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer}-ից հարցումն ուղարկվեց ${phone}-ին՝ ավելացված ${day}։ Այն ընտրվել է այդ համակարգչում։ Եթե դա դուք չէիք, բացեք tafs-ը և դուրս բերեք այդ համակարգիչը։`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Ոչ մի հավելված միացված չէ, և այն Card չունի, ուստի չի կարող գործել որևէ հավելվածում կամ գումար տեղափոխել։ Հաստատեք՝ այն կարգավորելու համար։",
   refusal_making_paused: (time: string) => `Coach-ն այսօր շատ բան է պատրաստել, ուստի նոր tafs-ի պատրաստումը դադարեցված է մինչև ${time}։ Մինչ այժմ պատրաստվածը պահպանվում է։`,
@@ -146,7 +147,7 @@ export const hy: Partial<Words> = {
   approval_no_grant: "Այդ նույնացուցիչով կապ չկա։",
   approval_removed_tafs_connection: (app: string) => `Այս ${app} կապը պատկանում է հեռացված taf-ի, ուստի այս մեկի համար չի օգտագործվում։ Coach-ը փոխարենը միացնում է ${app}-ն այս taf-ի համար։`,
   approval_other_tafs_connection: (app: string) => `Այս Card-ը այլ taf-ի համար է, քան այս ${app} կապինը։ Coach-ը նորից ցույց է տալիս հաստատումը այս taf-ի սեփական կապով։`,
-  approval_earlier_connection: (app: string) => `Այս ${app} կապը սկսվել է ավելի վաղ զրույցում, ուստի այստեղ չի շարունակվում։ Coach-ը նորից խնդրում է ${app}-ն այս taf-ի համար։`,
+  approval_earlier_connection: (app: string) => `Այս ${app} կապը սկսվել է ավելի վաղ զրույցում, ուստի այստեղ չի շարունակվում։`,
   approval_cards_not_issued: (why: string) => `KIFF-ը չթողարկեց taf-ի Card-երը. ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor}-ն միացված է։ Հաջորդը՝ նրա Card-ը։`,
   approval_other_app_first: (vendor: string) => `${vendor}-ն դեռ սպասում է իր սեփական հաստատմանը։ Նախ հաստատեք ${vendor}-ն. այս Card-ը գալիս է վերջին հավելվածի հետ։`,

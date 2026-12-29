@@ -36,6 +36,7 @@ export const lo: Partial<Words> = {
   ai_consent_paused_not_given: "ຢຸດຊົ່ວຄາວແລ້ວ: ການອະນຸຍາດໃຫ້ໃຊ້ AI ສຳລັບການແລ່ນຂອງ taf ນີ້ຖືກຖອນແລ້ວ. ມັນຈະສືບຕໍ່ ເມື່ອໄດ້ຮັບອະນຸຍາດອີກຄັ້ງ ຫຼື ຜູ້ທີ່ຈັດການ taf ຮັບຜິດຊອບມັນ.",
   ai_consent_paused_left: "ຢຸດຊົ່ວຄາວແລ້ວ: ຄົນທີ່ການແລ່ນຂອງມັນໃຊ້ຄວາມຍິນຍອມ AI ຂອງເຂົາ ບໍ່ຢູ່ໃນບັນຊີແລ້ວ. ມັນຈະສືບຕໍ່ ເມື່ອຜູ້ທີ່ຈັດການ taf ຮັບຜິດຊອບມັນ.",
   push_ask_body: "ຄອມພິວເຕີຂອງທ່ານຂໍການອະນຸມັດຈາກທ່ານ. ເປີດ tafs ເພື່ອເບິ່ງ.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `ຄຳຂໍຈາກ ${computer} ຖືກສົ່ງໄປຫາ ${phone} ທີ່ເພີ່ມເມື່ອ ${day}. ມັນຖືກເລືອກຢູ່ໃນຄອມພິວເຕີນັ້ນ. ຖ້າບໍ່ແມ່ນທ່ານ, ໃຫ້ເປີດ tafs ແລ້ວອອກຈາກລະບົບຄອມພິວເຕີນັ້ນ.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "ບໍ່ມີແອັບໃດເຊື່ອມຕໍ່ ແລະມັນບໍ່ມີ Card, ສະນັ້ນມັນບໍ່ສາມາດເຮັດຫຍັງໃນແອັບໃດ ຫຼືຍ້າຍເງິນໄດ້. ອະນຸມັດເພື່ອຕັ້ງຄ່າມັນ.",
   refusal_making_paused: (time: string) => `ມື້ນີ້ Coach ໄດ້ສ້າງຫຼາຍແລ້ວ ສະນັ້ນການສ້າງ tafs ເພີ່ມຈະຢຸດຊົ່ວຄາວຈົນຮອດ ${time}. ທຸກຢ່າງທີ່ສ້າງມາແລ້ວຍັງຖືກເກັບໄວ້.`,
@@ -145,7 +146,7 @@ export const lo: Partial<Words> = {
   approval_no_grant: "ບໍ່ມີການເຊື່ອມຕໍ່ທີ່ມີລະຫັດນັ້ນ.",
   approval_removed_tafs_connection: (app: string) => `ການເຊື່ອມຕໍ່ ${app} ນີ້ເປັນຂອງ taf ທີ່ຖືກລຶບອອກແລ້ວ, ສະນັ້ນມັນບໍ່ຖືກໃຊ້ສຳລັບ taf ນີ້. Coach ເຊື່ອມຕໍ່ ${app} ສຳລັບ taf ນີ້ແທນ.`,
   approval_other_tafs_connection: (app: string) => `Card ນີ້ເປັນຂອງ taf ອື່ນ ບໍ່ແມ່ນ taf ຂອງການເຊື່ອມຕໍ່ ${app} ນີ້. Coach ສະແດງການອະນຸມັດອີກ ດ້ວຍການເຊື່ອມຕໍ່ຂອງ taf ນີ້ເອງ.`,
-  approval_earlier_connection: (app: string) => `ການເຊື່ອມຕໍ່ ${app} ນີ້ເລີ່ມໃນການສົນທະນາກ່ອນໜ້າ, ສະນັ້ນມັນບໍ່ສືບຕໍ່ຢູ່ນີ້. Coach ຂໍ ${app} ອີກ ສຳລັບ taf ນີ້.`,
+  approval_earlier_connection: (app: string) => `ການເຊື່ອມຕໍ່ ${app} ນີ້ເລີ່ມໃນການສົນທະນາກ່ອນໜ້າ, ສະນັ້ນມັນບໍ່ສືບຕໍ່ຢູ່ນີ້.`,
   approval_cards_not_issued: (why: string) => `KIFF ບໍ່ໄດ້ອອກ Card ຂອງ taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} ເຊື່ອມຕໍ່ແລ້ວ. ຕໍ່ໄປ, Card ຂອງມັນ.`,
   approval_other_app_first: (vendor: string) => `${vendor} ຍັງລໍຖ້າການອະນຸມັດຂອງມັນເອງ. ກະລຸນາອະນຸມັດ ${vendor} ກ່ອນ; Card ນີ້ມາພ້ອມກັບແອັບສຸດທ້າຍ.`,

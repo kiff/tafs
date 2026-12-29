@@ -36,6 +36,7 @@ export const el: Partial<Words> = {
   ai_consent_paused_not_given: "Σε παύση: η χρήση AI για τις εκτελέσεις αυτού του taf ανακλήθηκε. Συνεχίζει μόλις επιτραπεί ξανά ή μόλις το αναλάβει κάποιος που διαχειρίζεται tafs.",
   ai_consent_paused_left: "Σε παύση: το άτομο του οποίου τη συγκατάθεση για την AI χρησιμοποιούσαν οι εκτελέσεις του δεν είναι πια στον λογαριασμό. Συνεχίζει μόλις το αναλάβει κάποιος που διαχειρίζεται tafs.",
   push_ask_body: "Ο υπολογιστής σου ζητά την έγκρισή σου. Άνοιξε το tafs για να δεις τι είναι.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Ένα αίτημα από τον υπολογιστή ${computer} στάλθηκε στο ${phone}, που προστέθηκε στις ${day}. Επιλέχθηκε σε εκείνον τον υπολογιστή. Αν δεν ήσουν εσύ, άνοιξε το tafs και αποσύνδεσε εκείνον τον υπολογιστή.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Δεν είναι συνδεδεμένη καμία εφαρμογή και δεν έχει Card, οπότε δεν μπορεί να ενεργήσει σε καμία εφαρμογή ούτε να μετακινήσει χρήματα. Εγκρίνετε για να το ρυθμίσετε.",
   refusal_making_paused: (time: string) => `Το Coach έφτιαξε πολλά σήμερα, γι' αυτό η δημιουργία νέων tafs σταματά έως τις ${time}. Ό,τι έχει φτιαχτεί μέχρι τώρα κρατιέται.`,
@@ -145,7 +146,7 @@ export const el: Partial<Words> = {
   approval_no_grant: "Δεν υπάρχει σύνδεση με αυτό το αναγνωριστικό.",
   approval_removed_tafs_connection: (app: string) => `Αυτή η σύνδεση ${app} ανήκει σε ένα taf που αφαιρέθηκε, οπότε δεν χρησιμοποιείται για αυτό. Ο Coach συνδέει το ${app} για αυτό το taf.`,
   approval_other_tafs_connection: (app: string) => `Αυτή η Card είναι για άλλο taf από αυτό της σύνδεσης ${app}. Ο Coach δείχνει ξανά την έγκριση με τη σύνδεση αυτού του taf.`,
-  approval_earlier_connection: (app: string) => `Αυτή η σύνδεση ${app} ξεκίνησε σε προηγούμενη συνομιλία, οπότε δεν συνεχίζεται εδώ. Ο Coach ζητά ξανά το ${app} για αυτό το taf.`,
+  approval_earlier_connection: (app: string) => `Αυτή η σύνδεση ${app} ξεκίνησε σε προηγούμενη συνομιλία, οπότε δεν συνεχίζεται εδώ.`,
   approval_cards_not_issued: (why: string) => `Το KIFF δεν εξέδωσε τις Cards του taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `Το ${vendor} συνδέθηκε. Στη συνέχεια, η Card του.`,
   approval_other_app_first: (vendor: string) => `Το ${vendor} περιμένει ακόμα τη δική του έγκριση. Ενέκρινε πρώτα το ${vendor}· αυτή η Card έρχεται με την τελευταία εφαρμογή.`,

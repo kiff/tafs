@@ -36,6 +36,7 @@ export const ka: Partial<Words> = {
   ai_consent_paused_not_given: "დაპაუზებულია: ამ taf-ის გაშვებებისთვის AI-ის გამოყენების ნებართვა გაუქმდა. გაგრძელდება, როგორც კი ისევ დაიშვება, ან მას tafs-ის მმართველი ვინმე აიღებს.",
   ai_consent_paused_left: "დაპაუზებულია: ადამიანი, რომლის AI-ის თანხმობასაც მისი გაშვებები იყენებდა, აღარ არის ანგარიშზე. გაგრძელდება, როგორც კი მას tafs-ის მმართველი ვინმე აიღებს.",
   push_ask_body: "თქვენი კომპიუტერი ითხოვს თქვენს დამტკიცებას. გახსენით tafs, რომ ნახოთ, რას ეხება.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `მოთხოვნა ${computer}-დან გაიგზავნა ${phone}-ზე (დამატებულია: ${day}). ის იმ კომპიუტერზე აირჩიეს. თუ ეს თქვენ არ იყავით, გახსენით tafs და გამოიყვანეთ ის კომპიუტერი.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "არცერთი აპი არ არის დაკავშირებული და მას არ აქვს Card, ამიტომ ვერცერთ აპში ვერ იმოქმედებს და ფულს ვერ გადაიტანს. დაადასტურეთ მის დასაყენებლად.",
   refusal_making_paused: (time: string) => `Coach-მა დღეს ბევრი რამ შექმნა, ამიტომ ახალი tafs-ის შექმნა შეჩერებულია ${time}-მდე. აქამდე შექმნილი ყველაფერი შენახულია.`,
@@ -145,7 +146,7 @@ export const ka: Partial<Words> = {
   approval_no_grant: "ამ იდენტიფიკატორით კავშირი არ არსებობს.",
   approval_removed_tafs_connection: (app: string) => `ეს ${app}-ის კავშირი ეკუთვნის taf-ს, რომელიც წაიშალა, ამიტომ ამისთვის არ გამოიყენება. Coach ამის ნაცვლად ამ taf-ისთვის აკავშირებს ${app}-ს.`,
   approval_other_tafs_connection: (app: string) => `ეს Card სხვა taf-ისთვისაა, ვიდრე ეს ${app}-ის კავშირი. Coach დამტკიცებას ხელახლა აჩვენებს ამ taf-ის საკუთარი კავშირით.`,
-  approval_earlier_connection: (app: string) => `ეს ${app}-ის კავშირი ადრინდელ საუბარში დაიწყო, ამიტომ აქ არ გრძელდება. Coach ამ taf-ისთვის ხელახლა ითხოვს ${app}-ს.`,
+  approval_earlier_connection: (app: string) => `ეს ${app}-ის კავშირი ადრინდელ საუბარში დაიწყო, ამიტომ აქ არ გრძელდება.`,
   approval_cards_not_issued: (why: string) => `KIFF-მა არ გასცა taf-ის Card-ები: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} დაკავშირებულია. შემდეგი — მისი Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} ჯერ კიდევ ელოდება საკუთარ დამტკიცებას. ჯერ დაამტკიცეთ ${vendor}; ეს Card ბოლო აპთან ერთად მოდის.`,

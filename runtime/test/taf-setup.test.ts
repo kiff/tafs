@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appCalls, appDisplayName, runningTool, setupGrants, setupView, type GrantView } from "../src/cloud/taf-setup.js";
+import { appCalls, appDisplayName, removalStops, runningTool, setupGrants, setupView, type GrantView } from "../src/cloud/taf-setup.js";
 import { avatarRim, eachItemWords, summary } from "../src/cloud/home.js";
 import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
 import { knobOf } from "../src/cloud/knob.js";
@@ -28,6 +28,21 @@ describe("a taf's server-composed setup", () => {
     expect(view.workflow).toMatchObject({ summary: "1 step · Example", running_step: 1 });
     expect(view.memory).toMatchObject({ count: 1, latest: "Newest note" });
     expect(view.versions.summary).toBe("v2 live · 1 earlier");
+  });
+  it("counts a read that Coach looked with as the taf's own where its Cards name it, and only there", () => {
+    const tools = [{ tool: "read_case", name: "read_case", title: "Read a case", setup_reads: true }, { tool: "list_folders", name: "list_folders", setup_reads: true }];
+    const looked: GrantView = { ...grant, request: { agent: "agent-example", tools } };
+    const args = { agent: "agent-example", grants: [looked], knob, versions: { versions: [] } as VersionState, notes: [], now, statsComplete: true,
+      calls: [{ proposal_id: "p-example", actor_id: "agent-example", action_name: "read_case", outcome: "allowed" as const, tool_outcome: { status: "done" }, created_at: now.toISOString() }] };
+    const rules = summary([{ id: "c1", subject: "agent-example", active: true, grants: [{ action: "read_case" }] } as never]).rules;
+    const own = setupView({ ...args, rules });
+    expect(own.connections[0]).toMatchObject({ action_count: 1, action_words: "1 action", steps: [1], stats: { calls: 1, done: 1 } });
+    expect(own.connections[0]!.actions.map((a) => a.name)).toEqual(["read_case"]);
+    // On no Card of the taf's, both are Coach's alone.
+    expect(setupView({ ...args, rules: [] }).connections[0]).toMatchObject({ action_count: 0, actions: [] });
+    // And taking the connection away says that it stops what runs on that read.
+    expect(removalStops([looked], "agent-example", new Set(["read_case"]), undefined).get(looked.id)).toEqual({ live: true, waiting: false });
+    expect(removalStops([looked], "agent-example", new Set(["send_mail"]), new Set()).size).toBe(0);
   });
   it("sends a step's words empty when they only repeat its label", () => {
     const same = knobOf({ name: "Example", does: { label: "Read", line: "Read cases" }, unscheduled: true, doors: [], places: ["door_reply"],
@@ -112,12 +127,12 @@ describe("a taf's server-composed setup", () => {
     const lines = (lang: (typeof FULL_LANGUAGES)[number]) => {
       const set = setupView({ agent: "agent-example", grants: [grant], knob, rules: [], versions: { versions: [{ n: 1 }, { n: 2, live: true }] } as VersionState,
         notes: [{ content: "A note" }, { content: "Another" }], now, calls: [], statsComplete: true, lang });
-      const unset = setupView({ agent: "agent-example", grants: [grant, { ...grant, id: "held", status: "pending", signed_in: true }], knob: none, rules: [],
+      const unset = setupView({ agent: "agent-example", grants: [grant, { ...grant, id: "listed", status: "listed" }, { ...grant, id: "held", status: "pending", signed_in: true }], knob: none, rules: [],
         versions: { versions: [] }, notes: [], now, calls: [], statsComplete: false, lang });
       return [set.workflow.title, set.workflow.summary, set.memory.title, set.connections[0]!.action_words, set.connections[0]!.status_words,
         set.connections[0]!.stats.words, set.versions.title, set.versions.summary,
         unset.workflow.summary, unset.connections[0]!.workflow_words!, unset.memory.title, unset.connections[1]!.action_words,
-        unset.connections[1]!.status_words, unset.connections[0]!.stats.words, unset.versions.summary];
+        unset.connections[2]!.action_words, unset.connections[0]!.stats.words, unset.versions.summary];
     };
     const en = lines("en");
     expect(en).toEqual(["Workflow", "1 step · Example", "2 notes", "1 action", "Connected", "0 calls · 0 done · 0 held in the last 7 days",
@@ -170,7 +185,10 @@ describe("a taf's server-composed setup", () => {
     const args = { agent: "agent-example", knob, rules: [], versions: { versions: [] } as VersionState, notes: [], now, calls: [], statsComplete: true };
     const view = setupView({ ...args, grants: [{ ...grant, status: "pending", signed_in: true }, { ...grant, id: "failed", status: "failed" }] });
     expect(view.connections).toHaveLength(1);
-    expect(view.connections[0]).toMatchObject({ action_count: 0, action_words: "Choose actions", actions: [] });
+    expect(view.connections[0]).toMatchObject({ action_count: 0, action_words: "Signed in · actions waiting for approval", actions: [] });
+    // One whose sign-in is done and whose actions are the person's to pick still asks them to.
+    const listed = setupView({ ...args, grants: [{ ...grant, status: "listed" }] });
+    expect(listed.connections[0]).toMatchObject({ action_words: "Choose actions" });
     expect(view.workflow.steps[0]?.grant).toBeUndefined();
     const reconnect = setupView({ ...args, grants: [{ ...grant, status: "needs_reconnect", status_words: "Signed out by the app" }] });
     expect(reconnect.connections[0]).toMatchObject({ reconnect: true, status_words: "Signed out by the app" });

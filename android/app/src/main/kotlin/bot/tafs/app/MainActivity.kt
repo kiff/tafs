@@ -1456,6 +1456,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         dismissConnectedNow = model::dismissConnectedNow,
         // No Chrome paired: Account › Chrome, to pair one.
         onPairChrome = { showingConnectApps = false; showingChromes = true },
+        // A Sign in again that named an app and not which of its connections: that app's connections open, signed-out ones first.
+        connectionsToOpen = model.connectionsToOpen.collectAsState().value,
+        onConnectionsOpened = model::connectionsOpened,
       )
     }
     }

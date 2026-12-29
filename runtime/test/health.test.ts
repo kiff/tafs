@@ -73,6 +73,16 @@ describe("a taf's health", () => {
     expect(healthOf([], firings("skipped_busy", "run", "skipped_missed", "skipped_busy", ...rest), NOW)).toMatchObject({ level: "at_risk", reasons: [{ code: "skipped", n: 3, of: 20 }] });
   });
 
+  // Three jobs lost while KIFF couldn't be reached made a taf that works "at risk".
+  it("never counts a time lost while KIFF couldn't be reached against the taf", () => {
+    const lost = (reason?: string) => firings("skipped_missed", "skipped_missed", "skipped_missed", "run").map((f) => f.outcome === "run" || !reason ? f : { ...f, reason });
+    expect(healthOf([], lost("not_begun"), NOW)).toEqual({ level: "healthy", reasons: [] });
+    // One that came too late by the taf's own doing still does, and so do failures on both sides of a lost time.
+    expect(healthOf([], lost(), NOW).reasons).toMatchObject([{ code: "skipped", n: 3 }]);
+    const between = firings("failed_unworked", "skipped_missed", "failed_unworked", "run").map((f) => f.outcome === "skipped_missed" ? { ...f, reason: "not_begun" } : f);
+    expect(healthOf([], between, NOW).reasons).toMatchObject([{ code: "streak", n: 2 }]);
+  });
+
   it("says a run whose work goes to the next run, while that's the newest firing", () => {
     expect(healthOf([], firings("failed_retrying", "run"), NOW)).toMatchObject({ level: "at_risk", reasons: [{ code: "retrying" }] });
     expect(level([], firings("run", "failed_retrying", "run"))).toBe("healthy");
