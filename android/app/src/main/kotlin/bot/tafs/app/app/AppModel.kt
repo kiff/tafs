@@ -7180,6 +7180,27 @@ class AppModel(
   }
 
   /**
+   * Taf dials that couldn't be read, by taf id, with why: a card that waits on one says so, with Try again (CoachViews'
+   * KnobDraftCard, AppEventCard). A StateFlow of its own, beside AppState.
+   */
+  private val _knobUnread = MutableStateFlow<Map<String, String>>(emptyMap())
+  val knobUnread: StateFlow<Map<String, String>> = _knobUnread
+
+  /** The taf ids a card named that this phone's list didn't hold, each looked for once ([readTafsFor]). */
+  private val tafsLookedFor = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+  /**
+   * A card names [id], a taf this phone's list doesn't hold (made on another device, or by a yes, after the list was read):
+   * the list is read again, once for that id, so the card can read the taf's dial. One already held reads nothing.
+   */
+  suspend fun readTafsFor(id: String) {
+    if (_state.value.mode != Mode.kiff) return
+    if (_state.value.tafs.any { it.cloudId == id || it.id == id }) return
+    if (!tafsLookedFor.add(id)) return
+    refresh()
+  }
+
+  /**
    * A taf's dial (`GET /v1/tafs/{id}/knob`), read quietly: with none, its Doors tab keeps the doors' own dial. While a change
    * waits to go live (tafs cloud's `pending`), the dial shows that version (`?version=N`), so the next − or + builds on it and a
    * door or ⏻ doesn't lose it from view. [version] reads that one directly.
@@ -7188,11 +7209,20 @@ class AppModel(
     if (_state.value.mode != Mode.kiff) return
     val cloudId = _state.value.taf(tafId)?.cloudId ?: return
     val generation = shownGeneration()
-    val first = attempt { cloud.knob(cloudId, version) } ?: run {
-      // A version tafs cloud made that couldn't be read: the dial stays behind it.
-      if (version != null && generation == shownGeneration()) _state.update { it.copy(knobBehind = it.knobBehind + (tafId to version)) }
+    val first = try {
+      cloud.knob(cloudId, version)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation == shownGeneration()) {
+        // A version tafs cloud made that couldn't be read: the dial stays behind it. The dial itself that couldn't be read is
+        // said on the card that waits for it, with why and a way to read it again ([knobUnread]), never "Reading…" for ever.
+        if (version != null) _state.update { it.copy(knobBehind = it.knobBehind + (tafId to version)) }
+        else _knobUnread.update { it + (tafId to ErrorWords.of(e)) }
+      }
       return
     }
+    if (version == null) _knobUnread.update { it - tafId }
     val waiting = first.pending?.version
     val want = version ?: waiting
     val knob = if (version == null && waiting != null && first.shown != waiting) {

@@ -991,6 +991,11 @@ no longer that version, the card says it was replaced. The same draft also shows
 Setup, marked not live, where it can be made live too ([taf-screen.md](taf-screen.md)). On
 Android: `KnobDraftCard`.
 
+A card of either kind that names a taf the phone's list doesn't hold (one made on another device, or by a yes,
+after the list was read) reads the list again, once for that taf; until then it reads "Reading what Coach drafted…". A taf
+whose dial can't be read is said on the card, with why and **Try again**, in place of "Reading…" for ever. On Android:
+`AppModel.readTafsFor`, `AppModel.knobUnread`.
+
 Once a version is live, Coach shows `{type: "app_event", taf_id, version, trigger}` for each app event
 it still waits on (the knob's `waits_on_owner`). The app draws that card from the live dial's stop
 named by `trigger`: its label, its words and its state, all tafs cloud's, under the taf's own name. **Approve** opens the

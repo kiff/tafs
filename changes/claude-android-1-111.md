@@ -1,0 +1,1 @@
+- On Android, a Coach card for a taf made on another device, or just made by a yes, reads the list of tafs again and is drawn whole, in place of staying at "Reading what Coach drafted…"; and a card whose taf's settings couldn't be read says so, with Try again.

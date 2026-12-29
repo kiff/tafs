@@ -904,6 +904,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         retryCards = model::retryCards,
         rereadThread = model::retryCards,
         loadKnob = model::loadKnob,
+        readTafsFor = model::readTafsFor,
+        knobUnread = model.knobUnread,
         confirmKnob = model::confirmKnobChange,
         approveEvent = model::approveKnobEvent,
         approveDrive = model::approveDrive,
