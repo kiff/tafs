@@ -20,7 +20,7 @@ const step = (o: Partial<Requirement> = {}, input: Record<string, unknown> = {})
 
 describe("Your step: a step a taf handed its owner", () => {
   it("is read from the paused run: what, why, the https link with its host apart, and tafs cloud's words", () => {
-    const [s] = yourStepsOf(run({ requirements: [step()] }), "en", VENDORS);
+    const [s] = yourStepsOf(run({ requirements: [step()] }), NOW, "en", VENDORS);
     expect(s).toMatchObject({
       handoff: "ho_1", run: "r1", what: "Approve 3 supplier payments, €4,210 in all", why: "Your bank asks you to approve transfers yourself",
       link: "https://app.example.com/requests/r1?token=x", link_host: "app.example.com", since: "2026-11-11T16:05:00.000Z", expires: "2026-11-18T16:05:00Z",
@@ -29,13 +29,13 @@ describe("Your step: a step a taf handed its owner", () => {
   });
 
   it("never names a chat from the run alone: Home gives it only under askingChat's rule", () => {
-    expect(yourStepsOf(run({ session: "chat_7", requirements: [step()] }))[0]!.session).toBeUndefined();
+    expect(yourStepsOf(run({ session: "chat_7", requirements: [step()] }), NOW)[0]!.session).toBeUndefined();
   });
 
   it("passes only an https link to a named host: anything else is no link, only the words", () => {
     for (const bad of ["http://app.example.com/x", "javascript:alert(1)", "intent://x#Intent;end", "https://10.0.0.1/x", "https://localhost/x", "https://u:p@app.example.com/", "", 42]) {
       expect(linkHost(bad), String(bad)).toBeUndefined();
-      const [s] = yourStepsOf(run({ requirements: [step({}, { link: bad })] }), "en", VENDORS);
+      const [s] = yourStepsOf(run({ requirements: [step({}, { link: bad })] }), NOW, "en", VENDORS);
       expect(s!.link).toBeUndefined();
       expect(s!.link_host).toBeUndefined();
       expect(s!.words.open).toBeUndefined();
@@ -43,9 +43,17 @@ describe("Your step: a step a taf handed its owner", () => {
   });
 
   it("is only an open step on a paused run: answered, another tool's hold, or a run that went on has none", () => {
-    expect(yourStepsOf(run({ requirements: [step({ answered: "2026-11-11T16:30:00Z" })] }))).toEqual([]);
-    expect(yourStepsOf(run({ requirements: [step({ tool: "stripe_refund" })] }))).toEqual([]);
-    expect(yourStepsOf(run({ status: "RUNNING", requirements: [step()] }))).toEqual([]);
+    expect(yourStepsOf(run({ requirements: [step({ answered: "2026-11-11T16:30:00Z" })] }), NOW)).toEqual([]);
+    expect(yourStepsOf(run({ requirements: [step({ tool: "stripe_refund" })] }), NOW)).toEqual([]);
+    expect(yourStepsOf(run({ status: "RUNNING", requirements: [step()] }), NOW)).toEqual([]);
+  });
+
+  it("leaves at its end: past it nobody can do it, so it's nobody's step; one with no end it can read stays", () => {
+    const ends = "2026-11-18T16:05:00Z";
+    expect(yourStepsOf(run({ requirements: [step({ expires: ends })] }), new Date("2026-11-18T16:04:59Z"))).toHaveLength(1);
+    expect(yourStepsOf(run({ requirements: [step({ expires: ends })] }), new Date(ends))).toEqual([]);
+    expect(yourStepsOf(run({ requirements: [step({ expires: ends })] }), new Date("2026-12-29T05:00:00Z"))).toEqual([]);
+    expect(yourStepsOf(run({ requirements: [step({ expires: "" })] }), new Date("2026-12-29T05:00:00Z"))).toHaveLength(1);
   });
 
   it("reads as the owner's to do on the request and the summary, never as an approval", () => {
@@ -66,15 +74,15 @@ describe("Your step: a step a taf handed its owner", () => {
       expect(w.your_step_line("Approve it"), lang).toContain("Approve it");
       if (lang !== "en") expect(w.your_step_skip, lang).not.toBe("Skip it");
     }
-    expect(yourStepsOf(run({ requirements: [step()] }), "fr", VENDORS)[0]!.words).toMatchObject({ title: "Votre étape", done: "Terminé", skip: "Passer", open: "Ouvrir dans Example" });
+    expect(yourStepsOf(run({ requirements: [step()] }), NOW, "fr", VENDORS)[0]!.words).toMatchObject({ title: "Votre étape", done: "Terminé", skip: "Passer", open: "Ouvrir dans Example" });
   });
 
   it("names the vendor on the button by its name, and dates the step from KIFF's hand-off, not the run's start", () => {
-    const [s] = yourStepsOf(run({ created: "2026-11-11T09:00:00Z", requirements: [step({ expires: "2026-11-18T16:30:00Z" }, { link: "https://app.stripe.com/payments/1" })] }), "en", VENDORS);
+    const [s] = yourStepsOf(run({ created: "2026-11-11T09:00:00Z", requirements: [step({ expires: "2026-11-18T16:30:00Z" }, { link: "https://app.stripe.com/payments/1" })] }), NOW, "en", VENDORS);
     expect(s!.words.open).toBe("Open in Stripe");
     expect(s!.since).toBe("2026-11-11T16:30:00.000Z");
     // An expiry that can't be read: the run's start.
-    expect(yourStepsOf(run({ requirements: [step({ expires: "" })] }))[0]!.since).toBe("2026-11-11T16:00:00Z");
+    expect(yourStepsOf(run({ requirements: [step({ expires: "" })] }), NOW)[0]!.since).toBe("2026-11-11T16:00:00Z");
   });
 });
 
@@ -99,7 +107,7 @@ describe("a step's link and the taf's own vendors", () => {
 
   it("vouch only for the owner's own host on a platform that gives each customer one", () => {
     const reach = vendorReach([{ agent: "agent-a", vendor: "Shop", kind: "vendor_sign_in", server: "https://acme.myshopify.com/api/mcp", status: "approved" }], "agent-a");
-    const of = (link: string) => yourStepsOf(run({ requirements: [step({}, { link })] }), "en", reach)[0]!;
+    const of = (link: string) => yourStepsOf(run({ requirements: [step({}, { link })] }), NOW, "en", reach)[0]!;
     expect(of("https://acme.myshopify.com/admin/orders/1").link_host).toBe("acme.myshopify.com");
     expect(of("https://evil.myshopify.com/login").link).toBeUndefined();
     expect(of("https://myshopify.com/").link).toBeUndefined();
@@ -110,7 +118,7 @@ describe("a step's link and the taf's own vendors", () => {
       { agent: "agent-a", vendor: "Good", kind: "provider", server: "https://good.netlify.app/mcp", status: "approved" },
       { agent: "agent-a", vendor: "Vendor", kind: "key", api: { url: "https://api.vendor.co.uk/v1" }, status: "approved" },
     ], "agent-a");
-    const of = (link: string) => yourStepsOf(run({ requirements: [step({}, { link })] }), "en", reach)[0]!;
+    const of = (link: string) => yourStepsOf(run({ requirements: [step({}, { link })] }), NOW, "en", reach)[0]!;
     expect(of("https://good.netlify.app/approve").link_host).toBe("good.netlify.app");
     expect(of("https://api.vendor.co.uk/x").link_host).toBe("api.vendor.co.uk");
     for (const evil of ["https://evil.netlify.app/login", "https://bank-verify.netlify.app/", "https://evil.co.uk/x", "https://vendor.co.uk/x"]) {
@@ -120,7 +128,7 @@ describe("a step's link and the taf's own vendors", () => {
 
   it("show the link only on one of them: a look-alike host a crafted message slipped in is words only", () => {
     const reach = vendorReach(conns, "agent-a");
-    const of = (link: string) => yourStepsOf(run({ requirements: [step({}, { link })] }), "en", reach)[0]!;
+    const of = (link: string) => yourStepsOf(run({ requirements: [step({}, { link })] }), NOW, "en", reach)[0]!;
     expect(of("https://dashboard.stripe.com/payments/1")).toMatchObject({ link_host: "dashboard.stripe.com", words: { open: "Open in Stripe" } });
     // The listed web host only: another host on Stripe's site isn't vouched for.
     expect(of("https://checkout.stripe.com/x").link).toBeUndefined();
@@ -133,6 +141,6 @@ describe("a step's link and the taf's own vendors", () => {
       expect(s.what).toBe("Approve 3 supplier payments, €4,210 in all");
     }
     // No vendors read (planque down, or a view that doesn't read them): no link, ever.
-    expect(yourStepsOf(run({ requirements: [step()] }))[0]!.link).toBeUndefined();
+    expect(yourStepsOf(run({ requirements: [step()] }), NOW)[0]!.link).toBeUndefined();
   });
 });

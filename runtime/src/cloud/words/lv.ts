@@ -54,6 +54,7 @@ export const lv: Words = {
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} tērzēšana atlikta. Tu to atradīsi sadaļā Iepriekšējās tērzēšanas.` : `${n} tērzēšanas atliktas. Tu tās atradīsi sadaļā Iepriekšējās tērzēšanas.`),
   coach_waiting_clear: "Atlikt visas",
   coach_waiting_clear_title: (n: number) => `Beigt ${n} gaidošās Coach tērzēšanas?`,
+  coach_waiting_older: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} iestatīšana ar Coach nav pabeigta.` : `${n} iestatīšanas ar Coach nav pabeigtas.`),
   coach_waiting_clear_text: "Nekas netiek apstiprināts vai nosūtīts. Katra tērzēšana beidzas, un savienojums, ko tā lūdza un ko neizmanto neviens taf, tiek atsaukts.",
   coach_waiting_clear_no: "Paturēt",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Iesaku tālruņa numuru (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, pēc tam ${rate} minūtē. Izvēlies:`,

@@ -104,7 +104,9 @@ Later at `POST /v1/brief/decisions/{id}/later` ([api.md](api.md)).
 
 - **Urgent** is tafs cloud's rule, never a model's: a deadline before the next brief, money going out today, a halt, a
   blocked connection, or "ask me at once".
-- **Decisions**: the urgent ones first, by the nearest deadline, then the newest first, as Needs you lists them. Every
+- **Decisions**: one simple order, the newest first, by when each began to wait, as Needs you lists them; an urgent one
+  is marked (`urgent`) and stands in its place, never above the rest. Each thing once: a taf's failing check gives way
+  where the same taf's sign-in is asked for. Every
   urgent one shows; the others are capped so
   at most 5 show in all, the rest counted (`more`). At
   most one answer is recommended, and only with a why; without one, the answers show as equals.

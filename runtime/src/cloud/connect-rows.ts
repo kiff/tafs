@@ -44,6 +44,35 @@ export function unfinishedOf(
   }).sort(byTaf);
 }
 
+/**
+ * A connection of the app whose agent is no taf of the account's, live, being set up or removed: a request Coach asked for a
+ * taf that was never made, or what's left of an agent no taf keeps. Its person sees it, and can end it (Remove access), where
+ * each app had drawn planque's own list beside tafs cloud's for it. `used_by` is planque's name for whoever asked for it.
+ */
+export interface OtherConnection { grant: string; used_by?: string; health: { status: string; words?: string }; since?: string }
+const ENDED = new Set(["failed", "disconnected", "ending"]);
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * One app's connections that no taf on the account names: not one of `known`'s agents, which are every taf's of the account,
+ * those this person can't see included, and the removed tafs' (they stand in `removed_tafs`). A taf somebody else can see and
+ * this person can't is never named here: its agent is known. Ended ones aren't listed: there's nothing left to remove.
+ */
+export function otherConnections(
+  row: { routes: ReadonlyArray<{ entry: string }> },
+  grants: ReadonlyArray<Pick<GrantView, "id" | "entry" | "status" | "status_words" | "since" | "request"> & { used_by?: unknown }>,
+  known: (agent: string) => boolean,
+): OtherConnection[] {
+  const routes = new Set(row.routes.map((r) => r.entry));
+  return grants.flatMap((g) => {
+    const agent = g.request?.agent;
+    if (!g.entry || !routes.has(g.entry) || ENDED.has(g.status) || typeof agent !== "string" || known(agent)) return [];
+    const by = typeof g.used_by === "string" ? g.used_by.replace(/\s+/g, " ").trim().slice(0, 80) : "";
+    return [{ grant: g.id, ...(by ? { used_by: by } : {}), health: { status: g.status, ...(g.status_words ? { words: g.status_words } : {}) },
+      ...(typeof g.since === "string" && DAY.test(g.since) ? { since: g.since } : {}) }];
+  }).sort((a, b) => (a.used_by ?? "\uffff").localeCompare(b.used_by ?? "\uffff") || (a.since ?? "").localeCompare(b.since ?? "") || a.grant.localeCompare(b.grant));
+}
+
 export interface SiteTaf extends ConnectionTaf { grant: string; health?: Health }
 export interface CloudSite { site: string; tafs: SiteTaf[]; tafs_words: string; needs?: Needs }
 

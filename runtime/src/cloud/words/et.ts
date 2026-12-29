@@ -54,6 +54,7 @@ export const et: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Pandud kõrvale. Leiad selle jaotisest Varasemad vestlused." : `${n} vestlust pandud kõrvale. Leiad need jaotisest Varasemad vestlused.`),
   coach_waiting_clear: "Pane kõik kõrvale",
   coach_waiting_clear_title: (n: number) => `Kas lõpetada ${n} ootavat Coachi vestlust?`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 seadistamine Coachiga on lõpetamata." : `${n} seadistamist Coachiga on lõpetamata.`),
   coach_waiting_clear_text: "Midagi ei kinnitata ega saadeta. Iga vestlus lõpeb ja ühendus, mida see küsis ja mida ükski taf ei kasuta, võetakse tagasi.",
   coach_waiting_clear_no: "Jäta alles",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Soovitan telefoniliini (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, edasi ${rate} minutis. Vali:`,

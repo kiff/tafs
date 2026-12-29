@@ -15,6 +15,7 @@ import type { Lang } from "./words/index.js";
 import { endSentence, wordsIn } from "./words/index.js";
 import { waitedSince } from "./coachwaiting.js";
 import { newestFirst } from "./newest-first.js";
+import { stillOpen } from "./still-open.js";
 
 /** The card type of a taf's own question for its person. */
 export const ASK_OWNER = "ask_owner";
@@ -45,8 +46,7 @@ export function openQuestion(r: Run, now: Date): { id: string; text: string; cho
     if (q.kind !== "card" || q.answered) continue;
     const card = (q.input ?? {}) as { id?: unknown; type?: unknown; text?: unknown; options?: unknown };
     if (card.type !== ASK_OWNER) continue;
-    const expires = Date.parse(q.expires);
-    if (!Number.isNaN(expires) && expires <= now.getTime()) continue;
+    if (!stillOpen(q.expires, now)) continue;
     const text = typeof card.text === "string" ? card.text.trim().replace(/\s+/g, " ") : "";
     const choices = Array.isArray(card.options)
       ? card.options.flatMap((o) => {

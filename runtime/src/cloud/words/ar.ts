@@ -36,6 +36,7 @@ export const ar: Partial<Words> = {
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "وُضعت جانبًا. ستجدها في المحادثات السابقة." : `وُضعت ${n} محادثات جانبًا. ستجدها في المحادثات السابقة.`),
   coach_waiting_clear: "وضع الكل جانبًا",
   coach_waiting_clear_title: (n) => `إنهاء محادثات Coach المنتظرة (${n})؟`,
+  coach_waiting_older: (n, form) => by(form, { one: "إعداد واحد مع Coach لم يكتمل.", two: "إعدادان مع Coach لم يكتملا." }, `${n} إعدادات مع Coach لم تكتمل.`),
   coach_waiting_clear_text: "لا تتم الموافقة على أي شيء ولا يُرسل أي شيء. تنتهي كل محادثة، ويُسحب أي اتصال طلبته ولا يستخدمه أي taf.",
   coach_waiting_clear_no: "الإبقاء عليها",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `أقترح رقم هاتف (${country}، ${type}): ${creditsMonth}، ${minutesIncluded}، ثم ${rate} للدقيقة. اختر:`,

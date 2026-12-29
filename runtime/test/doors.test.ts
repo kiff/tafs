@@ -6820,6 +6820,9 @@ describe("a held reply set aside", () => {
       expect(now.map((d) => d.replies)).toEqual([1, 1]);
       expect(new Set(now.map((d) => `${d.reply_line} ${d.reply_run}`)).size).toBe(1);
       expect(now[0]!.reply_line).toContain("2 replies");
+      // Needs you's one order names that row once, by what the light carries, so every app places it.
+      const order = ((await homeOf(w)).needs_you_order ?? []) as { list: string; id: string }[];
+      expect(order.filter((p) => p.list === "doors")).toEqual([{ list: "doors", id: now[0]!.reply_run }]);
     });
 
     it("sets aside only what the row stood for: a later one stays, one sent or gone isn't brought back", async () => {

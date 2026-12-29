@@ -54,6 +54,7 @@ export const cs: Words = {
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? "Odloženo. Najdete to v Dřívějších konverzacích." : form === "few" ? `Odloženy ${n} chaty. Najdete je v Dřívějších konverzacích.` : `Odloženo ${n} chatů. Najdete je v Dřívějších konverzacích.`),
   coach_waiting_clear: "Odložit vše",
   coach_waiting_clear_title: (n: number) => `Ukončit ${n} čekajících chatů s Coach?`,
+  coach_waiting_older: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} nastavení s Coachem není dokončeno.` : form === "few" ? `${n} nastavení s Coachem nejsou dokončena.` : `${n} nastavení s Coachem není dokončeno.`),
   coach_waiting_clear_text: "Nic se neschválí ani neodešle. Každý chat skončí a připojení, o které žádal a které žádný taf nepoužívá, se stáhne.",
   coach_waiting_clear_no: "Ponechat",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Navrhuji telefonní linku (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, poté ${rate} za minutu. Vyberte si:`,

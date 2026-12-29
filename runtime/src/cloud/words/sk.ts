@@ -54,6 +54,7 @@ export const sk: Words = {
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? "Odložené. Nájdete to v Predchádzajúcich konverzáciách." : form === "few" ? `Odložené ${n} chaty. Nájdete ich v Predchádzajúcich konverzáciách.` : `Odložených ${n} chatov. Nájdete ich v Predchádzajúcich konverzáciách.`),
   coach_waiting_clear: "Odložiť všetko",
   coach_waiting_clear_title: (n: number) => `Ukončiť ${n} čakajúcich chatov s Coach?`,
+  coach_waiting_older: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} nastavenie s Coachom nie je dokončené.` : form === "few" ? `${n} nastavenia s Coachom nie sú dokončené.` : `${n} nastavení s Coachom nie je dokončených.`),
   coach_waiting_clear_text: "Nič sa neschváli ani neodošle. Každý chat skončí a pripojenie, o ktoré žiadal a ktoré žiadny taf nepoužíva, sa stiahne.",
   coach_waiting_clear_no: "Ponechať",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Navrhujem telefónnu linku (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, potom ${rate} za minútu. Vyberte si:`,
