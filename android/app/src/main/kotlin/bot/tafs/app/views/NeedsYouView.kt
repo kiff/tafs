@@ -60,6 +60,7 @@ import bot.tafs.app.app.AppModel
 import bot.tafs.app.app.AppState
 import bot.tafs.app.app.heldAskable
 import bot.tafs.app.app.Mode
+import bot.tafs.app.kiff.NeedsYouRef
 import bot.tafs.app.kiff.AgentDraft
 import bot.tafs.app.kiff.Version
 import bot.tafs.app.design.OutlineButton
@@ -88,6 +89,37 @@ internal const val HELD_UNREADABLE = "needs-you-held-unreadable"
 /** Needs you's line in place of "Nothing is waiting" before its lists are read, and when they couldn't be. */
 internal const val NEEDS_YOU_READING = "needs-you-reading"
 internal const val NEEDS_YOU_UNREAD = "needs-you-unread"
+
+/** One row of Needs you: its key, the parts of tafs cloud's order that name it, and how it's drawn. */
+internal class NeedsYouRow(val key: String, val refs: List<NeedsYouRef>, val draw: @Composable () -> Unit)
+
+/**
+ * [rows] in tafs cloud's one order ([NeedsYouRef]): each row where the first part that names it stands. A row with a name the
+ * order doesn't hold came after Home was read, so it's the newest and stands first, as Windows draws it; a row with no name in
+ * any order (a knock) stands after the rest. Each keeps the order it came in among its own. With no order, the rows as they came.
+ */
+internal fun <T> inNeedsYouOrder(rows: List<T>, order: List<NeedsYouRef>, refs: (T) -> List<NeedsYouRef>): List<T> {
+  if (order.isEmpty()) return rows
+  val at = HashMap<NeedsYouRef, Int>()
+  order.forEachIndexed { i, r -> at.putIfAbsent(r, i) }
+  fun place(row: T): Int {
+    val named = refs(row)
+    return named.mapNotNull(at::get).minOrNull() ?: if (named.isEmpty()) Int.MAX_VALUE else -1
+  }
+  return rows.withIndex().sortedWith(compareBy<IndexedValue<T>>({ place(it.value) }, { it.index })).map { it.value }
+}
+
+/** Needs you's line that its last read failed, above what it read before. */
+const val NEEDS_YOU_READ_FAILED = "needs-you-read-failed"
+
+/** The last read failed, in the words the Tafs tab says it in, with the shared Try again. */
+@Composable
+private fun ReadFailedLine(words: String, onRetry: () -> Unit) {
+  Column(Modifier.fillMaxWidth().testTag(NEEDS_YOU_READ_FAILED).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(words, style = scaled(14, FontWeight.SemiBold, Theme.amberText))
+    OutlineButton(Words.Common.tryAgain, onRetry, Modifier.fillMaxWidth())
+  }
+}
 
 /** Whether Needs you's lists were read: each way the read can end has its own words, as on iPhone and iPad (`ListRead`). */
 enum class ListRead { Reading, Unread, Read }
@@ -126,6 +158,8 @@ fun ComputerAsks(
   askUnchecked: (bot.tafs.app.kiff.Ask) -> Boolean = { false },
   /** Why the last answer to an ask didn't go through, or null. */
   askError: String? = null,
+  /** What "This wasn't me" did (AppModel.askOutcome), in a line of its own: never drawn as a failure. */
+  askOutcome: bot.tafs.app.app.AskOutcome? = null,
   /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: nothing is drawn. */
   onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)?,
   /** "This wasn't me" on a computer's ask that no phone paired: declines it and signs that computer out. */
@@ -139,9 +173,15 @@ fun ComputerAsks(
   val asked = if (onAsk == null) emptyList() else asks
   val unread = asksUnread && onAsk != null
   val gone = askError != null && asked.isEmpty() && onAsk != null
-  if (asked.isEmpty() && !unread && !gone) return content(null)
+  val outcome = askOutcome.takeIf { onAsk != null }
+  if (asked.isEmpty() && !unread && !gone && outcome == null) return content(null)
   content {
     Column(Modifier.testTag(COMPUTER_ASKS).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      // Declined, and the computer signed out, said in the soft colour; still signed in, in amber, as it still needs its person
+      // in Devices. Neither is a failure: the decline went through.
+      outcome?.let { o ->
+        Text(o.words, style = scaled(13, color = if (o.stillIn) Theme.amberText else Theme.soft), modifier = Modifier.testTag(ASK_OUTCOME))
+      }
       if (askError != null && asked.isNotEmpty()) Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error"))
       asked.forEach { ask ->
         androidx.compose.runtime.key("ask-" + ask.id) {
@@ -337,6 +377,8 @@ fun NeedsYouView(
    * nothing waits.
    */
   first: (@Composable () -> Unit)? = null,
+  /** tafs cloud's one order for what waits (`needs_you_order`, [AppModel.needsYouOrder]); none, and the rows draw as the app lists them. */
+  order: List<NeedsYouRef> = emptyList(),
 ) {
   val turns = if (onYourTurn == null) emptyList() else state.yourTurns
   val refused = if (onRefusal == null) emptyList() else refusals
@@ -346,6 +388,51 @@ fun NeedsYouView(
   val knocked = if (onOpenKnocks == null) emptyList() else state.tafs.filter { it.knocks > 0 }
   // A reply a taf wrote to someone outside, held for the owner to send: tafs cloud counts it, so it's listed, in its own line.
   val replying = if (onOpenKnocks == null) emptyList() else state.tafs.filter { it.heldReplies > 0 && it.heldReplyLine != null }
+  // Each row that waits, by the parts of tafs cloud's one order that name it ([NeedsYouRef]): steps, phone lines, sign-ins to
+  // renew, Coach's chats, currency requests, then held calls, a step in the hosted browser, a saved sign-in, a refusal, a taf's
+  // question, its knocks and its held replies. Without an order, drawn in that order, as before.
+  fun ref(list: String, id: String?) = id?.takeIf { it.isNotBlank() }?.let { NeedsYouRef(list, it) }
+  val rows = buildList {
+    // Steps a taf handed its owner, oldest first, as tafs cloud lists them: before the held calls, as each is the owner's to do.
+    state.yourSteps.forEach { step -> add(NeedsYouRow("ys|" + step.handoff, listOfNotNull(ref("your_steps", step.handoff))) { YourStepPanel(step, state) }) }
+    // A row being set aside goes at once, so one full swipe takes on the first try (the owner's sprang back and looked
+    // untouched until tafs cloud answered); a refusal brings it back, with why.
+    phoneLines.forEach { line -> add(NeedsYouRow(line.key, listOfNotNull(ref("phone_lines", line.taf?.id))) { PhoneLinePanel(line, onOpenRoute) }) }
+    if (onSignInAgain != null) reconnects.forEach { item -> add(NeedsYouRow("rc|" + item.id, listOfNotNull(ref("reconnects", item.id))) { ReconnectPanel(item, onSignInAgain) }) }
+    state.coachWaitingShown.forEach { waiting ->
+      add(NeedsYouRow("cw|" + waiting.session, listOfNotNull(ref("coach_waiting", waiting.session))) {
+        CoachWaitingPanel(waiting, onOpenCoach, onSetAside?.takeIf { waiting.words.setAside.isNotBlank() })
+      })
+    }
+    // Cards asked to take another currency: tafs cloud's rows, apart from the held calls, with no Approve once.
+    state.cardUnitExceptions.forEach { ask -> add(NeedsYouRow("cu|" + ask.id, listOfNotNull(ref("card_unit_exceptions", ask.id))) { CardUnitExceptionPanel(ask, state) }) }
+    state.held.forEach { call -> add(NeedsYouRow(call.id, listOfNotNull(ref("kiff_held", call.kiffId ?: call.id))) { HeldCallCard(call, state, onAnswer) }) }
+    // A step a taf handed its owner in the hosted browser, in tafs cloud's words: Open asks planque for its live view. A held send
+    // is drawn as one too, so it's named in either list.
+    if (onYourTurn != null) turns.forEach { turn ->
+      add(NeedsYouRow("yt|" + turn.hand, listOfNotNull(ref("your_turns", turn.hand), ref("held_sends", turn.hand))) {
+        YourTurnPanel(turn, busy = state.answeringTurn != null, answer = onYourTurn)
+      })
+    }
+    if (onSignIn != null) signIns.forEach { item ->
+      add(NeedsYouRow("si|" + item.key, listOfNotNull(ref("sign_ins", item.id))) { SignInPanel(item, busy = state.answeringSignIn != null, answer = onSignIn) })
+    }
+    // Closed on its Card: one tap writes the ask in Coach, which drafts the Card's change for the owner to sign.
+    if (onRefusal != null) refused.forEach { item -> add(NeedsYouRow("rf|" + item.id, listOfNotNull(ref("refusals", item.id))) { RefusalPanel(item) { onRefusal(item) } }) }
+    // A taf's question waits on this person: the row opens the taf, whose chat shows it, and a reply typed there answers it.
+    if (onReplyWaiting != null) questions.forEach { item -> add(NeedsYouRow("rw|" + item.run, listOfNotNull(ref("replies_waiting", item.run))) { ReplyWaitingPanel(item) { onReplyWaiting(item) } }) }
+    // Its knocks are answered on Activity (Do it, Pair them, Ignore), so the row opens the taf there, not on Chat. Not in the
+    // order: a knock waits on nothing of the owner's.
+    if (onOpenKnocks != null) knocked.forEach { taf -> add(NeedsYouRow("kn|" + taf.id, emptyList()) { KnockedRow(taf) { onOpenKnocks(taf.id) } }) }
+    // Its held replies are sent or not on Activity, where the exact text shows: the row opens the taf there.
+    if (onOpenKnocks != null) replying.forEach { taf ->
+      add(NeedsYouRow("hr|" + taf.id, listOfNotNull(ref("doors", taf.heldReplyRun))) {
+        // With tafs cloud's words for it, Set aside under the line: nothing is sent and the reply is kept in the doors list.
+        val setAside = taf.heldReplySetAside?.takeIf { onSetAsideReply != null && taf.heldReplyRun != null }
+        KnockedRow(taf, taf.heldReplyLine!!, "replying-", setAside = setAside?.let { w -> w to { onSetAsideReply!!(taf.id) } }, setAsideError = setAsideErrors[taf.id]) { onOpenKnocks(taf.id) }
+      })
+    }
+  }
   var confirmingClear by remember { mutableStateOf(false) }
   val clearAsk = state.coachWaitingClear?.takeIf { confirmingClear }
   if (clearAsk != null) {
@@ -381,10 +468,13 @@ fun NeedsYouView(
     // A computer's ask, which runs out in minutes, stands first, above everything, so it's seen while it can still be answered.
     first?.let { asks -> item(key = "computer-asks") { asks() } }
     item { ScreenTitle(Words.NeedsYou.title) }
+    // The last read failed, and what's below is the one before: said here, where it's drawn, with Try again, never as if now.
+    // The empty page says it its own way (ListNotRead).
+    state.unreachable?.takeIf { state.mode == Mode.kiff && needsYouRead(state) == ListRead.Read }?.let { words ->
+      item(key = "read-failed") { ReadFailedLine(words) { pullScope.launch { refreshing = true; try { onRefresh() } finally { refreshing = false } } } }
+    }
     // After a set-aside, where the chat went, in tafs cloud's words: the owner went looking for it in Coach.
     state.setAsideNote?.let { note -> item(key = "cw|done") { Text(note, style = scaled(14, color = Theme.soft)) } }
-    // Steps a taf handed its owner, oldest first, as tafs cloud lists them: before the held calls, as each is the owner's to do.
-    items(state.yourSteps, key = { "ys|" + it.handoff }) { step -> YourStepPanel(step, state) }
     // Coach's chats waiting on this person, in tafs cloud's words: the button opens that chat, where the card is answered.
     // "Set all aside", tafs cloud's, above them: one ask, naming the count.
     state.coachWaitingClear?.takeIf { onSetAside != null && state.coachWaiting.size > 1 }?.let { clear ->
@@ -393,13 +483,6 @@ fun NeedsYouView(
           modifier = Modifier.heightIn(min = 44.dp).confirms().tapping(enabled = state.settingAside.isEmpty()) { confirmingClear = true }.padding(vertical = 10.dp))
       }
     }
-    // A row being set aside goes at once, so one full swipe takes on the first try (the owner's sprang back and looked
-    // untouched until tafs cloud answered); a refusal brings it back, with why.
-    items(phoneLines, key = { it.key }) { line -> PhoneLinePanel(line, onOpenRoute) }
-    if (onSignInAgain != null) items(reconnects, key = { "rc|" + it.id }) { item -> ReconnectPanel(item, onSignInAgain) }
-    items(state.coachWaitingShown, key = { "cw|" + it.session }) { waiting -> CoachWaitingPanel(waiting, onOpenCoach, onSetAside?.takeIf { waiting.words.setAside.isNotBlank() }) }
-    // Cards asked to take another currency: tafs cloud's rows, apart from the held calls, with no Approve once.
-    items(state.cardUnitExceptions, key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
     // KIFF holds calls this build couldn't read: said in one line, above the rest, in the shared words (needs_you.held_unread).
     if (heldUnread > 0) item(key = "held-unread") {
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
@@ -423,24 +506,8 @@ fun NeedsYouView(
         }
       }
     } else {
-      items(state.held, key = { it.id }) { call -> HeldCallCard(call, state, onAnswer) }
-      // A step a taf handed its owner in the hosted browser, in tafs cloud's words: Open asks planque for its live view.
-      if (onYourTurn != null) items(turns, key = { "yt|" + it.hand }) { turn -> YourTurnPanel(turn, busy = state.answeringTurn != null, answer = onYourTurn) }
-      if (onSignIn != null) items(signIns, key = { "si|" + it.key }) { item ->
-        SignInPanel(item, busy = state.answeringSignIn != null, answer = onSignIn)
-      }
-      // Closed on its Card: one tap writes the ask in Coach, which drafts the Card's change for the owner to sign.
-      if (onRefusal != null) items(refused, key = { "rf|" + it.id }) { item -> RefusalPanel(item) { onRefusal(item) } }
-      // A taf's question waits on this person: the row opens the taf, whose chat shows it, and a reply typed there answers it.
-      if (onReplyWaiting != null) items(questions, key = { "rw|" + it.run }) { item -> ReplyWaitingPanel(item) { onReplyWaiting(item) } }
-      // Its knocks are answered on Activity (Do it, Pair them, Ignore), so the row opens the taf there, not on Chat.
-      if (onOpenKnocks != null) items(knocked, key = { "kn|" + it.id }) { taf -> KnockedRow(taf) { onOpenKnocks(taf.id) } }
-      // Its held replies are sent or not on Activity, where the exact text shows: the row opens the taf there.
-      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf ->
-        // With tafs cloud's words for it, Set aside under the line: nothing is sent and the reply is kept in the doors list.
-        val setAside = taf.heldReplySetAside?.takeIf { onSetAsideReply != null && taf.heldReplyRun != null }
-        KnockedRow(taf, taf.heldReplyLine!!, "replying-", setAside = setAside?.let { w -> w to { onSetAsideReply!!(taf.id) } }, setAsideError = setAsideErrors[taf.id]) { onOpenKnocks(taf.id) }
-      }
+      // Every row that waits, in tafs cloud's one order (needs_you_order), each once; with none sent, as the app lists them.
+      items(inNeedsYouOrder(rows, order) { it.refs }, key = { it.key }) { row -> row.draw() }
     }
     // Money calls KIFF can't prove: Did this happen?, answered by someone who answers held calls.
     items(state.unsure, key = { "u|" + it.proposal }) { call ->
@@ -1146,6 +1213,8 @@ const val ASK_CARD_NEXT = "ask-card-next-"
 const val ASK_REFUSED = "ask-refused-"
 
 /** The tag on why the last yes to an ask didn't go through, once that ask has left the list. */
+/** The line that says what "This wasn't me" did. */
+const val ASK_OUTCOME = "ask-outcome"
 const val ASK_ERROR_GONE = "ask-error-gone"
 
 /** The tag on an ask's line that its digest couldn't be checked here, with the ask's id after it. */

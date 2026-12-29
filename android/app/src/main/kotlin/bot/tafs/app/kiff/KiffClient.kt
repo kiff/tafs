@@ -916,7 +916,9 @@ class KiffClient(
   suspend fun cardInForce(agent: String): CardInForce? = try {
     CardInForce.of(call<JsonObject>("GET", "/v1/me/agents/${escaped(agent)}/card-lines?include=use"))
   } catch (e: KiffError.Server) {
-    if (e.status == 404) null else throw e
+    // KIFF's own answer that there's nothing to draw: one from before (404), or none for this person (403). Anything else is
+    // a read that failed, which the tab says ([AppModel.loadCardInForce]).
+    if (e.status == 404 || e.status == 403) null else throw e
   }
 
   /**

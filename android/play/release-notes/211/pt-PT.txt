@@ -1,0 +1,4 @@
+Novidades:
+• «Precisa de si» mostra numa só lista o que espera, o mais recente primeiro, e diz quando não foi possível lê-la, com «Tentar novamente».
+• Um cartão mostra primeiro o que decide; o resto está em «Detalhes».
+• Uma pergunta cujo prazo passou fica na sua conversa.

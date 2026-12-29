@@ -78,6 +78,27 @@ export function readWords(text: string): OwnWord[] {
   return out;
 }
 
+/**
+ * The same words as kiff/agents takes them beside the instructions (its definition's `own_words`): only what the person
+ * said whole, each message they typed and each answer they picked with its question, never a line cut in its middle nor a
+ * count of those left out, which aren't a thing they said. The engine refuses more than these bounds, so past them whole
+ * lines go, the oldest after the first, as in the part.
+ */
+export const OWN_WORDS_FIELD_MAX = 200;
+export const OWN_WORDS_FIELD_BYTES = 8000;
+
+/** The engine's own words, from the kept text; none when there are none. */
+export function ownWordsField(text?: string): Array<{ said: string } | { asked: string; answered: string }> {
+  type Whole = { said: string } | { asked: string; answered: string };
+  const whole = readWords(text ?? "").flatMap((w): Whole[] => ("said" in w ? (w.said.trim() ? [{ said: w.said }] : [])
+    : "answered" in w && w.answered.trim() ? [{ asked: w.asked, answered: w.answered }] : []));
+  const bytes = (w: Whole) =>
+    new TextEncoder().encode("said" in w ? w.said : w.asked + w.answered).length;
+  let size = whole.reduce((n: number, w) => n + bytes(w), 0);
+  while (whole.length > 1 && (whole.length > OWN_WORDS_FIELD_MAX || size > OWN_WORDS_FIELD_BYTES)) size -= bytes(whole.splice(1, 1)[0]!);
+  return size > OWN_WORDS_FIELD_BYTES ? [] : whole;
+}
+
 /** The part of a taf's instructions, or "" when there are none. */
 export const ownWordsPart = (text?: string): string => (text ? `${OWN_WORDS_INTRO}${text}` : "");
 

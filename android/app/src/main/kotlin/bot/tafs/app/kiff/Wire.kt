@@ -256,6 +256,8 @@ data class YourTurnTaf(val id: String = "", val name: String = "")
 data class SignInItem(
   val kind: String,
   val grant: String,
+  /** tafs cloud's id for the item, as Needs you's order names it ([NeedsYouRef]); empty from a tafs cloud before it. */
+  val id: String = "",
   val site: String = "",
   @SerialName("needs_you_by") val needsYouBy: String? = null,
   @SerialName("checked_at") val checkedAt: String? = null,
@@ -559,7 +561,28 @@ data class Home(
   @SerialName("coach_waiting_clear") val coachWaitingClear: CoachWaitingClear? = null,
   /** How every app moves the mascot (`look.mascot_motion`), so it changes without a release; absent from a tafs cloud from before it. */
   val look: HomeLook? = null,
-)
+  /** Needs you's one order, newest first, made once by tafs cloud for every app ([NeedsYouRef.read]); none from a tafs cloud before it. */
+  @SerialName("needs_you_order") val needsYouOrderRead: JsonElement? = null,
+) {
+  /** Needs you's order as tafs cloud sends it: each part by its list and its id there, the ones that don't read left out. */
+  val needsYouOrder: List<NeedsYouRef> get() = NeedsYouRef.read(needsYouOrderRead)
+}
+
+/**
+ * A part of Needs you in tafs cloud's one order (`needs_you_order`): the list it stands in, by Home's field (or `kiff_held` for
+ * KIFF's held calls), and its id there. The app draws its rows in this order and sorts nothing itself.
+ */
+data class NeedsYouRef(val list: String, val id: String) {
+  companion object {
+    /** Each part read on its own: one with no list or no id is left out, never the order. */
+    fun read(e: JsonElement?): List<NeedsYouRef> = (e as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { part ->
+      val o = part as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+      val list = (o["list"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+      val id = (o["id"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+      if (list.isNullOrBlank() || id.isNullOrBlank()) null else NeedsYouRef(list, id)
+    }
+  }
+}
 
 /** Home's `look`: `mascot_motion` is `simple`, `rich` or `still`, read through [bot.tafs.app.design.MascotMotion.of]. */
 @Serializable

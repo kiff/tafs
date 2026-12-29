@@ -63,7 +63,7 @@ test("read: the page's text, fields and refs come back, and a password's value n
   assert.deepEqual(byLabel.Size.options, ["Small", "Medium", "Large"]);
   assert.equal(byLabel["Send me news"].kind, "checkbox");
   const { sends, ...password } = byLabel.Password;
-  assert.deepEqual(password, { ref: password.ref, label: "Password", kind: "password", masked: true, form: { host: new URL(h.sites.url("shop.test")).origin } });
+  assert.deepEqual(password, { ref: password.ref, label: "Password", kind: "password", masked: true, form: { host: new URL(h.sites.url("shop.test")).origin, holds: ["password", "other"] } });
   // Enter there sends the form as its button does, and that's all the digest says: a password's own words are never in it.
   assert.match(sends, /^[\w-]{22}$/);
   assert.equal(sends, page.controls.find((c) => c.label === "Save details").sends);

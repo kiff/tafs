@@ -1,0 +1,1 @@
+- **A slow planque no longer holds an app's refresh:** tafs cloud waits 15 seconds at most for each read of planque, then says what it couldn't read, where a slow list had held the request a whole minute and the app said it couldn't reach anything (tafs cloud, no app update) ([docs/reliability.md](../docs/reliability.md)).

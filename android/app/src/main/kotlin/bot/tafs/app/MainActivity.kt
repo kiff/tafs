@@ -629,6 +629,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var bellKept by remember { mutableStateOf<bot.tafs.app.views.BellPage?>(null) }
   LaunchedEffect(tab) { if (tab != Tab.NeedsYou) bellKept = null }
   val briefRead by model.briefRead.collectAsState()
+  val needsYouOrder by model.needsYouOrder.collectAsState()
   // The taf open on the Tafs tab: the screens inside a tab keep its bar, as a navigation stack does.
   var openTaf by rememberSaveable { mutableStateOf<String?>(null) }
   // On a tablet with nothing picked, the taf being removed: the pane beside the list stays on it, rather than following the list's
@@ -1105,6 +1106,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val askFrames by model.askFrames.collectAsState()
   val askUnchecked by model.askUnchecked.collectAsState()
   val askError by model.askError.collectAsState()
+  val askOutcome by model.askOutcome.collectAsState()
   val asksUnread by model.asksUnread.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
@@ -1281,7 +1283,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         // Approved on Needs you: back to the chat that asked (back = true), once tafs cloud names it.
         // A computer's open asks stand first on the tab whatever it shows, the brief or Needs you, drawn once above it.
         Tab.NeedsYou -> bot.tafs.app.views.ComputerAsks(
-          state, asks, model::askAct, askFrame = { askFrames[it.id] }, askUnchecked = { it.id in askUnchecked }, askError = askError,
+          state, asks, model::askAct, askFrame = { askFrames[it.id] }, askUnchecked = { it.id in askUnchecked }, askError = askError, askOutcome = askOutcome,
           // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
           onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
           // "This wasn't me" on an ask from a computer no phone paired: the decline that signs it out, signed too.
@@ -1314,6 +1316,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
             first = first,
+            // What waits, in tafs cloud's one order (needs_you_order).
+            order = needsYouOrder,
             onReplyWaiting = if (state.mode == Mode.kiff) ({ item ->
               state.tafs.firstOrNull { it.cloudId == item.taf.id }?.let { taf ->
                 tab = Tab.Tafs; showingSettings = false; coachOpen = false; trialTaf = null; calendarOpen = false; overviewOpen = false

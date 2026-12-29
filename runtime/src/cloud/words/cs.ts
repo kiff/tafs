@@ -220,7 +220,7 @@ export const cs: Words = {
   setup_versions_title: "Změny v tom, jak běží",
   setup_versions_live: (live: number, earlier: number) => `v${live} běží · ${earlier} dřívějších`,
   setup_versions_original: "Běží podle původní definice",
-  setup_custody_provider: "Vaše přihlášení uchovává náš přihlašovací partner; taf ho nikdy nevidí.",
+  setup_custody_provider: "Vaše přihlášení uchovává Composio, náš přihlašovací partner; taf ho nikdy nevidí.",
   setup_custody_planque: "Vaše přihlášení uchovává tafs zapečetěné; taf ho nikdy nevidí.",
   setup_custody_chrome: "Vaše přihlášení zůstává ve vašem vlastním Chromu; tafs ho neuchovává.",
   setup_site_sign_in_title: "Přihlásit se na web",

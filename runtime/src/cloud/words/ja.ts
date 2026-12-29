@@ -228,7 +228,7 @@ export const ja: Words = {
   setup_versions_title: "実行方法の変更",
   setup_versions_live: (live: number, earlier: number) => `v${live}を適用中・以前のもの${earlier}件`,
   setup_versions_original: "元の定義で実行しています",
-  setup_custody_provider: "サインイン情報はサインインパートナーが保管し、tafが見ることはありません。",
+  setup_custody_provider: "サインイン情報はサインインパートナーのComposioが保管し、tafが見ることはありません。",
   setup_custody_planque: "サインイン情報はtafsが封印して保管し、tafが見ることはありません。",
   setup_custody_chrome: "サインイン情報はご自身のChromeに残り、tafsは保管しません。",
   setup_site_sign_in_title: "サイトにサインイン",

@@ -1,0 +1,4 @@
+Novedades:
+• “Te necesita” muestra en una sola lista lo que espera, lo más reciente primero, y avisa cuando no se pudo leer, con “Reintentar”.
+• Una tarjeta muestra primero lo que decide; el resto está en “Detalles”.
+• Una pregunta cuyo plazo venció se queda en su chat.

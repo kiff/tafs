@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SessionEvent } from "../src/cloud/agents.js";
 import { definition, ownerNotesIn } from "../src/cloud/tafdef.js";
 import { JOBS } from "../src/jobs.js";
-import { boundWords, keptWordsIn, OWN_WORDS_INTRO, OWN_WORDS_MAX, type OwnWord, ownWordsPart, readWords, withoutOwnWords } from "../src/cloud/own-words.js";
+import { boundWords, keptWordsIn, OWN_WORDS_FIELD_BYTES, OWN_WORDS_FIELD_MAX, OWN_WORDS_INTRO, OWN_WORDS_MAX, type OwnWord, ownWordsField, ownWordsPart, readWords, withoutOwnWords } from "../src/cloud/own-words.js";
 import { wordsFromChat } from "../src/cloud/own-words-chat.js";
 
 const said = (...texts: string[]): OwnWord[] => texts.map((t) => ({ said: t }));
@@ -115,5 +115,34 @@ describe("what a person wrote to Coach, from the chat", () => {
     expect(words).toHaveLength(1);
     expect((words[0] as { said: string }).said).toMatch(/^The second, with /);
     expect(JSON.stringify(words)).not.toContain(key);
+  });
+});
+
+describe("the same words as the engine takes them, beside the instructions", () => {
+  const kept = (items: OwnWord[]) => items.map((w) => JSON.stringify("said" in w ? w.said : w)).join("\n");
+
+  it("gives only what the person said whole: a message, a pick with its question; never a cut line nor a count left out", () => {
+    const text = kept([{ said: "Count my invoices" }, { asked: "Which account?", answered: "Main" }, { begins: "A long", ends: "message" }, { left_out: 3 }, { said: "  " }]);
+    expect(ownWordsField(text)).toEqual([{ said: "Count my invoices" }, { asked: "Which account?", answered: "Main" }]);
+    expect(ownWordsField(undefined)).toEqual([]);
+  });
+
+  it("keeps within the engine's bounds, the first line and the newest", () => {
+    const many: OwnWord[] = Array.from({ length: OWN_WORDS_FIELD_MAX + 5 }, (_, i) => ({ said: `ok ${i}` }));
+    const out = ownWordsField(kept(many));
+    expect(out).toHaveLength(OWN_WORDS_FIELD_MAX);
+    expect(out[0]).toEqual({ said: "ok 0" });
+    expect(out.at(-1)).toEqual({ said: `ok ${OWN_WORDS_FIELD_MAX + 4}` });
+    // Bytes, not characters: three bytes each, so fewer lines fit.
+    const wide: OwnWord[] = Array.from({ length: 30 }, () => ({ said: "€".repeat(100) }));
+    const fit = ownWordsField(kept(wide));
+    expect(fit.reduce((n, w) => n + new TextEncoder().encode("said" in w ? w.said : "").length, 0)).toBeLessThanOrEqual(OWN_WORDS_FIELD_BYTES);
+    expect(fit.length).toBe(26);
+  });
+
+  it("goes beside the instructions only with whose they are", () => {
+    const words = kept([{ said: "Count my invoices" }]);
+    expect(definition("taf_1", JOBS[0]!, { ownWords: words, ownWordsBy: "u_ana" })).toMatchObject({ own_words: [{ said: "Count my invoices" }], own_words_by: "u_ana" });
+    expect(definition("taf_1", JOBS[0]!, { ownWords: words }).own_words).toBeUndefined();
   });
 });

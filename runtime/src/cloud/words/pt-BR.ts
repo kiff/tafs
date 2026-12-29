@@ -164,7 +164,7 @@ export const ptBR: Partial<Words> = {
   setup_status_pending: "Login feito · ações aguardando aprovação",
   setup_status_unknown: "Ler sua conexão",
   setup_versions_original: "Funciona com sua definição original",
-  setup_custody_provider: "Seu login é salvo pelo nosso parceiro de login; o taf nunca o vê.",
+  setup_custody_provider: "Seu login é salvo pela Composio, nossa parceira de login; o taf nunca o vê.",
   setup_custody_planque: "Seu login fica salvo e selado no tafs; o taf nunca o vê.",
   setup_custody_chrome: "Seu login fica no seu próprio Chrome; o tafs não o guarda.",
   setup_site_sign_in_title: "Entrar em um site",

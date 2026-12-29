@@ -1411,6 +1411,10 @@ class AppModel(
   private val _briefRead = MutableStateFlow(false)
   val briefRead: StateFlow<Boolean> = _briefRead
 
+  /** Needs you's one order as Home last sent it (`needs_you_order`, [bot.tafs.app.kiff.NeedsYouRef]); apart from [AppState]. */
+  private val _needsYouOrder = MutableStateFlow<List<bot.tafs.app.kiff.NeedsYouRef>>(emptyList())
+  val needsYouOrder: StateFlow<List<bot.tafs.app.kiff.NeedsYouRef>> = _needsYouOrder
+
   /** Questions that ran out (Home's `ran_out`, `can=ran_out`), drawn in each taf's chat and counted nowhere; apart from [AppState]. */
   private val _ranOut = MutableStateFlow<List<bot.tafs.app.kiff.RanOut>>(emptyList())
   val ranOut: StateFlow<List<bot.tafs.app.kiff.RanOut>> = _ranOut
@@ -1759,6 +1763,13 @@ class AppModel(
   /** Why the last answer to an ask didn't go through, in the app's words; null when it did. */
   private val _askError = MutableStateFlow<String?>(null)
   val askError: StateFlow<String?> = _askError
+
+  /**
+   * What "This wasn't me" did, in KIFF's word ([AskOutcome]): apart from [askError], since the decline went through. Null once
+   * another answer to an ask begins.
+   */
+  private val _askOutcome = MutableStateFlow<AskOutcome?>(null)
+  val askOutcome: StateFlow<AskOutcome?> = _askOutcome
 
   /**
    * The last read of this phone's asks failed, so Needs you can't say nothing was asked: it says the read failed, with Try again.
@@ -2205,6 +2216,8 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _briefRead.value = false
+    _askOutcome.value = null
+    _needsYouOrder.value = emptyList()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -2338,6 +2351,22 @@ class AppModel(
   private class Fetched(val home: Home, val held: bot.tafs.app.kiff.HeldRead, val activity: List<ActivityCall>?, val access: Map<String, Access>?)
 
   /** Runs [block], and answers null if it fails: for what a screen can do without. A cancellation still cancels. */
+  /**
+   * One of the reads that fail a refresh whole, its failure written to the device's log: which read, its error's class and how
+   * long it took, numbers only, never what it carried. So a "Can't reach KIFF" is told from a slow answer or a refused one.
+   */
+  private suspend fun <T> timedRead(what: String, block: suspend () -> T): T {
+    val began = System.nanoTime()
+    try {
+      return block()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      runCatching { android.util.Log.i(REFRESH_LOG, "$what read failed: ${e::class.java.simpleName} after ${(System.nanoTime() - began) / 1_000_000} ms") }
+      throw e
+    }
+  }
+
   private suspend fun <T> attempt(block: suspend () -> T): T? = try {
     block()
   } catch (e: CancellationException) {
@@ -2399,7 +2428,7 @@ class AppModel(
       // None cancels another, so the order they are awaited in decides which failure is reported: KIFF's
       // first. An ended session then always reads as signed out, never as a list that wouldn't load.
       val read = supervisorScope {
-        val home = async { cloud.home() }
+        val home = async { timedRead("home") { cloud.home() } }
         // Needs you's count is tafs cloud's, so it shows as soon as Home answers, never held for KIFF's reads: a row set aside
         // or answered went at once and the bell's count a couple of seconds later (5 Dec, on the OPPO). Nothing is worked out
         // here; the rest of Home is shown with KIFF's lists below.
@@ -2410,7 +2439,7 @@ class AppModel(
         // A computer's asks, apart: a list that won't load never holds back or fails the rest. Read with their frames
         // (loadAsks), so an ask first seen on a refresh is drawn with what it signs, never Decline only for want of a push.
         launch { runCatching { loadAsks() } }
-        val calls = async { kiff.heldCalls() }
+        val calls = async { timedRead("held") { kiff.heldCalls() } }
         val activity = async { attempt { kiff.activity() } }
         val access = async { attempt { kiff.myAccess() } }
         val held = calls.await()
@@ -2531,6 +2560,8 @@ class AppModel(
     // KIFF unread: what was shown stays, never "nothing ran out".
     if (!read.home.ranOutUnread) _ranOut.value = read.home.ranOut.orEmpty()
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
+    // Needs you's one order, tafs cloud's: the rows are drawn in it, and none where it sent none.
+    _needsYouOrder.value = read.home.needsYouOrder
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -2952,6 +2983,8 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _briefRead.value = false
+    _askOutcome.value = null
+    _needsYouOrder.value = emptyList()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -3673,7 +3706,9 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      _cardsInForce.value[tafId]?.copy(left = emptyList())
+      // What was read before stays, its use unknown; with nothing read before, the tab says it couldn't read it, never the
+      // Cards drawn as if KIFF had nothing to say.
+      if (tafId in _cardsInForce.value) _cardsInForce.value[tafId]?.copy(left = emptyList()) else bot.tafs.app.kiff.CardInForce(failed = true)
     }
     if (generation == shownGeneration()) _cardsInForce.update { it + (tafId to read) }
   }
@@ -6637,6 +6672,7 @@ class AppModel(
         return false
       }
       _askError.value = null
+      _askOutcome.value = null
       val done = if (_state.value.coachCloudId != null) giveCoachTools(asked = ask)
         else _state.value.coachStart?.let { startCoachTogether(it, asked = ask) } ?: false
       if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
@@ -6648,6 +6684,7 @@ class AppModel(
     val path = java.net.URI(ask.url).rawPath
     val body = ask.body.toByteArray()
     _askError.value = null
+    _askOutcome.value = null
     try {
       kiff.tenant = tenant
       when (act) {
@@ -6698,6 +6735,7 @@ class AppModel(
     val drawn = (_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Grant)?.grant ?: return false
     if (drawn.id != act.grant) return false
     _askError.value = null
+    _askOutcome.value = null
     // The ask's own key for what the connection would say on a card: read back here, then dropped.
     val key = "ask:" + ask.id
     val done = when (val c = connect(key, act.grant, drawn.digest, ask = ask)) {
@@ -6721,6 +6759,7 @@ class AppModel(
     if ((_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Held)?.exception != act.exception) return false
     val call = _state.value.heldAskable(act.exception, clock()) ?: return false
     _askError.value = null
+    _askOutcome.value = null
     val before = _state.value.lastError
     val done = answer(call, Answer.ApproveOnce, ask = ask.id)
     if (!done) _askError.value = _state.value.lastError?.takeIf { it != before } ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
@@ -6734,6 +6773,7 @@ class AppModel(
     // "This wasn't me" only where KIFF said a computer no phone paired asks: never on any other ask.
     if (notMe && ask.unpaired == null) return false
     _askError.value = null
+    _askOutcome.value = null
     var signedOut = false
     try {
       kiff.tenant = tenant
@@ -6753,7 +6793,8 @@ class AppModel(
     }
     answeredAsk(ask.id)
     // What "This wasn't me" did, in KIFF's word: signed out, or still signed in (then Devices is the way).
-    if (notMe) _askError.value = if (signedOut) Words.Approval.Unpaired.declined else Words.Approval.Unpaired.declinedStillSignedIn
+    if (notMe) _askOutcome.value = if (signedOut) AskOutcome(Words.Approval.Unpaired.declined, stillIn = false)
+      else AskOutcome(Words.Approval.Unpaired.declinedStillSignedIn, stillIn = true)
     loadAsks()
     return true
   }
@@ -13951,6 +13992,8 @@ class AppModel(
 
     /** The log tag of this phone's asks reads: their outcome and status, never their content. */
     const val ASKS_LOG = "tafs.asks"
+    /** A refresh's read that failed, by which and how long it took, numbers only ([timedRead]). */
+    const val REFRESH_LOG = "tafs.refresh"
 
     /** How often a held approval window is renewed by use, at most ([usedApp]). */
     val WINDOW_RENEW_EVERY: java.time.Duration = java.time.Duration.ofSeconds(30)
@@ -14469,3 +14512,9 @@ internal fun AppState.moveBox(old: String, new: String): AppState {
   s.chatUnsent[old]?.let { rows -> s = s.copy(chatUnsent = s.chatUnsent - old + (new to s.chatUnsent[new].orEmpty() + rows)) }
   return s
 }
+
+/**
+ * What "This wasn't me" did: declined, and the computer signed out ([stillIn] false), or declined with the computer still signed
+ * in, which its person ends in Devices ([stillIn] true). KIFF's `signed_out` says which; the app adds nothing to it.
+ */
+data class AskOutcome(val words: String, val stillIn: Boolean)

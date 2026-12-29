@@ -116,7 +116,7 @@ test("a mail page read for Coach keeps passwords, codes and typed values out, as
   const all = JSON.stringify(read);
   for (const secret of ["hunter22", "hunter33", "hunter44", "hunter55", "987654", "482913", "secret-token"]) assert.ok(!all.includes(secret), secret);
   const byLabel = Object.fromEntries(read.fields.map(({ sends, ...f }) => [f.label, f])); // eslint-disable-line no-unused-vars
-  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://mail.google.com" } });
+  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://mail.google.com", holds: ["email", "password", "code"] } });
   assert.equal(byLabel.Code.value, undefined, "a one-time code field is never read");
   await page.close();
 });
@@ -259,8 +259,8 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.match(read.text, /api_key=\[masked\]/);
   const byLabel = Object.fromEntries(read.fields.map(({ sends, ...f }) => [f.label, f])); // eslint-disable-line no-unused-vars
   // An email field holds the person's own details: a fill into it counts as submitting (guard.js `submitting`).
-  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true, form: { host: "https://shop.example" } });
-  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://shop.example" } });
+  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true, form: { host: "https://shop.example", holds: ["email", "password", "code"] } });
+  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://shop.example", holds: ["email", "password", "code"] } });
   assert.equal(byLabel.Code.kind, "code");
   assert.equal(byLabel.Code.value, undefined, "a one-time code is never read");
   assert.ok(!JSON.stringify(read).includes("hunter22"));
@@ -878,6 +878,35 @@ test("Enter in a field is refused when its form's default button places an order
   await page.close();
 });
 
+test("a form that holds a person's details is read again at the submit: a field the page added after the read stops it", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="j" method="post" action="/join"><input type="email" name="email" aria-label="Email"><button>Join</button></form>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__sent = 0;
+    document.forms.j.addEventListener("submit", (e) => (e.preventDefault(), window.__sent++));
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const join = read.controls.find((c) => c.label === "Join");
+  assert.deepEqual(join.form, { host: "https://shop.example", holds: ["email"] });
+  // The page adds a street address after the read: the form holds more than the step says, so nothing is sent.
+  await page.evaluate(() => {
+    const a = document.createElement("input");
+    a.name = "street";
+    a.setAttribute("autocomplete", "street-address");
+    a.setAttribute("aria-label", "Street");
+    document.forms.j.prepend(a);
+  });
+  assert.deepEqual(await page.evaluate(([r, f, id]) => TafsPage.act({ kind: "click", ref: r, form: f }, id), [join.ref, join.form, read.read_id]), { ok: false, code: "form_mismatch" });
+  assert.equal(await page.evaluate(() => window.__sent), 0, "nothing was sent");
+  // Read again, the mark says both, and the step that says them goes once.
+  const again = await page.evaluate(() => TafsPage.read());
+  const now = again.controls.find((c) => c.label === "Join");
+  assert.deepEqual(now.form, { host: "https://shop.example", holds: ["address", "email"] });
+  assert.deepEqual(await page.evaluate(([r, f, id]) => TafsPage.act({ kind: "click", ref: r, form: f }, id), [now.ref, now.form, again.read_id]), { ok: true });
+  assert.equal(await page.evaluate(() => window.__sent), 1);
+});
+
 test("a step that says what its form sends is held to it at the submit: a form the page changed after the read sends nothing", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body>
 <form id="s" action="/search"><input aria-label="Find"><button>Go</button></form>
@@ -1081,7 +1110,7 @@ test("a GET says the urlencoded query it sends whatever its enctype, with its na
   assert.deepEqual(mark("E"), SITE, "an accept-charset");
   assert.deepEqual(mark("F"), { method: "get", action: "https://shop.example/f", enctype: U, fields: { q: 1 } }, "an enctype the browser doesn't know is urlencoded");
   assert.deepEqual(mark("C"), SITE, "a text/plain POST");
-  assert.deepEqual(mark("G"), SITE, "a POST holding a password and a file");
+  assert.deepEqual(mark("G"), { ...SITE, holds: ["password", "file"] }, "a POST holding a password and a file says so");
   assert.deepEqual(mark("H"), SITE, "the submitter's formmethod and formenctype");
   assert.deepEqual(mark("Turned"), SITE, "Enter in its field sends as its default button");
   assert.deepEqual(mark("Outside"), SITE, "a button outside its form, by form=");
