@@ -197,6 +197,17 @@ const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|auth
 const CREDENTIAL_IN_NAME = /((?:^|[_-])key(?:$|[_-])|magic|bearer|refresh|hmac|hash|token|secret|passw(or)?d|jwt|api[_-]?key|auth[_-]?(key|code)|private[_-]?key|verifier|ticket|saml|credential|nonce|login[_-]?hash|signature|session|otp)/i;
 // A sign-in's token or code among a fragment's parameters: that pair's value is masked, at the end of any name.
 const CREDENTIAL_FRAGMENT = /(access_token|id_token|token|code)=/i;
+// A parameter that brings somebody's sign-in back in a fragment: any token, or a code by that name alone (an area_code or a
+// zip-code is a place's). What stands beside it may be the session itself, under any name. planque's `signInFragment` matches.
+const SIGN_IN_FRAGMENT = /(token|auth[a-z]*[_-]?code|(?:^|[^a-z0-9_-])code)=/i;
+function bringsSignIn(frag: string): boolean {
+  if (SIGN_IN_FRAGMENT.test(frag)) return true;
+  try {
+    return SIGN_IN_FRAGMENT.test(decodeURIComponent(frag));
+  } catch {
+    return false;
+  }
+}
 
 /** Whether a parameter's name is a credential's: the whole name, or any one of its words (client.key, data[key], accessKey,
  *  resetCode), is one of the exact names, or a credential word is anywhere in it. planque's `credentialName` matches. */
@@ -340,26 +351,29 @@ function maskPath(raw: string): string {
 
 /** What stands after an address's #, read value by value as the rest of the address is: a route (#/reset/<key>,
  *  #!/reset/<key>) as a path, parameters (#state=…, and after a ? of its own) as a query, and a plain piece that reads as a
- *  key (a file share's #<key>, #!<id>!<key>) masked whole, so #reviews and #area_type=offices stay. planque's `maskFragment`
- *  answers the same. */
+ *  key (a file share's #<key>, #!<id>!<key>) masked whole, so #reviews and #area_type=offices stay. Beside a sign-in's token
+ *  or code every value is masked. planque's `maskFragment` answers the same. */
 function maskFragment(frag: string): string {
+  const all = bringsSignIn(frag);
   const q = frag.indexOf("?");
   let route = q < 0 ? frag : frag.slice(0, q);
   // A whole key comes first: its = padding or a / in it would otherwise send it down the parameter or route path.
   if (fragmentWholeKey(route)) route = encodeURIComponent(SECRET_MASK);
-  else route = route.includes("=") ? maskFragmentPairs(route) : maskPlace(route);
-  return q < 0 ? route : route + "?" + maskFragmentPairs(frag.slice(q + 1));
+  else route = route.includes("=") ? maskFragmentPairs(route, all) : maskPlace(route);
+  return q < 0 ? route : route + "?" + maskFragmentPairs(frag.slice(q + 1), all);
 }
 
 /** maskQuery on a fragment's parameters, where a name can stand at a route's end (#/cb/code=…), a piece with no value can
- *  be a route, and each pair with a sign-in's token or code in it has its value masked. */
-function maskFragmentPairs(raw: string): string {
+ *  be a route, and each pair with a sign-in's token or code in it has its value masked. With all, each value is masked
+ *  whatever its name, and so is a piece with no name that isn't a route. */
+function maskFragmentPairs(raw: string, all: boolean): string {
   return raw
     .split(/([&;])/)
     .map((pair, i) => {
       if (i % 2 === 1) return pair;
       const eq = pair.indexOf("=");
-      const masked = CREDENTIAL_FRAGMENT.test(pair) ? pair.slice(0, eq + 1) + encodeURIComponent(SECRET_MASK) : maskQuery(pair);
+      if (all && eq < 0 && pair && !pair.includes("/")) return encodeURIComponent(SECRET_MASK);
+      const masked = CREDENTIAL_FRAGMENT.test(pair) || (all && eq >= 0 && eq < pair.length - 1) ? pair.slice(0, eq + 1) + encodeURIComponent(SECRET_MASK) : maskQuery(pair);
       const at = masked.indexOf("=");
       return at < 0 ? maskPlace(masked) : maskPlace(masked.slice(0, at)) + masked.slice(at);
     })

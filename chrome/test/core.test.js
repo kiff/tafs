@@ -238,7 +238,7 @@ test("the code words are the fixture's, every language but those whose native re
 test("a link keeps its address but not its credentials", () => {
   assert.equal(maskURL("https://shop.example/reset?token=abc&page=2"), "https://shop.example/reset?token=%5Bmasked%5D&page=2");
   assert.equal(maskURL("https://u:p@shop.example/"), "https://shop.example/");
-  assert.equal(maskURL("https://shop.example/cb#access_token=abc&tab=2"), "https://shop.example/cb#access_token=%5Bmasked%5D&tab=2");
+  assert.equal(maskURL("https://shop.example/cb#access_token=abc&tab=2"), "https://shop.example/cb#access_token=%5Bmasked%5D&tab=%5Bmasked%5D");
   assert.equal(maskURL("http://shop.example/"), "");
   // A credential word inside a parameter's name, as planque masks it.
   for (const name of ["reset_token", "jwt", "x_api_key", "client_secret", "session_id"]) {
