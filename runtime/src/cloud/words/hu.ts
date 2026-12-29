@@ -664,6 +664,7 @@ export const hu: Words = {
   push_held_title: "Egy taf rád vár",
   push_held_body: (action: string) => `${action} a válaszodra vár. Semmi sem megy el, amíg jóvá nem hagyod.`,
   push_ask_body: "A számítógéped a jóváhagyásodat kéri. Nyisd meg a tafs-t, és nézd meg, miről van szó.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Egy kérés a(z) ${computer} gépről a(z) ${phone} telefonra ment (hozzáadva: ${day}). Ezen a gépen választották ki. Ha nem te voltál, nyisd meg a tafst, és jelentkeztesd ki azt a gépet.`,
   push_a_call: "Egy hívás",
   push_signed_out: (who: string, taf: string) => `${who} kijelentkeztette ezt a tafot: ${taf} · jelentkezz be újra`,
   push_a_provider: "Egy szolgáltató",

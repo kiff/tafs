@@ -671,6 +671,7 @@ export const pl: Words = {
   push_held_title: "Taf czeka na Ciebie",
   push_held_body: (action) => `${action} czeka na Twoją odpowiedź. Nic nie zostanie wysłane, dopóki nie zatwierdzisz.`,
   push_ask_body: "Twój komputer prosi o zatwierdzenie. Otwórz tafs, aby zobaczyć, o co chodzi.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Prośba z ${computer} trafiła na ${phone}, dodany ${day}. Wybrano go na tamtym komputerze. Jeśli to nie Ty, otwórz tafs i wyloguj tamten komputer.`,
   push_a_call: "Wywołanie",
   push_signed_out: (who, taf) => `${who} wylogował ${taf} · zaloguj się ponownie`,
   push_a_provider: "Dostawca",

@@ -37,6 +37,7 @@ export const az: Partial<Words> = {
   ai_consent_paused_not_given: "Fasilədədir: bu taf-ın işləmələri üçün süni intellektin istifadəsinə icazə geri götürülüb. Yenidən icazə veriləndə və ya taf-ları idarə edən kimsə onu öz üzərinə götürəndə davam edəcək.",
   ai_consent_paused_left: "Fasilədədir: işləmələrinin süni intellekt razılığından istifadə etdiyi şəxs artıq hesabda deyil. taf-ları idarə edən kimsə onu öz üzərinə götürəndə davam edəcək.",
   push_ask_body: "Kompüteriniz təsdiqinizi istəyir. Nə olduğunu görmək üçün tafs-ı açın.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer} kompüterindən sorğu ${phone} telefonuna göndərildi (əlavə edilib: ${day}). Bu, həmin kompüterdə seçilib. Bu siz deyilsinizsə, tafs-ı açın və həmin kompüterdən çıxış edin.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin.",
   refusal_making_paused: (time: string) => `Coach bu gün çox şey hazırladı, ona görə də yeni tafs hazırlamaq ${time} vaxtına qədər dayanır. İndiyədək hazırlanan hər şey saxlanılır.`,

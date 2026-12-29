@@ -37,6 +37,7 @@ export const sq: Partial<Words> = {
   ai_consent_paused_not_given: "Pezulluar: përdorimi i AI për ekzekutimet e këtij taf-i u tërhoq. Vazhdon sapo të lejohet sërish, ose sapo ta marrë përsipër dikush që menaxhon tafs-et.",
   ai_consent_paused_left: "Pezulluar: personi, pëlqimi për AI i të cilit përdorej nga ekzekutimet e tij, nuk është më në llogari. Vazhdon sapo ta marrë përsipër dikush që menaxhon tafs-et.",
   push_ask_body: "Kompjuteri juaj kërkon miratimin tuaj. Hapni tafs për të parë se për çfarë bëhet fjalë.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Një kërkesë nga ${computer} u dërgua te ${phone}, i shtuar më ${day}. Ai u zgjodh në atë kompjuter. Nëse nuk ishit ju, hapni tafs dhe nxirrni atë kompjuter nga llogaria.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Asnjë aplikacion nuk është i lidhur dhe nuk ka Card, ndaj nuk mund të veprojë në asnjë aplikacion as të lëvizë para. Mirato për ta konfiguruar.",
   refusal_making_paused: (time: string) => `Coach ka bërë shumë sot, ndaj krijimi i tafs të tjerë ndalet deri në ${time}. Gjithçka e bërë deri tani ruhet.`,

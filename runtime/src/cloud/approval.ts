@@ -586,7 +586,7 @@ export interface FinishedDraft { draft: DraftRead; said?: Refused }
  * they agreed, and what of them wasn't their idea.
  */
 export async function draftFinished(draft: DraftRead, draftID: string, given: Given,
-  ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "lang" | "sleep">): Promise<FinishedDraft> {
+  ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "lang" | "chatLang" | "sleep">): Promise<FinishedDraft> {
   const { made, version } = draft;
   // Marks are said of the rules their person read, and of no others.
   if (!draftUnfinished(draft) || !made || !version || rulesDigest(given.rules) !== made.digest || !staysAgree(made, given)) return { draft };
@@ -596,7 +596,7 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   const { to } = where;
   if (lacks && !to) return { draft, said: deliveryUnsaid(approvalWords(ctx.lang)) };
   const base = ctx.kiffBase ?? KIFF_API;
-  const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now);
+  const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now, ctx.chatLang);
   const marks = marksIn(made.rules, { rules: given.rules, marks: marksOfDraft(made, given) });
   let done = await say(marks);
   if (done && "unheld" in done) {
@@ -1898,6 +1898,8 @@ export interface DecideContext {
   fetch: Fetch;
   now: Date;
   newID: () => string;
+  /** The language the card's chat told, for KIFF's own lines on it (`chat_lang`): unset where it isn't sure. */
+  chatLang?: Lang;
   /** The approving request's language (its Accept-Language): the notes and the reasons in an answer are in it. */
   lang?: Lang;
   /** The card holds its taf whole: once KIFF issued its draft, what makes that taf connects its apps, and nothing here does. */

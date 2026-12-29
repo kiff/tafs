@@ -664,6 +664,7 @@ export const hr: Words = {
   push_held_title: "Taf vas treba",
   push_held_body: (action: string) => `${action} čeka vaš odgovor. Ništa se ne šalje dok ne odobrite.`,
   push_ask_body: "Vaše računalo traži vaše odobrenje. Otvorite tafs da biste vidjeli o čemu je riječ.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Zahtjev s računala ${computer} poslan je na ${phone}, dodan ${day}. Odabran je na tom računalu. Ako to niste bili vi, otvorite tafs i odjavite to računalo.`,
   push_a_call: "Poziv",
   push_signed_out: (who: string, taf: string) => `${who} je odjavio taf ${taf} · prijavite se ponovno`,
   push_a_provider: "Pružatelj",

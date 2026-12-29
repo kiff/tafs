@@ -395,6 +395,7 @@ export const ptBR: Partial<Words> = {
   push_held_title: "Um taf precisa de você",
   push_held_body: (action) => `${action} aguarda sua resposta. Nada é enviado até aprovar.`,
   push_ask_body: "Seu computador pede a sua aprovação. Abra o tafs para ver do que se trata.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Uma solicitação de ${computer} foi enviada para ${phone}, adicionado em ${day}. Ele foi escolhido naquele computador. Se não foi você, abra o tafs e desconecte aquele computador.`,
   push_signed_out: (who, taf) => `${who} encerrou a sessão de ${taf} · entre novamente`,
   push_refund_failed: (taf) => `Um reembolso enviado por ${taf} falhou no processador de pagamentos. Sua margem no Card voltou.`,
   push_refund_after_no: (taf) => `Um reembolso enviado por ${taf}, que disse não ter acontecido, foi feito no processador de pagamentos. Sua margem no Card voltou a ser ocupada. Verifique se o pedido não foi reembolsado duas vezes.`,

@@ -767,6 +767,7 @@ export const en = {
   push_held_body: (action: string) => `${action} waits for your answer. Nothing is sent until you approve.`,
   // A computer that can't sign asks its phone: the alert names no item, amount or computer, since it goes through Apple's or Google's servers.
   push_ask_body: "Your computer asks for your approval. Open tafs to see it.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `A request from ${computer} was sent to ${phone}, added ${day}. It was picked on that computer. If that wasn't you, open tafs and sign that computer out.`,
   push_a_call: "A call",
   push_signed_out: (who: string, taf: string) => `${who} signed ${taf} out · sign in again`,
   push_a_provider: "A provider",

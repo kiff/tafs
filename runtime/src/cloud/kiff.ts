@@ -355,17 +355,17 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
 
 /**
  * Says of a draft of rules what only its person's own session can (KIFF's POST …/complete): what of them wasn't their idea,
- * and where what it buys is delivered. KIFF answers the draft at a new version, and only that one can be confirmed. It
+ * where what it buys is delivered, and the language of its chat, which KIFF's own lines are then in for that person. KIFF answers the draft at a new version, and only that one can be confirmed. It
  * confirms nothing. `unheld`: marks KIFF refused, since none of the draft's Cards holds what they mark (a figure past which
  * a call asks, on a tool whose every call asks). `moved`: the draft isn't at that version any more, since another device said
  * it first, say. `refused`: KIFF doesn't take what was said, whoever says it again. `notTheirs`: this session may not confirm
  * a draft, so it may finish none: that takes managing Cards and keys both. `nothing`: what the draft changes stands already.
  * Undefined when KIFF can't say it now.
  */
-export async function completeDraft(token: string, draftID: string, version: string, suggested: readonly RuleMark[], deliverTo: unknown, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ draft: DraftRead } | { unheld: RuleMark[] } | { moved: true } | { refused: string } | { notTheirs: true } | { nothing: true } | undefined> {
+export async function completeDraft(token: string, draftID: string, version: string, suggested: readonly RuleMark[], deliverTo: unknown, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date(), chatLang?: string): Promise<{ draft: DraftRead } | { unheld: RuleMark[] } | { moved: true } | { refused: string } | { notTheirs: true } | { nothing: true } | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}/complete`, {
     method: "POST", headers: { authorization: `Bearer ${token}`, accept: "application/json", "content-type": "application/json" },
-    body: JSON.stringify({ version, suggested, ...(deliverTo ? { deliver_to: deliverTo } : {}) }),
+    body: JSON.stringify({ version, suggested, ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(chatLang ? { chat_lang: chatLang } : {}) }),
   });
   if (res.status !== 403) { const refused = await sessionRefusal(res); if (refused) throw refused; }
   const out = (await res.json().catch(() => ({}))) as KIFFDraft & { error?: string; unheld?: unknown };

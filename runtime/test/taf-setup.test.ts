@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appCalls, appDisplayName, runningTool, setupGrants, setupView, type GrantView } from "../src/cloud/taf-setup.js";
+import { appCalls, appDisplayName, removalStops, runningTool, setupGrants, setupView, type GrantView } from "../src/cloud/taf-setup.js";
 import { avatarRim, eachItemWords, summary } from "../src/cloud/home.js";
 import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
 import { knobOf } from "../src/cloud/knob.js";
@@ -28,6 +28,21 @@ describe("a taf's server-composed setup", () => {
     expect(view.workflow).toMatchObject({ summary: "1 step · Example", running_step: 1 });
     expect(view.memory).toMatchObject({ count: 1, latest: "Newest note" });
     expect(view.versions.summary).toBe("v2 live · 1 earlier");
+  });
+  it("counts a read that Coach looked with as the taf's own where its Cards name it, and only there", () => {
+    const tools = [{ tool: "read_case", name: "read_case", title: "Read a case", setup_reads: true }, { tool: "list_folders", name: "list_folders", setup_reads: true }];
+    const looked: GrantView = { ...grant, request: { agent: "agent-example", tools } };
+    const args = { agent: "agent-example", grants: [looked], knob, versions: { versions: [] } as VersionState, notes: [], now, statsComplete: true,
+      calls: [{ proposal_id: "p-example", actor_id: "agent-example", action_name: "read_case", outcome: "allowed" as const, tool_outcome: { status: "done" }, created_at: now.toISOString() }] };
+    const rules = summary([{ id: "c1", subject: "agent-example", active: true, grants: [{ action: "read_case" }] } as never]).rules;
+    const own = setupView({ ...args, rules });
+    expect(own.connections[0]).toMatchObject({ action_count: 1, action_words: "1 action", steps: [1], stats: { calls: 1, done: 1 } });
+    expect(own.connections[0]!.actions.map((a) => a.name)).toEqual(["read_case"]);
+    // On no Card of the taf's, both are Coach's alone.
+    expect(setupView({ ...args, rules: [] }).connections[0]).toMatchObject({ action_count: 0, actions: [] });
+    // And taking the connection away says that it stops what runs on that read.
+    expect(removalStops([looked], "agent-example", new Set(["read_case"]), undefined).get(looked.id)).toEqual({ live: true, waiting: false });
+    expect(removalStops([looked], "agent-example", new Set(["send_mail"]), new Set()).size).toBe(0);
   });
   it("sends a step's words empty when they only repeat its label", () => {
     const same = knobOf({ name: "Example", does: { label: "Read", line: "Read cases" }, unscheduled: true, doors: [], places: ["door_reply"],
