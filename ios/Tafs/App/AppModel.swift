@@ -3672,6 +3672,7 @@ final class AppModel: ObservableObject {
         }
         // `-screen coach`: Coach open over the sample, empty, for the reference set; `coach-chat`, mid-conversation.
         if Screenshots.coachChat, let thread = SampleScreens.coachThread { setupThread = thread }
+        if Screenshots.coachCards { loadSampleCoachCards() }
         // `-talksFirst YES` with it: tafs cloud's talks-first start on a phone that holds its approval key, so Coach's box
         // is open before any tool is given (`coachTalksFirst`, unchanged). Nothing is sent: the sample's Coach never starts.
         if Screenshots.coach, Screenshots.talksFirst {
@@ -9048,6 +9049,38 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// `-sampleCoachCards`: Coach's chat over the sample, with what the sample has no server for. A card with Approve for
+    /// Support replies, whose KIFF draft is headed by KIFF's own title with the taf's job quoted in it (`card_title`); and a
+    /// change's card for version 8 of its dial, drawn while 7 is live, which a few seconds later reads version 8 live, as a yes
+    /// on another device makes it: the card then says it's live, with no yes of its own. Words of the sample's own.
+    private func loadSampleCoachCards() {
+        guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
+        let agent = "sample-support", cloudID = "tf_sample_support"
+        holderIDs[agent] = support.id
+        cloudTafs[agent] = TafsCloud.CloudTaf(id: cloudID, name: support.name, job: support.job, kiffAgent: agent, status: "live",
+                                              nextRun: nil, lastRun: nil)
+        func json(_ object: Any) -> Data { (try? JSONSerialization.data(withJSONObject: object)) ?? Data() }
+        let message: [String: Any] = ["at": "2026-12-29T08:59:00.000Z", "from": "owner", "kind": "message",
+                                      "text": Words.Sample.Chat.question, "session": "s1"]
+        let card: [String: Any] = ["type": "approval", "id": "sample-card", "grant": "g_sample", "draft": "d_sample"]
+        let dial: [String: Any] = ["type": "knob", "id": "sample-dial-v8", "taf_id": cloudID, "version": 8]
+        let components: [Any] = [
+            ["at": "2026-12-29T09:00:00.000Z", "session": "s1", "run": "r1", "seq": 2, "component": card] as [String: Any],
+            ["at": "2026-12-29T09:01:00.000Z", "session": "s1", "run": "r1", "seq": 3, "component": dial] as [String: Any],
+        ]
+        let thread: [String: Any] = ["messages": [message] as [Any], "components": components]
+        if let read = try? TafsCloud.setupThread(decoding: json(thread)) { setupThread = read }
+        let draft: [String: Any] = ["id": "d_sample", "agent_id": agent, "status": "draft", "version": "v1", "label": support.name,
+                                    "job": support.job, "card_title": "\(support.name): \u{201C}\(support.job)\u{201D}"]
+        setupDrafts["d_sample"] = try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(draft))
+        let waiting: [String: Any] = ["version": 7, "draft": ["version": 8, "wakes": ["09:00"], "what": [Any](), "results": [Any]()] as [String: Any]]
+        knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(waiting))
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 6_000_000_000)
+            self?.knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(["version": 8, "wakes": [Any]()] as [String: Any]))
+        }
+    }
+
     /// The SHA-256 of the sample requests' body, `{}`: a request is read only where its body is the one its hash names
     /// (`Asks.bodyMatches`), the sample's as any other.
     static let sampleAskBody = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
@@ -14228,6 +14261,10 @@ enum Screenshots {
     /// `-sampleAsks YES`: Needs you over the sample holds a computer's two requests for a version, one drawn with what stays and
     /// one that can't be read, and a held call of a taf this device doesn't name (`AppModel.loadSampleAsks`), for their UI tests.
     static var asks: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleAsks") }
+    /// `-sampleCoachCards YES`, with `-screen coach-chat`: Coach's chat over the sample holds a card with Approve headed by KIFF's
+    /// title with the taf's job in it, and a change's card whose version goes live elsewhere a few seconds after it's drawn
+    /// (`AppModel.loadSampleCoachCards`), for their UI tests and their films.
+    static var coachCards: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleCoachCards") }
     /// `-samplePlansOn solo`: the sample's account is on that plan already, so Plan & usage says Change plan and the others
     /// are its upgrades.
     static var plansOn: String? { plans ? UserDefaults.standard.string(forKey: "samplePlansOn") : nil }
