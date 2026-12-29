@@ -8259,6 +8259,9 @@ final class AppModel: ObservableObject {
         /// What a run no person's chat started found (an app's event, its timetable, Run now), at the run's start: one card,
         /// replaced in place by its id as the run goes on.
         case result(TafsCloud.RunResult)
+        /// A question of this taf's that ran out in the last week (docs/api.md, "A question that ran out"), at the time it ran out:
+        /// nothing was done, with Do it now or Leave it. Drawn in its taf's chat, never in Needs you, and counted in no number.
+        case ranOut(RanOut)
         var id: String {
             switch self {
             case .message(let m): return "m|" + m.id
@@ -8272,6 +8275,7 @@ final class AppModel: ObservableObject {
             case .loopCard(let c): return "l|" + c.id
             case .question(let c): return "q|" + c.id
             case .result(let r): return "r|" + r.id
+            case .ranOut(let r): return "o|" + r.id
             }
         }
         var at: Date {
@@ -8288,6 +8292,7 @@ final class AppModel: ObservableObject {
             case .loopCard(let c): return c.at
             case .question(let c): return c.at
             case .result(let r): return r.at
+            case .ranOut(let r): return r.ranOut
             }
         }
     }
@@ -8318,6 +8323,10 @@ final class AppModel: ObservableObject {
         // What runs no person's chat started found, each at its run's start; a done run with nothing to show has no card.
         if mode == .kiff {
             items += (chatStates[tafID]?.results ?? []).filter { TafsCloud.ResultCard($0) != nil }.map(ChatItem.result)
+        }
+        // Its questions that ran out, each at the time it ran out: in its own chat alone, by tafs cloud's id for it.
+        if mode == .kiff, let cloud = cloudTaf(for: tafID)?.id {
+            items += ranOut.filter { $0.taf.id == cloud }.map(ChatItem.ranOut)
         }
         if let first = messages.first?.at {
             // What became of a call the owner approved shows too, done or not (kiff/tafs#115).
