@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Одобрението изисква %1$s, а няма настроено. Настройте го в %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Одобрението изисква код за достъп и %1$s. Задайте код за достъп в %2$s, после добавете %3$s.</string>
     <string name="approval_ask_again">Поискайте отново</string>
+    <string name="approval_ask_another_phone">Поискайте от друг телефон</string>
     <string name="approval_ask_approved_finishing">Одобрено на %1$s. Завършва се…</string>
     <string name="approval_ask_approved_finishing_unnamed">Одобрено на телефона ви. Завършва се…</string>
     <string name="approval_ask_approved_not_done">Одобрено на %1$s. Не беше изпълнено: отворете, за да видите защо.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Настройване на taf без приложение</string>
     <string name="approval_no_fingerprint">Добавете пръстов отпечатък на този телефон, за да одобрявате от него. Отказването продължава да работи.</string>
     <string name="approval_no_key">Няма ключ за подписване</string>
+    <string name="approval_no_phone_told">Нито един телефон не е уведомен за тази заявка.</string>
     <string name="approval_not_confirmed">Не е потвърдено</string>
     <string name="approval_not_recognized">Опитайте отново или влезте отново, ако пръстовите ви отпечатъци са се променили.</string>
     <string name="approval_not_recognized_biometry">Опитайте отново или влезте отново, ако %1$s се е променил.</string>
     <string name="approval_nothing_approved_request_kept_approve">Нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
     <string name="approval_on_my_phone">Одобри на моя телефон</string>
     <string name="approval_open_settings">Отваряне на Настройки</string>
+    <string name="approval_phone_added">Добавен на %1$s</string>
     <string name="approval_phone_signed_out">На телефона „%1$s“ сте излезли от профила си. Влезте отново там, после поискайте отново.</string>
     <string name="approval_phone_signed_out_unnamed">Излезли сте от tafs на телефона си. Влезте отново там, после поискайте отново.</string>
     <string name="approval_prompt_approve_on_kiff">Одобряване в KIFF</string>
@@ -1432,6 +1435,7 @@
     <string name="connect_v2_browsers">Браузъри</string>
     <string name="connect_v2_browsers_subtitle">Къде сърфират вашите tafs.</string>
     <string name="connect_v2_checking">Проверява се дали достъпът е премахнат…</string>
+    <string name="connect_v2_chrome_card_line">Всеки taf отваря само сайтовете, които връзката му изброява, и прави това, което Card му позволява.</string>
     <string name="connect_v2_cloud_browser">Облачен браузър</string>
     <string name="connect_v2_cloud_browser_body">Отваря сайтове за taf</string>
     <string name="connect_v2_connect_for_another">Свързване на %1$s за друг taf</string>
@@ -1444,6 +1448,8 @@
     <string name="connect_v2_full_chrome_no">Вашият Chrome използва списък със сайтове. Пълният достъп е само за облачния браузър.</string>
     <string name="connect_v2_full_pays">Плаща само в сайтовете, които посочите.</string>
     <string name="connect_v2_full_private_no">Пълният достъп е само за taf, който не чете пощата, файловете, банката или други ваши приложения.</string>
+    <string name="connect_v2_go_on">Продължете</string>
+    <string name="connect_v2_its_tafs">Неговите tafs</string>
     <string name="connect_v2_key">Ключ</string>
     <string name="connect_v2_key_kept">tafs пази ключа ви шифрован. Само tafs, които използват тази връзка, могат да го използват. Създавате го в %1$s и можете да го изтриете там по всяко време.</string>
     <string name="connect_v2_limited">Ограничен</string>
@@ -1453,7 +1459,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Нов taf</string>
     <string name="connect_v2_not_confirmed">Още не е потвърдено</string>
+    <string name="connect_v2_not_finished">Незавършени</string>
     <string name="connect_v2_other_ways">Други начини</string>
+    <string name="connect_v2_pair_another_chrome">Сдвояване на друг Chrome</string>
     <string name="connect_v2_pair_on_phone">Сдвояване на телефона</string>
     <string name="connect_v2_pair_path">tafs на телефона › Свързване на приложения › Сдвояване на Chrome</string>
     <string name="connect_v2_paired_on">Сдвоен на %1$s</string>
@@ -1461,12 +1469,21 @@
     <string name="connect_v2_pay_sites_hint">По един сайт на ред. Оставете празно и няма да може да плаща.</string>
     <string name="connect_v2_pick">Изберете връзка, за да видите нейните сайтове и tafs.</string>
     <string name="connect_v2_pick_taf">Изберете taf-а, после влезте.</string>
+    <string name="connect_v2_remove">Премахване</string>
     <string name="connect_v2_removed">Достъпът е премахнат</string>
     <string name="connect_v2_save_key">Запазване на ключа</string>
     <string name="connect_v2_sign_in_to">Вход в %1$s</string>
+    <string name="connect_v2_signed_out">Изкаран от профила</string>
+    <string name="connect_v2_since">от %1$s</string>
     <string name="connect_v2_site_access">Достъп до сайтове</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s сайт</item>
+        <item quantity="other">%1$s сайта</item>
+    </plurals>
+    <string name="connect_v2_sites">Сайтове</string>
     <string name="connect_v2_sites_hint">По един сайт на ред. Сайтът включва поддомейните си; *.example.com също работи.</string>
     <string name="connect_v2_sites_pending">%1$s запазва стария си списък, докато не одобрите новия.</string>
+    <string name="connect_v2_unfinished_for">За %1$s</string>
     <string name="connect_v2_unpair_chrome">Премахване на сдвояването на този Chrome</string>
     <string name="connect_v2_use_it">Използване</string>
     <string name="connect_v2_use_key">Използване на ключ</string>
@@ -3156,6 +3173,7 @@
     <string name="taf_activity_reading_notes">Четене на бележките му…</string>
     <string name="taf_app_add_actions">Добавяне на действия с Coach</string>
     <string name="taf_app_what_it_may_do">Какво може да прави</string>
+    <string name="taf_change_with_coach">Промяна с Coach</string>
     <string name="taf_gone">Този taf вече го няма.</string>
     <string name="taf_halt_all_tafs">Всички ваши tafs</string>
     <string name="taf_halt_cloud_not_resumed">KIFF възобнови %1$s, но tafs cloud още не. %2$s</string>
@@ -3180,6 +3198,7 @@
     <string name="taf_halt_title">Спиране</string>
     <string name="taf_halt_title_all">Спиране на всичко</string>
     <string name="taf_halt_who_holds">Кой държи спирането</string>
+    <string name="taf_halt_any_time_below">Можете да го спрете по всяко време по-долу.</string>
     <string name="taf_its_work">Работата му</string>
     <string name="taf_job_label">Задачата на %1$s</string>
     <string name="taf_keys_kept_sealed">Никой taf не вижда ключовете му</string>

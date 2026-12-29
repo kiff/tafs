@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">मंज़ूर करने के लिए %1$s चाहिए, और कोई सेट नहीं है। उसे %2$s में सेट करें।</string>
     <string name="approval_approving_needs_passcode_set_passcode">मंज़ूर करने के लिए पासकोड और %1$s चाहिए। %2$s में पासकोड सेट करें, फिर %3$s जोड़ें।</string>
     <string name="approval_ask_again">फिर से माँगें</string>
+    <string name="approval_ask_another_phone">दूसरे फ़ोन से माँगें</string>
     <string name="approval_ask_approved_finishing">%1$s पर मंज़ूर किया गया। पूरा किया जा रहा है…</string>
     <string name="approval_ask_approved_finishing_unnamed">आपके फ़ोन पर मंज़ूर किया गया। पूरा किया जा रहा है…</string>
     <string name="approval_ask_approved_not_done">%1$s पर मंज़ूर किया गया। यह नहीं हुआ: वजह देखने के लिए इसे खोलें।</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">बिना ऐप वाला taf सेट अप करें</string>
     <string name="approval_no_fingerprint">इससे मंज़ूर करने के लिए इस फ़ोन में फ़िंगरप्रिंट जोड़ें। अस्वीकार करना फिर भी काम करता है।</string>
     <string name="approval_no_key">हस्ताक्षर करने के लिए कोई कुंजी नहीं</string>
+    <string name="approval_no_phone_told">इस अनुरोध के बारे में किसी फ़ोन को नहीं बताया गया।</string>
     <string name="approval_not_confirmed">पुष्टि नहीं हुई</string>
     <string name="approval_not_recognized">फिर कोशिश करें, या यदि आपके फ़िंगरप्रिंट बदले हैं तो फिर साइन इन करें।</string>
     <string name="approval_not_recognized_biometry">फिर कोशिश करें, या यदि आपका %1$s बदला है तो फिर साइन इन करें।</string>
     <string name="approval_nothing_approved_request_kept_approve">कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।</string>
     <string name="approval_on_my_phone">मेरे फ़ोन पर मंज़ूर करें</string>
     <string name="approval_open_settings">सेटिंग खोलें</string>
+    <string name="approval_phone_added">%1$s को जोड़ा गया</string>
     <string name="approval_phone_signed_out">आपका फ़ोन “%1$s” साइन आउट है। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।</string>
     <string name="approval_phone_signed_out_unnamed">आपके फ़ोन पर आप tafs से साइन आउट हैं। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF पर मंज़ूर करें</string>
@@ -1432,6 +1435,7 @@
     <string name="connect_v2_browsers">ब्राउज़र</string>
     <string name="connect_v2_browsers_subtitle">आपके tafs कहाँ ब्राउज़ करते हैं।</string>
     <string name="connect_v2_checking">जाँच हो रही है कि पहुँच हटी या नहीं…</string>
+    <string name="connect_v2_chrome_card_line">हर taf सिर्फ़ वही साइटें खोलता है जो उसके कनेक्शन में दी गई हैं, और वही करता है जिसकी उसका Card अनुमति देता है।</string>
     <string name="connect_v2_cloud_browser">क्लाउड ब्राउज़र</string>
     <string name="connect_v2_cloud_browser_body">किसी taf के लिए साइटें खोलता है</string>
     <string name="connect_v2_connect_for_another">किसी दूसरे taf के लिए %1$s जोड़ें</string>
@@ -1444,6 +1448,8 @@
     <string name="connect_v2_full_chrome_no">आपका Chrome साइट सूची का उपयोग करता है। पूर्ण पहुँच केवल क्लाउड ब्राउज़र के लिए है।</string>
     <string name="connect_v2_full_pays">यह केवल आपकी सूची की साइटों पर भुगतान करता है।</string>
     <string name="connect_v2_full_private_no">पूर्ण पहुँच केवल ऐसे taf के लिए है जो आपका मेल, फ़ाइलें, बैंक या दूसरे ऐप नहीं पढ़ता।</string>
+    <string name="connect_v2_go_on">जारी रखें</string>
+    <string name="connect_v2_its_tafs">इसके tafs</string>
     <string name="connect_v2_key">कुंजी</string>
     <string name="connect_v2_key_kept">tafs आपकी कुंजी एन्क्रिप्ट करके रखता है। इसका उपयोग केवल वे tafs कर सकते हैं जो यह कनेक्शन उपयोग करते हैं। आप इसे %1$s पर बनाते हैं, और वहाँ कभी भी हटा सकते हैं।</string>
     <string name="connect_v2_limited">सीमित</string>
@@ -1453,7 +1459,9 @@
     </plurals>
     <string name="connect_v2_new_taf">नया taf</string>
     <string name="connect_v2_not_confirmed">अभी पुष्टि नहीं हुई</string>
+    <string name="connect_v2_not_finished">पूरा नहीं हुआ</string>
     <string name="connect_v2_other_ways">दूसरे तरीके</string>
+    <string name="connect_v2_pair_another_chrome">एक और Chrome जोड़ें</string>
     <string name="connect_v2_pair_on_phone">अपने फ़ोन पर जोड़ें</string>
     <string name="connect_v2_pair_path">आपके फ़ोन पर tafs › ऐप जोड़ें › Chrome जोड़ें</string>
     <string name="connect_v2_paired_on">%1$s को जोड़ा गया</string>
@@ -1461,12 +1469,21 @@
     <string name="connect_v2_pay_sites_hint">हर पंक्ति में एक साइट। खाली छोड़ें, तो यह भुगतान नहीं कर सकता।</string>
     <string name="connect_v2_pick">किसी कनेक्शन की साइटें और taf देखने के लिए उसे चुनें।</string>
     <string name="connect_v2_pick_taf">taf चुनें, फिर साइन इन करें।</string>
+    <string name="connect_v2_remove">हटाएँ</string>
     <string name="connect_v2_removed">पहुँच हटा दी गई</string>
     <string name="connect_v2_save_key">कुंजी सहेजें</string>
     <string name="connect_v2_sign_in_to">%1$s में साइन इन करें</string>
+    <string name="connect_v2_signed_out">साइन आउट हो गया</string>
+    <string name="connect_v2_since">%1$s से</string>
     <string name="connect_v2_site_access">साइट पहुँच</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s साइट</item>
+        <item quantity="other">%1$s साइटें</item>
+    </plurals>
+    <string name="connect_v2_sites">साइटें</string>
     <string name="connect_v2_sites_hint">हर पंक्ति में एक साइट। साइट में उसके सबडोमेन शामिल हैं; *.example.com भी चलता है।</string>
     <string name="connect_v2_sites_pending">जब तक आप नई सूची मंज़ूर नहीं करते, %1$s अपनी पुरानी सूची रखता है।</string>
+    <string name="connect_v2_unfinished_for">%1$s के लिए</string>
     <string name="connect_v2_unpair_chrome">इस Chrome की जोड़ी हटाएँ</string>
     <string name="connect_v2_use_it">उपयोग करें</string>
     <string name="connect_v2_use_key">कुंजी का उपयोग करें</string>
@@ -3156,6 +3173,7 @@
     <string name="taf_activity_reading_notes">इसके नोट पढ़े जा रहे हैं…</string>
     <string name="taf_app_add_actions">Coach के साथ कार्रवाइयाँ जोड़ें</string>
     <string name="taf_app_what_it_may_do">यह क्या कर सकता है</string>
+    <string name="taf_change_with_coach">Coach से बदलें</string>
     <string name="taf_gone">यह taf नहीं रहा।</string>
     <string name="taf_halt_all_tafs">आपके सभी taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF ने %1$s फिर शुरू किया, पर tafs cloud ने अभी नहीं। %2$s</string>
@@ -3180,6 +3198,7 @@
     <string name="taf_halt_title">रोकें</string>
     <string name="taf_halt_title_all">सभी को रोकें</string>
     <string name="taf_halt_who_holds">रोक किसके पास है</string>
+    <string name="taf_halt_any_time_below">आप इसे नीचे कभी भी रोक सकते हैं।</string>
     <string name="taf_its_work">इसका काम</string>
     <string name="taf_job_label">%1$s का काम</string>
     <string name="taf_keys_kept_sealed">कोई taf इसकी कुंजियाँ नहीं देखता</string>

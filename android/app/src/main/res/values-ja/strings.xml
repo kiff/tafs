@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">承認には%1$sが必要ですが、設定されていません。%2$sで設定してください。</string>
     <string name="approval_approving_needs_passcode_set_passcode">承認にはパスコードと%1$sが必要です。%2$sでパスコードを設定してから、%3$sを追加してください。</string>
     <string name="approval_ask_again">もう一度依頼</string>
+    <string name="approval_ask_another_phone">別のスマートフォンに依頼</string>
     <string name="approval_ask_approved_finishing">%1$s で承認されました。完了処理中…</string>
     <string name="approval_ask_approved_finishing_unnamed">スマートフォンで承認されました。完了処理中…</string>
     <string name="approval_ask_approved_not_done">%1$s で承認されました。実行されませんでした。開いて理由を確認してください。</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">アプリなしのtafを設定</string>
     <string name="approval_no_fingerprint">このスマートフォンから承認するには、指紋を追加してください。拒否は引き続きできます。</string>
     <string name="approval_no_key">署名するキーがありません</string>
+    <string name="approval_no_phone_told">この依頼はどのスマートフォンにも通知されていません。</string>
     <string name="approval_not_confirmed">確認されていません</string>
     <string name="approval_not_recognized">もう一度試すか、指紋が変更された場合はもう一度サインインしてください。</string>
     <string name="approval_not_recognized_biometry">もう一度試すか、%1$sが変更された場合はもう一度サインインしてください。</string>
     <string name="approval_nothing_approved_request_kept_approve">何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
     <string name="approval_on_my_phone">自分のスマートフォンで承認</string>
     <string name="approval_open_settings">設定を開く</string>
+    <string name="approval_phone_added">%1$sに追加</string>
     <string name="approval_phone_signed_out">スマートフォン「%1$s」はサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。</string>
     <string name="approval_phone_signed_out_unnamed">スマートフォンで tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。</string>
     <string name="approval_prompt_approve_on_kiff">KIFFで承認</string>
@@ -1386,6 +1389,7 @@
     <string name="connect_v2_browsers">ブラウザ</string>
     <string name="connect_v2_browsers_subtitle">tafがブラウズする場所。</string>
     <string name="connect_v2_checking">アクセスが削除されたか確認しています…</string>
+    <string name="connect_v2_chrome_card_line">各tafは接続に記載されたサイトだけを開き、Cardで許可されたことだけを行います。</string>
     <string name="connect_v2_cloud_browser">クラウドブラウザ</string>
     <string name="connect_v2_cloud_browser_body">tafのためにサイトを開きます</string>
     <string name="connect_v2_connect_for_another">別のtaf用に%1$sを接続</string>
@@ -1398,6 +1402,8 @@
     <string name="connect_v2_full_chrome_no">お使いのChromeはサイトリストを使います。フルアクセスはクラウドブラウザ専用です。</string>
     <string name="connect_v2_full_pays">支払いはリストにあるサイトでのみ行います。</string>
     <string name="connect_v2_full_private_no">フルアクセスは、メール、ファイル、銀行、その他のアプリを読まないtafに限られます。</string>
+    <string name="connect_v2_go_on">続ける</string>
+    <string name="connect_v2_its_tafs">この接続のtaf</string>
     <string name="connect_v2_key">キー</string>
     <string name="connect_v2_key_kept">tafsはキーを暗号化して保管します。この接続を使うtafだけがキーを使えます。キーは%1$sで作成し、いつでもそこで削除できます。</string>
     <string name="connect_v2_limited">制限あり</string>
@@ -1406,7 +1412,9 @@
     </plurals>
     <string name="connect_v2_new_taf">新しいtaf</string>
     <string name="connect_v2_not_confirmed">まだ確認できていません</string>
+    <string name="connect_v2_not_finished">未完了</string>
     <string name="connect_v2_other_ways">その他の方法</string>
+    <string name="connect_v2_pair_another_chrome">別のChromeをペアリング</string>
     <string name="connect_v2_pair_on_phone">スマートフォンでペアリング</string>
     <string name="connect_v2_pair_path">スマートフォンのtafs › アプリを接続 › Chromeをペアリング</string>
     <string name="connect_v2_paired_on">%1$sにペアリング</string>
@@ -1414,12 +1422,20 @@
     <string name="connect_v2_pay_sites_hint">1行に1サイト。空欄のままだと支払いできません。</string>
     <string name="connect_v2_pick">接続を選ぶと、そのサイトとtafが表示されます。</string>
     <string name="connect_v2_pick_taf">tafを選んでから、サインインしてください。</string>
+    <string name="connect_v2_remove">削除</string>
     <string name="connect_v2_removed">アクセスを削除しました</string>
     <string name="connect_v2_save_key">キーを保存</string>
     <string name="connect_v2_sign_in_to">%1$sにサインイン</string>
+    <string name="connect_v2_signed_out">サインアウト済み</string>
+    <string name="connect_v2_since">%1$sから</string>
     <string name="connect_v2_site_access">サイトへのアクセス</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s件のサイト</item>
+    </plurals>
+    <string name="connect_v2_sites">サイト</string>
     <string name="connect_v2_sites_hint">1行に1サイト。サイトにはサブドメインも含まれます。*.example.comも使えます。</string>
     <string name="connect_v2_sites_pending">新しいリストを承認するまで、%1$sは以前のリストを使います。</string>
+    <string name="connect_v2_unfinished_for">%1$s用</string>
     <string name="connect_v2_unpair_chrome">このChromeのペアリングを解除</string>
     <string name="connect_v2_use_it">使う</string>
     <string name="connect_v2_use_key">キーを使う</string>
@@ -3071,6 +3087,7 @@
     <string name="taf_activity_reading_notes">メモを読んでいます…</string>
     <string name="taf_app_add_actions">Coachで操作を追加</string>
     <string name="taf_app_what_it_may_do">できること</string>
+    <string name="taf_change_with_coach">Coachで変更</string>
     <string name="taf_gone">このtafはもうありません。</string>
     <string name="taf_halt_all_tafs">すべてのtaf</string>
     <string name="taf_halt_cloud_not_resumed">KIFFは%1$sを再開しましたが、tafsクラウドはまだ再開していません。%2$s</string>
@@ -3095,6 +3112,7 @@
     <string name="taf_halt_title">遮断</string>
     <string name="taf_halt_title_all">すべて遮断</string>
     <string name="taf_halt_who_holds">遮断を保持している箇所</string>
+    <string name="taf_halt_any_time_below">下からいつでも遮断できます。</string>
     <string name="taf_its_work">作業</string>
     <string name="taf_job_label">%1$sの仕事</string>
     <string name="taf_keys_kept_sealed">tafがキーを見ることはありません</string>

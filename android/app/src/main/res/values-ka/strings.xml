@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">დამტკიცება მოითხოვს: %1$s, და არც ერთი არ არის დაყენებული. დააყენეთ აქ: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">დამტკიცებას სჭირდება პაროლი და: %1$s. დააყენეთ პაროლი აქ: %2$s, შემდეგ დაამატეთ: %3$s.</string>
     <string name="approval_ask_again">ხელახლა თხოვნა</string>
+    <string name="approval_ask_another_phone">სხვა ტელეფონის თხოვნა</string>
     <string name="approval_ask_approved_finishing">დამტკიცდა მოწყობილობაზე: %1$s. სრულდება…</string>
     <string name="approval_ask_approved_finishing_unnamed">დამტკიცდა თქვენს ტელეფონზე. სრულდება…</string>
     <string name="approval_ask_approved_not_done">დამტკიცდა მოწყობილობაზე: %1$s. არ შესრულდა: გახსენით მიზეზის სანახავად.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">taf-ის დაყენება აპის გარეშე</string>
     <string name="approval_no_fingerprint">დაამატეთ თითის ანაბეჭდი ამ ტელეფონზე, რომ მისგან დაამტკიცოთ. უარის თქმა კვლავ მუშაობს.</string>
     <string name="approval_no_key">ხელმოსაწერი გასაღები არ არის</string>
+    <string name="approval_no_phone_told">ამ თხოვნის შესახებ არცერთ ტელეფონს არ ეცნობა.</string>
     <string name="approval_not_confirmed">არ დადასტურდა</string>
     <string name="approval_not_recognized">სცადეთ ხელახლა ან კვლავ შედით, თუ თითის ანაბეჭდები შეიცვალა.</string>
     <string name="approval_not_recognized_biometry">სცადეთ ხელახლა ან კვლავ შედით, თუ შეიცვალა: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.</string>
     <string name="approval_on_my_phone">დამტკიცება ჩემს ტელეფონზე</string>
     <string name="approval_open_settings">გახსენით პარამეტრები</string>
+    <string name="approval_phone_added">დამატებულია (%1$s)</string>
     <string name="approval_phone_signed_out">ტელეფონზე „%1$s“ ანგარიშიდან გამოსული ხართ. იქ ხელახლა შედით, შემდეგ კვლავ ითხოვეთ.</string>
     <string name="approval_phone_signed_out_unnamed">თქვენს ტელეფონზე tafs-იდან გამოსული ხართ. იქ ხელახლა შედით, შემდეგ კვლავ ითხოვეთ.</string>
     <string name="approval_prompt_approve_on_kiff">დაამტკიცეთ KIFF-ზე</string>
@@ -1432,6 +1435,7 @@
     <string name="connect_v2_browsers">ბრაუზერები</string>
     <string name="connect_v2_browsers_subtitle">სად ათვალიერებენ თქვენი taf-ები.</string>
     <string name="connect_v2_checking">მოწმდება, მოიხსნა თუ არა წვდომა…</string>
+    <string name="connect_v2_chrome_card_line">ყოველი taf ხსნის მხოლოდ იმ საიტებს, რომლებსაც მისი კავშირი ასახელებს, და აკეთებს იმას, რასაც მისი Card ნებას რთავს.</string>
     <string name="connect_v2_cloud_browser">ღრუბლოვანი ბრაუზერი</string>
     <string name="connect_v2_cloud_browser_body">ხსნის საიტებს taf-ისთვის</string>
     <string name="connect_v2_connect_for_another">დააკავშირეთ %1$s სხვა taf-ისთვის</string>
@@ -1444,6 +1448,8 @@
     <string name="connect_v2_full_chrome_no">თქვენი Chrome საიტების სიას იყენებს. სრული წვდომა მხოლოდ ღრუბლოვანი ბრაუზერისთვისაა.</string>
     <string name="connect_v2_full_pays">იხდის მხოლოდ თქვენ მიერ ჩამოთვლილ საიტებზე.</string>
     <string name="connect_v2_full_private_no">სრული წვდომა მხოლოდ იმ taf-ისთვისაა, რომელიც არ კითხულობს თქვენს ფოსტას, ფაილებს, ბანკს ან სხვა აპებს.</string>
+    <string name="connect_v2_go_on">გაგრძელება</string>
+    <string name="connect_v2_its_tafs">მისი taf-ები</string>
     <string name="connect_v2_key">გასაღები</string>
     <string name="connect_v2_key_kept">tafs თქვენს გასაღებს დაშიფრულად ინახავს. მისი გამოყენება მხოლოდ იმ taf-ებს შეუძლიათ, რომლებიც ამ კავშირს იყენებენ. მას %1$s-ში ქმნით და იქ ნებისმიერ დროს შეგიძლიათ წაშალოთ.</string>
     <string name="connect_v2_limited">შეზღუდული</string>
@@ -1453,7 +1459,9 @@
     </plurals>
     <string name="connect_v2_new_taf">ახალი taf</string>
     <string name="connect_v2_not_confirmed">ჯერ არ დადასტურებულა</string>
+    <string name="connect_v2_not_finished">დაუსრულებელი</string>
     <string name="connect_v2_other_ways">სხვა გზები</string>
+    <string name="connect_v2_pair_another_chrome">სხვა Chrome-ის დაწყვილება</string>
     <string name="connect_v2_pair_on_phone">დააწყვილეთ ტელეფონში</string>
     <string name="connect_v2_pair_path">tafs თქვენს ტელეფონში › აპების დაკავშირება › დააწყვილეთ Chrome</string>
     <string name="connect_v2_paired_on">დაწყვილდა %1$s</string>
@@ -1461,12 +1469,21 @@
     <string name="connect_v2_pay_sites_hint">ერთი საიტი თითო ხაზზე. დატოვეთ ცარიელი და ვეღარ გადაიხდის.</string>
     <string name="connect_v2_pick">აირჩიეთ კავშირი, რომ ნახოთ მისი საიტები და tafs.</string>
     <string name="connect_v2_pick_taf">აირჩიეთ taf, შემდეგ შედით.</string>
+    <string name="connect_v2_remove">ამოღება</string>
     <string name="connect_v2_removed">წვდომა მოხსნილია</string>
     <string name="connect_v2_save_key">გასაღების შენახვა</string>
     <string name="connect_v2_sign_in_to">შესვლა %1$s-ში</string>
+    <string name="connect_v2_signed_out">გამოსულია</string>
+    <string name="connect_v2_since">%1$s-დან</string>
     <string name="connect_v2_site_access">საიტებზე წვდომა</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s საიტი</item>
+        <item quantity="other">%1$s საიტი</item>
+    </plurals>
+    <string name="connect_v2_sites">საიტები</string>
     <string name="connect_v2_sites_hint">ერთი საიტი თითო ხაზზე. საიტი მოიცავს თავის ქვედომენებს; *.example.com-იც მუშაობს.</string>
     <string name="connect_v2_sites_pending">%1$s ინარჩუნებს ძველ სიას, სანამ ახალს არ დაამტკიცებთ.</string>
+    <string name="connect_v2_unfinished_for">%1$s-ისთვის</string>
     <string name="connect_v2_unpair_chrome">ამ Chrome-ის დაწყვილების გაუქმება</string>
     <string name="connect_v2_use_it">გამოყენება</string>
     <string name="connect_v2_use_key">გამოიყენეთ გასაღები</string>
@@ -3156,6 +3173,7 @@
     <string name="taf_activity_reading_notes">იკითხება მისი ჩანაწერები…</string>
     <string name="taf_app_add_actions">დაამატეთ მოქმედებები Coach-ით</string>
     <string name="taf_app_what_it_may_do">რისი გაკეთება შეუძლია</string>
+    <string name="taf_change_with_coach">შეცვალეთ Coach-ით</string>
     <string name="taf_gone">ეს taf აღარ არის.</string>
     <string name="taf_halt_all_tafs">თქვენი ყველა taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF-მა %1$s განაახლა, მაგრამ tafs cloud-მა ჯერ არა. %2$s</string>
@@ -3180,6 +3198,7 @@
     <string name="taf_halt_title">გააჩერეთ</string>
     <string name="taf_halt_title_all">გააჩერეთ ყველა</string>
     <string name="taf_halt_who_holds">ვინ ინახავს გაჩერებას</string>
+    <string name="taf_halt_any_time_below">ქვემოთ ნებისმიერ დროს შეგიძლიათ გააჩეროთ.</string>
     <string name="taf_its_work">მისი სამუშაო</string>
     <string name="taf_job_label">სამუშაო: %1$s</string>
     <string name="taf_keys_kept_sealed">არც ერთი taf არ ხედავს მის გასაღებებს</string>

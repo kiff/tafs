@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Одобрувањето бара %1$s, а ниту едно не е поставено. Постави го во %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Одобрувањето бара лозинка за уредот и %1$s. Постави лозинка во %2$s, па додај %3$s.</string>
     <string name="approval_ask_again">Побарај повторно</string>
+    <string name="approval_ask_another_phone">Побарај од друг телефон</string>
     <string name="approval_ask_approved_finishing">Одобрено на %1$s. Се завршува…</string>
     <string name="approval_ask_approved_finishing_unnamed">Одобрено на твојот телефон. Се завршува…</string>
     <string name="approval_ask_approved_not_done">Одобрено на %1$s. Не е направено: отвори за да видиш зошто.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Постави taf без апликација</string>
     <string name="approval_no_fingerprint">Додај отисок на овој телефон за да одобруваш од него. Одбивањето сè уште работи.</string>
     <string name="approval_no_key">Нема клуч за потпишување</string>
+    <string name="approval_no_phone_told">Ниеден телефон не беше известен за ова барање.</string>
     <string name="approval_not_confirmed">Не е потврдено</string>
     <string name="approval_not_recognized">Обиди се повторно, или најави се повторно ако твоите отисоци се променија.</string>
     <string name="approval_not_recognized_biometry">Обиди се повторно, или најави се повторно ако твојот %1$s се променил.</string>
     <string name="approval_nothing_approved_request_kept_approve">Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_on_my_phone">Одобри на мојот телефон</string>
     <string name="approval_open_settings">Отвори поставки</string>
+    <string name="approval_phone_added">Додаден на %1$s</string>
     <string name="approval_phone_signed_out">Телефонот „%1$s“ е одјавен. Најави се таму повторно, а потоа побарај повторно.</string>
     <string name="approval_phone_signed_out_unnamed">Сесијата на tafs на твојот телефон е затворена. Најави се таму повторно, а потоа побарај повторно.</string>
     <string name="approval_prompt_approve_on_kiff">Одобри на KIFF</string>
@@ -1432,6 +1435,7 @@
     <string name="connect_v2_browsers">Прелистувачи</string>
     <string name="connect_v2_browsers_subtitle">Каде прелистуваат твоите tafs.</string>
     <string name="connect_v2_checking">Се проверува дали пристапот е отстранет…</string>
+    <string name="connect_v2_chrome_card_line">Секој taf ги отвора само сајтовите што ги наведува неговата врска и го прави она што го дозволува неговиот Card.</string>
     <string name="connect_v2_cloud_browser">Прелистувач во облак</string>
     <string name="connect_v2_cloud_browser_body">Отвора страници за taf</string>
     <string name="connect_v2_connect_for_another">Поврзи %1$s за друг taf</string>
@@ -1444,6 +1448,8 @@
     <string name="connect_v2_full_chrome_no">Твојот Chrome користи список на страници. Целосниот пристап е само за прелистувачот во облак.</string>
     <string name="connect_v2_full_pays">Плаќа само на страниците што ги наведуваш.</string>
     <string name="connect_v2_full_private_no">Целосниот пристап е само за taf што не ја чита твојата пошта, датотеки, банка или други апликации.</string>
+    <string name="connect_v2_go_on">Продолжи</string>
+    <string name="connect_v2_its_tafs">Неговите tafs</string>
     <string name="connect_v2_key">Клуч</string>
     <string name="connect_v2_key_kept">tafs го чува твојот клуч шифриран. Само tafs што ја користат оваа врска можат да го користат. Го креираш на %1$s и таму можеш да го избришеш во секое време.</string>
     <string name="connect_v2_limited">Ограничен</string>
@@ -1453,7 +1459,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Нов taf</string>
     <string name="connect_v2_not_confirmed">Сè уште не е потврдено</string>
+    <string name="connect_v2_not_finished">Недовршено</string>
     <string name="connect_v2_other_ways">Други начини</string>
+    <string name="connect_v2_pair_another_chrome">Спари уште еден Chrome</string>
     <string name="connect_v2_pair_on_phone">Спари на телефонот</string>
     <string name="connect_v2_pair_path">tafs на телефонот › Поврзи апликации › Спари Chrome</string>
     <string name="connect_v2_paired_on">Спарено на %1$s</string>
@@ -1461,12 +1469,21 @@
     <string name="connect_v2_pay_sites_hint">Една страница по ред. Остави празно и нема да може да плаќа.</string>
     <string name="connect_v2_pick">Избери врска за да ги видиш нејзините сајтови и tafs.</string>
     <string name="connect_v2_pick_taf">Избери го taf-от, па најави се.</string>
+    <string name="connect_v2_remove">Отстрани</string>
     <string name="connect_v2_removed">Пристапот е отстранет</string>
     <string name="connect_v2_save_key">Зачувај клуч</string>
     <string name="connect_v2_sign_in_to">Најави се на %1$s</string>
+    <string name="connect_v2_signed_out">Одјавен</string>
+    <string name="connect_v2_since">од %1$s</string>
     <string name="connect_v2_site_access">Пристап до страници</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s сајт</item>
+        <item quantity="other">%1$s сајтови</item>
+    </plurals>
+    <string name="connect_v2_sites">Сајтови</string>
     <string name="connect_v2_sites_hint">Една страница по ред. Страницата ги вклучува своите поддомени; работи и *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s го задржува стариот список додека не го одобриш новиот.</string>
+    <string name="connect_v2_unfinished_for">За %1$s</string>
     <string name="connect_v2_unpair_chrome">Раздвои го овој Chrome</string>
     <string name="connect_v2_use_it">Користи го</string>
     <string name="connect_v2_use_key">Користи клуч</string>
@@ -3156,6 +3173,7 @@
     <string name="taf_activity_reading_notes">Ги читам неговите белешки…</string>
     <string name="taf_app_add_actions">Додај дејства со Coach</string>
     <string name="taf_app_what_it_may_do">Што смее да прави</string>
+    <string name="taf_change_with_coach">Промени со Coach</string>
     <string name="taf_gone">Овој taf го нема.</string>
     <string name="taf_halt_all_tafs">Сите твои tafови</string>
     <string name="taf_halt_cloud_not_resumed">KIFF го продолжи %1$s, но tafs cloud сè уште не. %2$s</string>
@@ -3180,6 +3198,7 @@
     <string name="taf_halt_title">Запри</string>
     <string name="taf_halt_title_all">Запри ги сите</string>
     <string name="taf_halt_who_holds">Кој го држи запирањето</string>
+    <string name="taf_halt_any_time_below">Можете да го запрете во секое време подолу.</string>
     <string name="taf_its_work">Неговата работа</string>
     <string name="taf_job_label">Работата на %1$s</string>
     <string name="taf_keys_kept_sealed">Ниеден taf не ги гледа неговите клучеви</string>

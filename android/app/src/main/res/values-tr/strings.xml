@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Onaylamak için şu gerekir: %1$s. Hiçbiri kurulu değil. Şuradan kurun: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Onaylamak için bir parola ve şu gerekir: %1$s. Şuradan bir parola belirleyin: %2$s, sonra ekleyin: %3$s.</string>
     <string name="approval_ask_again">Yeniden iste</string>
+    <string name="approval_ask_another_phone">Başka bir telefona sor</string>
     <string name="approval_ask_approved_finishing">%1$s cihazında onaylandı. Tamamlanıyor…</string>
     <string name="approval_ask_approved_finishing_unnamed">Telefonunuzda onaylandı. Tamamlanıyor…</string>
     <string name="approval_ask_approved_not_done">%1$s cihazında onaylandı. Yapılmadı: nedenini görmek için açın.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Uygulamasız bir taf kur</string>
     <string name="approval_no_fingerprint">Bu telefondan onaylamak için telefona bir parmak izi ekleyin. Reddetmek yine çalışır.</string>
     <string name="approval_no_key">İmzalamak için anahtar yok</string>
+    <string name="approval_no_phone_told">Bu istekten hiçbir telefona haber verilmedi.</string>
     <string name="approval_not_confirmed">Onaylanmadı</string>
     <string name="approval_not_recognized">Tekrar deneyin veya parmak izleriniz değiştiyse tekrar oturum açın.</string>
     <string name="approval_not_recognized_biometry">Tekrar deneyin veya şu değiştiyse tekrar oturum açın: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
     <string name="approval_on_my_phone">Telefonumda onayla</string>
     <string name="approval_open_settings">Ayarları aç</string>
+    <string name="approval_phone_added">%1$s tarihinde eklendi</string>
     <string name="approval_phone_signed_out">“%1$s” telefonunuzda oturum kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_phone_signed_out_unnamed">Telefonunuzda tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF\'te onayla</string>
@@ -1432,6 +1435,7 @@
     <string name="connect_v2_browsers">Tarayıcılar</string>
     <string name="connect_v2_browsers_subtitle">Taf\'larınızın gezindiği yerler.</string>
     <string name="connect_v2_checking">Erişimin kaldırılıp kaldırılmadığı kontrol ediliyor…</string>
+    <string name="connect_v2_chrome_card_line">Her taf yalnızca bağlantısının listelediği siteleri açar ve Card\'ının izin verdiğini yapar.</string>
     <string name="connect_v2_cloud_browser">Bulut tarayıcısı</string>
     <string name="connect_v2_cloud_browser_body">Bir taf için siteleri açar</string>
     <string name="connect_v2_connect_for_another">%1$s uygulamasını başka bir taf için bağla</string>
@@ -1444,6 +1448,8 @@
     <string name="connect_v2_full_chrome_no">Chrome\'unuz bir site listesi kullanır. Tam erişim yalnızca bulut tarayıcısı içindir.</string>
     <string name="connect_v2_full_pays">Yalnızca listelediğiniz sitelerde ödeme yapar.</string>
     <string name="connect_v2_full_private_no">Tam erişim yalnızca e-postanızı, dosyalarınızı, bankanızı veya diğer uygulamalarınızı okumayan bir taf içindir.</string>
+    <string name="connect_v2_go_on">Devam et</string>
+    <string name="connect_v2_its_tafs">Onun taf\'ları</string>
     <string name="connect_v2_key">Anahtar</string>
     <string name="connect_v2_key_kept">tafs anahtarınızı şifreli olarak saklar. Onu yalnızca bu bağlantıyı kullanan taf\'lar kullanabilir. Anahtarı %1$s üzerinde oluşturursunuz ve orada istediğiniz zaman silebilirsiniz.</string>
     <string name="connect_v2_limited">Sınırlı</string>
@@ -1453,7 +1459,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Yeni bir taf</string>
     <string name="connect_v2_not_confirmed">Henüz doğrulanmadı</string>
+    <string name="connect_v2_not_finished">Tamamlanmadı</string>
     <string name="connect_v2_other_ways">Diğer yollar</string>
+    <string name="connect_v2_pair_another_chrome">Başka bir Chrome eşle</string>
     <string name="connect_v2_pair_on_phone">Telefonunuzda eşleştirin</string>
     <string name="connect_v2_pair_path">Telefonunuzdaki tafs › Uygulamaları bağla › Chrome eşleştir</string>
     <string name="connect_v2_paired_on">Eşleştirilme: %1$s</string>
@@ -1461,12 +1469,21 @@
     <string name="connect_v2_pay_sites_hint">Her satıra bir site. Boş bırakırsanız ödeme yapamaz.</string>
     <string name="connect_v2_pick">Sitelerini ve taf\'larını görmek için bir bağlantı seçin.</string>
     <string name="connect_v2_pick_taf">Taf\'ı seçin, sonra oturum açın.</string>
+    <string name="connect_v2_remove">Kaldır</string>
     <string name="connect_v2_removed">Erişim kaldırıldı</string>
     <string name="connect_v2_save_key">Anahtarı kaydet</string>
     <string name="connect_v2_sign_in_to">%1$s uygulamasında oturum aç</string>
+    <string name="connect_v2_signed_out">Oturum kapatıldı</string>
+    <string name="connect_v2_since">%1$s tarihinden beri</string>
     <string name="connect_v2_site_access">Site erişimi</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s site</item>
+        <item quantity="other">%1$s site</item>
+    </plurals>
+    <string name="connect_v2_sites">Siteler</string>
     <string name="connect_v2_sites_hint">Her satıra bir site. Bir site alt alan adlarını da kapsar; *.example.com da olur.</string>
     <string name="connect_v2_sites_pending">%1$s, yenisini onaylayana kadar eski listesini korur.</string>
+    <string name="connect_v2_unfinished_for">%1$s için</string>
     <string name="connect_v2_unpair_chrome">Bu Chrome\'un eşleştirmesini kaldır</string>
     <string name="connect_v2_use_it">Kullan</string>
     <string name="connect_v2_use_key">Anahtar kullan</string>
@@ -3156,6 +3173,7 @@
     <string name="taf_activity_reading_notes">Notları okunuyor…</string>
     <string name="taf_app_add_actions">Coach ile eylem ekle</string>
     <string name="taf_app_what_it_may_do">Neler yapabilir</string>
+    <string name="taf_change_with_coach">Coach ile değiştir</string>
     <string name="taf_gone">Bu taf artık yok.</string>
     <string name="taf_halt_all_tafs">Tüm tafs\'larınız</string>
     <string name="taf_halt_cloud_not_resumed">KIFF %1$s taf\'ını sürdürdü ama tafs cloud henüz sürdürmedi. %2$s</string>
@@ -3180,6 +3198,7 @@
     <string name="taf_halt_title">Dondur</string>
     <string name="taf_halt_title_all">Hepsini dondur</string>
     <string name="taf_halt_who_holds">Dondurmayı kim tutuyor</string>
+    <string name="taf_halt_any_time_below">Aşağıdan istediğin zaman dondurabilirsin.</string>
     <string name="taf_its_work">İşi</string>
     <string name="taf_job_label">%1$s taf\'ının işi</string>
     <string name="taf_keys_kept_sealed">Hiçbir taf anahtarlarını görmez</string>

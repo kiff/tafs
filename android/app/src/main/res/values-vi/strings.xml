@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">Phê duyệt cần %1$s, và chưa có cái nào được thiết lập. Hãy thiết lập trong %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Phê duyệt cần mật mã và %1$s. Hãy đặt mật mã trong %2$s, rồi thêm %3$s.</string>
     <string name="approval_ask_again">Yêu cầu lại</string>
+    <string name="approval_ask_another_phone">Yêu cầu điện thoại khác</string>
     <string name="approval_ask_approved_finishing">Đã phê duyệt trên %1$s. Đang hoàn tất…</string>
     <string name="approval_ask_approved_finishing_unnamed">Đã phê duyệt trên điện thoại của bạn. Đang hoàn tất…</string>
     <string name="approval_ask_approved_not_done">Đã phê duyệt trên %1$s. Việc này chưa được thực hiện: mở ra để xem lý do.</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">Thiết lập taf không có ứng dụng</string>
     <string name="approval_no_fingerprint">Hãy thêm vân tay vào điện thoại này để phê duyệt từ đó. Từ chối vẫn dùng được.</string>
     <string name="approval_no_key">Không có khóa để ký</string>
+    <string name="approval_no_phone_told">Không điện thoại nào được báo về yêu cầu này.</string>
     <string name="approval_not_confirmed">Chưa xác nhận</string>
     <string name="approval_not_recognized">Hãy thử lại, hoặc đăng nhập lại nếu vân tay của bạn đã đổi.</string>
     <string name="approval_not_recognized_biometry">Hãy thử lại, hoặc đăng nhập lại nếu %1$s của bạn đã đổi.</string>
     <string name="approval_nothing_approved_request_kept_approve">Không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
     <string name="approval_on_my_phone">Phê duyệt trên điện thoại của tôi</string>
     <string name="approval_open_settings">Mở cài đặt</string>
+    <string name="approval_phone_added">Đã thêm ngày %1$s</string>
     <string name="approval_phone_signed_out">Điện thoại “%1$s” của bạn đã đăng xuất. Hãy đăng nhập lại ở đó, rồi yêu cầu lại.</string>
     <string name="approval_phone_signed_out_unnamed">Bạn đã đăng xuất khỏi tafs trên điện thoại của bạn. Hãy đăng nhập lại ở đó, rồi yêu cầu lại.</string>
     <string name="approval_prompt_approve_on_kiff">Phê duyệt trên KIFF</string>
@@ -1386,6 +1389,7 @@
     <string name="connect_v2_browsers">Trình duyệt</string>
     <string name="connect_v2_browsers_subtitle">Nơi các taf của bạn duyệt web.</string>
     <string name="connect_v2_checking">Đang kiểm tra xem quyền truy cập đã được gỡ chưa…</string>
+    <string name="connect_v2_chrome_card_line">Mỗi taf chỉ mở các trang mà kết nối của nó liệt kê, và chỉ làm những gì Card của nó cho phép.</string>
     <string name="connect_v2_cloud_browser">Trình duyệt đám mây</string>
     <string name="connect_v2_cloud_browser_body">Mở trang web cho một taf</string>
     <string name="connect_v2_connect_for_another">Kết nối %1$s cho một taf khác</string>
@@ -1398,6 +1402,8 @@
     <string name="connect_v2_full_chrome_no">Chrome của bạn dùng danh sách trang web. Quyền truy cập toàn bộ chỉ dành cho trình duyệt đám mây.</string>
     <string name="connect_v2_full_pays">Nó chỉ thanh toán trên các trang bạn liệt kê.</string>
     <string name="connect_v2_full_private_no">Quyền truy cập toàn bộ chỉ dành cho taf không đọc thư, tệp, ngân hàng hay ứng dụng khác của bạn.</string>
+    <string name="connect_v2_go_on">Tiếp tục</string>
+    <string name="connect_v2_its_tafs">Các taf của kết nối này</string>
     <string name="connect_v2_key">Khóa</string>
     <string name="connect_v2_key_kept">tafs giữ khóa của bạn ở dạng mã hóa. Chỉ các taf dùng kết nối này mới dùng được khóa. Bạn tạo khóa trên %1$s và có thể xóa khóa ở đó bất cứ lúc nào.</string>
     <string name="connect_v2_limited">Giới hạn</string>
@@ -1406,7 +1412,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Một taf mới</string>
     <string name="connect_v2_not_confirmed">Chưa xác nhận</string>
+    <string name="connect_v2_not_finished">Chưa xong</string>
     <string name="connect_v2_other_ways">Cách khác</string>
+    <string name="connect_v2_pair_another_chrome">Ghép nối một Chrome khác</string>
     <string name="connect_v2_pair_on_phone">Ghép đôi trên điện thoại</string>
     <string name="connect_v2_pair_path">tafs trên điện thoại của bạn › Kết nối ứng dụng › Ghép đôi một Chrome</string>
     <string name="connect_v2_paired_on">Đã ghép đôi %1$s</string>
@@ -1414,12 +1422,20 @@
     <string name="connect_v2_pay_sites_hint">Mỗi dòng một trang. Để trống thì nó không thể thanh toán.</string>
     <string name="connect_v2_pick">Chọn một kết nối để xem các trang web và taf của nó.</string>
     <string name="connect_v2_pick_taf">Chọn taf, rồi đăng nhập.</string>
+    <string name="connect_v2_remove">Gỡ</string>
     <string name="connect_v2_removed">Đã gỡ quyền truy cập</string>
     <string name="connect_v2_save_key">Lưu khóa</string>
     <string name="connect_v2_sign_in_to">Đăng nhập vào %1$s</string>
+    <string name="connect_v2_signed_out">Đã đăng xuất</string>
+    <string name="connect_v2_since">từ %1$s</string>
     <string name="connect_v2_site_access">Quyền truy cập trang web</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s trang web</item>
+    </plurals>
+    <string name="connect_v2_sites">Trang web</string>
     <string name="connect_v2_sites_hint">Mỗi dòng một trang. Một trang bao gồm các tên miền phụ của nó; *.example.com cũng được.</string>
     <string name="connect_v2_sites_pending">%1$s giữ danh sách cũ cho đến khi bạn phê duyệt danh sách mới.</string>
+    <string name="connect_v2_unfinished_for">Cho %1$s</string>
     <string name="connect_v2_unpair_chrome">Hủy ghép đôi Chrome này</string>
     <string name="connect_v2_use_it">Dùng</string>
     <string name="connect_v2_use_key">Dùng khóa</string>
@@ -3071,6 +3087,7 @@
     <string name="taf_activity_reading_notes">Đang đọc ghi chú của nó…</string>
     <string name="taf_app_add_actions">Thêm hành động bằng Coach</string>
     <string name="taf_app_what_it_may_do">Việc nó được phép làm</string>
+    <string name="taf_change_with_coach">Thay đổi với Coach</string>
     <string name="taf_gone">Taf này không còn nữa.</string>
     <string name="taf_halt_all_tafs">Mọi taf của bạn</string>
     <string name="taf_halt_cloud_not_resumed">KIFF đã cho %1$s tiếp tục, nhưng tafs cloud thì chưa. %2$s</string>
@@ -3095,6 +3112,7 @@
     <string name="taf_halt_title">Đóng băng</string>
     <string name="taf_halt_title_all">Đóng băng tất cả</string>
     <string name="taf_halt_who_holds">Ai đang giữ trạng thái đóng băng</string>
+    <string name="taf_halt_any_time_below">Bạn có thể đóng băng nó bất cứ lúc nào ở bên dưới.</string>
     <string name="taf_its_work">Công việc của nó</string>
     <string name="taf_job_label">Công việc của %1$s</string>
     <string name="taf_keys_kept_sealed">Không taf nào thấy khóa của nó</string>
