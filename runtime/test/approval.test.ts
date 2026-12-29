@@ -9360,10 +9360,10 @@ describe("a draft KIFF made from the rules", () => {
     if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
     await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "pt-BR" });
     expect(asked.map((b) => ["chat_lang" in b, b.chat_lang])).toEqual([[want !== undefined, want]]);
-    // Kept beside what the person's words told, and never as their own: the next message is still read for itself.
-    const kept = await w.coach.get(`t_acme#chat-lang#${w.stored.session}`) as { lang?: string; coach?: string } | undefined;
-    expect(kept?.lang).toBe(told);
-    expect(kept?.coach).toBe(["nl", "pt", "en", "zh-Hant", "es"].find((l) => l === coach));
+    // Kept apart from what the person's words told, and never as their own: the next message is still read for itself.
+    const kept = async (of: string) => (await w.coach.get(`t_acme#${of}#${w.stored.session}`) as { lang?: string } | undefined)?.lang;
+    expect(await kept("chat-lang")).toBe(told);
+    expect(await kept("notice-lang")).toBe(["nl", "pt", "en", "zh-Hant", "es"].find((l) => l === coach));
   });
 
   it("words the yes as its card was, where Coach's notice alone said the language", async () => {
@@ -9373,15 +9373,19 @@ describe("a draft KIFF made from the rules", () => {
     expect(r.note).toBe(wordsIn("nl").approval_out_of_date);
   });
 
-  it("writes nothing over a chat's language that couldn't be read", async () => {
+  it("keeps what a message told while the chat was being read", async () => {
     const { w } = await opened({}, { lang: "en" });
-    const place = `t_acme#chat-lang#${w.stored.session}`, get = w.coach.get.bind(w.coach);
-    await w.coach.put(place, { lang: "nl", at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
-    w.coach.get = async (key: string) => { if (key === place) throw new Error("throttled"); return get(key); };
+    const place = `t_acme#chat-lang#${w.stored.session}`, get = w.coach.get.bind(w.coach), until = new Date(NOW.getTime() + 86_400_000);
+    // The person writes in Dutch between the read of the record and its write.
+    w.coach.get = async (key: string) => {
+      const was = await get(key);
+      if (key === place) await w.coach.put(place, { lang: "nl", at: NOW.toISOString() }, until);
+      return was;
+    };
     await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
     w.coach.get = get;
     expect(await get(place)).toMatchObject({ lang: "nl" });
-    expect(await get(place)).not.toHaveProperty("coach");
+    expect(await get(`t_acme#notice-lang#${w.stored.session}`)).toMatchObject({ lang: "en" });
   });
 
   it("signs nothing still missing what only its person's session can say", async () => {

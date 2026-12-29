@@ -3039,7 +3039,7 @@ async function stillRefused(tenant: string, taf: Taf, version: number, deps: Dep
   const refused = seen !== undefined && !seen.gone && !seen.misfit && !seen.asked;
   await changeTaf(tenant, taf.id, ({ lookRefused: _was, firstLook, ...cur }) => refused
     ? { ...cur, ...(firstLook ? { firstLook } : {}), lookRefused: { ...was, at: now.toISOString(), ...(seen.refused ? { why: seen.why } : {}) } }
-    : { ...cur, ...(seen ? { firstLook } : {}) }, deps)
+    : { ...cur, ...(seen ? { firstLook: seen.asked ? "none" : firstLook } : {}) }, deps)
     .catch((err) => console.error(`look kept ${taf.id}: ${errorKind(err)}`));
   return refused;
 }
@@ -3631,6 +3631,8 @@ async function coachZone(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promis
 
 /** Where a chat's language is kept, once its person's own words told it (toldLanguage): with the chat, and gone with it. */
 const chatLangKey = (tenant: string, session: string) => `${tenant}#chat-lang#${session}`;
+/** Where the language Coach says that it wrote a chat's rules notice in is kept (readCardLangs): apart from the one above, so neither write can lose the other. */
+const noticeLangKey = (tenant: string, session: string) => `${tenant}#notice-lang#${session}`;
 /** The language this request's own words told, kept with the chat once its session is known (keepChatZone). */
 const langTold = new WeakMap<KIFFIdentity, string>();
 /** How long a chat's language is kept: as its zone is. */
@@ -3680,14 +3682,15 @@ async function readCardLangs(event: HTTPEvent, me: KIFFIdentity, sessions: strin
   cardLangs.set(event, read);
   await Promise.all([...new Set(sessions)].filter((id) => id && !read.has(id)).map(async (id) => {
     let unread = false;
-    const kept = await deps.coach?.get(chatLangKey(me.tenantID, id)).catch(() => { unread = true; }) as { lang?: unknown; coach?: unknown } | undefined;
-    const coach = wrote?.get(id) ?? saidLang(kept?.coach), told = typeof kept?.lang === "string" ? kept.lang : coach && toldCodeOf(coach);
+    const [kept, noted] = await Promise.all([deps.coach?.get(chatLangKey(me.tenantID, id)).catch(() => undefined),
+      deps.coach?.get(noticeLangKey(me.tenantID, id)).catch(() => { unread = true; })]) as Array<{ lang?: unknown } | undefined>;
+    const coach = wrote?.get(id) ?? saidLang(noted?.lang), told = typeof kept?.lang === "string" ? kept.lang : coach && toldCodeOf(coach);
     // The app's own, where it's that language as a country or a script writes it, then Coach's: a person's words tell neither.
     const said = [app, coach].filter((l) => l && toldCodeOf(l) === told).concat([told as Lang | undefined, coach]);
     read.set(id, said.find((l) => [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].some((w) => w === l)));
-    if (!deps.coach || unread || !coach || kept?.coach === coach) return;
+    if (!deps.coach || unread || !coach || noted?.lang === coach) return;
     const now = nowOf(deps);
-    await deps.coach.put(chatLangKey(me.tenantID, id), { ...kept, coach, at: now.toISOString() }, new Date(now.getTime() + CHAT_LANG_KEPT_MS))
+    await deps.coach.put(noticeLangKey(me.tenantID, id), { lang: coach, at: now.toISOString() }, new Date(now.getTime() + CHAT_LANG_KEPT_MS))
       .catch((err) => console.error(`card language kept: ${errorKind(err)}`));
   }));
 }

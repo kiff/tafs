@@ -20659,7 +20659,12 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect((await t.read()).component.options).toHaveLength(2);
     // Its check still finds no work there, so its first try stays one that failed.
     expect(t.w.tafs.held.get(key)!.firstLook).toBe("failed");
+    // It couldn't take the look as Coach asked it: that says nothing of the taf, which has its Start back and is told as not tried yet.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push({ ...refused, vendor: "400" });
+    expect((await t.read()).component.options).toHaveLength(2);
+    expect(t.w.tafs.held.get(key)).not.toHaveProperty("lookRefused");
+    expect(t.w.tafs.held.get(key)!.firstLook).toBe("none");
     // The app answers: the same tap starts it.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     expect(await t.start()).toBe(value);
