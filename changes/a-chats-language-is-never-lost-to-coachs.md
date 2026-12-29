@@ -1,2 +1,3 @@
 - **The language you've just written in is never lost** (tafs cloud, no app update): a message sent while its chat was being read could lose it until the next one. And a new taf that was held for a look Coach had asked wrongly has its Start back, and says that it wasn't tried yet ([docs/languages.md](../docs/languages.md)).
 - **"Approved by somebody else on the team" in Brazilian Portuguese** says it as Brazil does (tafs cloud, no app update).
+- **An app's own approval can be read in its chat's language:** its card says which that is, for the apps' next versions ([docs/languages.md](../docs/languages.md)).

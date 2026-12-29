@@ -9366,6 +9366,19 @@ describe("a draft KIFF made from the rules", () => {
     expect(await kept("notice-lang")).toBe(["nl", "pt", "en", "zh-Hant", "es"].find((l) => l === coach));
   });
 
+  it.each([["nl", undefined, "nl"], [undefined, "nl", "nl"], [undefined, undefined, undefined], ["tl", undefined, undefined]])("says on its card the language of a chat that told %s, where Coach's notice says %s: %s", async (told, coach, want) => {
+    const { w } = await opened({}, coach === undefined ? {} : { lang: coach });
+    if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+    const card = async () => ((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "en" })).body.components as Array<{ component: Record<string, unknown>; answer?: unknown }>)
+      .find((c) => c.component.id === "a2")!;
+    expect((await card()).component.lang).toBe(want);
+    // Answered, it has nothing left to ask planque for.
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "a2", type: "approval", answer: "declined", words: "Declined" } } as never);
+    const after = await card();
+    expect([!!after.answer, "lang" in after.component]).toEqual([true, false]);
+  });
+
   it("words the yes as its card was, where Coach's notice alone said the language", async () => {
     const { w, tap } = await opened({ category_lines: undefined }, { lang: "nl" });
     await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "en" });

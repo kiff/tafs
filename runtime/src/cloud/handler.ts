@@ -6509,6 +6509,11 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     c.component = { ...rest, signs: { ...rest.signs, words: [line, after].filter(Boolean).join(" ") } } as ThreadComponent["component"];
     if (key && (!draft || status === "draft")) await deps.coach!.put(key, { hands_off: handsOff ? handsOffOf(rest.hands_off) : [], ...(hour ? { ...hour.time, zone: hour.zone, words: hour.line } : {}), ...(draft ? { draft } : {}), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
   }
+  // The language its chat is in, where that's known: an app asks planque for a connection's own words in it, and draws and signs those.
+  for (const c of components) {
+    const card = c.component as { type?: unknown; grant?: unknown } | undefined, said = toldCardLang(event, c.session);
+    if (said && card?.type === "approval" && str(card.grant) && !c.answer) c.component = { ...card, lang: said } as ThreadComponent["component"];
+  }
   return waits;
 }
 
