@@ -171,9 +171,9 @@ class CardInForceTest {
     assertTrue(transport.requestsTo(asked).single().url.endsWith("?include=use"))
   }
 
-  /** A KIFF from before, one that's down, no network: asked, and nothing to draw, so the tab is as it was. */
-  @Test fun aKiffThatDoesntAnswerLeavesTheTabAsItWas() = runTest {
-    for (status in listOf(404, 403, 500)) {
+  /** A KIFF from before, or none for this person: KIFF's answer that there's nothing to draw, so the tab is as it was. */
+  @Test fun aKiffThatHasNothingToDrawLeavesTheTabAsItWas() = runTest {
+    for (status in listOf(404, 403)) {
       transport.reset()
       transport.answer(asked, status, """{"error":"no"}""")
       val m = model()
@@ -181,12 +181,44 @@ class CardInForceTest {
       assertTrue("$status", "refunds-1" in m.cardsInForce.value)
       assertNull("$status", m.cardsInForce.value["refunds-1"])
     }
-    transport.reset()
-    transport.drop(asked)
+  }
+
+  /** One that's down, or no network, with nothing read before: the tab says it couldn't read it, never one answer for both. */
+  @Test fun aFirstReadThatFailsIsSaidAsSuch() = runTest {
+    transport.answer(asked, 500, """{"error":"no"}""")
     val m = model()
     m.loadCardInForce("refunds-1")
-    assertTrue("refunds-1" in m.cardsInForce.value)
-    assertNull(m.cardsInForce.value["refunds-1"])
+    assertEquals(CardInForce(failed = true), m.cardsInForce.value["refunds-1"])
+    transport.reset()
+    transport.drop(asked)
+    val n = model()
+    n.loadCardInForce("refunds-1")
+    assertEquals(CardInForce(failed = true), n.cardsInForce.value["refunds-1"])
+  }
+
+  /** Try again that reads it draws it: the failure doesn't stay. */
+  @Test fun aReadAfterAFailureDrawsIt() = runTest {
+    transport.answer(asked, 500, "{}")
+    transport.answer(asked, 200, CardAnswers.limited)
+    val m = model()
+    m.loadCardInForce("refunds-1")
+    m.loadCardInForce("refunds-1")
+    val card = m.cardsInForce.value["refunds-1"]!!
+    assertTrue(!card.failed)
+    assertEquals("€278 of €408 left today", card.left.single().words)
+  }
+
+  /** What KIFF folds goes under Details and out of its group; were every line folded, none is. */
+  @Test fun foldedLinesGoUnderDetailsUnlessEveryLineIs() {
+    val stop = "If it ever runs far more than usual in a day, KIFF asks you first."
+    val card = CardAnswers.read("""{"category_lines":[{"group":"goes_ahead","category":"read","words":"Read a page"},
+      {"group":"asks_first","category":"limit","words":"$stop","folded":true},
+      {"group":"asks_first","category":"limit","words":"Up to 20 a day","folded":"true"}]}""")!!
+    assertEquals(listOf(stop), card.details)
+    assertEquals("a mark that isn't true keeps it where it is", listOf("Up to 20 a day"), card.lines("asks_first").map { it.words })
+    val all = CardAnswers.read("""{"category_lines":[{"group":"asks_first","category":"limit","words":"$stop","folded":true}]}""")!!
+    assertEquals(emptyList<String>(), all.details)
+    assertEquals(listOf(stop), all.lines("asks_first").map { it.words })
   }
 
   /** Signed out, nothing of it is left for the next session. */

@@ -14,6 +14,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.DraftCardsView
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -135,4 +136,19 @@ class ShorterCardTest {
     compose.onNodeWithText("It can't delete anything.").assertIsDisplayed()
     compose.onNodeWithTag(bot.tafs.app.views.DRAFT_DETAILS).assertDoesNotExist()
   }
+
+  // MARK: The Card tab
+
+  /** A first read that failed is said above the Cards this phone keeps, with Try again that reads it again. */
+  @Test fun theCardTabSaysItCouldntReadKiffsAnswer() {
+    var asked = 0
+    compose.setContent { TafsTheme { bot.tafs.app.views.CardInForceUnread { asked++ } } }
+    compose.onNodeWithText(Words.Home.couldntLoadFromKiff).assertIsDisplayed()
+    compose.onNodeWithText(Words.Common.tryAgain).performClick()
+    assertEquals(1, asked)
+    val detail = File("src/main/kotlin/bot/tafs/app/views/TafDetailView.kt").readText()
+    assertTrue(detail.contains("if (inForce != null && !inForce.failed) CardInForceTab("))
+    assertTrue(detail.contains("CardInForceUnread { retry.launch { actions.loadCardInForce(taf.id) } }"))
+  }
+
 }

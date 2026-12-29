@@ -1,1 +1,4 @@
 - On Android, Needs you lists what waits in one order, newest first, as tafs cloud sends it for every app.
+- On Android, "This wasn't me" says what it did on a line of its own, no longer in the colour of a failure.
+- On Android, every card before a yes is the shorter card: what decides stands on top, and what KIFF folds, word for word, under Details on the same card.
+- On Android, the Card tab puts KIFF's own stop under Details, and says when it couldn't read KIFF, with Try again, instead of showing the Cards as if KIFF had nothing to say.

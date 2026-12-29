@@ -365,9 +365,16 @@ fun TafDetailView(
             val asks = LocalCardsInForce.current != null && state.mode == Mode.kiff && taf.cloudId != null && taf.state != TafState.revoked
             if (asks) LaunchedEffect(taf.id, taf.kiffCards) { actions.loadCardInForce(taf.id) }
             val inForce = if (asks) cardsInForce[taf.id] else null
-            if (inForce != null) CardInForceTab(taf, state, actions, inForce, manages = managesHere)
+            if (inForce != null && !inForce.failed) CardInForceTab(taf, state, actions, inForce, manages = managesHere)
             else if (asks && taf.id !in cardsInForce) CircularProgressIndicator(Modifier.size(24.dp).testTag(CARD_READING), color = Theme.amber, strokeWidth = 2.dp)
-            else CardTab(taf, state.issuer(taf), actions, frontCard, { frontCard = it }, manages = managesHere)
+            else {
+              // A first read that failed is said, and the Cards this phone keeps stand under it as before.
+              if (inForce?.failed == true) {
+                val retry = rememberCoroutineScope()
+                CardInForceUnread { retry.launch { actions.loadCardInForce(taf.id) } }
+              }
+              CardTab(taf, state.issuer(taf), actions, frontCard, { frontCard = it }, manages = managesHere)
+            }
             // Halting is a job of its own: its row opens its screen. Its usage is the account's Usage, with this taf's count.
             // Only what this person manages, as KIFF says: a Viewer sees no Halt, refused only once tapped.
             // In the iPad's order: Halt, Changes to how it runs, Usage, then Revoke last.

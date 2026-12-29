@@ -3690,7 +3690,9 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      _cardsInForce.value[tafId]?.copy(left = emptyList())
+      // What was read before stays, its use unknown; with nothing read before, the tab says it couldn't read it, never the
+      // Cards drawn as if KIFF had nothing to say.
+      if (tafId in _cardsInForce.value) _cardsInForce.value[tafId]?.copy(left = emptyList()) else bot.tafs.app.kiff.CardInForce(failed = true)
     }
     if (generation == shownGeneration()) _cardsInForce.update { it + (tafId to read) }
   }
