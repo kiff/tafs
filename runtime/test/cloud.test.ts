@@ -18592,7 +18592,8 @@ describe("KIFF's word that a person approved a draft", () => {
           };
           const read = async (token?: string) => {
             const { body } = await ask("GET", "/v1/home", token);
-            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[], older: (body.coach_waiting_older?.count ?? 0) as number };
+            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[], older: (body.coach_waiting_older?.count ?? 0) as number,
+              olderLine: body.coach_waiting_older };
           };
           return { ...d, ask, read };
         }
@@ -18664,7 +18665,9 @@ describe("KIFF's word that a person approved a draft", () => {
           expect((await h.read()).waits).toBe(0);
           // A day on it waits again, and it's a day old: said in the one line of older ones, and counted nowhere.
           h.w.now = new Date(h.w.now.getTime() + 25 * 3600_000);
-          expect(await h.read()).toMatchObject({ waits: 0, older: 1 });
+          const later = await h.read();
+          expect(later).toMatchObject({ waits: 0, older: 1 });
+          contract("home-coach-waiting-older", "Home's Coach chats that have waited more than a day (GET /v1/home): one line with their number, counted nowhere; `words.open` opens Coach's own list of chats.", { coach_waiting_older: later.olderLine });
         });
 
         it("waits still where its yes can't be read", async () => {
