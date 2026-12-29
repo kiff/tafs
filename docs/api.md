@@ -621,8 +621,8 @@ for every site.
 
   | `state` | When | `needs_you_by` | `words.line` |
   |---|---|---|---|
-  | `signed_in` | `signed_in`, and `expires_at` absent or more than 3 days off | none | "Signed in · 07:00", or its day: "Signed in · 27 Nov" |
-  | `needs_you_soon` | `signed_in`, and `expires_at` within 3 days | `expires_at` | "Needs you by Tue 2 Dec" |
+  | `signed_in` | `signed_in`, and `expires_at` absent, passed or more than 3 days off | none | "Signed in · 07:00", or its day: "Signed in · 27 Nov" |
+  | `needs_you_soon` | `signed_in`, and `expires_at` ahead, within 3 days | `expires_at` | "Needs you by Tue 2 Dec" |
   | `stopped` | `signed_out` | `checked_at` | "Stopped working at 07:55", or its day |
   | `unknown` | `unknown`: planque can't tell | none | "Not known yet" |
 
@@ -680,7 +680,8 @@ for every site.
   names. It counts once in `needs_you.count`. `eyebrow` is the line above the title ("Sign-in · needs you soon"), and
   `why_title` the label of the control that shows `why` ("Why?"), sent with `why`.
   - **Later** is a request: `POST /v1/needs-you/sign-in/{grant}/{site}/later` (the person's session). It hides the item for
-    everyone on the account until somebody signs in there again or the sign-in ends, and `count` follows on every device.
+    everyone on the account until the day before the sign-in ends, when it's said once more. Pressed then, it hides it until
+    the end. `count` follows on every device.
     Every taf that uses the connection is checked first: a person who doesn't manage one of them gets a 403, and no taf is
     changed.
 - **A `stopped` sign-in holds a scheduled run before it starts, and it never runs and fails:**

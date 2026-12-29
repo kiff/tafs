@@ -21,6 +21,13 @@ describe("a saved sign-in's health", () => {
     expect(h.words.why).toBe("The site set your saved sign-in to end on 30 Nov.");
   });
 
+  it("says nothing of an end that has passed where planque still sees it signed in", () => {
+    // A site keeps one part of a sign-in with an end and another with none: past the first, it may still hold.
+    const past = { site: "shop.example", verdict: "signed_in" as const, checked_at: "2026-11-02T06:00:00Z", expires_at: "2026-11-20T09:00:00Z" };
+    expect(healthOf(past, now, PARIS)).toEqual({ state: "signed_in", checked_at: "2026-11-02T06:00:00.000Z", words: { line: "Signed in · 2 Nov" } });
+    expect(healthOf({ ...past, expires_at: now.toISOString() }, now, PARIS).state).toBe("signed_in");
+  });
+
   it("has stopped working when planque read it signed out, needed now", () => {
     const h = healthOf({ site: "tax-office.example", verdict: "signed_out", checked_at: "2026-11-28T06:55:00Z" }, now, PARIS);
     expect(h).toMatchObject({ state: "stopped", needs_you_by: "2026-11-28T06:55:00.000Z", words: { line: "Stopped working at 07:55" } });

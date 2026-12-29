@@ -2445,10 +2445,10 @@ describe("tafs cloud", () => {
     expect(wordsOf(0)).not.toHaveProperty("why_title");
     contract("home-sign-ins", "GET /v1/home for someone who manages the tafs, with sign_ins: a run a stopped sign-in holds (Skip this run) and a sign-in that needs the owner soon (Later, and Why?), each in tafs cloud's words.", before);
     const count = before.needs_you!.count;
-    // Later: hidden until somebody signs in there again or it ends.
+    // Later: hidden until the day before it ends.
     const later = await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later");
     expect(later.statusCode).toBe(200);
-    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until somebody signs in there again or it ends.", JSON.parse(later.body));
+    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until the day before the sign-in ends, or, pressed on that day, until it ends.", JSON.parse(later.body));
     // Skip this run: that held run's item goes.
     const skipped = await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`);
     expect(skipped.statusCode).toBe(200);
@@ -2457,6 +2457,17 @@ describe("tafs cloud", () => {
     expect(after.sign_ins).toBeUndefined();
     expect(after.needs_you!.count).toBe(count - 2);
     expect((await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`)).statusCode).toBe(409);
+    // The day before the sign-in ends it's said once more; Later then puts it off to its end, and what has ended isn't "soon".
+    const soon = async (at: string) => { w.now = new Date(at); return (await home()).sign_ins?.map((i) => i.site); };
+    expect(await soon("2026-11-29T05:59:00Z")).toBeUndefined();
+    expect(await soon("2026-11-29T06:00:00Z")).toEqual(["portal.example"]);
+    expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);
+    expect(await soon("2026-11-30T05:59:00Z")).toBeUndefined();
+    expect(await soon("2026-11-30T06:01:00Z")).toBeUndefined();
+    const kept = w.tafs.held.get(`t_acme#${RAE}`)!.signInLater;
+    // A press that comes after the end is answered, and puts nothing off.
+    expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.signInLater).toEqual(kept);
     // A later firing held again shows again.
     w.agents.firings.set(`t_acme|${RAE}`, [{ due: "2026-11-29T06:00:00.000Z", at: "2026-11-29T06:00:01.000Z", outcome: "held_sign_in", grant: "grt_cloud", site: "shop.example" }]);
     expect((await home()).sign_ins?.map((i) => i.kind)).toEqual(["sign_in_stopped"]);
@@ -2516,7 +2527,7 @@ describe("tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${BOOKS}`)?.signInLater).toBeUndefined();
     w.account.access = { rae: { use: true, oversee: true, manage: true }, books: { use: true, oversee: true, manage: true } };
     expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).status).toBe(200);
-    for (const id of [RAE, BOOKS]) expect(w.tafs.held.get(`t_acme#${id}`)?.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-28T06:00:00.000Z" });
+    for (const id of [RAE, BOOKS]) expect(w.tafs.held.get(`t_acme#${id}`)?.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-29T06:00:00.000Z" });
   });
 
   it("keeps a re-point's draft that lands while Later or Skip writes the taf", async () => {
@@ -2538,7 +2549,7 @@ describe("tafs cloud", () => {
     expect((await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`)).status).toBe(200);
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     expect(rae.draftBy).toEqual({ "2": "drf_2", "3": "drf_3" });
-    expect(rae.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-28T06:00:00.000Z" });
+    expect(rae.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-29T06:00:00.000Z" });
     expect(rae.signInSkipped).toBe("2026-11-28T06:00:00.000Z");
   });
 

@@ -37,7 +37,8 @@ export function healthOf(v: SiteVerdict, now: Date, timeZone: string, lang: Lang
       words: { line: sameDay(checked, now) ? w.browse_health_stopped(time(checked)) : w.browse_health_stopped_on(day(checked)) } };
   }
   if (v.verdict === "signed_in" && checked) {
-    if (expires && expires.getTime() - now.getTime() <= SOON_MS) {
+    // An end that has passed says nothing of when: what the browser keeps with no end of its own may still hold there.
+    if (expires && expires > now && expires.getTime() - now.getTime() <= SOON_MS) {
       return { state: "needs_you_soon", checked_at: checked.toISOString(), needs_you_by: expires.toISOString(),
         words: { line: w.browse_health_soon(weekday(expires)), why: w.browse_health_why_soon(day(expires)) } };
     }

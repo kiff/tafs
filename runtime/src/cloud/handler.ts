@@ -7,7 +7,7 @@ import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, secti
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, HealthError, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
-import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
+import { heldSignIn, laterKey, putOffUntil, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
 import { type Agreed, type CardRule, rulesDigest, staysAgree } from "./agreed-rules.js";
 import { type EachCall, eachCallOf, limitsADay, anotherConnectionsTool, asDrawn, type CardAddress, asksEachTime, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, sameJobElsewhere, waysQuestionOf, withSuggestions } from "./rules.js";
@@ -707,8 +707,8 @@ export interface Taf {
    */
   keepBothBy?: Record<string, string[]>;
   /**
-   * Home's sign-in items the owner put off or skipped (browser batch 2): Later hides a site's "needs you soon" until planque's
-   * next check (by `grant|site`, the check it was put off at); Skip drops a held run's item (the held firing's due time).
+   * Home's sign-in items the owner put off or skipped (browser batch 2): Later hides a site's "needs you soon" until the
+   * time kept here (by `grant|site`; sign-ins.ts, `putOffUntil`); Skip drops a held run's item (the held firing's due time).
    */
   signInLater?: Record<string, string>;
   signInSkipped?: string;
@@ -17573,8 +17573,9 @@ async function homeSignIns(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], fire
 }
 
 /**
- * Later on a sign-in that needs the owner soon: hidden for everyone on the account until somebody signs in there again or
- * it ends, kept on each taf whose schedule names the connection. Answers the sign-in it was put off for, by its time.
+ * Later on a sign-in that needs the owner soon: hidden for everyone on the account until the day before it ends, and,
+ * pressed again then, until it ends (`putOffUntil`). Kept on each taf whose schedule names the connection. Answers the
+ * sign-in it was put off for, by its time.
  */
 async function signInLater(grant: string, site: string, event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(grant) || !site || site.length > 253) throw new HTTPError(400, "name a connection and one of its sites");
@@ -17588,15 +17589,17 @@ async function signInLater(grant: string, site: string, event: HTTPEvent, me: KI
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => tafIDs.has(t.id) && !t.removing);
   if (!tafs.length) throw new HTTPError(404, "no taf of this account uses that connection");
   const key = laterKey(grant, verdict.site);
-  // As Home compares it: the time as healthOf writes it.
-  const at = new Date(verdict.checked_at);
-  if (Number.isNaN(at.getTime())) throw new HTTPError(502, "planque's answer has no readable time");
-  const checked = at.toISOString();
+  const { checked_at: checked, needs_you_by: ends, state } = signInHealthOf(verdict, deps.now?.() ?? new Date(), me.timeZone ?? "UTC");
+  if (!checked) throw new HTTPError(502, "planque's answer has no readable time");
   // Every taf is checked before any is written, so a person who manages one but not another changes none.
   for (const t of tafs) await needTaf(event, me, t, deps);
-  for (const t of tafs) {
-    await changeTaf(me.tenantID, t.id, (cur) => ({ ...cur, signInLater: { ...cur.signInLater, [key]: checked } }), deps);
-    await tellChange(me.tenantID, "taf", t.id, deps);
+  // Nothing stands to put off once somebody signed in again or it ended, since the button was drawn.
+  if (state === "needs_you_soon" && ends) {
+    const until = putOffUntil(ends, deps.now?.() ?? new Date());
+    for (const t of tafs) {
+      await changeTaf(me.tenantID, t.id, (cur) => ({ ...cur, signInLater: { ...cur.signInLater, [key]: until } }), deps);
+      await tellChange(me.tenantID, "taf", t.id, deps);
+    }
   }
   return { later: { grant, site: verdict.site, until_check_after: checked } };
 }
