@@ -17247,7 +17247,26 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
       return r ? [checkDecision(tafOf(t), healthLine(r, lang, zone, now, checkAppOf(conns, t.kiffAgent)), r.since, dw)] : [];
     }),
   ];
-  return { lang, w, tafs: tafs.map(tafOf), decisions, labelSet, ranOut, later: laterOf(kept, now), coach: records.find((t) => t.job === SETUP_JOB && !t.removing) };
+  // How many of KIFF's held calls it read, and how many had no taf of this person's to be shown on (the brief's log line).
+  const holds = kiff.held.filter((h) => (h.kind ?? "hold") === "hold");
+  const heldRead = { read: holds.length, no_taf: holds.filter((h) => !byAgent.has(h.subject)).length };
+  return { lang, w, tafs: tafs.map(tafOf), decisions, labelSet, ranOut, later: laterOf(kept, now), coach: records.find((t) => t.job === SETUP_JOB && !t.removing), heldRead };
+}
+
+/**
+ * What Your brief did with KIFF's held calls, by count alone, so a hold that Needs you lists and the brief doesn't is read from
+ * the log: read (KIFF's held calls), no_taf (none of the person's tafs to show it on), made (decisions), drawn, later (put off
+ * by this person until its time), more (past the brief's room). No id, title or word of a call.
+ */
+export function briefHeldLine(tenant: string, held: { read: number; no_taf: number }, made: readonly BriefDecisionIn[], drawn: readonly { id: string }[],
+  later: ReadonlyMap<string, string>, now: Date, label?: string): string {
+  const holds = made.filter((d) => d.ref.kind === "hold");
+  const shown = new Set(drawn.map((d) => d.id));
+  const hidden = holds.filter((d) => !shown.has(d.id));
+  // Put off and not drawn: an urgent one put off is still drawn, and counted there.
+  const putOff = hidden.filter((d) => { const until = later.get(d.id); return !!until && Date.parse(until) > now.getTime(); }).length;
+  return JSON.stringify({ event: "brief_held", tenant, ...(label ? { label: true } : {}), read: held.read, no_taf: held.no_taf, made: holds.length,
+    drawn: holds.length - hidden.length, later: putOff, more: hidden.length - putOff });
 }
 
 /** GET /v1/brief?label=: Your brief, built here (brief.ts), so the apps count and cut nothing. */
@@ -17258,7 +17277,7 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const paused = label ? Promise.resolve(NONE_PAUSED) : deps.agents.pausedRuns(me.tenantID).catch(() => UNREAD);
   // The account's credits line, as Settings says it (credits.ts balanceView), read beside the rest: a balance that can't
   // be read leaves the line out, never the brief.
-  const [{ lang, w, tafs, decisions, labelSet, ranOut, later, coach }, balance] = await Promise.all([
+  const [{ lang, w, tafs, decisions, labelSet, ranOut, later, coach, heldRead }, balance] = await Promise.all([
     briefInputs(event, me, deps, now, true),
     within(readBalance(bearer(event), deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined),
   ]);
@@ -17294,6 +17313,7 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // 12:00", in the account's zone and the person's language), beside the time itself, so the apps never draw the time raw.
   const zone = me.timeZone ?? "UTC";
   const decisionsOut = b.decisions.map((d) => (d.deadline && !Number.isNaN(Date.parse(d.deadline)) ? { ...d, deadline_words: w.brief_by(whenIn(d.deadline, zone, now, lang)) } : d));
+  console.log(briefHeldLine(me.tenantID, heldRead, decisions, b.decisions, later, now, label));
   return { ...b, decisions: decisionsOut, words: { title: w.brief_title, ...b.words } };
 }
 
