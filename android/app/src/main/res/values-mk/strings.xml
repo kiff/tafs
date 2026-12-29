@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Прелистувачи</string>
     <string name="connect_v2_browsers_subtitle">Каде прелистуваат твоите tafs.</string>
     <string name="connect_v2_checking">Се проверува дали пристапот е отстранет…</string>
+    <string name="connect_v2_chrome_card_limits_line">Секој taf може да отвори кој било јавен сајт, но никогаш страница за најава или наш сајт, а сајт за пошта, здравство, државна управа или друг чувствителен сајт само таму каде што го наведува неговиот Card. Што прави таму, одлучува неговиот Card.</string>
     <string name="connect_v2_chrome_card_line">Секој taf ги отвора само сајтовите што ги наведува неговата врска и го прави она што го дозволува неговиот Card.</string>
     <string name="connect_v2_cloud_browser">Прелистувач во облак</string>
     <string name="connect_v2_cloud_browser_body">Отвора страници за taf</string>

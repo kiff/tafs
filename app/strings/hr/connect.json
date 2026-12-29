@@ -205,6 +205,7 @@
   "connect.v2.browsers": "Preglednici",
   "connect.v2.browsers_subtitle": "Gdje vaši tafovi pregledavaju.",
   "connect.v2.checking": "Provjerava se je li pristup uklonjen…",
+  "connect.v2.chrome_card_limits_line": "Svaki taf smije otvoriti bilo koje javno web-mjesto, ali nikad stranicu za prijavu ni neko od naših, a web-mjesto pošte, zdravlja, državne uprave ili drugo osjetljivo web-mjesto samo ondje gdje ga njegov Card navodi. Što ondje radi, odlučuje njegov Card.",
   "connect.v2.chrome_card_line": "Svaki taf otvara samo web-mjesta koja navodi njegova veza i radi ono što mu dopušta njegov Card.",
   "connect.v2.cloud_browser": "Preglednik u oblaku",
   "connect.v2.cloud_browser_body": "Otvara web-mjesta za taf",

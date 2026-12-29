@@ -1496,6 +1496,7 @@ object Words {
       val browsers: String get() = Res.s(R.string.connect_v2_browsers)
       val browsersSubtitle: String get() = Res.s(R.string.connect_v2_browsers_subtitle)
       val checking: String get() = Res.s(R.string.connect_v2_checking)
+      val chromeCardLimitsLine: String get() = Res.s(R.string.connect_v2_chrome_card_limits_line)
       val chromeCardLine: String get() = Res.s(R.string.connect_v2_chrome_card_line)
       val cloudBrowser: String get() = Res.s(R.string.connect_v2_cloud_browser)
       val cloudBrowserBody: String get() = Res.s(R.string.connect_v2_cloud_browser_body)

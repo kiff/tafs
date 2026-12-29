@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Browsers</string>
     <string name="connect_v2_browsers_subtitle">Waar je tafs browsen.</string>
     <string name="connect_v2_checking">Controleren of de toegang is verwijderd…</string>
+    <string name="connect_v2_chrome_card_limits_line">Elk taf mag elke openbare site openen, maar nooit een inlogpagina of een site van ons, en een site voor mail, gezondheid, de overheid of een andere gevoelige site alleen waar zijn Card die noemt. Wat het daar doet, bepaalt zijn Card.</string>
     <string name="connect_v2_chrome_card_line">Elk taf opent alleen de sites die zijn koppeling noemt, en doet wat zijn Card toestaat.</string>
     <string name="connect_v2_cloud_browser">Cloudbrowser</string>
     <string name="connect_v2_cloud_browser_body">Opent sites voor een taf</string>

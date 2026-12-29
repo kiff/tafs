@@ -356902,6 +356902,269 @@
         }
       }
     },
+    "connect.v2.chrome_card_limits_line": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لكل taf أن يفتح أي موقع عام، لكن لا يفتح أبدًا صفحة تسجيل دخول أو موقعًا من مواقعنا، ولا يفتح موقع بريد أو صحة أو حكومة أو أي موقع حساس آخر إلا حيث يذكره Card الخاص به. ويقرر Card الخاص به ما يفعله هناك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hər taf istənilən açıq saytı aça bilər, amma heç vaxt giriş səhifəsini və ya bizim saytları açmır; poçt, səhiyyə, dövlət və ya digər həssas saytı isə yalnız Card-ı onu adlandırdığı yerdə açır. Orada nə edəcəyini Card-ı həll edir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всеки taf може да отвори всеки публичен сайт, но никога страница за вход или наш сайт, а сайт за поща, здраве, държавна услуга или друг чувствителен сайт – само там, където Card го посочва. Card решава какво прави той там."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রতিটি taf যেকোনো সর্বজনীন সাইট খুলতে পারে, কিন্তু কখনো সাইন-ইন পেজ বা আমাদের সাইট খোলে না, আর মেইল, স্বাস্থ্য, সরকারি বা অন্য কোনো সংবেদনশীল সাইট খোলে শুধু তখনই, যখন তার Card সেটির নাম দেয়। সেখানে সে কী করবে, তা তার Card ঠিক করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada taf pot obrir qualsevol lloc públic, però mai una pàgina d'inici de sessió ni un dels nostres, i un lloc de correu, de salut, de l'administració o un altre lloc sensible només on el seu Card l'esmenta. El seu Card decideix què hi fa."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každý taf může otevřít jakýkoli veřejný web, ale nikdy stránku pro přihlášení ani náš web, a web s poštou, zdravím, státní správou nebo jiný citlivý web jen tam, kde ho jeho Card jmenuje. Co tam dělá, rozhoduje jeho Card."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder taf darf jede öffentliche Website öffnen, aber nie eine Anmeldeseite oder eine unserer Seiten, und eine Website für Mail, Gesundheit, Behörden oder eine andere sensible Website nur dort, wo seine Card sie nennt. Was er dort tut, entscheidet seine Card."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each taf may open any public site, but never a sign-in page or ours, and a mail, health, government or other sensitive site only where its Card names it. Its Card decides what it does there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada taf puede abrir cualquier sitio público, pero nunca una página de inicio de sesión ni uno de los nuestros, y un sitio de correo, salud, administración pública u otro sitio sensible solo donde su Card lo nombra. Su Card decide qué hace allí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iga taf võib avada mis tahes avaliku saidi, kuid mitte kunagi sisselogimislehte ega meie saiti, ning posti-, tervise-, riigi- või muu tundliku saidi ainult seal, kus tema Card selle nimetab. Mida ta seal teeb, otsustab tema Card."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque taf peut ouvrir n'importe quel site public, mais jamais une page de connexion ni l'un des nôtres, et un site de messagerie, de santé, d'administration ou un autre site sensible seulement là où sa Card le nomme. Sa Card décide de ce qu'il y fait."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל taf יכול לפתוח כל אתר ציבורי, אבל אף פעם לא דף כניסה או אתר שלנו, ואתר דואר, בריאות, ממשל או אתר רגיש אחר רק במקום שבו ה-Card שלו מציין אותו. ה-Card שלו קובע מה הוא עושה שם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर taf कोई भी सार्वजनिक साइट खोल सकता है, लेकिन कभी साइन-इन पेज या हमारी साइट नहीं खोलता, और मेल, स्वास्थ्य, सरकारी या कोई और संवेदनशील साइट सिर्फ़ वहीं खोलता है जहाँ उसका Card उसका नाम लेता है। वहाँ वह क्या करता है, यह उसका Card तय करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svaki taf smije otvoriti bilo koje javno web-mjesto, ali nikad stranicu za prijavu ni neko od naših, a web-mjesto pošte, zdravlja, državne uprave ili drugo osjetljivo web-mjesto samo ondje gdje ga njegov Card navodi. Što ondje radi, odlučuje njegov Card."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden taf megnyithat bármilyen nyilvános webhelyet, de bejelentkezési oldalt vagy a mi webhelyeinket soha, levelezési, egészségügyi, állami vagy más érzékeny webhelyet pedig csak ott, ahol a Cardja megnevezi. Hogy ott mit tesz, azt a Cardja dönti el."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Յուրաքանչյուր taf կարող է բացել ցանկացած հանրային կայք, բայց երբեք՝ մուտքի էջ կամ մեր կայքերից մեկը, իսկ փոստի, առողջության, պետական կամ այլ զգայուն կայք՝ միայն այնտեղ, որտեղ իր Card-ը այն նշում է։ Թե ինչ է այնտեղ անում, որոշում է իր Card-ը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap taf boleh membuka situs publik apa pun, tetapi tidak pernah halaman masuk atau situs kami, dan situs email, kesehatan, pemerintahan, atau situs sensitif lain hanya jika Card-nya menyebutnya. Card-nya yang memutuskan apa yang dilakukannya di sana."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni taf può aprire qualsiasi sito pubblico, ma mai una pagina di accesso né uno dei nostri, e un sito di posta, salute, pubblica amministrazione o un altro sito sensibile solo dove la sua Card lo nomina. Cosa fa lì lo decide la sua Card."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各tafはどの公開サイトも開けますが、サインインページや当社のサイトは決して開かず、メール・健康・行政などの機密性の高いサイトはCardに名前がある場合にだけ開きます。そこで何をするかはCardが決めます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყოველ taf-ს შეუძლია გახსნას ნებისმიერი საჯარო საიტი, მაგრამ არასდროს შესვლის გვერდი ან ჩვენი საიტი, ხოლო ფოსტის, ჯანმრთელობის, სახელმწიფო ან სხვა მგრძნობიარე საიტი მხოლოდ იქ, სადაც მისი Card მას ასახელებს. იქ რას აკეთებს, მისი Card წყვეტს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf នីមួយៗអាចបើកគេហទំព័រសាធារណៈណាមួយក៏បាន ប៉ុន្តែមិនដែលបើកទំព័រចូលគណនី ឬគេហទំព័ររបស់យើងទេ ហើយបើកគេហទំព័រអ៊ីមែល សុខភាព រដ្ឋាភិបាល ឬគេហទំព័ររសើបផ្សេងទៀត តែនៅកន្លែងដែល Card របស់វាដាក់ឈ្មោះប៉ុណ្ណោះ។ Card របស់វាសម្រេចថាវាធ្វើអ្វីនៅទីនោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 taf는 어떤 공개 사이트든 열 수 있지만, 로그인 페이지나 당사 사이트는 절대 열지 않으며, 메일·건강·정부 사이트나 그 밖의 민감한 사이트는 Card에 이름이 있을 때만 엽니다. 그곳에서 무엇을 할지는 Card가 정합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf ແຕ່ລະອັນເປີດເວັບໄຊສາທາລະນະໃດກໍໄດ້ ແຕ່ບໍ່ເຄີຍເປີດໜ້າເຂົ້າສູ່ລະບົບ ຫຼື ເວັບໄຊຂອງພວກເຮົາ, ແລະເປີດເວັບໄຊອີເມວ, ສຸຂະພາບ, ລັດຖະບານ ຫຼື ເວັບໄຊທີ່ລະອຽດອ່ອນອື່ນໆ ສະເພາະບ່ອນທີ່ Card ຂອງມັນລະບຸຊື່ເທົ່ານັ້ນ. Card ຂອງມັນເປັນຜູ້ຕັດສິນວ່າມັນເຮັດຫຍັງຢູ່ບ່ອນນັ້ນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiekvienas taf gali atidaryti bet kurią viešą svetainę, bet niekada prisijungimo puslapio ar mūsų svetainės, o pašto, sveikatos, valstybės ar kitą jautrią svetainę – tik ten, kur ją nurodo jo Card. Ką jis ten daro, sprendžia jo Card."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katrs taf drīkst atvērt jebkuru publisku vietni, bet nekad pieteikšanās lapu vai mūsu vietni, un pasta, veselības, valsts vai citu sensitīvu vietni tikai tur, kur to nosauc tā Card. Ko tas tur dara, nosaka tā Card."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секој taf може да отвори кој било јавен сајт, но никогаш страница за најава или наш сајт, а сајт за пошта, здравство, државна управа или друг чувствителен сајт само таму каде што го наведува неговиот Card. Што прави таму, одлучува неговиот Card."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf бүр ямар ч нийтийн сайтыг нээж болно, гэхдээ нэвтрэх хуудас эсвэл манай сайтыг хэзээ ч нээхгүй, харин шуудан, эрүүл мэнд, төрийн эсвэл бусад эмзэг сайтыг зөвхөн Card нь нэрлэсэн тохиолдолд нээнэ. Тэнд юу хийхийг Card нь шийднэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हरेक taf ले जुनसुकै सार्वजनिक साइट खोल्न सक्छ, तर साइन-इन पेज वा हाम्रो साइट कहिल्यै खोल्दैन, र मेल, स्वास्थ्य, सरकारी वा अन्य संवेदनशील साइट आफ्नो Card ले नाम लिएको ठाउँमा मात्र खोल्छ। त्यहाँ के गर्ने भन्ने कुरा आफ्नो Card ले तय गर्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elk taf mag elke openbare site openen, maar nooit een inlogpagina of een site van ons, en een site voor mail, gezondheid, de overheid of een andere gevoelige site alleen waar zijn Card die noemt. Wat het daar doet, bepaalt zijn Card."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każdy taf może otworzyć dowolną publiczną stronę, ale nigdy strony logowania ani naszej, a stronę z pocztą, zdrowiem, urzędem lub inną wrażliwą stronę tylko tam, gdzie jego Card ją wymienia. O tym, co tam robi, decyduje jego Card."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada taf pode abrir qualquer site público, mas nunca uma página de início de sessão nem um dos nossos, e um site de correio, saúde, administração pública ou outro site sensível só onde o seu Card o nomeia. O seu Card decide o que faz lá."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada taf pode abrir qualquer site público, mas nunca uma página de início de sessão nem um dos nossos, e um site de correio, saúde, administração pública ou outro site sensível só onde o seu Card o nomeia. O seu Card decide o que faz lá."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiecare taf poate deschide orice site public, dar niciodată o pagină de conectare sau unul dintre site-urile noastre, iar un site de e-mail, sănătate, administrație publică sau alt site sensibil doar acolo unde Cardul său îl numește. Ce face acolo decide Cardul său."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každý taf môže otvoriť akýkoľvek verejný web, ale nikdy stránku na prihlásenie ani náš web, a web s poštou, zdravím, štátnou správou alebo iný citlivý web len tam, kde ho jeho Card menuje. Čo tam robí, rozhoduje jeho Card."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vsak taf lahko odpre katero koli javno spletno mesto, nikoli pa strani za prijavo ali našega spletnega mesta, spletno mesto za pošto, zdravje, državno upravo ali drugo občutljivo spletno mesto pa samo tam, kjer ga njegov Card navaja. Kaj tam počne, odloča njegov Card."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çdo taf mund të hapë çdo sajt publik, por kurrë një faqe hyrjeje ose një sajt tonin, dhe një sajt poste, shëndeti, qeverie ose një sajt tjetër të ndjeshëm vetëm aty ku Card-i i tij e emërton. Çfarë bën atje, e vendos Card-i i tij."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svaki taf sme da otvori bilo koji javni sajt, ali nikad stranicu za prijavu ni neki od naših, a sajt pošte, zdravlja, državne uprave ili drugi osetljiv sajt samo tamo gde ga njegov Card navodi. Šta tamo radi, odlučuje njegov Card."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf แต่ละตัวเปิดเว็บไซต์สาธารณะใดก็ได้ แต่ไม่เคยเปิดหน้าลงชื่อเข้าใช้หรือเว็บไซต์ของเรา และเปิดเว็บไซต์อีเมล สุขภาพ ราชการ หรือเว็บไซต์ที่อ่อนไหวอื่นๆ เฉพาะเมื่อ Card ระบุชื่อไว้เท่านั้น Card เป็นผู้กำหนดว่ามันทำอะไรที่นั่น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her taf islendik açyk saýty açyp biler, ýöne hiç haçan giriş sahypasyny ýa-da biziň saýtymyzy açmaýar, poçta, saglyk, döwlet ýa-da başga duýgur saýty bolsa diňe öz Card-y ony atlandyrýan ýerinde açýar. Ol ýerde näme etjegini öz Card-y çözýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her taf herhangi bir herkese açık siteyi açabilir, ama bir giriş sayfasını ya da bizim sitelerimizi asla açmaz; e-posta, sağlık, devlet veya başka hassas bir siteyi ise yalnızca Card'ı onu adıyla andığı yerde açar. Orada ne yapacağına Card'ı karar verir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہر taf کوئی بھی عوامی سائٹ کھول سکتا ہے، لیکن سائن اِن کا صفحہ یا ہماری سائٹ کبھی نہیں، اور ای میل، صحت، سرکاری یا کوئی اور حساس سائٹ صرف وہیں جہاں اس کا Card اس کا نام لیتا ہے۔ وہاں وہ کیا کرتا ہے، یہ اس کا Card طے کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi taf có thể mở bất kỳ trang công khai nào, nhưng không bao giờ mở trang đăng nhập hay trang của chúng tôi, và chỉ mở trang thư, y tế, chính phủ hay trang nhạy cảm khác ở nơi Card của nó nêu tên. Card của nó quyết định nó làm gì ở đó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每個 taf 都可開啟任何公開網站，但絕不開啟登入頁面或我們的網站；郵件、健康、政府或其他敏感網站，只在其 Card 有列名時才開啟。它在那裡做什麼，由其 Card 決定。"
+          }
+        }
+      }
+    },
     "connect.v2.chrome_card_line": {
       "extractionState": "manual",
       "localizations": {

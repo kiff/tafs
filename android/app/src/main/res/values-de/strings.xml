@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Browser</string>
     <string name="connect_v2_browsers_subtitle">Wo deine tafs surfen.</string>
     <string name="connect_v2_checking">Wird geprüft, ob der Zugriff entfernt wurde…</string>
+    <string name="connect_v2_chrome_card_limits_line">Jeder taf darf jede öffentliche Website öffnen, aber nie eine Anmeldeseite oder eine unserer Seiten, und eine Website für Mail, Gesundheit, Behörden oder eine andere sensible Website nur dort, wo seine Card sie nennt. Was er dort tut, entscheidet seine Card.</string>
     <string name="connect_v2_chrome_card_line">Jeder taf öffnet nur die Websites, die seine Verbindung nennt, und tut, was seine Card erlaubt.</string>
     <string name="connect_v2_cloud_browser">Cloud-Browser</string>
     <string name="connect_v2_cloud_browser_body">Öffnet Websites für einen taf</string>

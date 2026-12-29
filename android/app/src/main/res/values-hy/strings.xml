@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Դիտարկիչներ</string>
     <string name="connect_v2_browsers_subtitle">Որտեղ են դիտարկում ձեր taf-երը։</string>
     <string name="connect_v2_checking">Ստուգվում է՝ արդյոք մուտքը հեռացվել է…</string>
+    <string name="connect_v2_chrome_card_limits_line">Յուրաքանչյուր taf կարող է բացել ցանկացած հանրային կայք, բայց երբեք՝ մուտքի էջ կամ մեր կայքերից մեկը, իսկ փոստի, առողջության, պետական կամ այլ զգայուն կայք՝ միայն այնտեղ, որտեղ իր Card-ը այն նշում է։ Թե ինչ է այնտեղ անում, որոշում է իր Card-ը։</string>
     <string name="connect_v2_chrome_card_line">Յուրաքանչյուր taf բացում է միայն այն կայքերը, որոնք նշված են իր կապում, և անում է այն, ինչ թույլ է տալիս իր Card-ը։</string>
     <string name="connect_v2_cloud_browser">Ամպային դիտարկիչ</string>
     <string name="connect_v2_cloud_browser_body">Բացում է կայքեր taf-ի համար</string>

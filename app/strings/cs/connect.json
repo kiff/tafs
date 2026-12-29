@@ -205,6 +205,7 @@
   "connect.v2.browsers": "Prohlížeče",
   "connect.v2.browsers_subtitle": "Kde vaše tafy procházejí web.",
   "connect.v2.checking": "Ověřuje se, zda byl přístup odebrán…",
+  "connect.v2.chrome_card_limits_line": "Každý taf může otevřít jakýkoli veřejný web, ale nikdy stránku pro přihlášení ani náš web, a web s poštou, zdravím, státní správou nebo jiný citlivý web jen tam, kde ho jeho Card jmenuje. Co tam dělá, rozhoduje jeho Card.",
   "connect.v2.chrome_card_line": "Každý taf otevírá jen weby, které uvádí jeho připojení, a dělá, co mu dovoluje jeho Card.",
   "connect.v2.cloud_browser": "Cloudový prohlížeč",
   "connect.v2.cloud_browser_body": "Otevírá weby pro taf",

@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Navigateurs</string>
     <string name="connect_v2_browsers_subtitle">Là où vos tafs naviguent.</string>
     <string name="connect_v2_checking">Vérification du retrait de l\'accès…</string>
+    <string name="connect_v2_chrome_card_limits_line">Chaque taf peut ouvrir n\'importe quel site public, mais jamais une page de connexion ni l\'un des nôtres, et un site de messagerie, de santé, d\'administration ou un autre site sensible seulement là où sa Card le nomme. Sa Card décide de ce qu\'il y fait.</string>
     <string name="connect_v2_chrome_card_line">Chaque taf n\'ouvre que les sites que sa connexion indique, et fait ce que sa Card lui permet.</string>
     <string name="connect_v2_cloud_browser">Navigateur cloud</string>
     <string name="connect_v2_cloud_browser_body">Ouvre des sites pour un taf</string>

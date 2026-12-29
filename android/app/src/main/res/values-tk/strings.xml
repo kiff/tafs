@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Brauzerler</string>
     <string name="connect_v2_browsers_subtitle">taf-laryňyzyň gezýän ýerleri.</string>
     <string name="connect_v2_checking">Elýeterliligiň aýrylandygy barlanýar…</string>
+    <string name="connect_v2_chrome_card_limits_line">Her taf islendik açyk saýty açyp biler, ýöne hiç haçan giriş sahypasyny ýa-da biziň saýtymyzy açmaýar, poçta, saglyk, döwlet ýa-da başga duýgur saýty bolsa diňe öz Card-y ony atlandyrýan ýerinde açýar. Ol ýerde näme etjegini öz Card-y çözýär.</string>
     <string name="connect_v2_chrome_card_line">Her taf diňe öz baglanyşygynyň sanawyndaky saýtlary açýar we öz Card-ynyň rugsat berýän zadyny edýär.</string>
     <string name="connect_v2_cloud_browser">Bulut brauzeri</string>
     <string name="connect_v2_cloud_browser_body">taf üçin saýtlary açýar</string>

@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Böngészők</string>
     <string name="connect_v2_browsers_subtitle">Ahol a tafjai böngésznek.</string>
     <string name="connect_v2_checking">Ellenőrzés, hogy a hozzáférés eltávolításra került-e…</string>
+    <string name="connect_v2_chrome_card_limits_line">Minden taf megnyithat bármilyen nyilvános webhelyet, de bejelentkezési oldalt vagy a mi webhelyeinket soha, levelezési, egészségügyi, állami vagy más érzékeny webhelyet pedig csak ott, ahol a Cardja megnevezi. Hogy ott mit tesz, azt a Cardja dönti el.</string>
     <string name="connect_v2_chrome_card_line">Minden taf csak azokat a webhelyeket nyitja meg, amelyeket a kapcsolata felsorol, és azt teszi, amit a Cardja megenged.</string>
     <string name="connect_v2_cloud_browser">Felhőböngésző</string>
     <string name="connect_v2_cloud_browser_body">Webhelyeket nyit meg egy tafnak</string>

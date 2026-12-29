@@ -1389,6 +1389,7 @@
     <string name="connect_v2_browsers">ブラウザ</string>
     <string name="connect_v2_browsers_subtitle">tafがブラウズする場所。</string>
     <string name="connect_v2_checking">アクセスが削除されたか確認しています…</string>
+    <string name="connect_v2_chrome_card_limits_line">各tafはどの公開サイトも開けますが、サインインページや当社のサイトは決して開かず、メール・健康・行政などの機密性の高いサイトはCardに名前がある場合にだけ開きます。そこで何をするかはCardが決めます。</string>
     <string name="connect_v2_chrome_card_line">各tafは接続に記載されたサイトだけを開き、Cardで許可されたことだけを行います。</string>
     <string name="connect_v2_cloud_browser">クラウドブラウザ</string>
     <string name="connect_v2_cloud_browser_body">tafのためにサイトを開きます</string>

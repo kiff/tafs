@@ -212,6 +212,7 @@
   "connect.v2.browsers": "Przeglądarki",
   "connect.v2.browsers_subtitle": "Gdzie przeglądają Twoje tafy.",
   "connect.v2.checking": "Sprawdzanie, czy dostęp został usunięty…",
+  "connect.v2.chrome_card_limits_line": "Każdy taf może otworzyć dowolną publiczną stronę, ale nigdy strony logowania ani naszej, a stronę z pocztą, zdrowiem, urzędem lub inną wrażliwą stronę tylko tam, gdzie jego Card ją wymienia. O tym, co tam robi, decyduje jego Card.",
   "connect.v2.chrome_card_line": "Każdy taf otwiera tylko strony, które wymienia jego połączenie, i robi to, na co pozwala jego Card.",
   "connect.v2.cloud_browser": "Przeglądarka w chmurze",
   "connect.v2.cloud_browser_body": "Otwiera strony dla tafa",

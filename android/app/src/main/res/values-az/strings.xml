@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Brauzerlər</string>
     <string name="connect_v2_browsers_subtitle">taf-larınızın gəzdiyi yerlər.</string>
     <string name="connect_v2_checking">Girişin silinib-silinmədiyi yoxlanılır…</string>
+    <string name="connect_v2_chrome_card_limits_line">Hər taf istənilən açıq saytı aça bilər, amma heç vaxt giriş səhifəsini və ya bizim saytları açmır; poçt, səhiyyə, dövlət və ya digər həssas saytı isə yalnız Card-ı onu adlandırdığı yerdə açır. Orada nə edəcəyini Card-ı həll edir.</string>
     <string name="connect_v2_chrome_card_line">Hər taf yalnız bağlantısının sadaladığı saytları açır və Card-ının icazə verdiyini edir.</string>
     <string name="connect_v2_cloud_browser">Bulud brauzeri</string>
     <string name="connect_v2_cloud_browser_body">taf üçün saytları açır</string>

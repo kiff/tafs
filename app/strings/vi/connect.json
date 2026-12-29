@@ -191,6 +191,7 @@
   "connect.v2.browsers": "Trình duyệt",
   "connect.v2.browsers_subtitle": "Nơi các taf của bạn duyệt web.",
   "connect.v2.checking": "Đang kiểm tra xem quyền truy cập đã được gỡ chưa…",
+  "connect.v2.chrome_card_limits_line": "Mỗi taf có thể mở bất kỳ trang công khai nào, nhưng không bao giờ mở trang đăng nhập hay trang của chúng tôi, và chỉ mở trang thư, y tế, chính phủ hay trang nhạy cảm khác ở nơi Card của nó nêu tên. Card của nó quyết định nó làm gì ở đó.",
   "connect.v2.chrome_card_line": "Mỗi taf chỉ mở các trang mà kết nối của nó liệt kê, và chỉ làm những gì Card của nó cho phép.",
   "connect.v2.cloud_browser": "Trình duyệt đám mây",
   "connect.v2.cloud_browser_body": "Mở trang web cho một taf",

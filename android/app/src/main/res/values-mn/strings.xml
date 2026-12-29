@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Хөтчүүд</string>
     <string name="connect_v2_browsers_subtitle">Таны taf-ууд хаана хөтөчилдөг.</string>
     <string name="connect_v2_checking">Хандалт хасагдсан эсэхийг шалгаж байна…</string>
+    <string name="connect_v2_chrome_card_limits_line">Taf бүр ямар ч нийтийн сайтыг нээж болно, гэхдээ нэвтрэх хуудас эсвэл манай сайтыг хэзээ ч нээхгүй, харин шуудан, эрүүл мэнд, төрийн эсвэл бусад эмзэг сайтыг зөвхөн Card нь нэрлэсэн тохиолдолд нээнэ. Тэнд юу хийхийг Card нь шийднэ.</string>
     <string name="connect_v2_chrome_card_line">Taf бүр зөвхөн холболтод нь заасан сайтуудыг нээж, Card-ынх нь зөвшөөрснийг л хийнэ.</string>
     <string name="connect_v2_cloud_browser">Үүлэн хөтөч</string>
     <string name="connect_v2_cloud_browser_body">taf-д зориулж сайт нээдэг</string>

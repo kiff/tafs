@@ -1481,6 +1481,7 @@
     <string name="connect_v2_browsers">דפדפנים</string>
     <string name="connect_v2_browsers_subtitle">איפה ה-tafs שלך גולשים.</string>
     <string name="connect_v2_checking">בודק אם הגישה הוסרה…</string>
+    <string name="connect_v2_chrome_card_limits_line">כל taf יכול לפתוח כל אתר ציבורי, אבל אף פעם לא דף כניסה או אתר שלנו, ואתר דואר, בריאות, ממשל או אתר רגיש אחר רק במקום שבו ה-Card שלו מציין אותו. ה-Card שלו קובע מה הוא עושה שם.</string>
     <string name="connect_v2_chrome_card_line">כל taf פותח רק את האתרים שהחיבור שלו מפרט, ועושה מה שה-Card שלו מתיר.</string>
     <string name="connect_v2_cloud_browser">דפדפן ענן</string>
     <string name="connect_v2_cloud_browser_body">פותח אתרים בשביל taf</string>

@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Shfletuesit</string>
     <string name="connect_v2_browsers_subtitle">Ku shfletojnë taf-et tuaja.</string>
     <string name="connect_v2_checking">Po kontrollohet nëse qasja u hoq…</string>
+    <string name="connect_v2_chrome_card_limits_line">Çdo taf mund të hapë çdo sajt publik, por kurrë një faqe hyrjeje ose një sajt tonin, dhe një sajt poste, shëndeti, qeverie ose një sajt tjetër të ndjeshëm vetëm aty ku Card-i i tij e emërton. Çfarë bën atje, e vendos Card-i i tij.</string>
     <string name="connect_v2_chrome_card_line">Çdo taf hap vetëm sajtet që rendit lidhja e tij dhe bën atë që i lejon Card-i i tij.</string>
     <string name="connect_v2_cloud_browser">Shfletues në re</string>
     <string name="connect_v2_cloud_browser_body">Hap sajte për një taf</string>

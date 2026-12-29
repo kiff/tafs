@@ -1527,6 +1527,7 @@
     <string name="connect_v2_browsers">Naršyklės</string>
     <string name="connect_v2_browsers_subtitle">Kur naršo jūsų taf.</string>
     <string name="connect_v2_checking">Tikrinama, ar prieiga pašalinta…</string>
+    <string name="connect_v2_chrome_card_limits_line">Kiekvienas taf gali atidaryti bet kurią viešą svetainę, bet niekada prisijungimo puslapio ar mūsų svetainės, o pašto, sveikatos, valstybės ar kitą jautrią svetainę – tik ten, kur ją nurodo jo Card. Ką jis ten daro, sprendžia jo Card.</string>
     <string name="connect_v2_chrome_card_line">Kiekvienas taf atidaro tik tas svetaines, kurias nurodo jo ryšys, ir daro tai, ką leidžia jo Card.</string>
     <string name="connect_v2_cloud_browser">Debesies naršyklė</string>
     <string name="connect_v2_cloud_browser_body">Atidaro svetaines taf</string>
