@@ -2973,6 +2973,36 @@ test("an off-site navigation the fence blocks during the run's act in a joined t
   assert.ok(!now.some((x) => x[0] === "page" && x[1] === "read"), "nothing read");
 });
 
+test("a form whose own request went, and whose next page the fence stops, answers sent_page_stopped; one whose own request never went is refused as before", async () => {
+  const SAVING = { ...PLAIN, controls: [{ ref: "c3", label: "Save", submits: true, form: SAVE }] };
+  for (const [requests, code, why] of [
+    [[OWN_SAVE], "sent_page_stopped", "the form's own request went"],
+    [[], "form_mismatch", "nothing of the form went"],
+  ]) {
+    const { c, r } = await joining({ page: SAVING });
+    const first = await r.handle(started());
+    c.requests = requests;
+    const exec = c.scripting.executeScript;
+    c.scripting.executeScript = async (o) => {
+      const out = await exec(o);
+      if (String(o.func || "").includes("TafsPage.act")) c.listeners.error({ tabId: THEIRS, frameId: 0, url: "https://elsewhere.example/thanks?email=ada%40example.com", error: "net::ERR_BLOCKED_BY_CLIENT" });
+      return out;
+    };
+    const out = await r.handle(started({ id: "op2", op: "act", read_id: first.page.read_id, act: { kind: "click", ref: "c3", label: "Save", submits: true, form: SAVE } }));
+    assert.equal(out.error && out.error.code, code, why + ": " + JSON.stringify(out));
+  }
+});
+
+test("a value typed where the tab's host can't be read isn't kept, so the fill is refused", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  await r.handle(step());
+  const run = r.runs.get("run_1");
+  assert.equal(await r.typedOn(run, run.tab, "12 Rue des Lilas", ""), false);
+  assert.equal((run.typed && run.typed.get(run.tab) || []).length, 0, "nothing kept");
+  assert.equal(await r.typedOn(run, run.tab, "ab", ""), true, "a value too short to keep is typed as before");
+});
+
 // The harness's finding: an off-site click or submit in a joined tab made Chrome commit its own error page there, as a new entry.
 test("an act the page says would leave the run's sites is refused before it fires, recorded, and the tab stays the run's where it was", async () => {
   const { c, r } = await joining({ page: PLAIN });
