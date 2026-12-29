@@ -11,6 +11,11 @@ struct ComputerAsks: View {
         // Nothing at all with no request, so a screen that starts with it keeps its own first line where it was.
         if !model.asks.isEmpty || model.asksUnread {
             VStack(alignment: .leading, spacing: 14) {
+                // What came of the last "This wasn't me", once its ask has left the list.
+                if let outcome = model.notMeOutcome {
+                    Text(outcome).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("ask.not-me-outcome")
+                }
                 ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
                 if model.asksUnread {
                     Panel(stroke: Theme.amber.opacity(0.4)) {

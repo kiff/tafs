@@ -1110,7 +1110,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil
+        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil; notMeOutcome = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2313,7 +2313,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil
+        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil; notMeOutcome = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -3793,6 +3793,8 @@ final class AppModel: ObservableObject {
     private(set) var askTogether: [String: TafsCloud.VersionReady] = [:]
     /// Why the last answer to an ask didn't go through, in words.
     @Published private(set) var askError: String?
+    /// What came of the last "This wasn't me": that computer signed out, or still signed in with the way to Devices.
+    @Published private(set) var notMeOutcome: String?
 
     /// The name of the taf tafs cloud knows by `cloudID`, as this phone lists it; nil for one it doesn't list.
     func askTafName(_ cloudID: String) -> String? {
@@ -4212,6 +4214,32 @@ final class AppModel: ObservableObject {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
             // Refused, most often because the ask changed or ended meanwhile: the list is read again, so a row that's gone
             // leaves and one still open stays, with what was said.
+            if gen == accountGeneration { await loadAsks() }
+            return false
+        }
+        await loadAsks()
+        return true
+    }
+
+    /// "This wasn't me" on an unpaired computer's ask: its decline with `not_me`, signed by this device's key behind a Face ID
+    /// named `reason`, as a decline is. KIFF then signs that computer out, and says whether it did; the outcome is said once
+    /// the ask has left the list.
+    func declineAskNotMe(_ ask: Ask, reason: String) async -> Bool {
+        guard ask.unpaired, mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
+        askError = nil
+        notMeOutcome = nil
+        let gen = accountGeneration
+        do {
+            _ = try await signer.sign(Data("tafs.ask.decline.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)
+        } catch { return false }
+        guard gen == accountGeneration else { return false }
+        let signer = self.signer
+        do {
+            kiff.tenant = tenant
+            let signedOut = try await kiff.declineAskNotMe(ask.id, signedBy: { try signer.signConfirmed($0) })
+            notMeOutcome = signedOut ? Words.Approval.Unpaired.declined : Words.Approval.Unpaired.declinedStillSignedIn
+        } catch {
+            askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
             if gen == accountGeneration { await loadAsks() }
             return false
         }

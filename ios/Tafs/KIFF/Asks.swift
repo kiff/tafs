@@ -16,11 +16,15 @@ struct Ask: Decodable, Equatable, Identifiable {
     var body = ""
     var bodySha256 = ""
     var expiresAt = ""
+    /// When the asking computer signed in, for one this phone never let in (KIFF's `unpaired.since`): the card says a computer
+    /// not paired with this phone asks, since when, and offers "This wasn't me". Empty for a computer this phone paired.
+    var unpairedSince = ""
 
     enum CodingKeys: String, CodingKey {
-        case id, status, computer, method, url, body
+        case id, status, computer, method, url, body, unpaired
         case computerName = "computer_name", bodySha256 = "body_sha256", expiresAt = "expires_at"
     }
+    private enum UnpairedKeys: String, CodingKey { case since }
 
     init(id: String, status: String = "", computer: String = "", computerName: String = "", method: String = "", url: String = "",
          body: String = "", bodySha256: String = "", expiresAt: String = "") {
@@ -35,6 +39,25 @@ struct Ask: Decodable, Equatable, Identifiable {
         id = try c.decode(String.self, forKey: .id)
         status = text(.status); computer = text(.computer); computerName = text(.computerName); method = text(.method)
         url = text(.url); body = text(.body); bodySha256 = text(.bodySha256); expiresAt = text(.expiresAt)
+        // A computer nobody paired with this phone: its `since`, read on its own, and an `unpaired` that doesn't read is one
+        // with no time, still said to be unpaired, never taken for a paired one.
+        if let u = try? c.nestedContainer(keyedBy: UnpairedKeys.self, forKey: .unpaired) {
+            unpairedSince = ((try? u.decodeIfPresent(String.self, forKey: .since)) ?? nil) ?? Self.unpairedNoTime
+        } else if c.contains(.unpaired), (try? c.decodeNil(forKey: .unpaired)) == false {
+            unpairedSince = Self.unpairedNoTime
+        }
+    }
+
+    /// An unpaired computer whose sign-in time couldn't be read: said to be unpaired, with no time.
+    static let unpairedNoTime = "-"
+    /// Whether a computer this phone never let in asks.
+    var unpaired: Bool { !unpairedSince.isEmpty }
+    /// When it signed in, in the account's zone; nil when KIFF's time couldn't be read.
+    var signedInSince: String? {
+        let precise = ISO8601DateFormatter()
+        precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let date = precise.date(from: unpairedSince) ?? ISO8601DateFormatter().date(from: unpairedSince) else { return nil }
+        return date.shown(date: .abbreviated, time: .shortened)
     }
 
     /// The computer it comes from, as the person named it, else KIFF's id for it: the only words of the computer's drawn.
@@ -107,7 +130,9 @@ enum Asks {
     /// What KIFF answers of the ask on that request (`auth.AskStatusHeader`): "changed" when it didn't match the stored one.
     static let statusHeader = "Kiff-Ask-Status"
     /// KIFF's route for the asks waiting on this phone.
-    static let forMePath = "/v1/me/asks?for=me"
+    /// Says that this app tells its person which computer asks (`says=who_asks`), now that the card draws a computer this phone
+    /// never let in, since when, with "This wasn't me": so KIFF may ask this phone for such a computer, and never before.
+    static let forMePath = "/v1/me/asks?for=me&says=who_asks"
     /// The highest version a phone reads (the vector's 2147483647), whatever the width of an `Int` here.
     static let highestVersion = Int(Int32.max)
 

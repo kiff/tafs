@@ -2670,6 +2670,22 @@ final class KIFFClient {
         let _: Empty = try await send("POST", Asks.declinePath(id), body: [String: String](), signedBy: signedBy, inWindow: false)
     }
 
+    /// "This wasn't me" on an unpaired computer's ask: its decline with `{"reason": "not_me"}`, signed the same way, which KIFF
+    /// follows by signing that computer out. Whether it did (`signed_out`), read from its answer; one that doesn't say is no.
+    func declineAskNotMe(_ id: String, signedBy: @escaping @MainActor (Data) throws -> String) async throws -> Bool {
+        let answer: NotMeAnswer = try await send("POST", Asks.declinePath(id), body: ["reason": "not_me"], signedBy: signedBy, inWindow: false)
+        return answer.signedOut
+    }
+
+    private struct NotMeAnswer: Decodable {
+        let signedOut: Bool
+        enum CodingKeys: String, CodingKey { case signedOut = "signed_out" }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            signedOut = ((try? c.decodeIfPresent(Bool.self, forKey: .signedOut)) ?? nil) ?? false
+        }
+    }
+
     /// Answers a computer's ask on KIFF's own route (`path`, from `Asks.act`): the stored request sent by this phone, its
     /// body byte for byte as KIFF stored it, signed by `signedBy` behind Face ID, never in an approval window, and naming the
     /// ask (`Kiff-Ask`). What KIFF says of the ask (`Kiff-Ask-Status`: "changed" when the request didn't match the stored
