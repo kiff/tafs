@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">ბრაუზერები</string>
     <string name="connect_v2_browsers_subtitle">სად ათვალიერებენ თქვენი taf-ები.</string>
     <string name="connect_v2_checking">მოწმდება, მოიხსნა თუ არა წვდომა…</string>
+    <string name="connect_v2_chrome_card_limits_line">ყოველ taf-ს შეუძლია გახსნას ნებისმიერი საჯარო საიტი, მაგრამ არასდროს შესვლის გვერდი ან ჩვენი საიტი, ხოლო ფოსტის, ჯანმრთელობის, სახელმწიფო ან სხვა მგრძნობიარე საიტი მხოლოდ იქ, სადაც მისი Card მას ასახელებს. იქ რას აკეთებს, მისი Card წყვეტს.</string>
     <string name="connect_v2_chrome_card_line">ყოველი taf ხსნის მხოლოდ იმ საიტებს, რომლებსაც მისი კავშირი ასახელებს, და აკეთებს იმას, რასაც მისი Card ნებას რთავს.</string>
     <string name="connect_v2_cloud_browser">ღრუბლოვანი ბრაუზერი</string>
     <string name="connect_v2_cloud_browser_body">ხსნის საიტებს taf-ისთვის</string>

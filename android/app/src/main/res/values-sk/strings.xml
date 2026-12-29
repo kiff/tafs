@@ -1527,6 +1527,7 @@
     <string name="connect_v2_browsers">Prehliadače</string>
     <string name="connect_v2_browsers_subtitle">Kde vaše tafy prehliadajú web.</string>
     <string name="connect_v2_checking">Overuje sa, či bol prístup odobratý…</string>
+    <string name="connect_v2_chrome_card_limits_line">Každý taf môže otvoriť akýkoľvek verejný web, ale nikdy stránku na prihlásenie ani náš web, a web s poštou, zdravím, štátnou správou alebo iný citlivý web len tam, kde ho jeho Card menuje. Čo tam robí, rozhoduje jeho Card.</string>
     <string name="connect_v2_chrome_card_line">Každý taf otvára len weby, ktoré uvádza jeho pripojenie, a robí, čo mu dovoľuje jeho Card.</string>
     <string name="connect_v2_cloud_browser">Cloudový prehliadač</string>
     <string name="connect_v2_cloud_browser_body">Otvára stránky pre taf</string>

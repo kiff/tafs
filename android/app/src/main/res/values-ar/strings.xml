@@ -1619,6 +1619,7 @@
     <string name="connect_v2_browsers">المتصفحات</string>
     <string name="connect_v2_browsers_subtitle">أين تتصفح tafs الخاصة بك.</string>
     <string name="connect_v2_checking">جارٍ التحقق مما إذا كان الوصول قد أُزيل…</string>
+    <string name="connect_v2_chrome_card_limits_line">يمكن لكل taf أن يفتح أي موقع عام، لكن لا يفتح أبدًا صفحة تسجيل دخول أو موقعًا من مواقعنا، ولا يفتح موقع بريد أو صحة أو حكومة أو أي موقع حساس آخر إلا حيث يذكره Card الخاص به. ويقرر Card الخاص به ما يفعله هناك.</string>
     <string name="connect_v2_chrome_card_line">لا يفتح كل taf إلا المواقع التي يذكرها اتصاله، ويفعل ما يسمح به Card الخاص به.</string>
     <string name="connect_v2_cloud_browser">متصفح سحابي</string>
     <string name="connect_v2_cloud_browser_body">يفتح المواقع لـ taf</string>

@@ -1389,6 +1389,7 @@
     <string name="connect_v2_browsers">瀏覽器</string>
     <string name="connect_v2_browsers_subtitle">您的 taf 瀏覽的地方。</string>
     <string name="connect_v2_checking">正在確認存取權是否已移除…</string>
+    <string name="connect_v2_chrome_card_limits_line">每個 taf 都可開啟任何公開網站，但絕不開啟登入頁面或我們的網站；郵件、健康、政府或其他敏感網站，只在其 Card 有列名時才開啟。它在那裡做什麼，由其 Card 決定。</string>
     <string name="connect_v2_chrome_card_line">每個 taf 只開啟其連線列出的網站，並只做其 Card 允許的事。</string>
     <string name="connect_v2_cloud_browser">雲端瀏覽器</string>
     <string name="connect_v2_cloud_browser_body">為 taf 開啟網站</string>

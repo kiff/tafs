@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Brauserid</string>
     <string name="connect_v2_browsers_subtitle">Kus teie tafid sirvivad.</string>
     <string name="connect_v2_checking">Kontrollin, kas juurdepääs eemaldati…</string>
+    <string name="connect_v2_chrome_card_limits_line">Iga taf võib avada mis tahes avaliku saidi, kuid mitte kunagi sisselogimislehte ega meie saiti, ning posti-, tervise-, riigi- või muu tundliku saidi ainult seal, kus tema Card selle nimetab. Mida ta seal teeb, otsustab tema Card.</string>
     <string name="connect_v2_chrome_card_line">Iga taf avab ainult need saidid, mis tema ühendus loetleb, ja teeb seda, mida tema Card lubab.</string>
     <string name="connect_v2_cloud_browser">Pilvebrauser</string>
     <string name="connect_v2_cloud_browser_body">Avab tafi jaoks saite</string>

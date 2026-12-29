@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Browsers</string>
     <string name="connect_v2_browsers_subtitle">Where your tafs browse.</string>
     <string name="connect_v2_checking">Checking whether access was removed…</string>
+    <string name="connect_v2_chrome_card_limits_line">Each taf may open any public site, but never a sign-in page or ours, and a mail, health, government or other sensitive site only where its Card names it. Its Card decides what it does there.</string>
     <string name="connect_v2_chrome_card_line">Each taf opens only the sites its connection lists, and does what its Card allows.</string>
     <string name="connect_v2_cloud_browser">Cloud browser</string>
     <string name="connect_v2_cloud_browser_body">Opens sites for a taf</string>

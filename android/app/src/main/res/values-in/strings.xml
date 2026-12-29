@@ -1389,6 +1389,7 @@
     <string name="connect_v2_browsers">Browser</string>
     <string name="connect_v2_browsers_subtitle">Tempat taf Anda menjelajah.</string>
     <string name="connect_v2_checking">Memeriksa apakah akses sudah dihapus…</string>
+    <string name="connect_v2_chrome_card_limits_line">Setiap taf boleh membuka situs publik apa pun, tetapi tidak pernah halaman masuk atau situs kami, dan situs email, kesehatan, pemerintahan, atau situs sensitif lain hanya jika Card-nya menyebutnya. Card-nya yang memutuskan apa yang dilakukannya di sana.</string>
     <string name="connect_v2_chrome_card_line">Setiap taf hanya membuka situs yang tercantum di koneksinya, dan melakukan apa yang diizinkan Card-nya.</string>
     <string name="connect_v2_cloud_browser">Browser cloud</string>
     <string name="connect_v2_cloud_browser_body">Membuka situs untuk taf</string>

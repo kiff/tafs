@@ -1389,6 +1389,7 @@
     <string name="connect_v2_browsers">เบราว์เซอร์</string>
     <string name="connect_v2_browsers_subtitle">ที่ที่ taf ของคุณท่องเว็บ</string>
     <string name="connect_v2_checking">กำลังตรวจสอบว่านำสิทธิ์เข้าถึงออกแล้วหรือไม่…</string>
+    <string name="connect_v2_chrome_card_limits_line">taf แต่ละตัวเปิดเว็บไซต์สาธารณะใดก็ได้ แต่ไม่เคยเปิดหน้าลงชื่อเข้าใช้หรือเว็บไซต์ของเรา และเปิดเว็บไซต์อีเมล สุขภาพ ราชการ หรือเว็บไซต์ที่อ่อนไหวอื่นๆ เฉพาะเมื่อ Card ระบุชื่อไว้เท่านั้น Card เป็นผู้กำหนดว่ามันทำอะไรที่นั่น</string>
     <string name="connect_v2_chrome_card_line">taf แต่ละตัวเปิดเฉพาะเว็บไซต์ที่การเชื่อมต่อระบุ และทำเฉพาะสิ่งที่ Card อนุญาต</string>
     <string name="connect_v2_cloud_browser">เบราว์เซอร์บนคลาวด์</string>
     <string name="connect_v2_cloud_browser_body">เปิดเว็บไซต์ให้ taf</string>

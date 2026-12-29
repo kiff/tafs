@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Браузъри</string>
     <string name="connect_v2_browsers_subtitle">Къде сърфират вашите tafs.</string>
     <string name="connect_v2_checking">Проверява се дали достъпът е премахнат…</string>
+    <string name="connect_v2_chrome_card_limits_line">Всеки taf може да отвори всеки публичен сайт, но никога страница за вход или наш сайт, а сайт за поща, здраве, държавна услуга или друг чувствителен сайт – само там, където Card го посочва. Card решава какво прави той там.</string>
     <string name="connect_v2_chrome_card_line">Всеки taf отваря само сайтовете, които връзката му изброява, и прави това, което Card му позволява.</string>
     <string name="connect_v2_cloud_browser">Облачен браузър</string>
     <string name="connect_v2_cloud_browser_body">Отваря сайтове за taf</string>

@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">ब्राउजरहरू</string>
     <string name="connect_v2_browsers_subtitle">तपाईंका tafs कहाँ ब्राउज गर्छन्।</string>
     <string name="connect_v2_checking">पहुँच हटाइयो कि भनेर जाँच गर्दै…</string>
+    <string name="connect_v2_chrome_card_limits_line">हरेक taf ले जुनसुकै सार्वजनिक साइट खोल्न सक्छ, तर साइन-इन पेज वा हाम्रो साइट कहिल्यै खोल्दैन, र मेल, स्वास्थ्य, सरकारी वा अन्य संवेदनशील साइट आफ्नो Card ले नाम लिएको ठाउँमा मात्र खोल्छ। त्यहाँ के गर्ने भन्ने कुरा आफ्नो Card ले तय गर्छ।</string>
     <string name="connect_v2_chrome_card_line">हरेक taf ले आफ्नो जडानमा सूचीबद्ध साइटहरू मात्र खोल्छ, र आफ्नो Card ले दिएको अनुमति अनुसार मात्र गर्छ।</string>
     <string name="connect_v2_cloud_browser">क्लाउड ब्राउजर</string>
     <string name="connect_v2_cloud_browser_body">taf का लागि साइटहरू खोल्छ</string>

@@ -191,6 +191,7 @@
   "connect.v2.browsers": "ブラウザ",
   "connect.v2.browsers_subtitle": "tafがブラウズする場所。",
   "connect.v2.checking": "アクセスが削除されたか確認しています…",
+  "connect.v2.chrome_card_limits_line": "各tafはどの公開サイトも開けますが、サインインページや当社のサイトは決して開かず、メール・健康・行政などの機密性の高いサイトはCardに名前がある場合にだけ開きます。そこで何をするかはCardが決めます。",
   "connect.v2.chrome_card_line": "各tafは接続に記載されたサイトだけを開き、Cardで許可されたことだけを行います。",
   "connect.v2.cloud_browser": "クラウドブラウザ",
   "connect.v2.cloud_browser_body": "tafのためにサイトを開きます",

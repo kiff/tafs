@@ -1481,6 +1481,7 @@
     <string name="connect_v2_browsers">Pārlūki</string>
     <string name="connect_v2_browsers_subtitle">Kur tavi taf pārlūko.</string>
     <string name="connect_v2_checking">Pārbauda, vai piekļuve tika noņemta…</string>
+    <string name="connect_v2_chrome_card_limits_line">Katrs taf drīkst atvērt jebkuru publisku vietni, bet nekad pieteikšanās lapu vai mūsu vietni, un pasta, veselības, valsts vai citu sensitīvu vietni tikai tur, kur to nosauc tā Card. Ko tas tur dara, nosaka tā Card.</string>
     <string name="connect_v2_chrome_card_line">Katrs taf atver tikai tās vietnes, ko norāda tā savienojums, un dara to, ko atļauj tā Card.</string>
     <string name="connect_v2_cloud_browser">Mākoņpārlūks</string>
     <string name="connect_v2_cloud_browser_body">Atver vietnes taf</string>
