@@ -167,7 +167,9 @@ describe("Activity pages from the source", () => {
     const s1 = activityEntry(refused(undefined, { tool_outcome: stopped }), "UTC", now);
     expect([s1.detail, s1.next?.kind]).toEqual(["The connection stopped it part of the way: the steps before it ran, and nothing after.", "ask_coach"]);
     expect(activityEntry(refused(undefined, { tool_outcome: stopped }), "UTC", now, undefined, "fr").detail).toBe("La connexion l'a arrêté en cours de route : les étapes d'avant ont eu lieu, rien après.");
-    expect(activityEntry(refused(undefined, { tool_outcome: { ...stopped, refused_by: "connection" } }), "UTC", now).detail).toBe("The connection refused it before sending. Nothing was sent.");
+    // Beside refused_by it's the refusal's, for its words and its step alike (KIFF never sends both).
+    const both = activityEntry(refused(undefined, { tool_outcome: { ...stopped, refused_by: "connection" } }), "UTC", now);
+    expect([both.detail, both.next?.kind]).toEqual(["The connection refused it before sending. Nothing was sent.", undefined]);
     expect(activityEntry(refused(undefined, { tool_outcome: { ...stopped, stopped_by: "app" } }), "UTC", now).detail).toBe("The app refused it and gave no reason");
     // Nothing reached the app: later. Done, held, refused by the Card, or an answer lost: no step.
     expect(activityEntry({ ...call(0, "not_sent") }, "UTC", now).next?.kind).toBe("try_later");
