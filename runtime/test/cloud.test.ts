@@ -12237,6 +12237,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
       const live = (t: Handed) => vs(t.w).find((v) => v.live)?.n;
       const standing = (t: Handed) => t.w.agents.switching.get(`t_acme|${RAE}`);
 
+      it.each([["told by the person's own words", "chat-lang"], ["said by Coach alone", "notice-lang"], ["said by nobody", undefined]])("tells KIFF the language of the chat that the change was made in, %s", async (_, key) => {
+        const t = await handed();
+        const { chat } = t.w.tafs.held.get(`t_acme#${RAE}`)!.madeIn!["2"]!;
+        if (key) await t.deps.coach!.put(`t_acme#${key}#${chat}`, { lang: "nl", at: "2026-10-29T09:00:00Z" }, new Date("2027-10-29T09:00:00Z"));
+        expect((await ready(t, { headers: { "accept-language": "en" } })).status).toBe(200);
+        expect(t.w.account.completed).toEqual([{ id: "drf_v2", suggested: MARKS, ...(key ? { chat_lang: "nl" } : {}) }]);
+      });
+
       it("makes the Card ready, then one signature installs both: the taf stops, KIFF takes the Card, the version is live", async () => {
         const t = await handed();
         const r = await ready(t);

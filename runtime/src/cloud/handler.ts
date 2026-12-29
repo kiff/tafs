@@ -13084,7 +13084,10 @@ async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: numbe
   // Whose idea each rule was comes from what's kept with the version, never from who asks. So a computer that can't approve
   // has it finished too, and shows the card its phone will.
   const { by: _by, ...given } = taf.agreedBy![String(n)]!;
-  const { draft: done } = await draftFinished(draft, draftID, given, checkContext(event, me, deps));
+  // KIFF's own lines on it go by the language of the chat that the change was made in, as a new taf's do.
+  const chat = taf.madeIn?.[String(n)]?.chat ?? "";
+  await readCardLangs(event, me, [chat], deps);
+  const { draft: done } = await draftFinished(draft, draftID, given, { ...checkContext(event, me, deps), chatLang: toldCardLang(event, chat) });
   if (!done.made?.missing.length) return draftID;
   console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why: "still_unfinished", suggested: done.made.missing.includes("suggested"), deliver_to: done.made.missing.includes("deliver_to") }));
   throw new HTTPError(409, `KIFF can't take a yes on version ${n}'s Card yet: it still lacks ${done.made.missing.join(", ")}`,
