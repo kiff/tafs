@@ -109,6 +109,18 @@ internal fun <T> inNeedsYouOrder(rows: List<T>, order: List<NeedsYouRef>, refs: 
   return rows.withIndex().sortedWith(compareBy<IndexedValue<T>>({ place(it.value) }, { it.index })).map { it.value }
 }
 
+/** Needs you's line that its last read failed, above what it read before. */
+const val NEEDS_YOU_READ_FAILED = "needs-you-read-failed"
+
+/** The last read failed, in the words the Tafs tab says it in, with the shared Try again. */
+@Composable
+private fun ReadFailedLine(words: String, onRetry: () -> Unit) {
+  Column(Modifier.fillMaxWidth().testTag(NEEDS_YOU_READ_FAILED).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(words, style = scaled(14, FontWeight.SemiBold, Theme.amberText))
+    OutlineButton(Words.Common.tryAgain, onRetry, Modifier.fillMaxWidth())
+  }
+}
+
 /** Whether Needs you's lists were read: each way the read can end has its own words, as on iPhone and iPad (`ListRead`). */
 enum class ListRead { Reading, Unread, Read }
 
@@ -456,6 +468,11 @@ fun NeedsYouView(
     // A computer's ask, which runs out in minutes, stands first, above everything, so it's seen while it can still be answered.
     first?.let { asks -> item(key = "computer-asks") { asks() } }
     item { ScreenTitle(Words.NeedsYou.title) }
+    // The last read failed, and what's below is the one before: said here, where it's drawn, with Try again, never as if now.
+    // The empty page says it its own way (ListNotRead).
+    state.unreachable?.takeIf { state.mode == Mode.kiff && needsYouRead(state) == ListRead.Read }?.let { words ->
+      item(key = "read-failed") { ReadFailedLine(words) { pullScope.launch { refreshing = true; try { onRefresh() } finally { refreshing = false } } } }
+    }
     // After a set-aside, where the chat went, in tafs cloud's words: the owner went looking for it in Coach.
     state.setAsideNote?.let { note -> item(key = "cw|done") { Text(note, style = scaled(14, color = Theme.soft)) } }
     // Coach's chats waiting on this person, in tafs cloud's words: the button opens that chat, where the card is answered.

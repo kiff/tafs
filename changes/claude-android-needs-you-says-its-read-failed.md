@@ -1,0 +1,2 @@
+- On Android, Needs you says when its last read failed, with Try again, instead of showing what it read before as if it were now.
+- On Android, something that waits and came after the list was last read stands first in Needs you, as it's the newest.

@@ -2351,6 +2351,22 @@ class AppModel(
   private class Fetched(val home: Home, val held: bot.tafs.app.kiff.HeldRead, val activity: List<ActivityCall>?, val access: Map<String, Access>?)
 
   /** Runs [block], and answers null if it fails: for what a screen can do without. A cancellation still cancels. */
+  /**
+   * One of the reads that fail a refresh whole, its failure written to the device's log: which read, its error's class and how
+   * long it took, numbers only, never what it carried. So a "Can't reach KIFF" is told from a slow answer or a refused one.
+   */
+  private suspend fun <T> timedRead(what: String, block: suspend () -> T): T {
+    val began = System.nanoTime()
+    try {
+      return block()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      runCatching { android.util.Log.i(REFRESH_LOG, "$what read failed: ${e::class.java.simpleName} after ${(System.nanoTime() - began) / 1_000_000} ms") }
+      throw e
+    }
+  }
+
   private suspend fun <T> attempt(block: suspend () -> T): T? = try {
     block()
   } catch (e: CancellationException) {
@@ -2412,7 +2428,7 @@ class AppModel(
       // None cancels another, so the order they are awaited in decides which failure is reported: KIFF's
       // first. An ended session then always reads as signed out, never as a list that wouldn't load.
       val read = supervisorScope {
-        val home = async { cloud.home() }
+        val home = async { timedRead("home") { cloud.home() } }
         // Needs you's count is tafs cloud's, so it shows as soon as Home answers, never held for KIFF's reads: a row set aside
         // or answered went at once and the bell's count a couple of seconds later (5 Dec, on the OPPO). Nothing is worked out
         // here; the rest of Home is shown with KIFF's lists below.
@@ -2423,7 +2439,7 @@ class AppModel(
         // A computer's asks, apart: a list that won't load never holds back or fails the rest. Read with their frames
         // (loadAsks), so an ask first seen on a refresh is drawn with what it signs, never Decline only for want of a push.
         launch { runCatching { loadAsks() } }
-        val calls = async { kiff.heldCalls() }
+        val calls = async { timedRead("held") { kiff.heldCalls() } }
         val activity = async { attempt { kiff.activity() } }
         val access = async { attempt { kiff.myAccess() } }
         val held = calls.await()
@@ -13976,6 +13992,8 @@ class AppModel(
 
     /** The log tag of this phone's asks reads: their outcome and status, never their content. */
     const val ASKS_LOG = "tafs.asks"
+    /** A refresh's read that failed, by which and how long it took, numbers only ([timedRead]). */
+    const val REFRESH_LOG = "tafs.refresh"
 
     /** How often a held approval window is renewed by use, at most ([usedApp]). */
     val WINDOW_RENEW_EVERY: java.time.Duration = java.time.Duration.ofSeconds(30)
