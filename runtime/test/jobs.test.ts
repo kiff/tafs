@@ -7,6 +7,18 @@ import { KIFF_SKILL } from "../src/kiff-skill.js";
 const APP_LANGUAGES = ["ar", "az", "bg", "bn", "ca", "cs", "de", "el", "es", "et", "fr", "he", "hi", "hr", "hu", "hy", "id", "it", "ja", "ka", "km", "ko", "lo", "lt", "lv", "mk", "mn", "ne", "nl", "pl", "pt", "ro", "sk", "sl", "sq", "sr", "th", "tk", "tr", "ur", "vi", "zh"];
 
 describe("the disclosure line, in the message's language (kiff/agents#363)", () => {
+  it("names nobody for an address, or for KIFF's label of an account nobody named, whoever kept it there", () => {
+    for (const writesFor of ["ana@example.com", "Ana <ana@example.com>", "ana\uFF20example\uFF0Ecom", "Unnamed account"]) {
+      expect(disclosureLine({ writesFor }), writesFor).toBe(DISCLOSURE_LINE);
+      expect(disclosureLines({ writesFor }), writesFor).toEqual(disclosureLines({}));
+      expect(disclosureLineFor({ writesFor }, "Hecho: te hemos devuelto el importe del pedido 1043.")).toBe("Escrito por un agente de IA.");
+      expect(systemPrompt({ ...jobById("chargebacks"), writesFor })).not.toContain(writesFor);
+      expect(writesForIn(`Written by an AI agent on behalf of ${writesFor}.`), writesFor).toBeUndefined();
+    }
+    expect(() => writesForOf("ana@example.com")).toThrow("never an address");
+    expect(disclosureLine({ writesFor: "Caf\u00E9 @ Home" })).toBe("Written by an AI agent on behalf of Caf\u00E9 @ Home.");
+  });
+
   it("names who the messages come from in each language, and tells a text's language as kiff/agents does", () => {
     const acme = { writesFor: "Acme" };
     const lines = disclosureLines(acme);
