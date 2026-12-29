@@ -102,5 +102,15 @@ describe("an app's connections that no taf names", () => {
   it("never names a taf this person can't see: its agent is known, so it isn't anybody's other connection", () => {
     expect(otherConnections(row, [g("grt_hidden", "hidden", "connected", { used_by: "Payroll" })], known)).toEqual([]);
   });
+
+  // planque sends `used_by` as a list (its `grantView.UsedBy`), and a string was all that was read, so no row named anybody.
+  it("names who asked for a connection from planque's own list, and nobody from an empty one", () => {
+    const rows = otherConnections(row, [
+      g("grt_list", "drafted-2", "connected", { used_by: ["  Office pens   buyer "] }),
+      g("grt_empty", "drafted-3", "connected", { used_by: [] }),
+      g("grt_odd", "drafted-4", "connected", { used_by: [7, "", "Quotes"] }),
+    ], known);
+    expect(rows.map((r) => [r.grant, r.used_by])).toEqual([["grt_list", "Office pens buyer"], ["grt_odd", "Quotes"], ["grt_empty", undefined]]);
+  });
 });
 

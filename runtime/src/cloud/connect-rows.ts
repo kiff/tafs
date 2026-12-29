@@ -50,6 +50,16 @@ export function unfinishedOf(
  * each app had drawn planque's own list beside tafs cloud's for it. `used_by` is planque's name for whoever asked for it.
  */
 export interface OtherConnection { grant: string; used_by?: string; health: { status: string; words?: string }; since?: string }
+
+/**
+ * Who asked for a connection, as planque says it: a list of names (`["Office pens buyer"]`, `[]`), with one name at most
+ * today, the taf whose request made it; a string from a planque that ever sends one. Its first name, trimmed to 80
+ * characters, or "" for none. It was read as a string alone, so planque's list was dropped on every connection (29 Dec).
+ */
+export function usedBy(v: unknown): string {
+  const first = Array.isArray(v) ? v.find((n) => typeof n === "string" && n.trim() !== "") : v;
+  return typeof first === "string" ? first.replace(/\s+/g, " ").trim().slice(0, 80) : "";
+}
 const ENDED = new Set(["failed", "disconnected", "ending"]);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -67,7 +77,7 @@ export function otherConnections(
   return grants.flatMap((g) => {
     const agent = g.request?.agent;
     if (!g.entry || !routes.has(g.entry) || ENDED.has(g.status) || typeof agent !== "string" || known(agent)) return [];
-    const by = typeof g.used_by === "string" ? g.used_by.replace(/\s+/g, " ").trim().slice(0, 80) : "";
+    const by = usedBy(g.used_by);
     return [{ grant: g.id, ...(by ? { used_by: by } : {}), health: { status: g.status, ...(g.status_words ? { words: g.status_words } : {}) },
       ...(typeof g.since === "string" && DAY.test(g.since) ? { since: g.since } : {}) }];
   }).sort((a, b) => (a.used_by ?? "\uffff").localeCompare(b.used_by ?? "\uffff") || (a.since ?? "").localeCompare(b.since ?? "") || a.grant.localeCompare(b.grant));

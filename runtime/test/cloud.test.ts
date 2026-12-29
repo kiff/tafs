@@ -3802,7 +3802,7 @@ describe("Connect apps' contracts", () => {
             // Chargebacks' own Stripe connection: listed under Stripe, for that taf, with who keeps its sign-in.
             { id: "g-stripe", entry: "stripe@3", status: "connected", status_words: "Connected", custody: "planque", account_name: "Acme Ltd", since: "2026-11-20", tools: ["stripe.refund"], request: { agent: "chargebacks" } },
             // Asked in a Coach chat for a taf that was never made: no taf of the account keeps its agent.
-            { id: "g-coach-stripe", entry: "stripe@3", status: "pending", status_words: "Waiting for your approval", since: "2026-11-21", used_by: "Deposit links", request: { agent: "deposit-links-q7k2m9x1" } },
+            { id: "g-coach-stripe", entry: "stripe@3", status: "pending", status_words: "Waiting for your approval", since: "2026-11-21", used_by: ["Deposit links"], request: { agent: "deposit-links-q7k2m9x1" } },
           ] });
           if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
           if (url.endsWith("/v1/me/agents")) return agentsDown ? new Response("{}", { status: 503 }) : ok({ agents: [{ id: "old-refunds", recorded: true, archived_at: "2026-11-07T20:00:00Z", sources: ["record"] }] });

@@ -1,1 +1,2 @@
 - **A taf writes on your company's behalf by the name you gave it.** That's the name in KIFF's Settings. Where nobody has named the account, the line that opens a taf's messages names no one, as it does for a personal account with no name. Tafs you already have follow it too, without an Upgrade. ([docs/coach.md](../docs/coach.md))
+- **An app's page names who asked for each of its other connections again:** planque says it as a list of names, and only a string was read, so every row had gone unnamed since Connect apps listed them (tafs cloud, no app update).
