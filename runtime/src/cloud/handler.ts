@@ -6857,8 +6857,10 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     const read = await within(draftInfo(bearer(event), id, deps.fetch, deps.kiffBase).then((draft) => ({ draft })), SIGNS_READ_MS).catch(() => undefined);
     drafts.set(id, read);
     const draft = read?.draft;
-    if (!draft || !cards || !draftUnfinished(draft)) return draft && { draft };
-    if (!keysToo) return { draft, said: notTheirsToApprove(cardLang(event, c.session)) };
+    if (!draft || !cards) return draft && { draft };
+    // A whole draft is only told its chat's language (wholeTakesLanguage), and only by whoever may approve it.
+    const whole = !draftUnfinished(draft);
+    if (!keysToo) return whole ? { draft } : { draft, said: notTheirsToApprove(cardLang(event, c.session)) };
     const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session), chatLang: toldCardLang(event, c.session) };
     const done = await within(draftWhole(draft, id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
     drafts.set(id, { draft: done.draft });

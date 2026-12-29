@@ -9412,6 +9412,23 @@ describe("a draft KIFF made from the rules", () => {
     expect(await kept("notice-lang")).toBe(["nl", "pt", "en", "zh-Hant", "es"].find((l) => l === coach));
   });
 
+  // A draft that came whole, a taf with no app or a change said whole, was never completed, so KIFF's lines on its card stayed
+  // in English for a Dutch chat. It's told the language once, its marks as they were (suggested: []), and not again once kept.
+  it.each([["nl", ["nl"]], [undefined, []]])("tells a whole draft its chat's language once, marks as they were: a chat that told %s", async (told, want) => {
+    const { s, w } = await opened({});
+    const asked: Completing[] = [];
+    s.complete = (id, body) => {
+      asked.push(body);
+      s.drafts[id] = { ...(s.drafts[id] as Record<string, unknown>), chat_lang_kept: true } as never;
+      return new Response(JSON.stringify({ id, ...s.drafts[id] }), { status: 200 });
+    };
+    if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "en" });
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "en" });
+    expect(asked.map((b) => b.chat_lang)).toEqual(want);
+    expect(asked.every((b) => Array.isArray(b.suggested) && b.suggested.length === 0)).toBe(true);
+  });
+
   // A chat that stands open gets its card as it comes, before any read of the chat: a card of a Portuguese chat was finished so,
   // and KIFF's lines on it were in English (29 Dec).
   it.each([["nl", undefined, "nl"], [undefined, "pt", "pt"], [undefined, undefined, undefined]])("tells KIFF the language of a chat that stands open as its card comes: one that told %s, where Coach's notice says %s, is %s", async (told, coach, want) => {
