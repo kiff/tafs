@@ -94,16 +94,31 @@ internal const val NEEDS_YOU_UNREAD = "needs-you-unread"
 internal class NeedsYouRow(val key: String, val refs: List<NeedsYouRef>, val draw: @Composable () -> Unit)
 
 /**
- * [rows] in tafs cloud's one order ([NeedsYouRef]): each row where the first part that names it stands, and the rows it doesn't
- * name after them, as they came. The app sorts nothing of its own; with no order, the rows as they came.
+ * [rows] in tafs cloud's one order ([NeedsYouRef]): each row where the first part that names it stands. A row with a name the
+ * order doesn't hold came after Home was read, so it's the newest and stands first, as Windows draws it; a row with no name in
+ * any order (a knock) stands after the rest. Each keeps the order it came in among its own. With no order, the rows as they came.
  */
 internal fun <T> inNeedsYouOrder(rows: List<T>, order: List<NeedsYouRef>, refs: (T) -> List<NeedsYouRef>): List<T> {
   if (order.isEmpty()) return rows
   val at = HashMap<NeedsYouRef, Int>()
   order.forEachIndexed { i, r -> at.putIfAbsent(r, i) }
-  return rows.withIndex()
-    .sortedWith(compareBy<IndexedValue<T>>({ refs(it.value).mapNotNull(at::get).minOrNull() ?: Int.MAX_VALUE }, { it.index }))
-    .map { it.value }
+  fun place(row: T): Int {
+    val named = refs(row)
+    return named.mapNotNull(at::get).minOrNull() ?: if (named.isEmpty()) Int.MAX_VALUE else -1
+  }
+  return rows.withIndex().sortedWith(compareBy<IndexedValue<T>>({ place(it.value) }, { it.index })).map { it.value }
+}
+
+/** Needs you's line that its last read failed, above what it read before. */
+const val NEEDS_YOU_READ_FAILED = "needs-you-read-failed"
+
+/** The last read failed, in the words the Tafs tab says it in, with the shared Try again. */
+@Composable
+private fun ReadFailedLine(words: String, onRetry: () -> Unit) {
+  Column(Modifier.fillMaxWidth().testTag(NEEDS_YOU_READ_FAILED).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(words, style = scaled(14, FontWeight.SemiBold, Theme.amberText))
+    OutlineButton(Words.Common.tryAgain, onRetry, Modifier.fillMaxWidth())
+  }
 }
 
 /** Whether Needs you's lists were read: each way the read can end has its own words, as on iPhone and iPad (`ListRead`). */
@@ -453,6 +468,11 @@ fun NeedsYouView(
     // A computer's ask, which runs out in minutes, stands first, above everything, so it's seen while it can still be answered.
     first?.let { asks -> item(key = "computer-asks") { asks() } }
     item { ScreenTitle(Words.NeedsYou.title) }
+    // The last read failed, and what's below is the one before: said here, where it's drawn, with Try again, never as if now.
+    // The empty page says it its own way (ListNotRead).
+    state.unreachable?.takeIf { state.mode == Mode.kiff && needsYouRead(state) == ListRead.Read }?.let { words ->
+      item(key = "read-failed") { ReadFailedLine(words) { pullScope.launch { refreshing = true; try { onRefresh() } finally { refreshing = false } } } }
+    }
     // After a set-aside, where the chat went, in tafs cloud's words: the owner went looking for it in Coach.
     state.setAsideNote?.let { note -> item(key = "cw|done") { Text(note, style = scaled(14, color = Theme.soft)) } }
     // Coach's chats waiting on this person, in tafs cloud's words: the button opens that chat, where the card is answered.
