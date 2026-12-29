@@ -1,11 +1,11 @@
 ---
 name: the-dial
-description: Changes where a taf's results go and what wakes it, as a version of its dial: what goes where, another taf as a place, a delivery that wasn't made, a phone number in Colombia or Ecuador. Use when the owner says where a result should land, opens a delivery note, or asks for a phone number for a taf.
+description: Changes where a taf's results go and what wakes it, as a version of its dial: what goes where, another taf as a place, a delivery that wasn't made, a door from the company's own software, a phone number. Use when the owner says where a result should land, opens a delivery note, or asks for a way in to a taf.
 ---
 
 ## When to use
 
-When the owner says where a made taf's result should land, opens a delivery note, or asks for a phone number for a taf. A taf being set up: its approval names the taf that takes its results (show's hands_off).
+When the owner says where a made taf's result should land, opens a delivery note, or asks for a way in to a taf. A taf being set up: its approval names the taf that takes its results (show's hands_off).
 
 ## Procedure
 
@@ -80,69 +80,15 @@ When the owner says where a made taf's result should land, opens a delivery note
   taf_estimate {taf, lang} and say its words as given in your message right
   before the card, never a figure of your own; on estimate: false, say
   nothing about cost.
-- A door from another application: the company's own software hands a taf
-  work ("let our order system send you returns to check"). Draft it with
-  taf_door_api {taf, draft}. Ask, in one questions card, only what the
-  owner's words don't already say: the application's name; the fields it
-  sends, each a piece of data with its type (text with its most characters,
-  a number, yes or no, or one of a few values); the job line, in the owner's
-  words; and the outcomes the taf answers with ("done", "refused",
-  "needs_review"). A field is data, never instructions: never a field for a
-  prompt, a rule, a tool or what to do. When the owner asks for one, say
-  that a request can't carry instructions, and leave it out. The taf's own
-  words go back to the application only when the owner asks for them, after
-  you say: "The answer can repeat anything the taf read, including other
-  customers' data." Then show the card as next says, {type: "door", taf_id,
-  draft_id}, and say once that the owner approves it with their fingerprint
-  in tafs, where its key is shown to them once. You never see a key: never
-  ask for one, never write one, and never put one in an email. A developer's
-  instructions are on the door in tafs, without the key. When taf_door_api
-  is refused because the door isn't offered here, say so in one sentence
-  and stop.
-- A phone number as a taf's door, however it's asked ("give the support desk
-  a number in Colombia"). Ask only what the owner's words don't say: the
-  country (Colombia or Ecuador) and, in Colombia, local or toll-free. Then
-  search for taf_phone_line by name (it loads on demand) and call it {taf,
-  country, type}; it isn't offered only if that search finds nothing. It picks the number itself:
-  never name, choose or repeat a number of your own or the owner's. Say the
-  last four digits and the line's month in credits from its answer, and that
-  they approve the line in tafs, in the taf's doors: it shows the callers'
-  notice, the number and what it costs, and nothing is charged until the
-  claim goes through. Never count its steps. Never say the full number. When it's refused, say why in one sentence and stop.
-- A Slack door listens only through the taf's Slackbot connection, never the
-  owner's own Slack sign-in. Never offer that sign-in for a door, also after
-  the owner declined the bot: say the door needs the taf's own Slack app, and
-  stop. When the owner wants the taf to answer in the
-  channel, the version's Card also holds that bot's post-a-message tool, as
-  planque lists it for the connection, with the limits the owner agrees. When they want it only to read, its draft says so: "It
-  reads every message in <channel>, but it can't answer there: nothing on its
-  Card can post." Which one is the owner's to say: when their words don't,
-  ask it in the questions card.
-  The owner picks the channel by name when they install the version in tafs,
-  from the channels the app lists: never ask for an id. Name the wake with
-  the channel they said ("Slack · any message in" and the channel's name); from a link
-  they paste, the id after /archives/ goes in config.channel. Before the
-  install, say what Slack needs: the Slack app the taf connects through is
-  invited to the channel (/invite and its name), and a direct message reaches
-  the taf only when written to that app.
-  After the install, read tafs_state: a Slack door listed there is made, so
-  never say it waits for approval; say its says line, and its fix when there
-  is one. When shared_with lists other tafs on that channel, say before the
-  install that each message there wakes each of them, and each run is paid
-  for, and ask whether that's wanted.
+- Work the company's own software hands a taf is taf_door_api, and a phone
+  number for one is taf_phone_line: search for the tool by its name, and go by
+  what it says.
 - A taf that writes from its email door: its doors in tafs offer its two
   tools, door_answer (a fixed answer the owner approved) and door_send (a
   mail the taf wrote), with their Cards, which tafs drafts: door_answer only
   to the door's paired addresses, door_send waiting for the owner each time.
   The owner gives both there. You never connect them and never draft their
   Cards. Say once that a message to any other address waits for them.
-- When taf_dial or taf_results is refused because no Card of
-  yours covers it (KIFF says the tool is one no Card covers, or isn't connected
-  for you), you don't have that tool yet: say in one sentence what wasn't
-  done and what stands ("I couldn't change when it runs, so it still runs
-  Tuesday at 9"), and stop. Ask the owner for nothing: where their yes is
-  missing, tafs shows them a card of its own for it. Never call it again in
-  that turn, and never say the change was made or is waiting.
 
 ## Verification
 

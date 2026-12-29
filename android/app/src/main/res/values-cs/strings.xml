@@ -84,6 +84,7 @@
     <string name="approval_approving_needs_none_set_up">Schválení potřebuje %1$s a nic z toho není nastavené. Nastavte to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Schválení potřebuje kód a %1$s. Nastavte kód v %2$s a pak přidejte %3$s.</string>
     <string name="approval_ask_again">Požádat znovu</string>
+    <string name="approval_ask_another_phone">Požádat jiný telefon</string>
     <string name="approval_ask_approved_finishing">Schváleno v zařízení %1$s. Dokončuje se…</string>
     <string name="approval_ask_approved_finishing_unnamed">Schváleno ve vašem telefonu. Dokončuje se…</string>
     <string name="approval_ask_approved_not_done">Schváleno v zařízení %1$s. Neprovedlo se to: otevřete to a uvidíte proč.</string>
@@ -157,12 +158,14 @@
     <string name="approval_no_app_title">Nastavit taf bez aplikace</string>
     <string name="approval_no_fingerprint">Chcete-li z tohoto telefonu schvalovat, přidejte do něj otisk prstu. Odmítat jde i tak.</string>
     <string name="approval_no_key">Není čím podepsat</string>
+    <string name="approval_no_phone_told">O této žádosti nebyl informován žádný telefon.</string>
     <string name="approval_not_confirmed">Nepotvrzeno</string>
     <string name="approval_not_recognized">Zkuste to znovu, nebo se znovu přihlaste, pokud se vaše otisky prstů změnily.</string>
     <string name="approval_not_recognized_biometry">Zkuste to znovu, nebo se znovu přihlaste, pokud se %1$s změnilo.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nic se neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít.</string>
     <string name="approval_on_my_phone">Schválit v mém telefonu</string>
     <string name="approval_open_settings">Otevřít nastavení</string>
+    <string name="approval_phone_added">Přidán %1$s</string>
     <string name="approval_phone_signed_out">Telefon „%1$s“ je odhlášený. Přihlaste se tam znovu a pak požádejte znovu.</string>
     <string name="approval_phone_signed_out_unnamed">Ve vašem telefonu jste odhlášeni z tafs. Přihlaste se tam znovu a pak požádejte znovu.</string>
     <string name="approval_prompt_approve_on_kiff">Schválit v KIFF</string>
@@ -1524,6 +1527,8 @@
     <string name="connect_v2_browsers">Prohlížeče</string>
     <string name="connect_v2_browsers_subtitle">Kde vaše tafy procházejí web.</string>
     <string name="connect_v2_checking">Ověřuje se, zda byl přístup odebrán…</string>
+    <string name="connect_v2_chrome_card_limits_line">Každý taf může otevřít jakýkoli veřejný web, ale nikdy stránku pro přihlášení ani náš web, a web s poštou, zdravím, státní správou nebo jiný citlivý web jen tam, kde ho jeho Card jmenuje. Co tam dělá, rozhoduje jeho Card.</string>
+    <string name="connect_v2_chrome_card_line">Každý taf otevírá jen weby, které uvádí jeho připojení, a dělá, co mu dovoluje jeho Card.</string>
     <string name="connect_v2_cloud_browser">Cloudový prohlížeč</string>
     <string name="connect_v2_cloud_browser_body">Otevírá weby pro taf</string>
     <string name="connect_v2_connect_for_another">Připojit %1$s pro jiný taf</string>
@@ -1536,6 +1541,8 @@
     <string name="connect_v2_full_chrome_no">Váš Chrome používá seznam webů. Úplný přístup je jen pro cloudový prohlížeč.</string>
     <string name="connect_v2_full_pays">Platí jen na webech, které uvedete.</string>
     <string name="connect_v2_full_private_no">Úplný přístup je jen pro taf, který nečte vaši poštu, soubory, banku ani jiné aplikace.</string>
+    <string name="connect_v2_go_on">Pokračovat</string>
+    <string name="connect_v2_its_tafs">Jeho tafy</string>
     <string name="connect_v2_key">Klíč</string>
     <string name="connect_v2_key_kept">tafs uchovává váš klíč šifrovaný. Mohou ho používat jen tafy, které používají toto připojení. Vytvoříte ho v %1$s a můžete ho tam kdykoli smazat.</string>
     <string name="connect_v2_limited">Omezený</string>
@@ -1547,7 +1554,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Nový taf</string>
     <string name="connect_v2_not_confirmed">Zatím nepotvrzeno</string>
+    <string name="connect_v2_not_finished">Nedokončené</string>
     <string name="connect_v2_other_ways">Jiné způsoby</string>
+    <string name="connect_v2_pair_another_chrome">Spárovat další Chrome</string>
     <string name="connect_v2_pair_on_phone">Spárovat v telefonu</string>
     <string name="connect_v2_pair_path">tafs v telefonu › Připojit aplikace › Spárovat Chrome</string>
     <string name="connect_v2_paired_on">Spárováno %1$s</string>
@@ -1555,12 +1564,23 @@
     <string name="connect_v2_pay_sites_hint">Jeden web na řádek. Nechte prázdné a nebude moct platit.</string>
     <string name="connect_v2_pick">Vyberte připojení a uvidíte jeho weby a tafy.</string>
     <string name="connect_v2_pick_taf">Vyberte taf a pak se přihlaste.</string>
+    <string name="connect_v2_remove">Odebrat</string>
     <string name="connect_v2_removed">Přístup odebrán</string>
     <string name="connect_v2_save_key">Uložit klíč</string>
     <string name="connect_v2_sign_in_to">Přihlásit se do %1$s</string>
+    <string name="connect_v2_signed_out">Odhlášeno</string>
+    <string name="connect_v2_since">od %1$s</string>
     <string name="connect_v2_site_access">Přístup k webům</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s web</item>
+        <item quantity="few">%1$s weby</item>
+        <item quantity="many">%1$s webu</item>
+        <item quantity="other">%1$s webů</item>
+    </plurals>
+    <string name="connect_v2_sites">Weby</string>
     <string name="connect_v2_sites_hint">Jeden web na řádek. Web zahrnuje své subdomény; funguje i *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s si ponechá starý seznam, dokud neschválíte nový.</string>
+    <string name="connect_v2_unfinished_for">Pro %1$s</string>
     <string name="connect_v2_unpair_chrome">Zrušit spárování tohoto Chromu</string>
     <string name="connect_v2_use_it">Použít</string>
     <string name="connect_v2_use_key">Použít klíč</string>
@@ -3326,6 +3346,7 @@
     <string name="taf_activity_reading_notes">Načítám jeho poznámky…</string>
     <string name="taf_app_add_actions">Přidat akce s Coachem</string>
     <string name="taf_app_what_it_may_do">Co smí dělat</string>
+    <string name="taf_change_with_coach">Změnit s Coachem</string>
     <string name="taf_gone">Tento taf už neexistuje.</string>
     <string name="taf_halt_all_tafs">Všechny vaše tafy</string>
     <string name="taf_halt_cloud_not_resumed">KIFF obnovil %1$s, ale tafs cloud zatím ne. %2$s</string>
@@ -3350,6 +3371,7 @@
     <string name="taf_halt_title">Zastavit</string>
     <string name="taf_halt_title_all">Zastavit vše</string>
     <string name="taf_halt_who_holds">Kdo drží zastavení</string>
+    <string name="taf_halt_any_time_below">Níže ho můžete kdykoli zastavit.</string>
     <string name="taf_its_work">Jeho práce</string>
     <string name="taf_job_label">Práce tafu %1$s</string>
     <string name="taf_keys_kept_sealed">Žádný taf nevidí své klíče</string>

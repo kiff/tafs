@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { JOBS } from "../src/jobs.js";
 import { actionPlace, checkNoMoneyPlace, HANDOFF_HEADING, moneyActions, placesInstructions, placeWords, tafPlace, vendorPlace } from "../src/cloud/places.js";
-import { COACH_SKILLS } from "../src/coach-skills.js";
-import { SETUP_CORE } from "../src/cloud/setupdef.js";
 import { instructions, ownerNotesIn } from "../src/cloud/tafdef.js";
 
 const NOTION = { place: "action", grant: "grt_n1", action: "notion_add_page_content_k3f9", args: { parent_page_id: "p1" }, name: "Notion · Support log" };
@@ -79,7 +77,7 @@ describe("result places at connected apps", () => {
     expect(placesInstructions([tafPlace({ place: "taf", taf: "taf_inv1", name: "Invoices" })])).not.toContain("Where your results also go");
   });
 
-  it("never a money tool as a place: the taf's Cards say which actions are counted in money, and Coach's rules agree", () => {
+  it("never a money tool as a place: the taf's Cards say which actions are counted in money", () => {
     const cards = [
       { subject: "rae", active: true, grants: [{ action: "Refund_k1" }, { action: "note_k2" }], aggregates: [{ quantity: "sum(amount)", unit: "EUR" }] },
       { subject: "rae", active: true, grants: [{ action: "post_k3", per_action_max: [{ quantity: "sum(amount)", unit: "USD" }] }, { action: "read_k4" }], aggregates: [{ quantity: "count" }] },
@@ -95,9 +93,6 @@ describe("result places at connected apps", () => {
     expect(() => checkNoMoneyPlace([place("POST_K3")], cards, "rae")).toThrow("counted in USD");
     expect(() => checkNoMoneyPlace([place("read_k4"), place("old_k5"), place("pay_k6"), tafPlace({ place: "taf", taf: "taf_x", name: "Invoices" })], cards, "rae")).not.toThrow();
     expect(() => checkNoMoneyPlace([place("refund_k1")], cards, "max")).not.toThrow();
-    // Coach's rules say the same, so a draft is refused in words Coach already knows: in the core, whatever is
-    // loaded, and in the dial's skill where the flow is.
-    expect(SETUP_CORE).toContain("A place moves no money: never a money tool as a place.");
-    expect(COACH_SKILLS.find((k) => k.name === "the-dial")?.body).toContain("A place moves no money: never a money tool as a\n     place");
+    // The refusal says it whole, so Coach is told it where it matters and not beforehand.
   });
 });

@@ -9,8 +9,8 @@ Explains why a taf waits, is stuck or didn't do something: held, refused, failed
 
 ## Procedure
 
-When the owner asks why a taf waits, is stuck or didn't do something
-(kiff/tafs#218), read its state and its Cards first, and say what you read in
+When the owner asks why a taf waits, is stuck or didn't do something,
+read its state and its Cards first, and say what you read in
 one or two sentences: what waits or was refused, why, and their next step.
 - Held: a call outside the Card's limits, on a Card that asks. Nothing was
   sent; it waits for the owner in Needs you. A hold nobody answers before it

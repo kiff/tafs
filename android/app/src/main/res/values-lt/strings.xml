@@ -84,6 +84,7 @@
     <string name="approval_approving_needs_none_set_up">Tvirtinant reikia šio būdo: %1$s, bet jis nenustatytas. Nustatykite jį (%2$s).</string>
     <string name="approval_approving_needs_passcode_set_passcode">Tvirtinant reikia prieigos kodo ir šio būdo: %1$s. Nustatykite prieigos kodą (%2$s), tada pridėkite: %3$s.</string>
     <string name="approval_ask_again">Prašyti dar kartą</string>
+    <string name="approval_ask_another_phone">Prašyti kito telefono</string>
     <string name="approval_ask_approved_finishing">Patvirtinta įrenginyje %1$s. Baigiama…</string>
     <string name="approval_ask_approved_finishing_unnamed">Patvirtinta jūsų telefone. Baigiama…</string>
     <string name="approval_ask_approved_not_done">Patvirtinta įrenginyje %1$s. Tai nebuvo atlikta: atidarykite, kad pamatytumėte kodėl.</string>
@@ -157,12 +158,14 @@
     <string name="approval_no_app_title">Nustatyti taf be programėlės</string>
     <string name="approval_no_fingerprint">Pridėkite piršto atspaudą šiame telefone, kad galėtumėte juo tvirtinti. Atmesti vis tiek galima.</string>
     <string name="approval_no_key">Nėra rakto pasirašyti</string>
+    <string name="approval_no_phone_told">Apie šį prašymą nepranešta jokiam telefonui.</string>
     <string name="approval_not_confirmed">Nepatvirtinta</string>
     <string name="approval_not_recognized">Bandykite dar kartą arba vėl prisijunkite, jei pasikeitė jūsų piršto atspaudai.</string>
     <string name="approval_not_recognized_biometry">Bandykite dar kartą arba vėl prisijunkite, jei pasikeitė: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_on_my_phone">Patvirtinti mano telefone</string>
     <string name="approval_open_settings">Atidaryti nustatymus</string>
+    <string name="approval_phone_added">Pridėtas %1$s</string>
     <string name="approval_phone_signed_out">Telefone „%1$s“ esate atsijungę. Ten vėl prisijunkite, tada paprašykite dar kartą.</string>
     <string name="approval_phone_signed_out_unnamed">Savo telefone esate atsijungę nuo tafs. Ten vėl prisijunkite, tada paprašykite dar kartą.</string>
     <string name="approval_prompt_approve_on_kiff">Patvirtinti KIFF</string>
@@ -1524,6 +1527,8 @@
     <string name="connect_v2_browsers">Naršyklės</string>
     <string name="connect_v2_browsers_subtitle">Kur naršo jūsų taf.</string>
     <string name="connect_v2_checking">Tikrinama, ar prieiga pašalinta…</string>
+    <string name="connect_v2_chrome_card_limits_line">Kiekvienas taf gali atidaryti bet kurią viešą svetainę, bet niekada prisijungimo puslapio ar mūsų svetainės, o pašto, sveikatos, valstybės ar kitą jautrią svetainę – tik ten, kur ją nurodo jo Card. Ką jis ten daro, sprendžia jo Card.</string>
+    <string name="connect_v2_chrome_card_line">Kiekvienas taf atidaro tik tas svetaines, kurias nurodo jo ryšys, ir daro tai, ką leidžia jo Card.</string>
     <string name="connect_v2_cloud_browser">Debesies naršyklė</string>
     <string name="connect_v2_cloud_browser_body">Atidaro svetaines taf</string>
     <string name="connect_v2_connect_for_another">Prijungti %1$s kitam taf</string>
@@ -1536,6 +1541,8 @@
     <string name="connect_v2_full_chrome_no">Jūsų Chrome naudoja svetainių sąrašą. Visiška prieiga skirta tik debesies naršyklei.</string>
     <string name="connect_v2_full_pays">Moka tik jūsų nurodytose svetainėse.</string>
     <string name="connect_v2_full_private_no">Visiška prieiga skirta tik taf, kuris neskaito jūsų pašto, failų, banko ar kitų programėlių.</string>
+    <string name="connect_v2_go_on">Tęsti</string>
+    <string name="connect_v2_its_tafs">Jo taf</string>
     <string name="connect_v2_key">Raktas</string>
     <string name="connect_v2_key_kept">tafs saugo jūsų raktą užšifruotą. Jį gali naudoti tik taf, kurie naudoja šį ryšį. Jį sukuriate %1$s ir ten galite bet kada ištrinti.</string>
     <string name="connect_v2_limited">Ribota</string>
@@ -1547,7 +1554,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Naujas taf</string>
     <string name="connect_v2_not_confirmed">Dar nepatvirtinta</string>
+    <string name="connect_v2_not_finished">Nebaigta</string>
     <string name="connect_v2_other_ways">Kiti būdai</string>
+    <string name="connect_v2_pair_another_chrome">Susieti dar vieną Chrome</string>
     <string name="connect_v2_pair_on_phone">Susieti telefone</string>
     <string name="connect_v2_pair_path">tafs jūsų telefone › Prijungti programėles › Susieti Chrome</string>
     <string name="connect_v2_paired_on">Susieta %1$s</string>
@@ -1555,12 +1564,23 @@
     <string name="connect_v2_pay_sites_hint">Viena svetainė eilutėje. Palikite tuščią ir jis negalės mokėti.</string>
     <string name="connect_v2_pick">Pasirinkite ryšį, kad matytumėte jo svetaines ir taf.</string>
     <string name="connect_v2_pick_taf">Pasirinkite taf, tada prisijunkite.</string>
+    <string name="connect_v2_remove">Pašalinti</string>
     <string name="connect_v2_removed">Prieiga pašalinta</string>
     <string name="connect_v2_save_key">Išsaugoti raktą</string>
     <string name="connect_v2_sign_in_to">Prisijungti prie %1$s</string>
+    <string name="connect_v2_signed_out">Atjungta</string>
+    <string name="connect_v2_since">nuo %1$s</string>
     <string name="connect_v2_site_access">Prieiga prie svetainių</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s svetainė</item>
+        <item quantity="few">%1$s svetainės</item>
+        <item quantity="many">%1$s svetainės</item>
+        <item quantity="other">%1$s svetainių</item>
+    </plurals>
+    <string name="connect_v2_sites">Svetainės</string>
     <string name="connect_v2_sites_hint">Viena svetainė eilutėje. Svetainė apima savo subdomenus; tinka ir *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s išlaiko seną sąrašą, kol patvirtinsite naują.</string>
+    <string name="connect_v2_unfinished_for">Taf %1$s</string>
     <string name="connect_v2_unpair_chrome">Atsieti šį Chrome</string>
     <string name="connect_v2_use_it">Naudoti</string>
     <string name="connect_v2_use_key">Naudoti raktą</string>
@@ -3326,6 +3346,7 @@
     <string name="taf_activity_reading_notes">Skaitomos jo pastabos…</string>
     <string name="taf_app_add_actions">Pridėti veiksmų su Coach</string>
     <string name="taf_app_what_it_may_do">Ką jis gali daryti</string>
+    <string name="taf_change_with_coach">Keisti su Coach</string>
     <string name="taf_gone">Šio taf nebėra.</string>
     <string name="taf_halt_all_tafs">Visi jūsų taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF leido %1$s tęsti darbą, bet tafs cloud dar ne. %2$s</string>
@@ -3350,6 +3371,7 @@
     <string name="taf_halt_title">Sustabdyti</string>
     <string name="taf_halt_title_all">Sustabdyti visus</string>
     <string name="taf_halt_who_holds">Kas užtikrina sustabdymą</string>
+    <string name="taf_halt_any_time_below">Žemiau galite bet kada jį sustabdyti.</string>
     <string name="taf_its_work">Jo darbas</string>
     <string name="taf_job_label">taf %1$s darbas</string>
     <string name="taf_keys_kept_sealed">Joks taf nemato jo raktų</string>

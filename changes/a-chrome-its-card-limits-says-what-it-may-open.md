@@ -1,0 +1,1 @@
+- The words for a paired Chrome that its Card limits, rather than a list of sites, are in every shipped language: any public site, never a sign-in page or ours, and a mail, health, government or other sensitive site only where its Card names it. Nobody sees a change until an app draws them.

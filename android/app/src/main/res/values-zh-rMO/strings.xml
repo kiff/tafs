@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">核准需要%1$s，但尚未設定。請在%2$s中設定。</string>
     <string name="approval_approving_needs_passcode_set_passcode">核准需要密碼和%1$s。請在%2$s中設定密碼，然後新增%3$s。</string>
     <string name="approval_ask_again">再次請求</string>
+    <string name="approval_ask_another_phone">改請另一支手機</string>
     <string name="approval_ask_approved_finishing">已在 %1$s 上核准。正在完成…</string>
     <string name="approval_ask_approved_finishing_unnamed">已在您的手機上核准。正在完成…</string>
     <string name="approval_ask_approved_not_done">已在 %1$s 上核准。未執行：請開啟查看原因。</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">設定一個不使用 App 的 taf</string>
     <string name="approval_no_fingerprint">請在這部手機上新增指紋，才能用它核准。拒絕仍可使用。</string>
     <string name="approval_no_key">沒有可用來簽署的金鑰</string>
+    <string name="approval_no_phone_told">沒有任何手機收到這項請求的通知。</string>
     <string name="approval_not_confirmed">尚未確認</string>
     <string name="approval_not_recognized">請再試一次；若您的指紋已變更，請重新登入。</string>
     <string name="approval_not_recognized_biometry">請再試一次；若您的%1$s已變更，請重新登入。</string>
     <string name="approval_nothing_approved_request_kept_approve">未核准任何項目。請求仍保留：準備好時再次核准。</string>
     <string name="approval_on_my_phone">在我的手機上核准</string>
     <string name="approval_open_settings">開啟設定</string>
+    <string name="approval_phone_added">%1$s 新增</string>
     <string name="approval_phone_signed_out">您的手機「%1$s」已登出。請在那裡重新登入，然後再次請求。</string>
     <string name="approval_phone_signed_out_unnamed">您已在手機上登出 tafs。請在那裡重新登入，然後再次請求。</string>
     <string name="approval_prompt_approve_on_kiff">在 KIFF 上核准</string>
@@ -1386,6 +1389,8 @@
     <string name="connect_v2_browsers">瀏覽器</string>
     <string name="connect_v2_browsers_subtitle">您的 taf 瀏覽的地方。</string>
     <string name="connect_v2_checking">正在確認存取權是否已移除…</string>
+    <string name="connect_v2_chrome_card_limits_line">每個 taf 都可開啟任何公開網站，但絕不開啟登入頁面或我們的網站；郵件、健康、政府或其他敏感網站，只在其 Card 有列名時才開啟。它在那裡做什麼，由其 Card 決定。</string>
+    <string name="connect_v2_chrome_card_line">每個 taf 只開啟其連線列出的網站，並只做其 Card 允許的事。</string>
     <string name="connect_v2_cloud_browser">雲端瀏覽器</string>
     <string name="connect_v2_cloud_browser_body">為 taf 開啟網站</string>
     <string name="connect_v2_connect_for_another">為另一個 taf 連接 %1$s</string>
@@ -1398,6 +1403,8 @@
     <string name="connect_v2_full_chrome_no">您的 Chrome 使用網站清單。完整存取權僅適用於雲端瀏覽器。</string>
     <string name="connect_v2_full_pays">它只會在您列出的網站上付款。</string>
     <string name="connect_v2_full_private_no">完整存取權僅適用於不讀取您的郵件、檔案、銀行或其他 App 的 taf。</string>
+    <string name="connect_v2_go_on">繼續</string>
+    <string name="connect_v2_its_tafs">它的 taf</string>
     <string name="connect_v2_key">金鑰</string>
     <string name="connect_v2_key_kept">tafs 會將您的金鑰加密保管。只有使用此連線的 taf 能使用它。您在 %1$s 建立金鑰，也可以隨時在那裡刪除。</string>
     <string name="connect_v2_limited">有限</string>
@@ -1406,7 +1413,9 @@
     </plurals>
     <string name="connect_v2_new_taf">新的 taf</string>
     <string name="connect_v2_not_confirmed">尚未確認</string>
+    <string name="connect_v2_not_finished">未完成</string>
     <string name="connect_v2_other_ways">其他方式</string>
+    <string name="connect_v2_pair_another_chrome">配對另一個 Chrome</string>
     <string name="connect_v2_pair_on_phone">在手機上配對</string>
     <string name="connect_v2_pair_path">手機上的 tafs › 連接 App › 配對 Chrome</string>
     <string name="connect_v2_paired_on">配對於 %1$s</string>
@@ -1414,12 +1423,20 @@
     <string name="connect_v2_pay_sites_hint">每行一個網站。留空則無法付款。</string>
     <string name="connect_v2_pick">選擇一個連線，即可查看它的網站和 taf。</string>
     <string name="connect_v2_pick_taf">選擇 taf，再登入。</string>
+    <string name="connect_v2_remove">移除</string>
     <string name="connect_v2_removed">已移除存取權</string>
     <string name="connect_v2_save_key">儲存金鑰</string>
     <string name="connect_v2_sign_in_to">登入 %1$s</string>
+    <string name="connect_v2_signed_out">已登出</string>
+    <string name="connect_v2_since">自 %1$s 起</string>
     <string name="connect_v2_site_access">網站存取權</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s 個網站</item>
+    </plurals>
+    <string name="connect_v2_sites">網站</string>
     <string name="connect_v2_sites_hint">每行一個網站。網站包含其子網域；*.example.com 也可以。</string>
     <string name="connect_v2_sites_pending">在您核准新清單前，%1$s 會沿用舊清單。</string>
+    <string name="connect_v2_unfinished_for">用於 %1$s</string>
     <string name="connect_v2_unpair_chrome">取消配對此 Chrome</string>
     <string name="connect_v2_use_it">使用</string>
     <string name="connect_v2_use_key">使用金鑰</string>
@@ -3071,6 +3088,7 @@
     <string name="taf_activity_reading_notes">正在讀取它的備註…</string>
     <string name="taf_app_add_actions">用 Coach 新增動作</string>
     <string name="taf_app_what_it_may_do">它可以做什麼</string>
+    <string name="taf_change_with_coach">用 Coach 變更</string>
     <string name="taf_gone">這個 taf 已不存在。</string>
     <string name="taf_halt_all_tafs">您的所有 taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF 已繼續 %1$s，但 tafs cloud 尚未繼續。%2$s</string>
@@ -3095,6 +3113,7 @@
     <string name="taf_halt_title">凍結</string>
     <string name="taf_halt_title_all">全部凍結</string>
     <string name="taf_halt_who_holds">誰持有凍結</string>
+    <string name="taf_halt_any_time_below">隨時可在下方凍結。</string>
     <string name="taf_its_work">它的工作</string>
     <string name="taf_job_label">%1$s 的工作</string>
     <string name="taf_keys_kept_sealed">沒有任何 taf 看得到它的金鑰</string>

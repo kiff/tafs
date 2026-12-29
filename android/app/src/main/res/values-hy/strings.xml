@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Հաստատումը պահանջում է՝ %1$s, և ոչինչ կարգավորված չէ։ Կարգավորեք՝ %2$s։</string>
     <string name="approval_approving_needs_passcode_set_passcode">Հաստատումը պահանջում է կոդ և՝ %1$s։ Կարգավորեք կոդը՝ %2$s, ապա ավելացրեք՝ %3$s։</string>
     <string name="approval_ask_again">Կրկին խնդրել</string>
+    <string name="approval_ask_another_phone">Խնդրել այլ հեռախոսից</string>
     <string name="approval_ask_approved_finishing">Հաստատվեց %1$s սարքում։ Ավարտվում է…</string>
     <string name="approval_ask_approved_finishing_unnamed">Հաստատվեց ձեր հեռախոսում։ Ավարտվում է…</string>
     <string name="approval_ask_approved_not_done">Հաստատվեց %1$s սարքում։ Չի կատարվել. բացեք՝ պատճառը տեսնելու համար։</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Կարգավորել taf առանց հավելվածի</string>
     <string name="approval_no_fingerprint">Ավելացրեք մատնահետք այս հեռախոսում՝ դրանից հաստատելու համար։ Մերժելը շարունակում է աշխատել։</string>
     <string name="approval_no_key">Չկա ստորագրելու բանալի</string>
+    <string name="approval_no_phone_told">Այս խնդրանքի մասին ոչ մի հեռախոսի չի տեղեկացվել։</string>
     <string name="approval_not_confirmed">Չհաստատվեց</string>
     <string name="approval_not_recognized">Փորձեք նորից կամ նորից մուտք գործեք, եթե մատնահետքերը փոխվել են։</string>
     <string name="approval_not_recognized_biometry">Փորձեք նորից կամ նորից մուտք գործեք, եթե փոխվել է՝ %1$s։</string>
     <string name="approval_nothing_approved_request_kept_approve">Ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
     <string name="approval_on_my_phone">Հաստատել իմ հեռախոսով</string>
     <string name="approval_open_settings">Բացեք կարգավորումները</string>
+    <string name="approval_phone_added">Ավելացվել է՝ %1$s</string>
     <string name="approval_phone_signed_out">«%1$s» հեռախոսում դուրս եք եկել հաշվից։ Կրկին մուտք գործեք այնտեղ, ապա կրկին խնդրեք։</string>
     <string name="approval_phone_signed_out_unnamed">Ձեր հեռախոսում դուք դուրս եք եկել tafs-ից։ Կրկին մուտք գործեք այնտեղ, ապա կրկին խնդրեք։</string>
     <string name="approval_prompt_approve_on_kiff">Հաստատեք KIFF-ում</string>
@@ -1432,6 +1435,8 @@
     <string name="connect_v2_browsers">Դիտարկիչներ</string>
     <string name="connect_v2_browsers_subtitle">Որտեղ են դիտարկում ձեր taf-երը։</string>
     <string name="connect_v2_checking">Ստուգվում է՝ արդյոք մուտքը հեռացվել է…</string>
+    <string name="connect_v2_chrome_card_limits_line">Յուրաքանչյուր taf կարող է բացել ցանկացած հանրային կայք, բայց երբեք՝ մուտքի էջ կամ մեր կայքերից մեկը, իսկ փոստի, առողջության, պետական կամ այլ զգայուն կայք՝ միայն այնտեղ, որտեղ իր Card-ը այն նշում է։ Թե ինչ է այնտեղ անում, որոշում է իր Card-ը։</string>
+    <string name="connect_v2_chrome_card_line">Յուրաքանչյուր taf բացում է միայն այն կայքերը, որոնք նշված են իր կապում, և անում է այն, ինչ թույլ է տալիս իր Card-ը։</string>
     <string name="connect_v2_cloud_browser">Ամպային դիտարկիչ</string>
     <string name="connect_v2_cloud_browser_body">Բացում է կայքեր taf-ի համար</string>
     <string name="connect_v2_connect_for_another">Միացրեք %1$s-ը մեկ այլ taf-ի համար</string>
@@ -1444,6 +1449,8 @@
     <string name="connect_v2_full_chrome_no">Ձեր Chrome-ն օգտագործում է կայքերի ցանկ։ Լրիվ հասանելիությունը միայն ամպային դիտարկիչի համար է։</string>
     <string name="connect_v2_full_pays">Վճարում է միայն ձեր նշած կայքերում։</string>
     <string name="connect_v2_full_private_no">Լրիվ հասանելիությունը միայն այն taf-ի համար է, որը չի կարդում ձեր փոստը, ֆայլերը, բանկը կամ այլ հավելվածներ։</string>
+    <string name="connect_v2_go_on">Շարունակել</string>
+    <string name="connect_v2_its_tafs">Նրա taf-երը</string>
     <string name="connect_v2_key">Բանալի</string>
     <string name="connect_v2_key_kept">tafs-ը ձեր բանալին պահում է գաղտնագրված։ Այն կարող են օգտագործել միայն այն taf-երը, որոնք օգտագործում են այս միացումը։ Այն ստեղծում եք %1$s-ում և այնտեղ կարող եք ջնջել ցանկացած պահի։</string>
     <string name="connect_v2_limited">Սահմանափակ</string>
@@ -1453,7 +1460,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Նոր taf</string>
     <string name="connect_v2_not_confirmed">Դեռ հաստատված չէ</string>
+    <string name="connect_v2_not_finished">Չավարտված</string>
     <string name="connect_v2_other_ways">Այլ եղանակներ</string>
+    <string name="connect_v2_pair_another_chrome">Զուգակցել մեկ այլ Chrome</string>
     <string name="connect_v2_pair_on_phone">Զուգակցեք ձեր հեռախոսում</string>
     <string name="connect_v2_pair_path">tafs ձեր հեռախոսում › Հավելվածների միացում › Զուգակցեք Chrome</string>
     <string name="connect_v2_paired_on">Զուգակցված է %1$s</string>
@@ -1461,12 +1470,21 @@
     <string name="connect_v2_pay_sites_hint">Մեկ կայք յուրաքանչյուր տողում։ Թողեք դատարկ, և այն չի կարողանա վճարել։</string>
     <string name="connect_v2_pick">Ընտրեք կապ՝ դրա կայքերն ու tafs-ը տեսնելու համար։</string>
     <string name="connect_v2_pick_taf">Ընտրեք taf-ը, ապա մուտք գործեք։</string>
+    <string name="connect_v2_remove">Հեռացնել</string>
     <string name="connect_v2_removed">Մուտքը հեռացվեց</string>
     <string name="connect_v2_save_key">Պահեք բանալին</string>
     <string name="connect_v2_sign_in_to">Մուտք գործեք %1$s</string>
+    <string name="connect_v2_signed_out">Դուրս է եկել</string>
+    <string name="connect_v2_since">%1$s-ից</string>
     <string name="connect_v2_site_access">Կայքերի հասանելիություն</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s կայք</item>
+        <item quantity="other">%1$s կայք</item>
+    </plurals>
+    <string name="connect_v2_sites">Կայքեր</string>
     <string name="connect_v2_sites_hint">Մեկ կայք յուրաքանչյուր տողում։ Կայքը ներառում է իր ենթադոմեյնները. *.example.com-ն էլ է աշխատում։</string>
     <string name="connect_v2_sites_pending">%1$s-ը պահում է իր հին ցանկը, մինչև հաստատեք նորը։</string>
+    <string name="connect_v2_unfinished_for">%1$s-ի համար</string>
     <string name="connect_v2_unpair_chrome">Չեղարկեք այս Chrome-ի զուգակցումը</string>
     <string name="connect_v2_use_it">Օգտագործեք</string>
     <string name="connect_v2_use_key">Օգտագործեք բանալի</string>
@@ -3156,6 +3174,7 @@
     <string name="taf_activity_reading_notes">Կարդացվում են նրա նշումները…</string>
     <string name="taf_app_add_actions">Ավելացրեք գործողություններ Coach-ով</string>
     <string name="taf_app_what_it_may_do">Ինչ կարող է անել</string>
+    <string name="taf_change_with_coach">Փոխել Coach-ով</string>
     <string name="taf_gone">Այս taf-ը այլևս չկա։</string>
     <string name="taf_halt_all_tafs">Ձեր բոլոր taf-երը</string>
     <string name="taf_halt_cloud_not_resumed">KIFF-ը վերսկսեց %1$s-ը, բայց tafs cloud-ը դեռ ոչ։ %2$s</string>
@@ -3180,6 +3199,7 @@
     <string name="taf_halt_title">Կանգնեցրեք</string>
     <string name="taf_halt_title_all">Կանգնեցրեք բոլորը</string>
     <string name="taf_halt_who_holds">Ով է պահում կանգնեցումը</string>
+    <string name="taf_halt_any_time_below">Ներքևում կարող եք ցանկացած պահի կանգնեցնել։</string>
     <string name="taf_its_work">Նրա աշխատանքը</string>
     <string name="taf_job_label">Աշխատանք՝ %1$s</string>
     <string name="taf_keys_kept_sealed">Ոչ մի taf չի տեսնում նրա բանալիները</string>

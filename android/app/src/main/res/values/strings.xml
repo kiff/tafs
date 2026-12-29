@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Approving needs %1$s, and none is set up. Set it up in %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Approving needs a passcode and %1$s. Set a passcode in %2$s, then add %3$s.</string>
     <string name="approval_ask_again">Ask again</string>
+    <string name="approval_ask_another_phone">Ask another phone</string>
     <string name="approval_ask_approved_finishing">Approved on %1$s. Finishing…</string>
     <string name="approval_ask_approved_finishing_unnamed">Approved on your phone. Finishing…</string>
     <string name="approval_ask_approved_not_done">Approved on %1$s. It wasn\'t done: open it to see why.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Set up a taf with no app</string>
     <string name="approval_no_fingerprint">Add a fingerprint to this phone to approve from it. Refusing still works.</string>
     <string name="approval_no_key">No key to sign with</string>
+    <string name="approval_no_phone_told">No phone was told of this request.</string>
     <string name="approval_not_confirmed">Not confirmed</string>
     <string name="approval_not_recognized">Try again, or sign in again if your fingerprints changed.</string>
     <string name="approval_not_recognized_biometry">Try again, or sign in again if your %1$s changed.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nothing was approved. The request is kept: approve again when you\'re ready.</string>
     <string name="approval_on_my_phone">Approve on my phone</string>
     <string name="approval_open_settings">Open settings</string>
+    <string name="approval_phone_added">Added %1$s</string>
     <string name="approval_phone_signed_out">Your phone “%1$s” is signed out. Sign in there again, then ask again.</string>
     <string name="approval_phone_signed_out_unnamed">You\'re signed out of tafs on your phone. Sign in there again, then ask again.</string>
     <string name="approval_prompt_approve_on_kiff">Approve on KIFF</string>
@@ -1432,6 +1435,8 @@
     <string name="connect_v2_browsers">Browsers</string>
     <string name="connect_v2_browsers_subtitle">Where your tafs browse.</string>
     <string name="connect_v2_checking">Checking whether access was removed…</string>
+    <string name="connect_v2_chrome_card_limits_line">Each taf may open any public site, but never a sign-in page or ours, and a mail, health, government or other sensitive site only where its Card names it. Its Card decides what it does there.</string>
+    <string name="connect_v2_chrome_card_line">Each taf opens only the sites its connection lists, and does what its Card allows.</string>
     <string name="connect_v2_cloud_browser">Cloud browser</string>
     <string name="connect_v2_cloud_browser_body">Opens sites for a taf</string>
     <string name="connect_v2_connect_for_another">Connect %1$s for another taf</string>
@@ -1444,6 +1449,8 @@
     <string name="connect_v2_full_chrome_no">Your Chrome uses a site list. Full access is only for the cloud browser.</string>
     <string name="connect_v2_full_pays">It pays only on sites you list.</string>
     <string name="connect_v2_full_private_no">Full access is only for a taf that doesn\'t read your mail, files, bank or other apps.</string>
+    <string name="connect_v2_go_on">Go on</string>
+    <string name="connect_v2_its_tafs">Its tafs</string>
     <string name="connect_v2_key">Key</string>
     <string name="connect_v2_key_kept">tafs keeps your key encrypted. Only the tafs that use this connection can use it. You make it on %1$s, and you can delete it there at any time.</string>
     <string name="connect_v2_limited">Limited</string>
@@ -1453,7 +1460,9 @@
     </plurals>
     <string name="connect_v2_new_taf">A new taf</string>
     <string name="connect_v2_not_confirmed">Not confirmed yet</string>
+    <string name="connect_v2_not_finished">Not finished</string>
     <string name="connect_v2_other_ways">Other ways</string>
+    <string name="connect_v2_pair_another_chrome">Pair another Chrome</string>
     <string name="connect_v2_pair_on_phone">Pair on your phone</string>
     <string name="connect_v2_pair_path">tafs on your phone › Connect apps › Pair a Chrome</string>
     <string name="connect_v2_paired_on">Paired %1$s</string>
@@ -1461,12 +1470,21 @@
     <string name="connect_v2_pay_sites_hint">One site per line. Leave it empty and it can\'t pay.</string>
     <string name="connect_v2_pick">Choose a connection to see its sites and tafs.</string>
     <string name="connect_v2_pick_taf">Pick the taf, then sign in.</string>
+    <string name="connect_v2_remove">Remove</string>
     <string name="connect_v2_removed">Access removed</string>
     <string name="connect_v2_save_key">Save key</string>
     <string name="connect_v2_sign_in_to">Sign in to %1$s</string>
+    <string name="connect_v2_signed_out">Signed out</string>
+    <string name="connect_v2_since">since %1$s</string>
     <string name="connect_v2_site_access">Site access</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s site</item>
+        <item quantity="other">%1$s sites</item>
+    </plurals>
+    <string name="connect_v2_sites">Sites</string>
     <string name="connect_v2_sites_hint">One site per line. A site includes its subdomains; *.example.com works too.</string>
     <string name="connect_v2_sites_pending">%1$s keeps its old list until you approve the new one.</string>
+    <string name="connect_v2_unfinished_for">For %1$s</string>
     <string name="connect_v2_unpair_chrome">Unpair this Chrome</string>
     <string name="connect_v2_use_it">Use it</string>
     <string name="connect_v2_use_key">Use a key</string>
@@ -3156,6 +3174,7 @@
     <string name="taf_activity_reading_notes">Reading its notes…</string>
     <string name="taf_app_add_actions">Add actions with Coach</string>
     <string name="taf_app_what_it_may_do">What it may do</string>
+    <string name="taf_change_with_coach">Change it with Coach</string>
     <string name="taf_gone">This taf is gone.</string>
     <string name="taf_halt_all_tafs">All your tafs</string>
     <string name="taf_halt_cloud_not_resumed">KIFF resumed %1$s, but tafs cloud didn\'t yet. %2$s</string>
@@ -3180,6 +3199,7 @@
     <string name="taf_halt_title">Halt</string>
     <string name="taf_halt_title_all">Halt all</string>
     <string name="taf_halt_who_holds">Who holds the halt</string>
+    <string name="taf_halt_any_time_below">Halt it any time below.</string>
     <string name="taf_its_work">Its work</string>
     <string name="taf_job_label">%2$s job</string>
     <string name="taf_keys_kept_sealed">No taf sees its keys</string>
