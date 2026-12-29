@@ -183,6 +183,9 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
   }
 }
 
+/** The tag on a declined version's line, with its number ([VersionRow]). */
+internal const val VERSION_DECLINED = "version-declined-"
+
 @Composable
 private fun VersionRow(
   v: Version,
@@ -203,7 +206,10 @@ private fun VersionRow(
     Text(VersionWords.byline(v), style = scaled(12, color = Theme.dim))
     // What each ended trial came to, the one line kept once its chat is gone.
     v.trials.orEmpty().forEach { Text(VersionWords.tried(it), style = scaled(12, color = Theme.soft)) }
-    if (!v.live) {
+    // Its person said no to it: tafs cloud's words, and nothing to try or install. Only a version nobody declined offers them.
+    if (v.declined && !v.live) {
+      Text(v.declinedWords?.takeIf { it.isNotBlank() } ?: Words.Coach.Answer.declinedShort, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(VERSION_DECLINED + v.n))
+    } else if (!v.live) {
       Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (trying) OutlineButton(Words.Version.resumeTrial, onResume, Modifier.weight(1f).confirms())
         else OutlineButton(Words.Version.tryIt, onTry, Modifier.weight(1f), enabled = canTry)

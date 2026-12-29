@@ -67,6 +67,9 @@ class TafsCloud(
    */
   suspend fun home(): Home = get("/v1/home?can=$HOME_CAN")
 
+  /** A question that ran out: Do it now (`…/again`, the taf starts again with that one piece of work) or Leave it (`…/leave`). */
+  suspend fun ranOutPress(item: RanOut, now: Boolean) { send("POST", item.path(now), "{}".toByteArray()) }
+
   /**
    * Where the account stands on getting tafs ready ([Ready]): each step's state as tafs cloud reads it from its sources, read
    * step by step ([Ready.read]): a malformed step is left out on its own. An answer with no checklist to read (no `steps`, or
@@ -1892,4 +1895,4 @@ internal data class WelcomeShow(val show: Boolean? = null)
  * What this app draws on Home, as it tells tafs cloud (`can`): a proposed phone line's row (`phone_line`) and a connection to sign
  * in again (`reconnect`), so `needs_you.count` counts one only for an app that draws it.
  */
-internal val HOME_CAN = listOf("phone_line", "reconnect").joinToString(",")
+internal val HOME_CAN = listOf("phone_line", "reconnect", "ran_out").joinToString(",")

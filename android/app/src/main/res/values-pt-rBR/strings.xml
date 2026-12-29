@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s está bloqueado após muitas tentativas. Bloqueie este %2$s, desbloqueie-o com o código e verifique novamente.</string>
     <string name="approval_locked_unlock_device">%1$s está bloqueado após muitas tentativas. Desbloqueie este dispositivo com o código e tente novamente.</string>
     <string name="approval_new_fingerprint">Se adicionar outra impressão digital mais tarde, as aprovações neste telefone param até o aprovar novamente.</string>
+    <string name="approval_no_alert_open_there">Seu celular não recebeu nenhum alerta. Abra o tafs lá para responder.</string>
     <string name="approval_no_app_text">Nenhum app está conectado e ele não tem Card, então não pode agir em nenhum app nem movimentar dinheiro. Aprove para configurá-lo.</string>
     <string name="approval_no_app_title">Configurar um taf sem app</string>
     <string name="approval_no_fingerprint">Adicione uma impressão digital a este telefone para aprovar a partir dele. Recusar continua funcionando.</string>
     <string name="approval_no_key">Sem chave para assinar</string>
-    <string name="approval_no_phone_told">Nenhum celular foi avisado desta solicitação.</string>
+    <string name="approval_no_phone_told">Seu celular não recebeu nenhum alerta desta solicitação.</string>
     <string name="approval_not_confirmed">Não confirmado</string>
     <string name="approval_not_recognized">Tente novamente, ou entre novamente se as suas impressões digitais mudaram.</string>
     <string name="approval_not_recognized_biometry">Tente novamente, ou entre novamente se o seu %1$s mudou.</string>

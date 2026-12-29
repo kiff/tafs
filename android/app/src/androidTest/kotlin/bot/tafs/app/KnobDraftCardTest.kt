@@ -1,6 +1,8 @@
 package bot.tafs.app
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import bot.tafs.app.app.AppState
@@ -72,5 +74,41 @@ class KnobDraftCardTest {
   @Test fun onceLiveTheCardSaysSo() {
     show(draftVersion = null, live = 9)
     rule.onNodeWithText(KnobWords.LIVE).assertIsDisplayed()
+  }
+
+  /** The dial couldn't be read: the card says why, with Try again, never "Reading…" for ever. */
+  @Test fun aDialThatCouldntBeReadIsSaidWithTryAgain() {
+    val unread = kotlinx.coroutines.flow.MutableStateFlow(mapOf("refunds-1" to "tafs cloud didn't answer"))
+    rule.setShown {
+      TafsTheme {
+        CoachCard(
+          ShownComponent(Instant.parse("2026-11-03T01:00:00Z"), "s1", "r1", card),
+          AppState(mode = Mode.kiff, ready = true, tafs = listOf(taf)),
+          CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, loadKnob = { log += "read $it" }, knobUnread = unread),
+        )
+      }
+    }
+    rule.onNodeWithText(bot.tafs.app.model.Words.Knob.dialCouldNotRead(why = "tafs cloud didn't answer")).assertIsDisplayed()
+    rule.onAllNodesWithText(KnobWords.READING_DRAFT).assertCountEquals(0)
+    log.clear()
+    rule.onNodeWithText(bot.tafs.app.model.Words.Common.tryAgain).performClick()
+    rule.waitForIdle()
+    assertEquals(listOf("read refunds-1"), log)
+  }
+
+  /** A card that names a taf this phone's list doesn't hold looks for it: the list is read again, by the card's taf id. */
+  @Test fun aCardForATafTheListDoesntHoldLooksForIt() {
+    rule.setShown {
+      TafsTheme {
+        CoachCard(
+          ShownComponent(Instant.parse("2026-11-03T01:00:00Z"), "s1", "r1", card),
+          AppState(mode = Mode.kiff, ready = true, tafs = emptyList()),
+          CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, readTafsFor = { log += "look $it" }),
+        )
+      }
+    }
+    rule.waitForIdle()
+    assertEquals(listOf("look taf_1"), log)
+    rule.onNodeWithText(KnobWords.READING_DRAFT).assertIsDisplayed()
   }
 }

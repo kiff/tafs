@@ -363,7 +363,7 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
       return { ...base, state: "working", line: w.work_working };
     case "PAUSED": {
       // A step handed to the owner reads as theirs to do, never as an approval: it comes first.
-      const step = yourStepsOf(r, lang)[0];
+      const step = yourStepsOf(r, now, lang)[0];
       if (step) return { ...base, state: "waiting", line: step.words.line, your_step: step };
       if (r.requirements?.some((q) => q.exception && !q.answered && !isYourStep(q))) return { ...base, state: "waiting", line: w.work_waiting_approval };
       // An open card is the owner's to answer: it comes before any wait on the app, so an owner's question is never drawn as the app's.

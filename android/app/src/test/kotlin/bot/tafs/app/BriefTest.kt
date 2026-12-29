@@ -567,7 +567,8 @@ class BriefTest {
     assertNull(state.brief)
     assertEquals(Words.NeedsYou.title, state.needsYouTabTitle)
     val view = File("src/main/kotlin/bot/tafs/app/views/BriefView.kt").readText().replace("\r\n", "\n")
-    assertTrue("no brief: Needs you, as today", view.contains("if (brief == null) {\n    needsYou()\n    return\n  }"))
+    // Once the brief is read and there's none, Needs you, as today; before it's read, neither page (NeedsYouPageTest).
+    assertTrue("no brief: Needs you, as today", view.contains("if (page == BellPage.NeedsYou || brief == null) {\n    needsYou()\n    return\n  }"))
     val main = File("src/main/kotlin/bot/tafs/app/MainActivity.kt").readText()
     // The tab makes a computer's asks first (ComputerAsksTest), and the brief is its screen.
     assertTrue(main.contains("Tab.NeedsYou -> bot.tafs.app.views.ComputerAsks(") && main.contains("BriefTab(state, briefActions"))

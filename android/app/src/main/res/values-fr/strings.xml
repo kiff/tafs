@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s est verrouillé après trop de tentatives. Verrouillez %3$s, déverrouillez-le avec son code, puis vérifiez à nouveau.</string>
     <string name="approval_locked_unlock_device">%1$s est verrouillé après trop de tentatives. Déverrouillez cet appareil avec son code, puis réessayez.</string>
     <string name="approval_new_fingerprint">Si vous ajoutez plus tard une autre empreinte, l\'approbation sur ce téléphone s\'arrête jusqu\'à ce que vous l\'approuviez à nouveau.</string>
+    <string name="approval_no_alert_open_there">Votre téléphone n\'a reçu aucune alerte. Ouvrez tafs là-bas pour répondre.</string>
     <string name="approval_no_app_text">Aucune app n’est connectée et il n’a pas de Card : il ne peut donc agir dans aucune app ni déplacer d’argent. Approuvez pour le configurer.</string>
     <string name="approval_no_app_title">Configurer un taf sans app</string>
     <string name="approval_no_fingerprint">Ajoutez une empreinte à ce téléphone pour approuver depuis celui-ci. Refuser reste possible.</string>
     <string name="approval_no_key">Aucune clé pour signer</string>
-    <string name="approval_no_phone_told">Aucun téléphone n\'a été prévenu de cette demande.</string>
+    <string name="approval_no_phone_told">Votre téléphone n\'a reçu aucune alerte pour cette demande.</string>
     <string name="approval_not_confirmed">Non confirmé</string>
     <string name="approval_not_recognized">Réessayez, ou reconnectez-vous si vos empreintes ont changé.</string>
     <string name="approval_not_recognized_biometry">Réessayez, ou reconnectez-vous si votre %1$s a changé.</string>

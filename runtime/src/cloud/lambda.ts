@@ -67,7 +67,7 @@ function agents(): Agents {
   return agentsClient;
 }
 
-const secrets = new SecretsManagerClient({ region: AGENTS_REGION });
+const secrets = new SecretsManagerClient({ region: AGENTS_REGION, maxAttempts: 5 });
 
 /** tafs cloud's own keys: one secret (TAFS_SECRET_ID), falling back to each key's old secret until it's proven live. */
 const ownKeys = appSecret(
@@ -194,7 +194,8 @@ const forwardHandTo = handsURL
 const DATA_REGION = process.env.DATA_REGION || undefined;
 
 /** Taf names per account, claimed with a conditional write so only one request wins. */
-const dynamo = new DynamoDBClient({ region: DATA_REGION });
+// Up to five tries, backing off by how often the table refuses for its rate: a burst waits rather than failing (busy.ts).
+const dynamo = new DynamoDBClient({ region: DATA_REGION, maxAttempts: 5, retryMode: "adaptive" });
 /** The record of a person's use from Brazil, in its own table (ACCESS_RECORDS_TABLE). Unset: none is kept. */
 const access: AccessRecords | undefined = process.env.ACCESS_RECORDS_TABLE
   ? accessRecords(accessTable(process.env.ACCESS_RECORDS_TABLE, (put) => dynamo.send(put)))

@@ -35,6 +35,11 @@ export interface RanOutView {
   asked: string;
   ran_out: string;
   nothing: "paid" | "done";
+  /**
+   * Where it's drawn: in its taf's own chat, with "Do it now" and "Leave it", and never in Needs you, since nothing waits on
+   * an answer to it. Home sends it, counted nowhere, for the apps that draw it from here.
+   */
+  drawn_in: "chat";
 }
 
 /** The key under which one is claimed: by "Do it now" or "Leave it", whichever comes first, once for the whole account. */
@@ -99,7 +104,7 @@ export function ranOutOf(lapsed: readonly LapsedHeld[], held: readonly Held[], t
     if (!taf || !h.id || !title || waiting.has(work) || seen.has(work)) continue;
     seen.add(work);
     out.push({ id: h.id, taf: { id: taf.id, name: taf.name }, title, ...(amount ? { amount } : {}), ...(about ? { about } : {}),
-      asked: new Date(asked).toISOString(), ran_out: new Date(end).toISOString(), nothing: h.moves ? "paid" : "done" });
+      asked: new Date(asked).toISOString(), ran_out: new Date(end).toISOString(), nothing: h.moves ? "paid" : "done", drawn_in: "chat" });
   }
   return out;
 }

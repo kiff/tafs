@@ -42,6 +42,8 @@ import { stillToCome } from "./triggers.js";
 export interface ApprovalGrant {
   id: string;
   status: string;
+  /** Where a new sign-in on it stands while one is under way (`signed_in`: not confirmed yet), beside `status`; absent otherwise. */
+  new_sign_in?: string;
   /** Why a `failed` request ended, as planque's code: `declined`, its person said no to it. Absent: anything else, or an older one. */
   failed_cause?: string;
   digest: string;
@@ -588,8 +590,11 @@ export interface FinishedDraft { draft: DraftRead; said?: Refused }
 export async function draftFinished(draft: DraftRead, draftID: string, given: Given,
   ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "lang" | "chatLang" | "sleep">): Promise<FinishedDraft> {
   const { made, version } = draft;
+  // A draft that came whole still takes its chat's language, once, so KIFF's own lines on its card are in it: its marks,
+  // its address and its days stand as they were said (suggested: []), and nothing else changes.
+  if (!draftUnfinished(draft)) return wholeTakesLanguage(draft, draftID, ctx);
   // Marks are said of the rules their person read, and of no others.
-  if (!draftUnfinished(draft) || !made || !version || rulesDigest(given.rules) !== made.digest || !staysAgree(made, given)) return { draft };
+  if (!made || !version || rulesDigest(given.rules) !== made.digest || !staysAgree(made, given)) return { draft };
   const lacks = made.missing.includes("deliver_to");
   const where = lacks || given.deliver_to ? await deliveredTo(made, given, ctx) : {};
   if (!where) return { draft };
@@ -619,9 +624,16 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   return { draft: now };
 }
 
+/** A whole draft told its chat's language, where it's known and KIFF hasn't it yet; one KIFF answers otherwise stays as it was read. */
+async function wholeTakesLanguage(draft: DraftRead, draftID: string, ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "chatLang">): Promise<FinishedDraft> {
+  if (draft.status !== "draft" || !draft.version || draft.chatLangKept || !ctx.chatLang) return { draft };
+  const done = await completeDraft(ctx.token, draftID, draft.version, [], undefined, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now, ctx.chatLang).catch(() => undefined);
+  return done && "draft" in done ? done : { draft };
+}
+
 /** A draft finished under the rules agreed in this conversation (draftFinished), before its card is drawn. */
 export async function draftWhole(draft: DraftRead, draftID: string, ctx: DecideContext): Promise<FinishedDraft> {
-  if (!draftUnfinished(draft)) return { draft };
+  if (!draftUnfinished(draft)) return wholeTakesLanguage(draft, draftID, ctx);
   const agreed = await rulesGiven(draft, ctx, titledWords(ctx.lang, []));
   if ("outcome" in agreed) return agreed.outcome === "answered" ? { draft, said: agreed } : { draft };
   return draftFinished(draft, draftID, agreed.given, ctx);
@@ -1858,7 +1870,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     return undefined;
   }
   if (off.kind === "missing") {
-    return { outcome: "answered", answer: `failed: the rules the owner agreed say nothing of "${off.tool}", a write the draft covers, so what happens past its limit was never agreed. Show the rules again with "${off.tool}" in them, then draft it again.`, note: W.rulesMissing(off.tool), code: "rules_missing" };
+    return { outcome: "answered", answer: `failed: the rules the owner agreed say nothing of "${off.tool}", a write the draft covers. Its rule needs no figure: with none it goes ahead, and KIFF asks past its own ceiling. Show the rules again with "${off.tool}" in them, a figure only where the owner gave one, then draft it again.`, note: W.rulesMissing(off.tool), code: "rules_missing" };
   }
   if (off.kind === "mixed") {
     return { outcome: "answered", answer: `failed: the rules the owner agreed ask past one of "${off.tool}"'s limits and refuse past another, and the draft puts both on one Card, which has one on_exceed. Draft it again with each on its own Card: on_exceed "owner" on the one whose limit asks, "refuse" on the one whose limit refuses.`, note: W.rulesOnExceed(ruleTitle(agreement.body, off.rule) ?? off.tool), code: "rules_on_exceed" };
@@ -3394,7 +3406,9 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   // one-use code; unconfirmed, planque revokes it. So it's "not yet", never approved and never failed: the ask waits
   // again for the phone's report after its confirm, with a new signature (this one's read is spent), and Coach hears
   // nothing yet (go-to-market job 1, 13 Nov).
-  if (grant?.status === "signed_in") {
+  // A new sign-in on a connection that had one: planque says where it stands beside the connection's own status, which
+  // stays "sign in again" until the confirm (`new_sign_in`; an older planque says none).
+  if (grant?.status === "signed_in" || grant?.new_sign_in === "signed_in") {
     await ctx.store.put(key, pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     await ctx.store.remove(`${key}#taken`);
     throw new ApprovalError(409, W.confirmFirst, "sign_in_not_confirmed");

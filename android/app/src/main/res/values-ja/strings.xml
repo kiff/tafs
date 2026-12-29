@@ -151,11 +151,12 @@
     <string name="approval_locked_after_too_many_tries">試行回数が多すぎるため、%1$sがロックされています。この%2$sをロックし、パスコードでロックを解除してから、もう一度確認してください。</string>
     <string name="approval_locked_unlock_device">試行回数が多すぎるため、%1$sがロックされています。パスコードでこのデバイスのロックを解除してから、もう一度お試しください。</string>
     <string name="approval_new_fingerprint">後で別の指紋を追加すると、もう一度承認するまで、このスマートフォンでの承認は停止します。</string>
+    <string name="approval_no_alert_open_there">スマートフォンに通知が届いていません。そちらで tafs を開いて応答してください。</string>
     <string name="approval_no_app_text">つながっているアプリはなく、Cardもないため、どのアプリでも操作できず、お金を動かすこともできません。設定するには承認してください。</string>
     <string name="approval_no_app_title">アプリなしのtafを設定</string>
     <string name="approval_no_fingerprint">このスマートフォンから承認するには、指紋を追加してください。拒否は引き続きできます。</string>
     <string name="approval_no_key">署名するキーがありません</string>
-    <string name="approval_no_phone_told">この依頼はどのスマートフォンにも通知されていません。</string>
+    <string name="approval_no_phone_told">この依頼の通知はスマートフォンに届いていません。</string>
     <string name="approval_not_confirmed">確認されていません</string>
     <string name="approval_not_recognized">もう一度試すか、指紋が変更された場合はもう一度サインインしてください。</string>
     <string name="approval_not_recognized_biometry">もう一度試すか、%1$sが変更された場合はもう一度サインインしてください。</string>

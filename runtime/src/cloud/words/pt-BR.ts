@@ -12,6 +12,8 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
  * age) aren't: they read as pt's until the language reviewer writes them (docs/languages.md, Regional variants).
  */
 export const ptBR: Partial<Words> = {
+  // Under an approval that somebody else on the account answered.
+  approval_answer_approved_by_colleague: "Aprovado por outra pessoa da equipe",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site: string) => `Ele precisa preencher e clicar em ${site}`,
   refusal_closed_body: "O Card dele ainda não permite. O Coach redige a mudança para você assinar.",

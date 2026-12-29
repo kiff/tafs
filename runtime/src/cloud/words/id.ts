@@ -54,6 +54,7 @@ export const id: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Disisihkan. Anda bisa menemukannya di Percakapan sebelumnya." : `${n} obrolan disisihkan. Anda bisa menemukannya di Percakapan sebelumnya.`),
   coach_waiting_clear: "Sisihkan semua",
   coach_waiting_clear_title: (n: number) => `Akhiri ${n} obrolan Coach yang menunggu?`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => `${n} pengaturan dengan Coach belum selesai.`,
   coach_waiting_clear_text: "Tidak ada yang disetujui atau dikirim. Setiap obrolan berakhir, dan koneksi yang diminta yang tidak dipakai taf mana pun ditarik kembali.",
   coach_waiting_clear_no: "Simpan",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Saya sarankan satu saluran telepon (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, lalu ${rate} per menit. Pilih satu:`,

@@ -87,9 +87,30 @@ class BriefActions(
   val refresh: suspend () -> Unit,
 )
 
+/** The page the bell tab shows: reading, until it's known; then the brief, or Needs you's list. */
+enum class BellPage { Reading, Brief, NeedsYou }
+
 /**
- * The Needs you tab: the brief once there is one, else Needs you, unchanged ([needsYou]). What an answer opened shows over the brief:
- * a held call on its own card ([HeldCallCard], answered as in Needs you), a step, or Needs you's list.
+ * Which page the bell tab shows. [kept] is the page it opened on, kept while the tab stays open: once a page is in front only the
+ * person moves it, so a brief read after Needs you's list was drawn never covers the list somebody is reading. A kept brief
+ * that's gone, its last decision answered, gives
+ * way to the list. Before the brief is read ([briefRead]), the tab says it's reading, unless the list was asked for by name
+ * ([listAsked], a held call's alert): then the list it will keep.
+ */
+fun bellPage(kept: BellPage?, briefRead: Boolean, hasBrief: Boolean, listAsked: Boolean): BellPage = when {
+  kept == BellPage.NeedsYou -> BellPage.NeedsYou
+  kept == BellPage.Brief -> if (hasBrief) BellPage.Brief else BellPage.NeedsYou
+  hasBrief -> BellPage.Brief
+  listAsked || briefRead -> BellPage.NeedsYou
+  else -> BellPage.Reading
+}
+
+/** The bell tab's reading line, while it doesn't know its page yet. */
+const val BELL_READING = "bell.reading"
+
+/**
+ * The Needs you tab: the brief once there is one, else Needs you, unchanged ([needsYou]), by [bellPage]. What an answer opened
+ * shows over the brief: a held call on its own card ([HeldCallCard], answered as in Needs you), a step, or Needs you's list.
  */
 @Composable
 fun BriefTab(
@@ -98,10 +119,21 @@ fun BriefTab(
   onAnswerHold: suspend (HeldCall, Answer) -> Unit,
   /** A computer's open asks ([ComputerAsks]): the first thing in the brief's own scroll. Needs you's list takes its own. */
   first: (@Composable () -> Unit)? = null,
+  /** Whether tafs cloud's brief was read, or tried ([bot.tafs.app.app.AppModel.briefRead]); always so outside KIFF. */
+  briefRead: Boolean = true,
+  /** The page this tab opened on, kept by whoever draws the tab (its name follows it), and told of each page it settles on. */
+  kept: BellPage? = null,
+  onKept: (BellPage) -> Unit = {},
   needsYou: @Composable () -> Unit,
 ) {
+  val page = bellPage(kept, briefRead, state.brief != null, state.briefOpen == BriefRoutes.NEEDS_YOU)
+  if (page != BellPage.Reading && page != kept) LaunchedEffect(page) { onKept(page) }
   val brief = state.brief
-  if (brief == null) {
+  if (page == BellPage.Reading) {
+    BellReading(first)
+    return
+  }
+  if (page == BellPage.NeedsYou || brief == null) {
     needsYou()
     return
   }
@@ -120,6 +152,18 @@ fun BriefTab(
       MissionLogView(HomeLabelMission(id = shownLog[0], name = shownLog[1]), load = actions.missionLog, onBack = { log = null }, askCoach = actions.askCoach)
     }
     else -> BriefScreen(state, brief, actions, first) { done -> done.log?.let { log = listOf(it, done.mission.orEmpty()) } }
+  }
+}
+
+/** The tab before it knows its page: a computer's asks first, as on either page, then that it's reading. */
+@Composable
+private fun BellReading(first: (@Composable () -> Unit)?) {
+  Column(
+    Modifier.pageColumn(PageWidth.Reading).fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    first?.invoke()
+    Panel { Text(Words.Common.loading, style = scaled(15, FontWeight.SemiBold, Theme.dim), modifier = Modifier.testTag(BELL_READING)) }
   }
 }
 

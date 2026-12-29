@@ -54,6 +54,7 @@ export const zhHant: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "已擱置。您可以在「先前的對話」中找到。" : `已擱置 ${n} 個對話。您可以在「先前的對話」中找到。`),
   coach_waiting_clear: "全部擱置",
   coach_waiting_clear_title: (n: number) => `要結束 ${n} 個等待中的 Coach 對話嗎？`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => `${n} 個與 Coach 的設定尚未完成。`,
   coach_waiting_clear_text: "不會核准或傳送任何內容。每個對話都會結束，而它要求、且沒有任何 taf 使用的連線會被撤回。",
   coach_waiting_clear_no: "保留",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `建議一條電話線路（${country}，${type}）：${creditsMonth}，${minutesIncluded}，之後每分鐘 ${rate}。請選擇：`,

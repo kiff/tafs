@@ -62,6 +62,7 @@ export const ja: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "脇に置きました。「以前の会話」で見つけられます。" : `${n}件のチャットを脇に置きました。「以前の会話」で見つけられます。`),
   coach_waiting_clear: "すべて脇に置く",
   coach_waiting_clear_title: (n: number) => `待機中のCoachのチャット${n}件を終了しますか？`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => `Coachとのセットアップ${n}件が完了していません。`,
   coach_waiting_clear_text: "何も承認・送信されません。各チャットは終了し、チャットで求めた接続のうち、どのtafも使っていないものは取り下げられます。",
   coach_waiting_clear_no: "残す",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `電話回線をご提案します（${country}、${type}）：${creditsMonth}、${minutesIncluded}、その後は1分あたり${rate}。お選びください：`,

@@ -535,6 +535,10 @@ class CoachActions(
   val rereadThread: (() -> Unit)? = null,
   /** A taf's dial, read again; and Coach's dial draft made live (the version switch), both by taf id. */
   val loadKnob: suspend (String) -> Unit = {},
+  /** A card names a taf this phone's list doesn't hold, by its id: the list is read again for it ([AppModel.readTafsFor]). */
+  val readTafsFor: suspend (String) -> Unit = {},
+  /** Dials that couldn't be read, by taf id, with why ([AppModel.knobUnread]): said on the card, with Try again. */
+  val knobUnread: kotlinx.coroutines.flow.StateFlow<Map<String, String>>? = null,
   val confirmKnob: suspend (String) -> Boolean = { false },
   /** Approves an app's event on a taf's live dial, by taf id and stop id: the dial's own approval ([AppModel.approveKnobEvent]). */
   val approveEvent: suspend (String, String) -> Boolean = { _, _ -> false },
@@ -1355,6 +1359,8 @@ private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, 
   // The stop whose sheet is open: its filters shown before anything is signed.
   var approving by remember(c.id) { mutableStateOf(false) }
   if (taf != null) LaunchedEffect(taf.id, c.version) { actions.loadKnob(taf.id) }
+  else c.knobTaf?.let { id -> LaunchedEffect(id) { actions.readTafsFor(id) } }
+  val unread = taf?.let { (actions.knobUnread?.collectAsState()?.value ?: emptyMap())[it.id] }
   if (answered != null) {
     Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
     return
@@ -1363,6 +1369,7 @@ private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, 
   val stop = c.trigger?.let { knob?.item(it) }?.takeIf { it.kind == "app_event" }
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     when {
+      taf != null && knob == null && unread != null -> KnobUnread(unread) { scope.launch { actions.loadKnob(taf.id) } }
       taf == null || knob == null -> Text(Words.Common.loading, style = scaled(14, color = Theme.soft))
       // Not the live dial's any more, no version to check it against, or no such stop on it: nothing to approve here.
       stop == null || c.version == null || knob.version != c.version -> Text(bot.tafs.app.model.KnobWords.REPLACED, style = scaled(14, color = Theme.soft))
@@ -1414,11 +1421,23 @@ private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, 
  * Wakes it, When and Results go in tafs cloud's words; one confirmation makes it live (the version switch, with the fingerprint
  * where the Card changes); Change goes back to Coach. Once its version is live it says so; a newer draft replaces it.
  */
+/** A taf's dial that couldn't be read, on a card that waits for it: why, and Try again. */
+@Composable
+private fun KnobUnread(why: String, tryAgain: () -> Unit) {
+  Text(Words.Knob.dialCouldNotRead(why = why), style = scaled(14, color = Theme.no), modifier = Modifier.testTag(KNOB_UNREAD))
+  OutlineButton(Words.Common.tryAgain, tryAgain, Modifier.fillMaxWidth())
+}
+
+/** The tag on a card's line that its taf's dial couldn't be read ([KnobUnread]). */
+internal const val KNOB_UNREAD = "knob-unread"
+
 @Composable
 private fun KnobDraftCard(c: SetupComponent, state: AppState, answered: String?, error: String?, actions: CoachActions) {
   val taf = c.knobTaf?.let { id -> state.tafs.firstOrNull { it.cloudId == id || it.id == id } }
   val scope = rememberCoroutineScope()
   if (taf != null) LaunchedEffect(taf.id, c.version) { actions.loadKnob(taf.id) }
+  else c.knobTaf?.let { id -> LaunchedEffect(id) { actions.readTafsFor(id) } }
+  val unread = taf?.let { (actions.knobUnread?.collectAsState()?.value ?: emptyMap())[it.id] }
   if (answered != null) {
     Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
     return
@@ -1427,6 +1446,7 @@ private fun KnobDraftCard(c: SetupComponent, state: AppState, answered: String?,
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     Eyebrow(taf?.let { bot.tafs.app.model.KnobWords.draftTitle(it.name) } ?: bot.tafs.app.model.KnobWords.DRAFT, Theme.amberText)
     when {
+      taf != null && state.knobs[taf.id] == null && unread != null -> KnobUnread(unread) { scope.launch { actions.loadKnob(taf.id) } }
       taf == null || state.knobs[taf.id] == null -> Text(bot.tafs.app.model.KnobWords.READING_DRAFT, style = scaled(14, color = Theme.soft))
       // This card's version is the live one now.
       c.version != null && state.knobs[taf.id]?.version == c.version && draft?.version != c.version -> Text(bot.tafs.app.model.KnobWords.LIVE, style = scaled(14, color = Theme.soft))

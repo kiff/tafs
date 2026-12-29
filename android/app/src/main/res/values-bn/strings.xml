@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">অনেকবার চেষ্টার পর %1$s লক হয়ে গেছে। এই %2$s লক করুন, পাসকোড দিয়ে আনলক করুন, তারপর আবার যাচাই করুন।</string>
     <string name="approval_locked_unlock_device">অনেকবার চেষ্টার পর %1$s লক হয়ে গেছে। এই ডিভাইস পাসকোড দিয়ে আনলক করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="approval_new_fingerprint">পরে আরেকটি আঙুলের ছাপ যোগ করলে, আবার অনুমোদন না করা পর্যন্ত এই ফোনে অনুমোদন বন্ধ থাকে।</string>
+    <string name="approval_no_alert_open_there">আপনার ফোনে কোনো অ্যালার্ট আসেনি। উত্তর দিতে সেখানে tafs খুলুন।</string>
     <string name="approval_no_app_text">কোনো অ্যাপ সংযুক্ত নেই এবং এর কোনো Card নেই, তাই এটি কোনো অ্যাপে কাজ করতে বা টাকা সরাতে পারে না। সেট আপ করতে অনুমোদন করুন।</string>
     <string name="approval_no_app_title">অ্যাপ ছাড়া একটি taf সেট আপ করুন</string>
     <string name="approval_no_fingerprint">এই ফোন থেকে অনুমোদন করতে এতে একটি আঙুলের ছাপ যোগ করুন। প্রত্যাখ্যান তবু কাজ করে।</string>
     <string name="approval_no_key">সই করার মতো কী নেই</string>
-    <string name="approval_no_phone_told">এই অনুরোধের কথা কোনো ফোনকে জানানো হয়নি।</string>
+    <string name="approval_no_phone_told">আপনার ফোনে এই অনুরোধের কোনো অ্যালার্ট আসেনি।</string>
     <string name="approval_not_confirmed">নিশ্চিত হয়নি</string>
     <string name="approval_not_recognized">আবার চেষ্টা করুন, অথবা আঙুলের ছাপ বদলে থাকলে আবার সাইন ইন করুন।</string>
     <string name="approval_not_recognized_biometry">আবার চেষ্টা করুন, অথবা আপনার %1$s বদলে থাকলে আবার সাইন ইন করুন।</string>

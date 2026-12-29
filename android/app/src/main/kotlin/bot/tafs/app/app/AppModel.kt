@@ -1403,6 +1403,51 @@ class AppModel(
   private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
   val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
 
+  /**
+   * Whether tafs cloud's brief was read for this account, or tried: until then the bell tab can't know which page it opens on,
+   * so it says it's reading, never draws Needs you's list for the brief to cover a moment later ([bot.tafs.app.views.bellPage]).
+   * Apart from [AppState], at its size limit.
+   */
+  private val _briefRead = MutableStateFlow(false)
+  val briefRead: StateFlow<Boolean> = _briefRead
+
+  /** Questions that ran out (Home's `ran_out`, `can=ran_out`), drawn in each taf's chat and counted nowhere; apart from [AppState]. */
+  private val _ranOut = MutableStateFlow<List<bot.tafs.app.kiff.RanOut>>(emptyList())
+  val ranOut: StateFlow<List<bot.tafs.app.kiff.RanOut>> = _ranOut
+
+  /** Why Do it now or Leave it didn't go, by the hold's id: said on its card. */
+  private val _ranOutErrors = MutableStateFlow<Map<String, String>>(emptyMap())
+  val ranOutErrors: StateFlow<Map<String, String>> = _ranOutErrors
+
+  /**
+   * Do it now ([now]) or Leave it, on a question that ran out (docs/api.md › A question that ran out). Neither answers the old
+   * question and neither is signed: Do it now has the taf start again and ask anew. Either ends it for the whole account, so it
+   * leaves the chat; one tafs cloud says is over already (`ran_out_over`) leaves it too. Anything else is said on its card.
+   */
+  suspend fun pressRanOut(item: bot.tafs.app.kiff.RanOut, now: Boolean): Boolean {
+    if (_state.value.mode != Mode.kiff) return false
+    val generation = accountGeneration
+    _ranOutErrors.update { it - item.id }
+    val ok = try {
+      cloud.ranOutPress(item, now)
+      true
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: bot.tafs.app.kiff.CloudError) {
+      if (generation != accountGeneration) return false
+      if (e.code == "ran_out_over") { _ranOut.update { list -> list.filterNot { it.id == item.id } }; return false }
+      _ranOutErrors.update { it + (item.id to (e.words ?: ErrorWords.of(e))) }
+      false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) _ranOutErrors.update { it + (item.id to ErrorWords.of(e)) }
+      false
+    }
+    if (!ok || generation != accountGeneration) return false
+    _ranOut.update { list -> list.filterNot { it.id == item.id } }
+    if (now) _state.value.tafs.firstOrNull { it.cloudId == item.taf?.id }?.let { attempt { loadChat(it.id) } }
+    return true
+  }
+
   /** Needs you's connections to sign in again (`reconnects`, Home with `can=reconnect`), apart from [AppState] as [phoneLines]. */
   private val _reconnects = MutableStateFlow<List<bot.tafs.app.kiff.HomeReconnect>>(emptyList())
   val reconnects: StateFlow<List<bot.tafs.app.kiff.HomeReconnect>> = _reconnects
@@ -1804,6 +1849,13 @@ class AppModel(
   val tafItems: StateFlow<Map<String, TafItems>> = _tafItems
 
   /**
+   * Each taf's Card tab as KIFF said it last ([loadCardInForce]); null once it was asked and there's nothing of it to draw. Not an
+   * [AppState] field, for the same reason as a taf's items.
+   */
+  private val _cardsInForce = MutableStateFlow<Map<String, bot.tafs.app.kiff.CardInForce?>>(emptyMap())
+  val cardsInForce: StateFlow<Map<String, bot.tafs.app.kiff.CardInForce?>> = _cardsInForce
+
+  /**
    * The way back from a version Coach installed itself (install line B), by the taf's id in tafs cloud: kept when its alert's Go
    * back was tapped, until it's used, refused or ends, and dropped with the session. Kept beside [state], not in it: AppState's
    * constructor is at the JVM's limit on arguments.
@@ -2152,7 +2204,10 @@ class AppModel(
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    _briefRead.value = false
     _reconnects.value = emptyList()
+    _ranOut.value = emptyList()
+    _ranOutErrors.value = emptyMap()
     _asks.value = emptyList()
     _asksUnread.value = false
     _askUnchecked.value = emptySet()
@@ -2163,6 +2218,7 @@ class AppModel(
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _cardsInForce.value = emptyMap()
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
@@ -2422,7 +2478,12 @@ class AppModel(
       _state.update { if (it.listLoaded) it else it.copy(listUnread = true) }
     } finally {
       // Read or not, this account's list is no longer loading (KIFF's error shows).
-      if (!cancelled && generation == accountGeneration && _state.value.mode == Mode.kiff) _state.update { it.copy(listLoaded = true) }
+      if (!cancelled && generation == accountGeneration && _state.value.mode == Mode.kiff) {
+        _state.update { it.copy(listLoaded = true) }
+        // A refresh that failed before the brief was read has tried it all the same: the bell tab opens on Needs you's list,
+        // which says it couldn't be read, never on a page that waits forever.
+        _briefRead.value = true
+      }
       // What Coach waits on after a pull to refresh, while it drives (docs/drive.md).
       if (!cancelled) bot.tafs.app.drive.DriveSignals.emit("refreshed")
     }
@@ -2467,6 +2528,8 @@ class AppModel(
     _refusals.value = read.home.refusals.orEmpty()
     _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }.distinctBy { it.key }
     _reconnects.value = read.home.reconnects.orEmpty().filter { it.drawable }.distinctBy { it.id }
+    // KIFF unread: what was shown stays, never "nothing ran out".
+    if (!read.home.ranOutUnread) _ranOut.value = read.home.ranOut.orEmpty()
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
@@ -2888,7 +2951,10 @@ class AppModel(
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    _briefRead.value = false
     _reconnects.value = emptyList()
+    _ranOut.value = emptyList()
+    _ranOutErrors.value = emptyMap()
     _asks.value = emptyList()
     _asksUnread.value = false
     _askUnchecked.value = emptySet()
@@ -2896,6 +2962,7 @@ class AppModel(
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _cardsInForce.value = emptyMap()
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
@@ -3591,6 +3658,24 @@ class AppModel(
       return
     }
     if (generation == shownGeneration()) _state.update { it.copy(works = it.works + (tafId to work), workErrors = it.workErrors - tafId) }
+  }
+
+  /**
+   * Reads what a taf may do by its Cards in force, for its Card tab. One that can't be read now leaves the lines drawn before and
+   * takes what was left of each limit away, since that's no longer known; with none before, the tab is as it was without them.
+   */
+  suspend fun loadCardInForce(tafId: String) {
+    val taf = _state.value.taf(tafId)?.takeIf { it.cloudId != null } ?: return
+    if (_state.value.mode != Mode.kiff) return
+    val generation = shownGeneration()
+    val read = try {
+      kiff.cardInForce(taf.id)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      _cardsInForce.value[tafId]?.copy(left = emptyList())
+    }
+    if (generation == shownGeneration()) _cardsInForce.update { it + (tafId to read) }
   }
 
   /**
@@ -6303,7 +6388,7 @@ class AppModel(
   }
 
   /**
-   * Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was and says
+   * Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me&says=who_asks`). One that won't load leaves the list as it was and says
    * so ([asksUnread]), never as nothing asked; the log keeps the read's outcome, its status and never its content.
    */
   /**
@@ -6644,16 +6729,19 @@ class AppModel(
   }
 
   /** Declines [ask] (KIFF's `POST /v1/me/asks/{id}/decline`), signed by the approval key behind a fingerprint named [reason]. */
-  suspend fun declineAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
+  suspend fun declineAsk(ask: bot.tafs.app.kiff.Ask, reason: String, notMe: Boolean = false): Boolean {
     val tenant = kiffTenant ?: return false
+    // "This wasn't me" only where KIFF said a computer no phone paired asks: never on any other ask.
+    if (notMe && ask.unpaired == null) return false
     _askError.value = null
+    var signedOut = false
     try {
       kiff.tenant = tenant
       // The fingerprint's own sheet says what Decline does, and to which computer: it approves nothing.
       approvalReason = bot.tafs.app.views.askComputer(ask).takeIf { it.isNotBlank() }?.let(Words.Approval::askDeclineSheet) ?: reason
       val signer = signer
       kiff.setupSigner = { signer.signConfirmed(it) }
-      try { kiff.declineAsk(ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
+      try { signedOut = kiff.declineAsk(ask.id, notMe) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
     } catch (e: CancellationException) {
       throw e
     } catch (e: SignerException) {
@@ -6664,6 +6752,8 @@ class AppModel(
       return false
     }
     answeredAsk(ask.id)
+    // What "This wasn't me" did, in KIFF's word: signed out, or still signed in (then Devices is the way).
+    if (notMe) _askError.value = if (signedOut) Words.Approval.Unpaired.declined else Words.Approval.Unpaired.declinedStillSignedIn
     loadAsks()
     return true
   }
@@ -7153,6 +7243,27 @@ class AppModel(
   }
 
   /**
+   * Taf dials that couldn't be read, by taf id, with why: a card that waits on one says so, with Try again (CoachViews'
+   * KnobDraftCard, AppEventCard). A StateFlow of its own, beside AppState.
+   */
+  private val _knobUnread = MutableStateFlow<Map<String, String>>(emptyMap())
+  val knobUnread: StateFlow<Map<String, String>> = _knobUnread
+
+  /** The taf ids a card named that this phone's list didn't hold, each looked for once ([readTafsFor]). */
+  private val tafsLookedFor = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+  /**
+   * A card names [id], a taf this phone's list doesn't hold (made on another device, or by a yes, after the list was read):
+   * the list is read again, once for that id, so the card can read the taf's dial. One already held reads nothing.
+   */
+  suspend fun readTafsFor(id: String) {
+    if (_state.value.mode != Mode.kiff) return
+    if (_state.value.tafs.any { it.cloudId == id || it.id == id }) return
+    if (!tafsLookedFor.add(id)) return
+    refresh()
+  }
+
+  /**
    * A taf's dial (`GET /v1/tafs/{id}/knob`), read quietly: with none, its Doors tab keeps the doors' own dial. While a change
    * waits to go live (tafs cloud's `pending`), the dial shows that version (`?version=N`), so the next − or + builds on it and a
    * door or ⏻ doesn't lose it from view. [version] reads that one directly.
@@ -7161,11 +7272,20 @@ class AppModel(
     if (_state.value.mode != Mode.kiff) return
     val cloudId = _state.value.taf(tafId)?.cloudId ?: return
     val generation = shownGeneration()
-    val first = attempt { cloud.knob(cloudId, version) } ?: run {
-      // A version tafs cloud made that couldn't be read: the dial stays behind it.
-      if (version != null && generation == shownGeneration()) _state.update { it.copy(knobBehind = it.knobBehind + (tafId to version)) }
+    val first = try {
+      cloud.knob(cloudId, version)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation == shownGeneration()) {
+        // A version tafs cloud made that couldn't be read: the dial stays behind it. The dial itself that couldn't be read is
+        // said on the card that waits for it, with why and a way to read it again ([knobUnread]), never "Reading…" for ever.
+        if (version != null) _state.update { it.copy(knobBehind = it.knobBehind + (tafId to version)) }
+        else _knobUnread.update { it + (tafId to ErrorWords.of(e)) }
+      }
       return
     }
+    if (version == null) _knobUnread.update { it - tafId }
     val waiting = first.pending?.version
     val want = version ?: waiting
     val knob = if (version == null && waiting != null && first.shown != waiting) {
@@ -9336,6 +9456,8 @@ class AppModel(
     val brief = withoutAnswered(read)?.takeIf { it.drawable }
     // With no brief, nothing stays open over it.
     _state.update { it.copy(brief = brief, briefOpen = if (brief == null) null else it.briefOpen) }
+    // Read, with a brief or none: the bell tab knows its page now.
+    _briefRead.value = true
   }
 
   /** The brief filtered to [label] (null is All), as tafs cloud filters it. */
