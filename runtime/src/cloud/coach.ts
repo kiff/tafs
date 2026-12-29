@@ -131,9 +131,9 @@ export const TOOLS: ToolDef[] = [
       draft: {
         type: "object",
         description: "The door, as the owner asked for it: {name: the application's name, fields: [{name, type: string (with max, at most 4000) | number | boolean | " +
-          "enum (with values)}], 1 to 20 flat fields of data the application sends, never one named like an instruction; job: what the taf does with each request, " +
+          "enum (with values)}], 1 to 20 flat fields of data the application sends: never one for a prompt, a rule, a tool or what to do, since a request carries no instructions; job: what the taf does with each request, " +
           "in the owner's words; outcomes: 1 to 10 lowercase names the taf answers with (\"done\", \"refused\", \"needs_review\"); text: true only when the owner " +
-          "wants the taf's own words sent back too, after hearing the risk}.",
+          "wants the taf's own words sent back too, once you've told them that the answer can repeat anything the taf read, other customers' data included}.",
       },
     },
     required: ["taf", "draft"],
@@ -166,6 +166,8 @@ export const TOOLS: ToolDef[] = [
           "at?: \"09:00\", days?: [\"mon\"…], times?: [\"09:00\"…], every_minutes?: 15|20|30|60·k, between?: {from, to} on the hour, date?: day of month or \"2026-11-05T09:00\"}, " +
           "{kind: \"app_check\", operation, args, items, cursor, every_minutes}, {kind: \"door\"}, or any connected app's event: " +
           "{kind: \"app_event\", grant: <connection>, event: <its event, as the connection lists it>, config?: {<filters>}, name: \"App · what happens\"}. Times are in the account's zone. " +
+          "A channel of a chat app as a door listens through the taf's own bot there, never the owner's own sign-in, also where they turned the bot down. The bot has to be in the channel, " +
+          "and it answers there only with its post on the Card. The owner picks the channel by name as they install the version: never ask for an id. " +
           "A write whose outcome comes later as one of the app's events (the connection says so, or refuses the call as not_listening, naming the event) needs that event among the wakes: draft it with the write.",
         items: { type: "object" },
       },
