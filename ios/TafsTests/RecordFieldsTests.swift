@@ -15,23 +15,6 @@ final class RecordFieldsTests: XCTestCase {
         XCTAssertTrue(result.refusedByTool == true, "KIFF's status and counting interpretation stay intact")
         XCTAssertEqual(call.toolOutcome?.status, "refused_by_tool")
     }
-    /// A call its connection stopped part of the way (`stopped_by: "connection"`, never beside `refused_by`) is the connection's
-    /// doing, never the app's, and says KIFF's own words for it; a call its app refused still names the app.
-    func testACallItsConnectionStoppedPartOfTheWayIsTheConnectionsAndSaysKiffsWords() throws {
-        func row(_ outcome: String, detail: String) throws -> RecordEntry {
-            let raw = #"{"proposal_id":"p-stop","action_name":"send_order","actor_id":"agent-example","outcome":"allowed","held":false,"created_at":"2026-12-29T20:50:00Z","tool_outcome":"# + outcome + #","detail":"# + detail + "}"
-            let call = try KIFFClient.decoder.decode(KIFFClient.ActivityCall.self, from: Data(raw.utf8))
-            return try XCTUnwrap(KIFFMapping.record([call], ids: ["agent-example": UUID()], vendors: ["send_order": "Example shop"]).first)
-        }
-        let stopped = try row(#"{"status":"refused_by_tool","stopped_by":"connection","code":"may_place_an_order"}"#,
-                              detail: #""The connection stopped this call part of the way: what came before ran, and nothing after it.""#)
-        XCTAssertEqual(stopped.refusedBy, "The connection", "never the app's own refusal")
-        XCTAssertEqual(stopped.detail, "The connection stopped this call part of the way: what came before ran, and nothing after it.")
-        XCTAssertTrue(stopped.refusedByTool == true)
-        let refusedByApp = try row(#"{"status":"refused_by_tool","code":"card_declined"}"#, detail: #""Declined.""#)
-        XCTAssertEqual(refusedByApp.refusedBy, "Example shop", "the app's refusal still names the app")
-    }
-
     static let calls = #"""
     {"calls":[
     {"proposal_id":"p_a","action_name":"stripe_create_refund","title":"Refund a payment","actor_id":"agt_r","outcome":"allowed","held":false,

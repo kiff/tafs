@@ -214,11 +214,7 @@ extension KIFFMapping {
             if c.outcome == "allowed", approvedOnce { entry.ownerApproved = true }
             if c.outcome == "allowed", c.toolOutcome?.status == "refused_by_tool" {
                 entry.refusedByTool = true
-                // Refused by the connection, or stopped by it part of the way: the connection's doing, never the app's.
-                let byConnection = c.toolOutcome?.refusedBy == "connection" || c.toolOutcome?.stoppedBy == "connection"
-                entry.refusedBy = byConnection ? Words.Record.theConnection : vendors[c.actionName]
-                // A call stopped part of the way says KIFF's own words for it where it sends them, never that nothing was sent.
-                if c.toolOutcome?.stoppedBy == "connection", let said = c.detail.map(visible), !said.isEmpty { entry.detail = said }
+                entry.refusedBy = c.toolOutcome?.refusedBy == "connection" ? Words.Record.theConnection : vendors[c.actionName]
             }
             entry.amount = c.amount
             if c.payment == true, kind == .done || kind == .approved { entry.moneyMoved = true }
