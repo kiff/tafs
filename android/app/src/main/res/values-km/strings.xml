@@ -1389,6 +1389,7 @@
     <string name="connect_v2_browsers">កម្មវិធីរុករក</string>
     <string name="connect_v2_browsers_subtitle">កន្លែងដែល taf របស់អ្នករុករក។</string>
     <string name="connect_v2_checking">កំពុងពិនិត្យថាតើសិទ្ធិចូលប្រើត្រូវបានដកហើយឬនៅ…</string>
+    <string name="connect_v2_chrome_card_limits_line">taf នីមួយៗអាចបើកគេហទំព័រសាធារណៈណាមួយក៏បាន ប៉ុន្តែមិនដែលបើកទំព័រចូលគណនី ឬគេហទំព័ររបស់យើងទេ ហើយបើកគេហទំព័រអ៊ីមែល សុខភាព រដ្ឋាភិបាល ឬគេហទំព័ររសើបផ្សេងទៀត តែនៅកន្លែងដែល Card របស់វាដាក់ឈ្មោះប៉ុណ្ណោះ។ Card របស់វាសម្រេចថាវាធ្វើអ្វីនៅទីនោះ។</string>
     <string name="connect_v2_chrome_card_line">taf នីមួយៗបើកតែគេហទំព័រដែលការតភ្ជាប់របស់វារាយ ហើយធ្វើតែអ្វីដែល Card របស់វាអនុញ្ញាត។</string>
     <string name="connect_v2_cloud_browser">កម្មវិធីរុករកលើពពក</string>
     <string name="connect_v2_cloud_browser_body">បើកគេហទំព័រសម្រាប់ taf</string>

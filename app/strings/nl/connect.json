@@ -198,6 +198,7 @@
   "connect.v2.browsers": "Browsers",
   "connect.v2.browsers_subtitle": "Waar je tafs browsen.",
   "connect.v2.checking": "Controleren of de toegang is verwijderd…",
+  "connect.v2.chrome_card_limits_line": "Elk taf mag elke openbare site openen, maar nooit een inlogpagina of een site van ons, en een site voor mail, gezondheid, de overheid of een andere gevoelige site alleen waar zijn Card die noemt. Wat het daar doet, bepaalt zijn Card.",
   "connect.v2.chrome_card_line": "Elk taf opent alleen de sites die zijn koppeling noemt, en doet wat zijn Card toestaat.",
   "connect.v2.cloud_browser": "Cloudbrowser",
   "connect.v2.cloud_browser_body": "Opent sites voor een taf",

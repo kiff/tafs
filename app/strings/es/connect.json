@@ -198,6 +198,7 @@
   "connect.v2.browsers": "Navegadores",
   "connect.v2.browsers_subtitle": "Dónde navegan tus tafs.",
   "connect.v2.checking": "Comprobando si se eliminó el acceso…",
+  "connect.v2.chrome_card_limits_line": "Cada taf puede abrir cualquier sitio público, pero nunca una página de inicio de sesión ni uno de los nuestros, y un sitio de correo, salud, administración pública u otro sitio sensible solo donde su Card lo nombra. Su Card decide qué hace allí.",
   "connect.v2.chrome_card_line": "Cada taf abre solo los sitios que indica su conexión y hace lo que su Card le permite.",
   "connect.v2.cloud_browser": "Navegador en la nube",
   "connect.v2.cloud_browser_body": "Abre sitios para un taf",

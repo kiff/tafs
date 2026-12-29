@@ -1435,6 +1435,7 @@
     <string name="connect_v2_browsers">Tarayıcılar</string>
     <string name="connect_v2_browsers_subtitle">Taf\'larınızın gezindiği yerler.</string>
     <string name="connect_v2_checking">Erişimin kaldırılıp kaldırılmadığı kontrol ediliyor…</string>
+    <string name="connect_v2_chrome_card_limits_line">Her taf herhangi bir herkese açık siteyi açabilir, ama bir giriş sayfasını ya da bizim sitelerimizi asla açmaz; e-posta, sağlık, devlet veya başka hassas bir siteyi ise yalnızca Card\'ı onu adıyla andığı yerde açar. Orada ne yapacağına Card\'ı karar verir.</string>
     <string name="connect_v2_chrome_card_line">Her taf yalnızca bağlantısının listelediği siteleri açar ve Card\'ının izin verdiğini yapar.</string>
     <string name="connect_v2_cloud_browser">Bulut tarayıcısı</string>
     <string name="connect_v2_cloud_browser_body">Bir taf için siteleri açar</string>

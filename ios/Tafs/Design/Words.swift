@@ -2788,6 +2788,8 @@ enum Words {
             static var browsersSubtitle: String { Words.line("connect.v2.browsers_subtitle") }
             /// Checking whether access was removed…
             static var checking: String { Words.line("connect.v2.checking") }
+            /// Each taf may open any public site, but never a sign-in page or ours, and a mail, health, government or other sensitive site only where its Card names it. Its Card decides what it does there.
+            static var chromeCardLimitsLine: String { Words.line("connect.v2.chrome_card_limits_line") }
             /// Each taf opens only the sites its connection lists, and does what its Card allows.
             static var chromeCardLine: String { Words.line("connect.v2.chrome_card_line") }
             /// Cloud browser

@@ -1389,6 +1389,7 @@
     <string name="connect_v2_browsers">ໂປຣແກຣມທ່ອງເວັບ</string>
     <string name="connect_v2_browsers_subtitle">ບ່ອນທີ່ taf ຂອງທ່ານທ່ອງເວັບ.</string>
     <string name="connect_v2_checking">ກຳລັງກວດວ່າສິດເຂົ້າເຖິງຖືກລຶບແລ້ວບໍ່…</string>
+    <string name="connect_v2_chrome_card_limits_line">taf ແຕ່ລະອັນເປີດເວັບໄຊສາທາລະນະໃດກໍໄດ້ ແຕ່ບໍ່ເຄີຍເປີດໜ້າເຂົ້າສູ່ລະບົບ ຫຼື ເວັບໄຊຂອງພວກເຮົາ, ແລະເປີດເວັບໄຊອີເມວ, ສຸຂະພາບ, ລັດຖະບານ ຫຼື ເວັບໄຊທີ່ລະອຽດອ່ອນອື່ນໆ ສະເພາະບ່ອນທີ່ Card ຂອງມັນລະບຸຊື່ເທົ່ານັ້ນ. Card ຂອງມັນເປັນຜູ້ຕັດສິນວ່າມັນເຮັດຫຍັງຢູ່ບ່ອນນັ້ນ.</string>
     <string name="connect_v2_chrome_card_line">taf ແຕ່ລະອັນເປີດສະເພາະເວັບໄຊທີ່ການເຊື່ອມຕໍ່ຂອງມັນລະບຸ ແລະເຮັດສິ່ງທີ່ Card ຂອງມັນອະນຸຍາດ.</string>
     <string name="connect_v2_cloud_browser">ໂປຣແກຣມທ່ອງເວັບຄລາວ</string>
     <string name="connect_v2_cloud_browser_body">ເປີດເວັບໄຊໃຫ້ taf</string>

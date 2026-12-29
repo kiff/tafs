@@ -1481,6 +1481,7 @@
     <string name="connect_v2_browsers">Browsere</string>
     <string name="connect_v2_browsers_subtitle">Unde navighează tafurile dumneavoastră.</string>
     <string name="connect_v2_checking">Se verifică dacă accesul a fost eliminat…</string>
+    <string name="connect_v2_chrome_card_limits_line">Fiecare taf poate deschide orice site public, dar niciodată o pagină de conectare sau unul dintre site-urile noastre, iar un site de e-mail, sănătate, administrație publică sau alt site sensibil doar acolo unde Cardul său îl numește. Ce face acolo decide Cardul său.</string>
     <string name="connect_v2_chrome_card_line">Fiecare taf deschide doar site-urile pe care le enumeră conexiunea sa și face ce îi permite Cardul său.</string>
     <string name="connect_v2_cloud_browser">Browser în cloud</string>
     <string name="connect_v2_cloud_browser_body">Deschide site-uri pentru un taf</string>

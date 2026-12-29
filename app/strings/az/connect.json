@@ -198,6 +198,7 @@
   "connect.v2.browsers": "Brauzerlər",
   "connect.v2.browsers_subtitle": "taf-larınızın gəzdiyi yerlər.",
   "connect.v2.checking": "Girişin silinib-silinmədiyi yoxlanılır…",
+  "connect.v2.chrome_card_limits_line": "Hər taf istənilən açıq saytı aça bilər, amma heç vaxt giriş səhifəsini və ya bizim saytları açmır; poçt, səhiyyə, dövlət və ya digər həssas saytı isə yalnız Card-ı onu adlandırdığı yerdə açır. Orada nə edəcəyini Card-ı həll edir.",
   "connect.v2.chrome_card_line": "Hər taf yalnız bağlantısının sadaladığı saytları açır və Card-ının icazə verdiyini edir.",
   "connect.v2.cloud_browser": "Bulud brauzeri",
   "connect.v2.cloud_browser_body": "taf üçün saytları açır",

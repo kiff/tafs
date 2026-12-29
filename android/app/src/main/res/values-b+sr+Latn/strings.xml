@@ -1481,6 +1481,7 @@
     <string name="connect_v2_browsers">Pregledači</string>
     <string name="connect_v2_browsers_subtitle">Gde vaši taf-ovi pregledaju.</string>
     <string name="connect_v2_checking">Proverava se da li je pristup uklonjen…</string>
+    <string name="connect_v2_chrome_card_limits_line">Svaki taf sme da otvori bilo koji javni sajt, ali nikad stranicu za prijavu ni neki od naših, a sajt pošte, zdravlja, državne uprave ili drugi osetljiv sajt samo tamo gde ga njegov Card navodi. Šta tamo radi, odlučuje njegov Card.</string>
     <string name="connect_v2_chrome_card_line">Svaki taf otvara samo sajtove koje navodi njegova veza i radi ono što mu dozvoljava njegov Card.</string>
     <string name="connect_v2_cloud_browser">Pregledač u oblaku</string>
     <string name="connect_v2_cloud_browser_body">Otvara sajtove za taf</string>

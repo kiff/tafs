@@ -198,6 +198,7 @@
   "connect.v2.browsers": "Brauserid",
   "connect.v2.browsers_subtitle": "Kus teie tafid sirvivad.",
   "connect.v2.checking": "Kontrollin, kas juurdepääs eemaldati…",
+  "connect.v2.chrome_card_limits_line": "Iga taf võib avada mis tahes avaliku saidi, kuid mitte kunagi sisselogimislehte ega meie saiti, ning posti-, tervise-, riigi- või muu tundliku saidi ainult seal, kus tema Card selle nimetab. Mida ta seal teeb, otsustab tema Card.",
   "connect.v2.chrome_card_line": "Iga taf avab ainult need saidid, mis tema ühendus loetleb, ja teeb seda, mida tema Card lubab.",
   "connect.v2.cloud_browser": "Pilvebrauser",
   "connect.v2.cloud_browser_body": "Avab tafi jaoks saite",

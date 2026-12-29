@@ -1527,6 +1527,7 @@
     <string name="connect_v2_browsers">Brskalniki</string>
     <string name="connect_v2_browsers_subtitle">Kje brskajo vaši tafi.</string>
     <string name="connect_v2_checking">Preverjanje, ali je bil dostop odstranjen…</string>
+    <string name="connect_v2_chrome_card_limits_line">Vsak taf lahko odpre katero koli javno spletno mesto, nikoli pa strani za prijavo ali našega spletnega mesta, spletno mesto za pošto, zdravje, državno upravo ali drugo občutljivo spletno mesto pa samo tam, kjer ga njegov Card navaja. Kaj tam počne, odloča njegov Card.</string>
     <string name="connect_v2_chrome_card_line">Vsak taf odpre le spletna mesta, ki jih navaja njegova povezava, in počne, kar mu dovoljuje njegov Card.</string>
     <string name="connect_v2_cloud_browser">Brskalnik v oblaku</string>
     <string name="connect_v2_cloud_browser_body">Odpira spletna mesta za taf</string>
