@@ -386,6 +386,7 @@ export const de: Words = {
   work_provider_refused: "der Anbieter hat sie nicht angenommen",
   work_skipped_busy: (t) => `Lauf ${at(t)} übersprungen: der letzte lief noch`,
   work_skipped_late: (t) => `Lauf ${at(t)} übersprungen: er kam zu spät`,
+  work_skipped_not_begun: (t) => `Lauf ${at(t)} übersprungen: tafs konnte ihn nicht rechtzeitig starten, und danach war es zu spät`,
   work_skipped_too_large: (t) => `Lauf ${at(t)} übersprungen: die Arbeit war zu groß für einen Lauf`,
   work_skipped_credits: (t) => `Lauf ${at(t)} übersprungen: die tafs deines Kontos warten auf Credits`,
   work_skipped_sign_in: (t) => `Lauf ${at(t)} zurückgehalten: die gespeicherte Anmeldung bei einer Website funktioniert nicht mehr`,

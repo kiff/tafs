@@ -494,6 +494,7 @@ export const ur: Partial<Words> = {
   work_provider_refused: "فراہم کنندہ نے اسے قبول نہیں کیا",
   work_skipped_busy: (t) => `${bare(t)} کا رن چھوڑ دیا: پچھلا ابھی کام کر رہا تھا`,
   work_skipped_late: (t) => `${bare(t)} کا رن چھوڑ دیا: یہ چلنے کے لیے بہت دیر سے آیا`,
+  work_skipped_not_begun: (t) => `${bare(t)} کا رن چھوڑ دیا: tafs اسے وقت پر شروع نہیں کر سکا، اور بعد میں بہت دیر ہو چکی تھی`,
   work_skipped_too_large: (t) => `${bare(t)} کا رن چھوڑ دیا: اس کا کام ایک رن کے لیے بہت بڑا تھا`,
   work_skipped_credits: (t) => `${bare(t)} کا رن چھوڑ دیا: آپ کے اکاؤنٹ کے tafs کریڈٹس کے منتظر ہیں`,
   work_skipped_sign_in: (t) => `${bare(t)} کا رن روک لیا: کسی سائٹ پر اس کے محفوظ سائن ان نے کام کرنا بند کر دیا`,

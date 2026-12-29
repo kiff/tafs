@@ -379,6 +379,7 @@ export const hu: Words = {
   work_provider_refused: "a szolgáltató nem fogadta el",
   work_skipped_busy: (t: When) => `Kihagyott futás: ${at(t)}, az előző még dolgozott`,
   work_skipped_late: (t: When) => `Kihagyott futás: ${at(t)}, túl későn érkezett a futtatáshoz`,
+  work_skipped_not_begun: (t: When) => `Kihagyott futás: ${at(t)}, a tafs nem tudta időben elindítani, később pedig már késő volt`,
   work_skipped_too_large: (t: When) => `Kihagyott futás: ${at(t)}, a munkája túl nagy volt egy futáshoz`,
   work_skipped_credits: (t: When) => `Kihagyott futás: ${at(t)}, a fiókod tafjai kreditre várnak`,
   work_skipped_sign_in: (t: When) => `Visszatartott futás: ${at(t)}, egy webhely mentett bejelentkezése nem működik`,

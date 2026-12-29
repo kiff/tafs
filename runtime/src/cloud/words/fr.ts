@@ -386,6 +386,7 @@ export const fr: Words = {
   work_provider_refused: "le fournisseur ne l'a pas acceptée",
   work_skipped_busy: (t) => `Exécution prévue ${at(t)} sautée : la précédente était encore en cours`,
   work_skipped_late: (t) => `Exécution prévue ${at(t)} sautée : elle est arrivée trop tard`,
+  work_skipped_not_begun: (t) => `Exécution prévue ${at(t)} sautée : tafs n'a pas pu la lancer à l'heure, et ensuite il était trop tard`,
   work_skipped_too_large: (t) => `Exécution prévue ${at(t)} sautée : son travail était trop grand pour une exécution`,
   work_skipped_credits: (t) => `Exécution prévue ${at(t)} sautée : les tafs de votre compte attendent des crédits`,
   work_skipped_sign_in: (t) => `Exécution prévue ${at(t)} retenue : la connexion enregistrée à un site ne fonctionne plus`,

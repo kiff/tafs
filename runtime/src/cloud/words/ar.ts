@@ -496,6 +496,7 @@ export const ar: Partial<Words> = {
   work_provider_refused: "لم يقبله المزوّد",
   work_skipped_busy: (t) => `تخطّى تشغيل ${bare(t)}: كان التشغيل السابق لا يزال يعمل`,
   work_skipped_late: (t) => `تخطّى تشغيل ${bare(t)}: جاء متأخرًا جدًا ليعمل`,
+  work_skipped_not_begun: (t) => `تخطّى تشغيل ${bare(t)}: لم يستطع tafs بدءه في موعده، وبعد ذلك كان الوقت قد فات`,
   work_skipped_too_large: (t) => `تخطّى تشغيل ${bare(t)}: كان عمله أكبر من أن يتم في تشغيل واحد`,
   work_skipped_credits: (t) => `تخطّى تشغيل ${bare(t)}: الـ tafs في حسابك تنتظر الأرصدة`,
   work_skipped_sign_in: (t) => `علّق تشغيل ${bare(t)}: توقف تسجيل دخوله المحفوظ في موقع عن العمل`,

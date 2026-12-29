@@ -1051,7 +1051,8 @@ continue; the app closes the thread with a line for it). `capped` carries the tw
 that read only those. A job run's report may carry `delivered`, tafs
 cloud's one line on where its result went; Android draws it above the taf's words, as written
 (`ChatMessage.delivered`), and nothing where none comes. A taf message with `note: true` is tafs cloud's own
-line, not the taf's words (the week-one note; "Continued after a break: …" where a chat that went quiet carries on): Android
+line, not the taf's words (the week-one note; "Continued after a break: …" where a chat that went quiet carries on; "Skipped the 09:00 run: tafs
+couldn't start it at its hour, and later was too late"): Android
 draws it as a quiet centred line, whole, with no bubble and no actions, whatever its `kind`, and never counts it as the taf's
 answer (`ChatMessage.Kind.note`). An owner's message is never a note. It may carry `counted` too: the run's count
 from its record (kiff/agents' `tally`, summed over its tools), in tafs cloud's words, "From the Record —
@@ -1067,6 +1068,12 @@ note: true}`: `at` is when its first run began, `text` tafs cloud's words in the
 break: the taf can still see the last messages above.", `chat_continued`). The apps draw it as a quiet divider, as sent; an
 app that doesn't know the kind draws it as a note. Only such a chat has one: never a first chat, nor one after a chat the
 person put away.
+
+**A job that tafs couldn't start** (kiff/agents' firing `skipped_missed` with `reason: not_begun`): the whole thread, and not
+one chat of it, has `{id: "not-begun.<the hour it was due, in milliseconds>", at, from: "taf", kind: "message", text, session, note: true}`
+for each of the last 7 days: `at` is when the job was given up, `text` the line its page has (`work_skipped_not_begun`), in the
+reader's language. A job that came late, or found the last one still working, is on the page alone. Where the firings can't be
+read, the thread comes without the line, and the next read has it.
 
 **A connection the server refused** (`refused`, on the message that carries the run's `work`): when a
 connection Coach asked for in that run was refused by the connection server, and no request for the
