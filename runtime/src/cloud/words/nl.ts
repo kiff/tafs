@@ -59,6 +59,7 @@ export const nl: Words = {
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "Opzijgezet. Je vindt het in ‘Eerdere gesprekken’." : `${n} chats opzijgezet. Je vindt ze in ‘Eerdere gesprekken’.`),
   coach_waiting_clear: "Alles opzijzetten",
   coach_waiting_clear_title: (n: number) => `${n} wachtende Coach-chats beëindigen?`,
+  coach_waiting_older: (n, form) => (form === "one" ? "1 instelling met Coach is niet afgerond." : `${n} instellingen met Coach zijn niet afgerond.`),
   coach_waiting_clear_text: "Er wordt niets goedgekeurd of verstuurd. Elke chat stopt, en een koppeling die hij vroeg en die geen taf gebruikt, wordt ingetrokken.",
   coach_waiting_clear_no: "Behouden",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Ik stel een telefoonnummer voor (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, daarna ${rate} per minuut. Kies:`,

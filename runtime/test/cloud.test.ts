@@ -14560,6 +14560,82 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((await home(deps)).coach_waiting).toBeUndefined();
   });
 
+  // Four "runs" pages failed at once on 29 December: the data store refused a burst for its rate, and the person saw an
+  // error. That's a wait and one more try: 503 with a Retry-After, which every app takes as "try again in a moment".
+  it("answers a burst its own data store refused for its rate as busy, to try again, and any other fault as before", async () => {
+    const w = world();
+    const deps = depsOf(w);
+    const get = deps.tafs.get.bind(deps.tafs);
+    let fault: Error | undefined;
+    deps.tafs.get = async (tenant, id) => { if (fault) throw fault; return get(tenant, id); };
+    const refused = (name: string) => Object.assign(new Error("Rate exceeded"), { name, $metadata: { httpStatusCode: 400 } });
+    for (const name of ["ThrottlingException", "ProvisionedThroughputExceededException"]) {
+      fault = refused(name);
+      const out = await handle({ rawPath: `/v1/tafs/${RAE}/runs`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+      expect([out.statusCode, JSON.parse(out.body).code, out.headers?.["retry-after"]], name).toEqual([503, "busy", "2"]);
+    }
+    // Wrapped as a cause, the same.
+    fault = Object.assign(new Error("read failed"), { cause: refused("ThrottlingException") });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(503);
+    // The same name with no answer from Amazon behind it, or another fault: as before.
+    fault = Object.assign(new Error("x"), { name: "ThrottlingException" });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(500);
+    fault = refused("ValidationException");
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(500);
+    fault = undefined;
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(200);
+  });
+
+  // What's out of date leaves Needs you at its end. A Coach chat's request that planque ended (a
+  // sign-in's window ran out, it was turned down elsewhere) can't be approved any more, though the chat goes on.
+  it("leaves a Coach chat out of Needs you and its count once planque has ended the request its card asks a yes for", async () => {
+    const approval = { id: "approve-card-2", type: "approval", grant: "g1", reason: "Approve the reading-only rules" };
+    const { w, deps: base } = await paused(approval);
+    w.account.unsure = 0;
+    let status = "pending";
+    const asked: string[] = [];
+    const deps = { ...base, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      const path = url.slice("https://planque.test".length);
+      if (path === "/v1/accounts/t_acme/connections") return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      if (path === "/v1/accounts/t_acme/hands") return new Response(JSON.stringify({ hands: [] }), { status: 200 });
+      if (path === "/v1/accounts/t_acme/grants/g1") {
+        asked.push(path);
+        return new Response(JSON.stringify({ id: "g1", status, digest: "d", request: { agent: "refunds-x", server: "https://mcp.example.test" } }), { status: 200 });
+      }
+      return new Response("{}", { status: 404 });
+    }) as Deps["fetch"] };
+    type Home = { needs_you?: { count: number }; coach_waiting?: unknown[] };
+    const home = async () => JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana" } }, deps)).body) as Home;
+    // Still open at planque: it waits, and counts.
+    const open = await home();
+    expect([open.coach_waiting?.length, open.needs_you?.count]).toEqual([1, 1]);
+    // Ended there: out of the list and the number, and kept, so the next Home doesn't ask planque again.
+    status = "failed";
+    const ended = await home();
+    expect([ended.coach_waiting, ended.needs_you?.count]).toEqual([undefined, 0]);
+    expect(await deps.coach.get("t_acme#request-ended#g1")).toMatchObject({ why: "over" });
+    asked.length = 0;
+    expect((await home()).coach_waiting).toBeUndefined();
+    expect(asked).toEqual([]);
+  });
+
+  // A read that fails or is slow ends nothing: what can't be told to be over still waits.
+  it("keeps a Coach chat in Needs you when planque can't say whether its request ended", async () => {
+    const { w, deps: base } = await paused({ id: "approve-card-2", type: "approval", grant: "g1" });
+    w.account.unsure = 0;
+    const deps = { ...base, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      if (url.endsWith("/connections")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      if (url.endsWith("/hands")) return new Response(JSON.stringify({ hands: [] }), { status: 200 });
+      return new Response("{}", { status: 503 });
+    }) as Deps["fetch"] };
+    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting?: unknown[] };
+    expect(home.coach_waiting).toHaveLength(1);
+  });
+
   // Five rows that read the same, "why can't I remove them, or clear them all?"
   it("names each waiting chat as Coach's history does, with what it waits for and since when", async () => {
     const { w, run, deps } = await paused({ id: "approve-card-2", type: "approval", grant: "g1" });
@@ -18516,7 +18592,7 @@ describe("KIFF's word that a person approved a draft", () => {
           };
           const read = async (token?: string) => {
             const { body } = await ask("GET", "/v1/home", token);
-            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[] };
+            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[], older: (body.coach_waiting_older?.count ?? 0) as number };
           };
           return { ...d, ask, read };
         }
@@ -18586,8 +18662,9 @@ describe("KIFF's word that a person approved a draft", () => {
           }
           h.run.requirements = [old];
           expect((await h.read()).waits).toBe(0);
+          // A day on it waits again, and it's a day old: said in the one line of older ones, and counted nowhere.
           h.w.now = new Date(h.w.now.getTime() + 25 * 3600_000);
-          expect((await h.read()).waits).toBe(1);
+          expect(await h.read()).toMatchObject({ waits: 0, older: 1 });
         });
 
         it("waits still where its yes can't be read", async () => {

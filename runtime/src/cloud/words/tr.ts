@@ -54,6 +54,7 @@ export const tr: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Kenara alındı. Önceki sohbetler bölümünde bulursunuz." : `${n} sohbet kenara alındı. Önceki sohbetler bölümünde bulursunuz.`),
   coach_waiting_clear: "Hepsini kenara al",
   coach_waiting_clear_title: (n: number) => `Bekleyen ${n} Coach sohbeti sonlandırılsın mı?`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => `Coach ile ${n} kurulum tamamlanmadı.`,
   coach_waiting_clear_text: "Hiçbir şey onaylanmaz veya gönderilmez. Her sohbet sona erer ve istediği, hiçbir taf'ın kullanmadığı bir bağlantı geri çekilir.",
   coach_waiting_clear_no: "Tut",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Bir telefon hattı öneriyorum (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, sonra dakikası ${rate}. Seçin:`,

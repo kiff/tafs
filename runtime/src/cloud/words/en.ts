@@ -71,6 +71,7 @@ export const en = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Set aside. You'll find it in Previous conversations." : `${n} chats set aside. You'll find them in Previous conversations.`),
   coach_waiting_clear: "Set all aside",
   coach_waiting_clear_title: (n: number) => `End ${n} waiting Coach chats?`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 setup with Coach isn't finished." : `${n} setups with Coach aren't finished.`),
   coach_waiting_clear_text: "Nothing is approved or sent. Each chat ends, and a connection it asked for that no taf uses is withdrawn.",
   coach_waiting_clear_no: "Keep them",
   // Coach's offer of a phone line for a taf's phone door (the phone line in credits): the label shape "({country}, {type})" so

@@ -34,6 +34,7 @@ export const he: Partial<Words> = {
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "הונח בצד. אפשר למצוא אותו בשיחות קודמות." : `${n} שיחות הונחו בצד. אפשר למצוא אותן בשיחות קודמות.`),
   coach_waiting_clear: "הנחת הכול בצד",
   coach_waiting_clear_title: (n) => `לסיים ${n} שיחות Coach ממתינות?`,
+  coach_waiting_older: (n, form) => (form === "one" ? "הגדרה אחת עם Coach לא הושלמה." : `${n} הגדרות עם Coach לא הושלמו.`),
   coach_waiting_clear_text: "שום דבר לא מאושר ולא נשלח. כל שיחה מסתיימת, וחיבור שהיא ביקשה ואף taf לא משתמש בו נמשך.",
   coach_waiting_clear_no: "להשאיר אותן",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `מוצע קו טלפון (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, ואחר כך ${rate} לדקה. יש לבחור:`,

@@ -4,3 +4,6 @@
 - **A change's card is in its chat's language too:** KIFF's own lines on it followed the account's (tafs cloud, no app update).
 - **A new taf's card is in its chat's language in a chat that stands open:** a card that came while the chat was on screen had KIFF's own lines in the account's language (tafs cloud, no app update).
 - **Coach says when a taf's app is signed out:** it pointed to a taf that could reach nothing, and said how much it could still do that day (tafs cloud, no app update).
+- **Needs you holds only what you can still answer, on every app:** a step whose time is over, a cart nobody can send any more, and a Coach chat whose sign-in request has ended leave it at their end; a setup left with Coach for more than a day is said in one line and counted nowhere (tafs cloud, no app update) ([docs/api.md](../docs/api.md#still-open)).
+- **A page that met a burst of requests says to try again in a moment,** in place of an error (tafs cloud, no app update).
+- **A new sign-in on an app that had one** is never taken as failed before its confirm (tafs cloud, no app update).

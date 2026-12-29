@@ -42,11 +42,13 @@ import { type Access, type Held, avatarRim, byHolder, freeColor, headlineOf, lis
 import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownCards, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { cardDayLine, isoIn, offsetIn, placeOfZone } from "./zonetime.js";
-import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
+import { stepsPast, vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
+import { stillOpen } from "./still-open.js";
+import { BUSY_RETRY_AFTER_S, rateRefused } from "./busy.js";
 import { newestFirst } from "./newest-first.js";
-import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
+import { COACH_WAITING_KEPT_MS, coachCounted, coachWaitingClear, coachWaitingOf, coachWaitingOlder, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
@@ -1014,6 +1016,11 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     if (err instanceof KIFFError) return json(err.status, { error: err.message, ...(err.code ? { code: err.code } : {}) });
     if (err instanceof PushError) return json(err.status, { error: err.message });
     console.error(errorKind(err));
+    // A burst an Amazon service of ours refused for its rate, past the SDK's own tries: try again in a moment (busy.ts).
+    if (rateRefused(err)) {
+      const busy = json(503, { error: "tafs cloud is busy for a moment: try again", code: "busy" });
+      return { ...busy, headers: { ...busy.headers, "retry-after": String(BUSY_RETRY_AFTER_S) } };
+    }
     return json(500, { error: "something went wrong on tafs cloud" });
   }
 }
@@ -6475,6 +6482,32 @@ async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: Thr
   return out;
 }
 
+/** How many of Coach's waiting requests Home reads for having ended, at most: a person has a few waiting at a time. */
+const COACH_ENDED_READS = 8;
+
+/**
+ * The requests that Coach's waiting chats ask a yes for and that planque has ended (request-ended.ts): their cards can't be
+ * answered any more, so Needs you neither lists nor counts them (coachwaiting.ts). What a chat's own read found is kept
+ * and read first; one not known yet is read from planque, a few at most, within the time a sign's read has, and kept once
+ * it has ended, as the chat keeps it. A read that fails or is slow ends nothing: the chat stays, as before.
+ */
+async function coachEnded(event: HTTPEvent, me: KIFFIdentity, runs: readonly Run[], deps: Deps, now: Date): Promise<Set<string>> {
+  const out = new Set<string>(), base = deps.planqueBase;
+  if (!base) return out;
+  const grants = [...new Set(runs.flatMap((r) => waitingCards(r, now).flatMap((c) => (c.grant && (c.type === "approval" || c.type === "sign_in") ? [c.grant] : []))))]
+    .slice(0, COACH_ENDED_READS);
+  await within(Promise.all(grants.map(async (grant) => {
+    const key = endedKey(me.tenantID, grant);
+    if (await deps.coach?.get(key).catch(() => undefined)) { out.add(grant); return; }
+    const g = await readGrant(base, me.tenantID, bearer(event), grant, deps.fetch ?? fetch).catch(() => undefined);
+    const ended = g && requestEnded(g);
+    if (!ended) return;
+    out.add(grant);
+    await deps.coach?.put(key, ended, new Date(now.getTime() + ENDED_KEPT_MS)).catch(() => undefined);
+  })), SIGNS_READ_MS);
+  return out;
+}
+
 /** The cards of a chat as this reader is served them. Answers where Coach is still at work on one that was left out (wholeCards). */
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, messages: ThreadMessage[] = []): Promise<{ session: string; run: string } | undefined> {
   // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
@@ -7893,8 +7926,7 @@ function gatesOf(r: Run, now: Date): Requirement[] {
   if (r.status !== "PAUSED") return [];
   return (r.requirements ?? []).filter((q) => {
     if (q.answered) return false;
-    const expires = Date.parse(q.expires);
-    if (!Number.isNaN(expires) && expires <= now.getTime()) return false;
+    if (!stillOpen(q.expires, now)) return false;
     if (q.kind === "event") return false;
     if (q.kind === "card") return !WORDS_ONLY.has(String(cardType(q)));
     return true;
@@ -16595,6 +16627,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Home never says "Nothing needs you." while Coach waits (docs/api.md, Coach waiting).
   // Each names its chat as Coach's history does: one read of each waiting chat, few at most. One that can't be read is unnamed.
   const waitingChats = coach ? waitingRuns(coachOpen, coach.id, me.subject, now) : [];
+  // Which of their requests planque ended, read beside the third round: those chats wait on nobody now.
+  const coachGone = coach ? coachEnded(event, me, coachOpen, deps, now).catch(() => new Set<string>()) : Promise.resolve(new Set<string>());
   // The third round: what needs the tafs' runs, Coach's paused chats or planque's connections, and nothing of each other.
   const [views, halfMade, titled, late, stepsOf, signIns, refusals] = await Promise.all([
     Promise.all(tafs.map((t, i) => read(() => view(t, me, deps, undefined, { runs: recent[i], schedule: engine[i]!.schedule }, lang)))),
@@ -16615,7 +16649,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
     // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
     Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
-      const steps = yourStepsOf(r, langOf(event), vendorReach(accountConns, t.kiffAgent));
+      const steps = yourStepsOf(r, now, langOf(event), vendorReach(accountConns, t.kiffAgent));
       if (!steps.length) return [];
       return [read(() => askingChat(me, t, r, deps)).then((chat) => steps.map((s) => ({ ...s, ...(chat ? { session: chat.session } : {}), taf: { id: t.id, name: t.name } })))];
     }))),
@@ -16632,6 +16666,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   ]);
   const titles = new Map(titled.filter(([, t]) => t));
   const yourSteps = stepsOf.flat().sort(newestFirst);
+  // Steps past their end, which yourStepsOf leaves out: counted for the log alone.
+  const stepsOver = tafs.reduce((n, _t, i) => n + (recent[i] ?? []).reduce((m, r) => m + stepsPast(r, now), 0), 0);
   // Labels (labels.ts): each taf's that the account still has. One that can't be read leaves the filter row out, never the list.
   const labelsOf = new Map(tafs.map((t) => [t.id, (t.labels ?? []).filter((id) => labelSet?.labels.some((l) => l.id === id))]));
   const listed = tafs.map((t, i) => {
@@ -16662,8 +16698,14 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };
   });
-  const coachWaiting = coach ? coachWaitingOf(coachOpen, coach.id, me.subject, now, langOf(event), me.timeZone ?? "UTC", titles, late) : [];
+  const gone = await coachGone;
+  const coachOpenRows = coach ? coachWaitingOf(coachOpen, coach.id, me.subject, now, langOf(event), me.timeZone ?? "UTC", titles, late, gone) : [];
+  // Counted on their first day; older ones in one line, counted nowhere (coachCounted).
+  const { counted: coachWaiting, older: coachOlder } = coachCounted(coachOpenRows, now);
   const coachWaitingAll = coachWaitingClear(coachWaiting, langOf(event));
+  const coachWaitingOlderLine = coachWaitingOlder(coachOlder, langOf(event));
+  // How many of Coach's chats are out for an ended request, for Home's `needs_you` line (stillOpen's before and after).
+  const coachOver = coach ? waitingRuns(coachOpen, coach.id, me.subject, now).length - waitingRuns(coachOpen, coach.id, me.subject, now, gone).length : 0;
   const settingUp = agents.flatMap((agent) => {
     const half = halfMade.get(agent);
     if (!half) return [];
@@ -16723,7 +16765,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
       replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length, phone_lines: phoneLines.length, reconnects: reconnects.length };
     const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions + parts.phone_lines + parts.reconnects;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
-    if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
+    // And how many are out of it because nothing can answer them any more (stillOpen), so what leaves is counted too.
+    const out = { steps: stepsOver, turns: hands.filter((h) => h.kind === "turn" && !stillOpen(h.expires, now)).length,
+      sends: hands.filter((h) => h.kind !== "turn" && !stillOpen(h.expires, now)).length, coach: coachOver, coach_older: coachOlder.length };
+    if (count > 0 || Object.values(out).some((n) => n > 0)) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts, out }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
     const lang = langOf(event);
     const w = wordsIn(lang);
@@ -16754,7 +16799,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     ...(unread.size ? { unread: [...unread.keys()].sort() } : {}),
     // The older word for "ran_out" among them: the iPhone's, Linux's and Windows' apps that people have read it.
     ...(ranOut === undefined ? { ran_out_unread: true } : ranOut.length ? { ran_out: ranOut } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(coachWaitingOlderLine ? { coach_waiting_older: coachWaitingOlderLine } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**
@@ -17059,7 +17104,7 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
       const d = t ? holdDecision(h, tafOf(t), dw) : undefined;
       return d ? [d] : [];
     }),
-    ...tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => yourStepsOf(r, lang).map((st) => stepDecision(st, tafOf(t), dw)))),
+    ...tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => yourStepsOf(r, now, lang).map((st) => stepDecision(st, tafOf(t), dw)))),
     // One per taf and app, however many connections planque lists for them: the one that names its sign-in's entry, if any.
     ...[...conns.reduce((seen, c) => {
       const t = byAgent.get(c.agent);
@@ -17107,7 +17152,11 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Coach's chats that wait on this person, counted as Needs you counts them (its `coach` part), so the brief says what
   // that part of the number is: a read that fails counts none, and never stops the brief.
   const coachWaiting = coach && !label
-    ? coachWaitingOf((await coachPaused(deps, me.tenantID, coach.id, await paused)).waiting, coach.id, me.subject, now, undefined, undefined, undefined, await lateYeses(deps, me.tenantID, me.subject).catch(() => [])).length
+    ? await (async () => {
+      const chats = (await coachPaused(deps, me.tenantID, coach.id, await paused)).waiting;
+      const [late, gone] = await Promise.all([lateYeses(deps, me.tenantID, me.subject).catch(() => []), coachEnded(event, me, chats, deps, now).catch(() => new Set<string>())]);
+      return coachCounted(coachWaitingOf(chats, coach.id, me.subject, now, undefined, undefined, undefined, late, gone), now).counted.length;
+    })()
     : 0;
   const b = buildBrief({
     now, timeZone: me.timeZone ?? "UTC", decisions, cases: [], later, tafs, rest, coachWaiting, ranOut: cansOf(event).includes(RAN_OUT_CAN) ? over.length : 0, ...(label ? { label } : {}),
@@ -20575,7 +20624,7 @@ export async function sweepYourSteps(deps: Deps): Promise<Array<{ tenant: string
     for (const r of paused) byAgent.set(r.agent, [...(byAgent.get(r.agent) ?? []), r]);
     const tafs = (await deps.tafs.list(tenant).catch(() => [] as Taf[])).filter((t) => !t.removing && t.job !== SETUP_JOB && byAgent.has(t.id));
     for (const taf of tafs) {
-      const steps = (byAgent.get(taf.id) ?? []).flatMap((r) => yourStepsOf(r));
+      const steps = (byAgent.get(taf.id) ?? []).flatMap((r) => yourStepsOf(r, now));
       if (!steps.length) continue;
       if (await deps.agents.halted(tenant, taf.id).then((h) => h.halted, () => true)) continue;
       for (const step of steps) {

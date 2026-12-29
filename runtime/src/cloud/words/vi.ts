@@ -54,6 +54,7 @@ export const vi: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Đã để sang một bên. Bạn sẽ thấy nó trong Cuộc trò chuyện trước." : `Đã để sang một bên ${n} cuộc trò chuyện. Bạn sẽ thấy chúng trong Cuộc trò chuyện trước.`),
   coach_waiting_clear: "Để tất cả sang một bên",
   coach_waiting_clear_title: (n: number) => `Kết thúc ${n} cuộc trò chuyện Coach đang chờ?`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => `${n} lần thiết lập với Coach chưa hoàn tất.`,
   coach_waiting_clear_text: "Không có gì được phê duyệt hay gửi đi. Mỗi cuộc trò chuyện kết thúc, và kết nối nó đã yêu cầu mà không taf nào dùng sẽ bị rút lại.",
   coach_waiting_clear_no: "Giữ lại",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Gợi ý một đường dây điện thoại (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, sau đó ${rate} mỗi phút. Hãy chọn:`,

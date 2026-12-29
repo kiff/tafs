@@ -18,6 +18,7 @@
  */
 import type { Fetch } from "./kiff.js";
 import { newestFirst } from "./newest-first.js";
+import { stillOpen } from "./still-open.js";
 import { timeIn } from "./work.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
@@ -135,7 +136,7 @@ export function handsOf(hands: Hand[], tafs: Array<{ id: string; name: string; k
   const w = wordsIn(lang);
   const byAgent = new Map(tafs.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent!, t]));
   return hands
-    .filter((h) => h.kind === "turn" && byAgent.has(h.agent) && Date.parse(h.expires) > now.getTime())
+    .filter((h) => h.kind === "turn" && byAgent.has(h.agent) && stillOpen(h.expires, now))
     .map((h) => {
       const t = byAgent.get(h.agent)!;
       return {
@@ -155,7 +156,7 @@ export function heldSendsOf(hands: Hand[], tafs: Array<{ id: string; name: strin
   const w = wordsIn(lang);
   const byAgent = new Map(tafs.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent!, t]));
   return hands
-    .filter((h): h is Hand & { kind: "send" | "send_not_shown"; to: string } => h.kind !== "turn" && byAgent.has(h.agent) && Date.parse(h.expires) > now.getTime())
+    .filter((h): h is Hand & { kind: "send" | "send_not_shown"; to: string } => h.kind !== "turn" && byAgent.has(h.agent) && stillOpen(h.expires, now))
     .map((h) => {
       const t = byAgent.get(h.agent)!;
       const words = h.kind === "send"

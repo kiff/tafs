@@ -3183,6 +3183,19 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(w.told()).toMatchObject({ answer: NEXT });
   });
 
+  // A new sign-in on a connection that had one: planque's list keeps saying "sign in again" until the confirm, and says beside
+  // it where the new sign-in stands. Not confirmed yet is "not yet" there too, never failed.
+  it("a new sign-in planque says isn't confirmed yet is not yet, whatever the connection's own status says", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "needs_reconnect", new_sign_in: "signed_in" } as Partial<ApprovalGrant>)];
+    const early = await w.report({ result: "connected" });
+    expect([early.status, (early.body as { code?: string }).code]).toEqual([409, "sign_in_not_confirmed"]);
+    expect(w.told()).toBeUndefined();
+    s.grants = [grant({ status: "connected" })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+  });
+
   it("a sign-in confirmed after the report's read is approved on the phone's next report, never read twice with one proof", async () => {
     const s = services();
     const w = await asked(s);

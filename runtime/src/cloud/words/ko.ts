@@ -59,6 +59,7 @@ export const ko: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "따로 두었습니다. 이전 대화에서 찾을 수 있습니다." : `채팅 ${n}개를 따로 두었습니다. 이전 대화에서 찾을 수 있습니다.`),
   coach_waiting_clear: "모두 따로 두기",
   coach_waiting_clear_title: (n: number) => `기다리는 Coach 채팅 ${n}개를 끝낼까요?`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => `Coach와의 설정 ${n}개가 끝나지 않았습니다.`,
   coach_waiting_clear_text: "승인되거나 보내지는 것은 없습니다. 각 채팅이 끝나며, 채팅에서 요청한 연결 중 어떤 taf도 사용하지 않는 연결은 철회됩니다.",
   coach_waiting_clear_no: "그대로 두기",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `전화 회선을 제안합니다(${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, 이후 분당 ${rate}. 하나를 선택하세요:`,

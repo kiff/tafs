@@ -34,6 +34,7 @@ export const ur: Partial<Words> = {
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "ایک طرف رکھ دی گئی۔ یہ پچھلی گفتگوؤں میں ملے گی۔" : `${n} گفتگوئیں ایک طرف رکھ دی گئیں۔ یہ پچھلی گفتگوؤں میں ملیں گی۔`),
   coach_waiting_clear: "سب ایک طرف رکھیں",
   coach_waiting_clear_title: (n) => `Coach کی ${n} منتظر گفتگوئیں ختم کریں؟`,
+  coach_waiting_older: (n, form) => (form === "one" ? "Coach کے ساتھ 1 سیٹ اپ مکمل نہیں ہوا۔" : `Coach کے ساتھ ${n} سیٹ اپ مکمل نہیں ہوئے۔`),
   coach_waiting_clear_text: "کچھ بھی منظور یا بھیجا نہیں جاتا۔ ہر گفتگو ختم ہو جاتی ہے، اور اس کا مانگا ہوا کوئی کنکشن جو کوئی taf استعمال نہیں کرتا، واپس لے لیا جاتا ہے۔",
   coach_waiting_clear_no: "انہیں رکھیں",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `تجویز کردہ فون لائن (${country}، ${type}): ${creditsMonth}، ${minutesIncluded}، پھر فی منٹ ${rate}۔ ایک چنیں:`,

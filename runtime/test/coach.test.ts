@@ -238,6 +238,15 @@ describe("labels and the business description", () => {
     expect(await row()).toEqual({ said: undefined, about: undefined });
   });
 
+  // What's kept is each account's own: another account's taf, even one under the same agent id, never says it to this Coach.
+  it("never tells one account's Coach what another account keeps as signed out", async () => {
+    const w = world(), kiffAgent = (await w.tafs.get(T, RAE))!.kiffAgent;
+    const now = w.deps.now!();
+    await keepSignedOut(w.coach, "t_someone_else", [{ agent: kiffAgent, vendor: "Stripe", kind: "vendor_sign_in", status: "needs_reconnect" }], now);
+    const { json } = await w.tool("tafs_state", {});
+    expect([json.tafs.find((t: { id: string }) => t.id === RAE).signed_out, json.signed_out_data]).toEqual([undefined, undefined]);
+  });
+
   it("refuses a Card, tool or dial field, a 4th label on a taf, a 13th on the account and another account's taf, and changes nothing else of the taf", async () => {
     const w = world();
     const before = structuredClone(await w.tafs.get(T, RAE))!;

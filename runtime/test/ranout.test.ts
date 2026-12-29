@@ -11,7 +11,7 @@ const MONEY = { amount_text: "€180.00", moves: { read: true, minor: 18000, cur
 describe("A question that ran out", () => {
   it("says what it was, when it was asked, when it ran out, and that nothing was done", () => {
     expect(ranOutOf([one()], [], TAFS, NOW)).toEqual([{ id: "exc_1", taf: { id: "taf-rae", name: "Rae" }, title: "Create an event",
-      asked: "2026-12-26T06:01:00.000Z", ran_out: "2026-12-26T06:11:00.000Z", nothing: "done" }]);
+      asked: "2026-12-26T06:01:00.000Z", ran_out: "2026-12-26T06:11:00.000Z", nothing: "done", drawn_in: "chat" }]);
     // How much and what for, as the question showed them (the drawing: "Take a deposit of €180? From Marta Ruiz, for the boiler on Friday").
     const deposit = ranOutOf([one({ ...MONEY, title: "Take a deposit", taf_about: " From Marta Ruiz,\n for the boiler " })], [], TAFS, NOW)[0]!;
     expect(deposit).toMatchObject({ title: "Take a deposit", amount: "€180.00", about: "From Marta Ruiz, for the boiler", nothing: "paid" });

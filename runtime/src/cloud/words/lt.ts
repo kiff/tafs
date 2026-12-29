@@ -54,6 +54,7 @@ export const lt: Words = {
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} pokalbis atidėtas. Rasite jį skiltyje Ankstesni pokalbiai.` : form === "few" ? `${n} pokalbiai atidėti. Rasite juos skiltyje Ankstesni pokalbiai.` : `${n} pokalbių atidėta. Rasite juos skiltyje Ankstesni pokalbiai.`),
   coach_waiting_clear: "Atidėti visus",
   coach_waiting_clear_title: (n: number) => `Baigti ${n} laukiančius Coach pokalbius?`,
+  coach_waiting_older: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} nustatymas su Coach nebaigtas.` : `${n} nustatymai su Coach nebaigti.`),
   coach_waiting_clear_text: "Niekas nepatvirtinama ir nesiunčiama. Kiekvienas pokalbis baigiamas, o jo prašytas ryšys, kurio nenaudoja joks taf, atšaukiamas.",
   coach_waiting_clear_no: "Palikti",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Siūlau telefono numerį (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, toliau ${rate} už minutę. Pasirinkite:`,

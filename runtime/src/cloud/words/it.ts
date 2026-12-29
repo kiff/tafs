@@ -59,6 +59,7 @@ export const it: Words = {
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "Messa da parte. La trovi in «Conversazioni precedenti»." : `${n} chat messe da parte. Le trovi in «Conversazioni precedenti».`),
   coach_waiting_clear: "Metti tutto da parte",
   coach_waiting_clear_title: (n: number) => `Chiudere ${n} chat di Coach in attesa?`,
+  coach_waiting_older: (n, form) => (form === "one" ? "1 configurazione con Coach non è completata." : `${n} configurazioni con Coach non sono completate.`),
   coach_waiting_clear_text: "Nulla viene approvato o inviato. Ogni chat si chiude, e un collegamento che ha chiesto e che nessun taf usa viene ritirato.",
   coach_waiting_clear_no: "Tienile",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Ti propongo una linea telefonica (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, poi ${rate} al minuto. Scegli:`,

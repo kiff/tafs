@@ -54,6 +54,7 @@ export const ro: Words = {
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? "Pusă deoparte. O găsiți în Conversații anterioare." : form === "few" ? `${n} conversații puse deoparte. Le găsiți în Conversații anterioare.` : `${n} de conversații puse deoparte. Le găsiți în Conversații anterioare.`),
   coach_waiting_clear: "Puneți-le pe toate deoparte",
   coach_waiting_clear_title: (n: number) => `Încheiați ${n} conversații Coach în așteptare?`,
+  coach_waiting_older: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} configurare cu Coach nu e finalizată.` : form === "few" ? `${n} configurări cu Coach nu sunt finalizate.` : `${n} de configurări cu Coach nu sunt finalizate.`),
   coach_waiting_clear_text: "Nu se aprobă și nu se trimite nimic. Fiecare conversație se încheie, iar o conexiune cerută de ea pe care nu o folosește niciun taf este retrasă.",
   coach_waiting_clear_no: "Păstrați-le",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Vă propun o linie telefonică (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, apoi ${rate} pe minut. Alegeți:`,

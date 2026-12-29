@@ -54,6 +54,7 @@ export const hu: Words = {
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Félretéve. A Korábbi beszélgetések között találod." : `${n} csevegés félretéve. A Korábbi beszélgetések között találod őket.`),
   coach_waiting_clear: "Mind félretétele",
   coach_waiting_clear_title: (n: number) => `Befejezed a(z) ${n} várakozó Coach-csevegést?`,
+  coach_waiting_older: (n: number, _form: Intl.LDMLPluralRule) => `${n} Coach-beállítás nincs befejezve.`,
   coach_waiting_clear_text: "Semmi sem kerül jóváhagyásra vagy elküldésre. Minden csevegés véget ér, és a kért kapcsolatot, amelyet egyetlen taf sem használ, visszavonjuk.",
   coach_waiting_clear_no: "Megtartás",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Egy telefonvonalat javaslok (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, utána percenként ${rate}. Válassz:`,

@@ -59,6 +59,7 @@ export const pl: Words = {
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "Odłożono. Znajdziesz ją w „Poprzednie rozmowy”." : form === "few" ? `Odłożono ${n} rozmowy. Znajdziesz je w „Poprzednie rozmowy”.` : `Odłożono ${n} rozmów. Znajdziesz je w „Poprzednie rozmowy”.`),
   coach_waiting_clear: "Odłóż wszystkie",
   coach_waiting_clear_title: (n: number) => `Zakończyć oczekujące czaty z Coachem (${n})?`,
+  coach_waiting_older: (n, form) => (form === "one" ? "1 konfiguracja z Coachem nie jest dokończona." : form === "few" ? `${n} konfiguracje z Coachem nie są dokończone.` : `${n} konfiguracji z Coachem nie jest dokończonych.`),
   coach_waiting_clear_text: "Nic nie zostaje zatwierdzone ani wysłane. Każdy czat się kończy, a połączenie, o które prosił i którego nie używa żaden taf, zostaje wycofane.",
   coach_waiting_clear_no: "Zostaw",
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Proponuję numer telefonu (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, potem ${rate} za minutę. Wybierz:`,
