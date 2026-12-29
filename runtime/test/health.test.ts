@@ -34,6 +34,20 @@ describe("a taf's health", () => {
     expect(healthOf([], firings("failed_check", "failed_check", "failed_check", "quiet"), NOW)).toMatchObject({ level: "failing", reasons: [{ code: "check_failing", n: 3 }] });
   });
 
+  it("says that KIFF no longer accepts its key, at once, and never that it tries again", () => {
+    const refused = (minutes: number): Fired => ({ ...fired(minutes, "failed_unworked"), reason: "key_refused" });
+    const h = healthOf([], [refused(15), fired(30, "run")], NOW);
+    expect(h).toEqual({ level: "failing", reasons: [{ code: "key_refused", level: "failing", since: ago(15) }] });
+    expect(healthView(h).lines).toEqual(["KIFF no longer accepts its key, so its scheduled runs can't start. Have Coach make it again."]);
+    // The newest one says why: a run that failed by itself before it changes nothing, and one that worked since ends it.
+    expect(codes([], [refused(15), fired(30, "failed_unworked")])).toEqual(["key_refused"]);
+    expect(codes([], [fired(15, "failed_unworked"), refused(30)])).toEqual(["streak"]);
+    expect(level([], [fired(15, "run"), refused(30)])).toBe("healthy");
+    // Its own words in each language that has them all, and none is the English.
+    const said = FULL_LANGUAGES.map((l: Lang) => healthView(h, l).lines[0]);
+    expect(new Set(said).size).toBe(FULL_LANGUAGES.length);
+  });
+
   it("is failing at once when a run dropped its work", () => {
     expect(healthOf([], firings("failed_unfinished", "run"), NOW)).toMatchObject({ level: "failing", reasons: [{ code: "dropped", since: ago(15) }] });
     // Named by the newest failure of the spell, which began at its oldest.

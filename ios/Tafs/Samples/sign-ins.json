@@ -14,7 +14,7 @@
       "line": "Payroll's 06:00 run waits for you. It won't run with a broken sign-in, and it's skipped only if you skip it.",
       "sign_in": "Sign in again",
       "skip": "Skip this run",
-      "why": "At 05:59, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again.",
+      "why": "The site asked to sign in again.",
       "why_title": "Why?"
     }
   },
@@ -33,7 +33,7 @@
       "line": "Needs you by Tue 2 Dec",
       "sign_in": "Sign in again",
       "later": "Later",
-      "why": "At 07:00, tafs opened one page of the site with your saved sign-in, without clicking anything. The site set your saved sign-in to end on 2 Dec.",
+      "why": "The site set your saved sign-in to end on 2 Dec.",
       "why_title": "Why?"
     }
   }

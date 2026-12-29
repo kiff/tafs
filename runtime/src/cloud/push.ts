@@ -1,5 +1,5 @@
 import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { apsFor, levelOf } from "./levels.js";
 import { parseKinds, type AlertKind, type AlertKinds } from "./alert-preferences.js";
 import { briefTimes } from "./brief.js";
@@ -389,7 +389,7 @@ interface AlertBody {
   /** On a credits warning: the share ("80" or "100") and, at 100, why the tafs wait. */
   reasons?: unknown;
   /** On a signed-out connection's alert: its grant, the taf's agent and the vendor's name for people. */
-  connection?: { grant?: unknown; agent?: unknown; vendor?: unknown } | null;
+  connection?: { grant?: unknown; agent?: unknown; vendor?: unknown; reason?: unknown } | null;
   /**
    * On a held call's alerts, when KIFF names them: the people to tell, by sign-in
    * subject. KIFF leaves out whoever asked for the call, who may never answer it.
@@ -491,7 +491,10 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     const taf = deps.tafOf ? await deps.tafOf(tenant, agent) : undefined;
     // An agent that no taf runs (removed since): nobody to tell.
     if (!taf) return { ignored: `${outcome}: no taf runs ${agent}` };
-    build = (lang) => signedOutNotification(taf, typeof c?.vendor === "string" ? c.vendor : "", grant, lang);
+    // A connection of the hosted browser holds several sites, each signed in to by itself: its notice stands beside the others'.
+    const vendor = typeof c?.vendor === "string" ? c.vendor : "";
+    const signIn = c?.reason === "site_signed_out" ? createHash("sha256").update(`${grant}\n${vendor}`).digest("hex").slice(0, 32) : grant;
+    build = (lang) => signedOutNotification(taf, vendor, signIn, lang);
     // The people who may answer for the account's tafs: they sign in again.
     to = (d) => d.answers;
   } else if (outcome === ASK_PASSED) {
@@ -667,7 +670,7 @@ const MAX_NAME = 60;
  * connection in again. Neither the reason nor the grant's tools are said: only who, and what to do.
  * It sounds, but isn't Time Sensitive: nothing waits on a deadline, the taf just can't use that vendor.
  */
-function signedOutNotification(taf: { id: string; name: string }, vendor: string, grant: string, lang: Lang = "en"): Notification {
+function signedOutNotification(taf: { id: string; name: string }, vendor: string, signIn: string, lang: Lang = "en"): Notification {
   const w = wordsIn(lang);
   const clip = (s: string) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > MAX_NAME ? t.slice(0, MAX_NAME - 1) + "…" : t; };
   const who = clip(vendor) || w.push_a_provider;
@@ -678,8 +681,8 @@ function signedOutNotification(taf: { id: string; name: string }, vendor: string
       open: "taf",
       taf_id: taf.id,
     },
-    // One alert per connection: a later sign-out of the same one replaces it.
-    collapseID: `out-${grant}`.slice(0, 64),
+    // One alert per sign-in: a later sign-out of the same one replaces it.
+    collapseID: `out-${signIn}`.slice(0, 64),
   };
 }
 
