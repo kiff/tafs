@@ -119,6 +119,13 @@ export interface AgentDefinition {
   version?: number;
   instructions: string;
   /**
+   * What the taf's person wrote themselves at the set-up of this version, as data beside its instructions, and whose they
+   * are (own-words.ts ownWordsField): kiff/agents counts a value a browser act types as theirs when it's whole in one of
+   * them, on that person's runs and the schedule's. Both or neither.
+   */
+  own_words?: Array<{ said: string } | { asked: string; answered: string }>;
+  own_words_by?: string;
+  /**
    * A line saying an AI agent wrote it, put by kiff/agents at the top of each call of `in`'s tools,
    * in each of their free-text fields the call carries words in, whatever the model wrote (kiff/agents#352), in one of
    * `fallback` (a mail's subject) only when it carries none of those,
