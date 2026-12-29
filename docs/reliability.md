@@ -65,6 +65,13 @@ paused, cancelled: from any state but done
 - kiff/agents sends each change of state on the note tafs cloud already receives when a run
   pauses or ends.
 
+### What tafs cloud waits on
+
+A request to tafs cloud waits for planque **15 seconds** at most for each read (`planque-bound.ts`), where no caller set
+a shorter bound; past it the read fails as a network error does, and each reader says that what it lists couldn't be
+read, as it says for any other failure. Before, a list planque was slow to make held the request until the function
+stopped at 60 seconds, and the app said nothing could be reached.
+
 ## A crash
 
 Today a run whose Lambda stopped is marked failed after a few minutes. Instead:
