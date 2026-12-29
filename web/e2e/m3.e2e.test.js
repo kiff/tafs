@@ -321,8 +321,9 @@ test("sign-ins on Needs you: Why? in place; Skip this run and Later each answere
   await p.waitForSelector("[data-sign-in='grt_cloud/shop.example']");
   assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example']"), /Sign-in · stopped working.*Rae.*Your sign-in at shop\.example.*won't run with a broken sign-in/s);
   assert.equal(await p.locator("[data-sign-in] .why").count(), 0, "Why? is closed at first");
-  await p.click("[data-why='grt_cloud/shop.example']");
-  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example'] .why"), /^At 05:59/);
+  assert.equal(await p.locator("[data-why='grt_cloud/shop.example']").count(), 0, "why a site ended a sign-in isn't seen, so there's nothing to press");
+  await p.click("[data-why='grt_cloud/portal.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/portal.example'] .why"), /^The site set your saved sign-in to end on /);
   await p.click("[data-sign-in-answer='grt_cloud/shop.example']");
   await p.waitForFunction(() => !document.querySelector("[data-sign-in='grt_cloud/shop.example']"));
   await p.click("[data-sign-in-answer='grt_cloud/portal.example']");
