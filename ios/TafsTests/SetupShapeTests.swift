@@ -138,6 +138,23 @@ final class SetupShapeTests: XCTestCase {
         XCTAssertEqual(connected.actions, ["refund_payment", "list_payments"])
     }
 
+    /// A whole job's card names its first app alone, and its draft each app it connects (KIFF's `connections`): with both
+    /// connected already no sign-in card comes, so the panel lists the draft's apps after the cards' own, each once.
+    func testAWholeJobListsEveryAppItsDraftConnects() throws {
+        var thread = SetupThread()
+        thread.components = [try shown(#"{"type":"approval","id":"connect","grant":"g_01","draft":"drf_1"}"#, 1)]
+        let stripe = try grant("connected")
+        let gmail = try JSONDecoder().decode(PlanqueClient.Grant.self, from: Data(PlanqueTests.grantJSONFor(status: "connected")
+            .replacingOccurrences(of: "g_01", with: "g_02").replacingOccurrences(of: "Stripe", with: "Gmail").utf8))
+        var whole = try draft("draft")
+        whole.connects = [.object(["grant": .string("g_01"), "digest": .string("d1")]), .object(["grant": .string("g_02"), "digest": .string("d2")]),
+                          .object(["grant": .string("g_unknown")]), .string("not an object")]
+        let shape = SetupShape(thread: thread, grants: [stripe, gmail], drafts: ["drf_1": whole], waiting: nil, states: [:])
+        XCTAssertEqual(shape.tools.map(\.vendor), ["Stripe", "Gmail"], "every app, each once; one planque hasn't shown stays out")
+        let alone = SetupShape(thread: thread, grants: [stripe, gmail], drafts: ["drf_1": try draft("draft")], waiting: nil, states: [:])
+        XCTAssertEqual(alone.tools.map(\.vendor), ["Stripe"], "no connections: the cards' own, as before")
+    }
+
     /// The Card: the latest draft an approval names, a draft until confirmed; Setup's own
     /// no-tools draft isn't the taf's Card. The name comes with the hand-over.
     func testTheCardAndTheName() throws {
