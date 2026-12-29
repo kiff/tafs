@@ -8072,7 +8072,7 @@ async function message(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps,
   if (key && again?.steered) return await wentInto(event, me, taf, key, again.steered, deps);
   const answered = await oldFormAnswer(event, me, taf, owner, deps);
   if (answered) return { session: answered.session, new_session: false, run: answered.id };
-  const lines = await takeCoachLines(me, taf, deps, key);
+  const lines = await takeCoachLines(me, taf, deps, key, parseBody(event).new_chat === true);
   let steering = false;
   try {
     const waiting = await approvalWaiting(event, me, taf, deps);
@@ -15317,7 +15317,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     const answered = await oldFormAnswer(event, me, taf, owner, deps);
     if (answered) return answeredStream(me, taf, answered, deps, await titlesOf(event, me, taf, deps), langOf(event), chatReadFor(me, taf, event, deps));
     timing.mark("answer");
-    const lines = await takeCoachLines(me, taf, deps, key);
+    const lines = await takeCoachLines(me, taf, deps, key, parseBody(event).new_chat === true);
     timing.mark("lines");
     // A message sent while the person approves waits in the approval's run: no new run voids the card.
     const waiting = await approvalWaiting(event, me, taf, deps);
@@ -21705,8 +21705,10 @@ function chatsOwn(line: CoachLine): boolean {
   return text.startsWith("[connection refused]") || /^\[approval [^\]]*\] The owner's approval was settled after their message:/.test(text);
 }
 
-async function takeCoachLines(me: KIFFIdentity, taf: Taf, deps: Deps, messageKey?: string): Promise<CoachLinesTaken> {
-  if (taf.job !== SETUP_JOB || !deps.coach) return { text: (owner) => owner, putBack: async () => {}, afterFailure: async () => {} };
+async function takeCoachLines(me: KIFFIdentity, taf: Taf, deps: Deps, messageKey?: string, fresh = false): Promise<CoachLinesTaken> {
+  // A new chat starts new: what's queued came from the person's other chats, and stays for them. Tonight's new chat was
+  // handed the lines of one that never answered, and Coach offered to build on that chat's taf.
+  if (taf.job !== SETUP_JOB || !deps.coach || fresh) return { text: (owner) => owner, putBack: async () => {}, afterFailure: async () => {} };
   const store = deps.coach;
   const key = coachKeys.notes(me.tenantID, me.subject);
   // The app's message sent again: the lines its first send took, never the queue a second time.

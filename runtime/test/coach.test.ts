@@ -1551,6 +1551,22 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(after.body.messages.at(-1)).toMatchObject({ from: "owner", text: "How did it go?" });
   });
 
+  // A new Coach chat began by offering the taf of another chat that had never answered: its lines, queued for the
+  // person, went with the new chat's first words. A new chat starts new, and the lines wait for the chats they came from.
+  it("a message that starts a new chat takes none of Coach's queued lines, and the next one in a chat of theirs does", async () => {
+    const w = world();
+    const line = { at: "2026-10-16T12:00:00.000Z", text: "[taf Refunds version 2 declined] The owner said no to version 2: nothing of it is installed.", taf: "Refunds", taf_id: RAE, said: "" };
+    await w.coach.append(`${T}#coach-notes#u_ana`, line, new Date("2026-10-17T12:00:00Z"));
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Book my piano tunings", new_chat: true }, "ana");
+    const first = w.agents.events.get(w.agents.runs[0]!.session)!.at(-1)!.body as { text: string };
+    expect(first.text).not.toContain(line.text);
+    expect(first.text).toContain("Book my piano tunings");
+    expect(await w.coach.get(`${T}#coach-notes#u_ana`)).toHaveLength(1);
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "How is Refunds?", session: w.agents.runs[0]!.session }, "ana");
+    const next = w.agents.events.get(w.agents.runs[0]!.session)!.at(-1)!.body as { text: string };
+    expect(next.text).toContain(`[tafs coach lines]\n${line.text}`);
+  });
+
   // A phone test: words to a Coach run still at work (paused on an approval) go as a steer, and Coach's line
   // stayed under every later message, never read by Coach.
   it("a steer to Coach's run at work carries Coach's lines, and one never read leaves them for the next message", async () => {
