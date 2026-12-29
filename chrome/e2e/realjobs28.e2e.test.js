@@ -153,7 +153,7 @@ test("a file field, even left empty: the read says its form's site alone, and a 
   p = await fill(run, p, "Order number", "A-1042");
   const b = the(p, "Start the return", "controls");
   assert.equal(b.submits, true);
-  assert.deepEqual(b.form, { host: new URL(h.sites.url("shop.test")).origin }, "a form with a file field was marked as a search");
+  assert.deepEqual(b.form, { host: new URL(h.sites.url("shop.test")).origin, holds: ["file", "other"] }, "a form with a file field was marked as a search");
   const r = await act(run, p, { kind: "click", ref: b.ref, label: b.label, submits: true, form: { method: "get", action: h.sites.url("shop.test", "/claim") } });
   assert.equal(r.ok, false, "a step naming a mark the read never gave was let go");
   assert.equal(r.error.code, "form_mismatch");
