@@ -1,1 +1,2 @@
 - **A call its connection stopped says what was stopped in Portuguese, Korean and Romanian too:** the call, not the connection itself.
+- **The infrastructure script takes nothing away from a live permissions boundary unless it is named:** a run that would drop a statement or a secret the live boundary holds changes nothing and says what, and `DROP` names what may go. The sealed claim's key is kept only where its setting is set.
