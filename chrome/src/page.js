@@ -927,7 +927,12 @@
   function sameMark(got, want) {
     if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
     const keys = Object.keys(want).sort().join();
-    if (keys === "host") return !!got.host && got.host === want.host;
+    // A form that holds a person's details says which kinds, read again here at the submit: a field the page added since the
+    // read, or a form swapped in, is another mark, and the step is refused (guard.js `sameForm`, the same rule).
+    if (keys === "host") return !!got.host && got.host === want.host && !got.holds;
+    if (keys === "holds,host") {
+      return !!got.host && got.host === want.host && Array.isArray(got.holds) && Array.isArray(want.holds) && got.holds.length === want.holds.length && got.holds.every((h, i) => h === want.holds[i]);
+    }
     const search = keys === "action,enctype,fields,method,search";
     if (keys !== "action,method" && keys !== "action,enctype,fields,method" && !search) return false;
     if (search && (want.search !== true || got.search !== true)) return false;
@@ -1983,8 +1988,9 @@
     const check = (e) => {
       const submitter = e.submitter || null;
       if (expected.host !== undefined) {
+        // Its site, and what it holds of a person, read again at the submit: a field added since the read is another mark.
         const goes = formSends(submitter, e.target);
-        if (goes && goes.action && new URL(goes.action).origin === expected.host) return;
+        if (goes && goes.action && new URL(goes.action).origin === expected.host && sameMark(goes.mark, want)) return;
         stop(e);
         return;
       }

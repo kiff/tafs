@@ -878,6 +878,35 @@ test("Enter in a field is refused when its form's default button places an order
   await page.close();
 });
 
+test("a form that holds a person's details is read again at the submit: a field the page added after the read stops it", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="j" method="post" action="/join"><input type="email" name="email" aria-label="Email"><button>Join</button></form>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__sent = 0;
+    document.forms.j.addEventListener("submit", (e) => (e.preventDefault(), window.__sent++));
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const join = read.controls.find((c) => c.label === "Join");
+  assert.deepEqual(join.form, { host: "https://shop.example", holds: ["email"] });
+  // The page adds a street address after the read: the form holds more than the step says, so nothing is sent.
+  await page.evaluate(() => {
+    const a = document.createElement("input");
+    a.name = "street";
+    a.setAttribute("autocomplete", "street-address");
+    a.setAttribute("aria-label", "Street");
+    document.forms.j.prepend(a);
+  });
+  assert.deepEqual(await page.evaluate(([r, f, id]) => TafsPage.act({ kind: "click", ref: r, form: f }, id), [join.ref, join.form, read.read_id]), { ok: false, code: "form_mismatch" });
+  assert.equal(await page.evaluate(() => window.__sent), 0, "nothing was sent");
+  // Read again, the mark says both, and the step that says them goes once.
+  const again = await page.evaluate(() => TafsPage.read());
+  const now = again.controls.find((c) => c.label === "Join");
+  assert.deepEqual(now.form, { host: "https://shop.example", holds: ["address", "email"] });
+  assert.deepEqual(await page.evaluate(([r, f, id]) => TafsPage.act({ kind: "click", ref: r, form: f }, id), [now.ref, now.form, again.read_id]), { ok: true });
+  assert.equal(await page.evaluate(() => window.__sent), 1);
+});
+
 test("a step that says what its form sends is held to it at the submit: a form the page changed after the read sends nothing", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body>
 <form id="s" action="/search"><input aria-label="Find"><button>Go</button></form>

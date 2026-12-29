@@ -101,3 +101,27 @@ test("with no run, the same pages send the value by every way, the fenced ones i
     await page.close();
   }
 });
+
+// What's typed into a form that holds a person's details is theirs, even in a field the mark can't place: the page's image to
+// other.test carries nothing, in either kind of tab ("What a fill typed").
+for (const kind of ["own", "joined"]) {
+  test(`after the taf's fill into a form that holds a person's details, in ${kind === "own" ? "a tab of the run's own" : "the person's tab the run joined"}, a page's img carries nothing to other.test`, { skip }, async () => {
+    const value = `held-line-${kind}-${process.pid}`;
+    const run = await fill(h.sites.url("shop.test", `/leak-held-img?case=${kind}`), value, kind === "joined");
+    const got = await reached(value);
+    await h.fromPanel({ type: "stop", run });
+    assert.equal(got, false, `other.test was asked for ${JSON.stringify(carrying(value))}`);
+  });
+}
+
+test("with no run, the held page sends the value by its image: the case above isn't empty", { skip }, async () => {
+  const page = await h.context.newPage();
+  try {
+    const value = `typed-held-norun-${process.pid}`;
+    await page.goto(h.sites.url("shop.test", "/leak-held-img?case=norun"));
+    await page.fill("#note", value);
+    assert.equal(await reached(value), true, "the held page sends it with no run");
+  } finally {
+    await page.close();
+  }
+});

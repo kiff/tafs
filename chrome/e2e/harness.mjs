@@ -177,10 +177,11 @@ export async function inWorker(h, func, arg) {
  * the three send blocks, which a view act adds only while it runs, a held address's three, and a form's held submit's three, each
  * added only while its step runs, and the full scope's label rules, which only a full-scope run's tab holds. */
 export { FENCE_RULES } from "../src/runner.js";
-import { FENCE_RULES as ALL_RULES } from "../src/runner.js";
+import { FENCE_RULES as ALL_RULES, TYPED_SLOTS } from "../src/runner.js";
 import { NAMED_ONLY_LABELS_URLS } from "../src/sites.js";
-// A listed run's tab: the full scope's own label rules (the named-only labels) aren't among them.
-export const RULES_PER_TAB = ALL_RULES - NAMED_ONLY_LABELS_URLS.length - 10;
+// A listed run's tab: the full scope's own label rules (the named-only labels) aren't among them, nor the typed values' rules, which
+// come only once a fill types.
+export const RULES_PER_TAB = ALL_RULES - NAMED_ONLY_LABELS_URLS.length - 10 - TYPED_SLOTS;
 
 /** Chrome's declarativeNetRequest session rules, as the service worker reads them: the fences of the runs' tabs. */
 export function sessionRules(h) {

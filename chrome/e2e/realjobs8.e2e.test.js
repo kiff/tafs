@@ -94,7 +94,7 @@ test("a newsletter sign-up: the email is personal, so its fill must say it submi
   assert.equal(r.ok, true, JSON.stringify(r.error));
   p = r.page;
   const go = the(p, "Sign up", "controls");
-  assert.deepEqual(go.form, { host: new URL(h.sites.url("shop.test")).origin }, "a form holding a personal field says its site alone");
+  assert.deepEqual(go.form, { host: new URL(h.sites.url("shop.test")).origin, holds: ["email"] }, "a form holding a personal field says its site alone, and the kinds it holds");
   r = await act(run, p, { kind: "click", ref: go.ref, label: go.label, submits: true, form: go.form });
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.deepEqual(got("/signup"), ["GET shop.test /signup?email=ana%40shop.test"]);
