@@ -262,7 +262,7 @@ export const en = {
   setup_versions_title: "Changes to how it runs",
   setup_versions_live: (live: number, earlier: number) => `v${live} live · ${earlier} earlier`,
   setup_versions_original: "Runs its original definition",
-  setup_custody_provider: "Your sign-in is kept by our sign-in partner; the taf never sees it.",
+  setup_custody_provider: "Your sign-in is kept by Composio, our sign-in partner; the taf never sees it.",
   setup_custody_planque: "Your sign-in is kept sealed by tafs; the taf never sees it.",
   setup_custody_chrome: "Your sign-in stays in your own Chrome; tafs doesn't keep it.",
   setup_site_sign_in_title: "Sign in to a site",

@@ -385,7 +385,7 @@ export const ar: Partial<Words> = {
   setup_stats_incomplete: "تعذّرت قراءة آخر 7 أيام كاملةً؛ حاول مرة أخرى",
   setup_versions_title: "تغييرات في طريقة تشغيله",
   setup_versions_original: "يعمل بتعريفه الأصلي",
-  setup_custody_provider: "يحتفظ شريك تسجيل الدخول لدينا بتسجيل دخولك؛ ولا يراه الـ taf أبدًا.",
+  setup_custody_provider: "يحتفظ Composio، شريك تسجيل الدخول لدينا، بتسجيل دخولك؛ ولا يراه الـ taf أبدًا.",
   setup_custody_planque: "يحتفظ tafs بتسجيل دخولك مختومًا؛ ولا يراه الـ taf أبدًا.",
   setup_custody_chrome: "يبقى تسجيل دخولك في Chrome الخاص بك؛ ولا يحتفظ به tafs.",
   setup_site_sign_in_title: "تسجيل الدخول إلى موقع",

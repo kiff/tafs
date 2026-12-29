@@ -220,7 +220,7 @@ export const vi: Words = {
   setup_versions_title: "Các thay đổi về cách nó chạy",
   setup_versions_live: (live: number, earlier: number) => `v${live} đang chạy · ${earlier} trước đó`,
   setup_versions_original: "Chạy theo định nghĩa ban đầu",
-  setup_custody_provider: "Phiên đăng nhập của bạn do đối tác đăng nhập của chúng tôi giữ; taf không bao giờ thấy nó.",
+  setup_custody_provider: "Phiên đăng nhập của bạn do Composio, đối tác đăng nhập của chúng tôi, giữ; taf không bao giờ thấy nó.",
   setup_custody_planque: "Phiên đăng nhập của bạn được tafs giữ niêm phong; taf không bao giờ thấy nó.",
   setup_custody_chrome: "Phiên đăng nhập của bạn ở lại trong Chrome của chính bạn; tafs không giữ nó.",
   setup_site_sign_in_title: "Đăng nhập vào một trang web",

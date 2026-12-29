@@ -383,7 +383,7 @@ export const ur: Partial<Words> = {
   setup_stats_incomplete: "پچھلے 7 دن پوری طرح پڑھے نہیں جا سکے؛ دوبارہ کوشش کریں",
   setup_versions_title: "اس کے چلنے کے طریقے میں تبدیلیاں",
   setup_versions_original: "اپنی اصل تعریف کے مطابق چلتا ہے",
-  setup_custody_provider: "آپ کا سائن ان ہمارا سائن ان پارٹنر رکھتا ہے؛ taf اسے کبھی نہیں دیکھتا۔",
+  setup_custody_provider: "آپ کا سائن ان ہمارا سائن ان پارٹنر Composio رکھتا ہے؛ taf اسے کبھی نہیں دیکھتا۔",
   setup_custody_planque: "آپ کا سائن ان tafs مہر بند رکھتا ہے؛ taf اسے کبھی نہیں دیکھتا۔",
   setup_custody_chrome: "آپ کا سائن ان آپ کے اپنے Chrome میں رہتا ہے؛ tafs اسے نہیں رکھتا۔",
   setup_site_sign_in_title: "کسی سائٹ پر سائن ان کریں",

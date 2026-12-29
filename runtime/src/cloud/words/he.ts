@@ -383,7 +383,7 @@ export const he: Partial<Words> = {
   setup_stats_incomplete: "לא ניתן היה לקרוא את 7 הימים האחרונים במלואם; יש לנסות שוב",
   setup_versions_title: "שינויים באופן שבו הוא רץ",
   setup_versions_original: "רץ לפי ההגדרה המקורית שלו",
-  setup_custody_provider: "ההתחברות שלך נשמרת אצל שותף ההתחברות שלנו; ה-taf אף פעם לא רואה אותה.",
+  setup_custody_provider: "ההתחברות שלך נשמרת אצל Composio, שותף ההתחברות שלנו; ה-taf אף פעם לא רואה אותה.",
   setup_custody_planque: "ההתחברות שלך נשמרת חתומה אצל tafs; ה-taf אף פעם לא רואה אותה.",
   setup_custody_chrome: "ההתחברות שלך נשארת ב-Chrome שלך; tafs לא שומר אותה.",
   setup_site_sign_in_title: "התחברות לאתר",

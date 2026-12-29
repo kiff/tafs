@@ -225,7 +225,7 @@ export const ko: Words = {
   setup_versions_title: "실행 방식 변경",
   setup_versions_live: (live: number, earlier: number) => `v${live} 적용 · 이전 ${earlier}개`,
   setup_versions_original: "원래 정의로 실행",
-  setup_custody_provider: "내 로그인은 로그인 파트너가 보관하며, taf는 절대 볼 수 없습니다.",
+  setup_custody_provider: "내 로그인은 로그인 파트너인 Composio가 보관하며, taf는 절대 볼 수 없습니다.",
   setup_custody_planque: "내 로그인은 tafs가 봉인해 보관하며, taf는 절대 볼 수 없습니다.",
   setup_custody_chrome: "내 로그인은 내 Chrome에 남으며, tafs는 보관하지 않습니다.",
   setup_site_sign_in_title: "사이트에 로그인",

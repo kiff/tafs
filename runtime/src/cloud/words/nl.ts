@@ -227,7 +227,7 @@ export const nl: Words = {
   setup_versions_title: "Wijzigingen in hoe het werkt",
   setup_versions_live: (live, earlier) => `v${live} live · eerdere: ${earlier}`,
   setup_versions_original: "Werkt met de oorspronkelijke definitie",
-  setup_custody_provider: "Je inlog wordt bewaard door onze inlogpartner; het taf ziet die nooit.",
+  setup_custody_provider: "Je inlog wordt bewaard door Composio, onze inlogpartner; het taf ziet die nooit.",
   setup_custody_planque: "Je inlog wordt verzegeld bewaard door tafs; het taf ziet die nooit.",
   setup_custody_chrome: "Je inlog blijft in je eigen Chrome; tafs bewaart die niet.",
   setup_site_sign_in_title: "Inloggen op een site",

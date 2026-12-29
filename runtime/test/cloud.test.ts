@@ -13057,6 +13057,13 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(readWords(keptWordsIn((await t.deps.agents.getVersion("t_acme", RAE, t.n)).definition.instructions as string)!)).toEqual([{ said: ROSA }]);
     });
 
+    it("gives a change's version its person's words as their own field, with whose they are", async () => {
+      const t = await improved();
+      const def = (await t.deps.agents.getVersion("t_acme", RAE, t.n)).definition as { own_words?: unknown; own_words_by?: unknown };
+      expect(def.own_words).toEqual([{ said: ROSA }]);
+      expect(def.own_words_by).toBe("u_ana");
+    });
+
     it("goes with the version that's live: its writer's install brings them, and going back takes them away", async () => {
       const t = await improved();
       t.w.account.drafts = { drf_v9: "confirmed" };
