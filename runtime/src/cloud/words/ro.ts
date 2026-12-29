@@ -379,6 +379,7 @@ export const ro: Words = {
   work_provider_refused: "furnizorul nu l-a primit",
   work_skipped_busy: (t: When) => `Rularea ${at(t)} a fost sărită: precedenta încă lucra`,
   work_skipped_late: (t: When) => `Rularea ${at(t)} a fost sărită: a venit prea târziu ca să ruleze`,
+  work_skipped_not_begun: (t: When) => `Rularea ${at(t)} a fost sărită: tafs nu a putut-o porni la timp, iar mai târziu era prea târziu`,
   work_skipped_too_large: (t: When) => `Rularea ${at(t)} a fost sărită: lucrul ei era prea mare pentru o singură rulare`,
   work_skipped_credits: (t: When) => `Rularea ${at(t)} a fost sărită: tafurile contului dvs. așteaptă credite`,
   work_skipped_sign_in: (t: When) => `Rularea ${at(t)} a fost reținută: autentificarea salvată pe un site nu mai funcționează`,

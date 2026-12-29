@@ -387,6 +387,7 @@ export const ja: Words = {
   work_provider_refused: "提供元が受け付けませんでした",
   work_skipped_busy: (t: When) => `${bare(t)}の実行をスキップ：前回の実行がまだ作業中でした`,
   work_skipped_late: (t: When) => `${bare(t)}の実行をスキップ：実行するには遅すぎました`,
+  work_skipped_not_begun: (t: When) => `${bare(t)}の実行をスキップ：tafsが時間どおりに開始できず、その後では遅すぎました`,
   work_skipped_too_large: (t: When) => `${bare(t)}の実行をスキップ：作業が1回の実行には大きすぎました`,
   work_skipped_credits: (t: When) => `${bare(t)}の実行をスキップ：アカウントのtafsがクレジットを待っています`,
   work_skipped_sign_in: (t: When) => `${bare(t)}の実行を保留：サイトの保存済みサインインが機能しなくなりました`,

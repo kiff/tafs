@@ -379,6 +379,7 @@ export const cs: Words = {
   work_provider_refused: "poskytovatel ji nepřijal",
   work_skipped_busy: (t: When) => `Přeskočeno spuštění ${at(t)}: předchozí ještě běželo`,
   work_skipped_late: (t: When) => `Přeskočeno spuštění ${at(t)}: přišlo příliš pozdě na spuštění`,
+  work_skipped_not_begun: (t: When) => `Přeskočeno spuštění ${at(t)}: tafs ho nedokázal spustit včas a později už bylo pozdě`,
   work_skipped_too_large: (t: When) => `Přeskočeno spuštění ${at(t)}: jeho práce byla na jedno spuštění příliš velká`,
   work_skipped_credits: (t: When) => `Přeskočeno spuštění ${at(t)}: tafy vašeho účtu čekají na kredity`,
   work_skipped_sign_in: (t: When) => `Pozdržené spuštění ${at(t)}: uložené přihlášení na webu přestalo fungovat`,

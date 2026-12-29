@@ -19,6 +19,7 @@
         "schedule_time_zone": "UTC",
         "job_summary": "Ask Coach to describe this taf's job",
         "last_change": "2026-10-15T09:00:00Z",
+        "last_result": null,
         "color": 0,
         "state": "paused",
         "waiting": 0,

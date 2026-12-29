@@ -117,6 +117,47 @@ describe("conversation", () => {
     expect(after.body.messages.filter((m: { kind: string }) => m.kind === "continued").map((m: { session: string }) => m.session)).toEqual([next.body.session]);
   });
 
+  // A server of ours was down at the job's hour and past the hour it may begin late in: nobody had run it, and its chat said nothing.
+  it("says in the taf's chat that tafs couldn't start a job, once for each, and nothing of one that came late", async () => {
+    const w = world();
+    await jobRun(w, new Date(NOW.getTime() - 26 * 3600_000), "Two refunds.");
+    w.at(new Date(NOW.getTime() - 3600_000));
+    const chat = (await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Any news?" } })).body.session as string;
+    w.at(NOW);
+    const ago = (hours: number) => new Date(NOW.getTime() - hours * 3600_000).toISOString();
+    const lost = { outcome: "skipped_missed", reason: "not_begun" };
+    w.agents.firings.set(`t_acme|${RAE}`, [
+      { due: ago(3), at: ago(2), ...lost },
+      { due: ago(5), at: ago(4), outcome: "skipped_missed" },
+      { due: ago(6), at: ago(6), outcome: "skipped_busy" },
+      { due: ago(50), at: ago(49), ...lost },
+      { due: ago(24 * 8), at: ago(24 * 8 - 1), ...lost },
+    ]);
+    const thread = async (lang = "en") => (await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "accept-language": lang } })).body;
+    const read = await thread();
+    const shown = read.messages.filter((m: { note?: boolean }) => m.note);
+    const page = (await call(w, "GET", `/v1/tafs/${RAE}/work`, { token: "ana" })).body.skipped as { due: string; words: string }[];
+    const words = (due: string) => page.find((s) => s.due === due)!.words;
+    expect(words(ago(3))).toMatch(/^Skipped .* run: tafs couldn't start it at its hour, and later was too late$/);
+    expect(shown).toEqual([
+      { id: `not-begun.${Date.parse(ago(50))}`, at: ago(49), from: "taf", kind: "message", text: words(ago(50)), session: chat, note: true },
+      { id: `not-begun.${Date.parse(ago(3))}`, at: ago(2), from: "taf", kind: "message", text: words(ago(3)), session: chat, note: true },
+    ]);
+    // At its own time among the rest, in both forms of the thread.
+    expect(read.messages.map((m: { at: string }) => m.at)).toEqual(read.messages.map((m: { at: string }) => m.at).sort());
+    expect(read.messages.findIndex((m: { text: string }) => m.text === "Two refunds.")).toBe(2);
+    expect(read.items.filter((i: { message?: { note?: boolean } }) => i.message?.note).map((i: { message: { id: string } }) => i.message.id)).toEqual(shown.map((m: { id: string }) => m.id));
+    expect((await thread("de")).messages.at(-2).text).toMatch(/^Lauf .* übersprungen: tafs konnte ihn nicht rechtzeitig starten/);
+    // One chat of it is that chat alone.
+    const one = await call(w, "GET", `/v1/tafs/${RAE}/conversation/${chat}`, { token: "ana" });
+    expect(one.body.messages.map((m: { text: string }) => m.text)).toEqual(["Any news?"]);
+    // Not read, or not in time, the chat is whole without it.
+    for (const scheduleFirings of [async () => { throw new Error("kiff/agents is down"); }, () => new Promise<never>(() => {})]) {
+      w.agents.api.scheduleFirings = scheduleFirings;
+      expect((await thread()).messages.map((m: { text: string }) => m.text)).toEqual(read.messages.filter((m: { note?: boolean }) => !m.note).map((m: { text: string }) => m.text));
+    }
+  });
+
   it("reads the taf's runs and chats, oldest first, with each run's instruction marked", async () => {
     const w = world();
     const run = await jobRun(w, new Date(NOW.getTime() - 3 * 3600_000), "Refunded 3 orders.");

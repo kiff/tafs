@@ -347,6 +347,55 @@ describe("kiff/agents client", () => {
     warn.mockRestore();
   });
 
+  it("reads what a list of agents is drawn from, fifty in an ask, until none is left", async () => {
+    const ids = Array.from({ length: 60 }, (_, i) => `a${i}`);
+    // The first answer has no room for its last two agents, and one of the account's isn't an agent any more.
+    let full = true;
+    const { agents, sent } = server((s) => {
+      const asked = s.url.searchParams.get("agents")!.split(",");
+      const rest = full && asked.length === 50 ? asked.slice(48) : [];
+      full = full && !rest.length;
+      return new Response(JSON.stringify({ agents: asked.filter((a) => !rest.includes(a) && a !== "a55").map((agent) => ({ agent, runs: [{ id: `r-${agent}` }], unread: agent === "a3" ? ["firings"] : undefined })), rest }), { status: 200 });
+    });
+    const got = await agents.overview("t1", ids, { runs: 20, firings: 10 });
+    expect(sent.map((s) => s.url.searchParams.get("agents")!.split(",").length).sort()).toEqual([10, 2, 50]);
+    for (const s of sent) {
+      expect(s.url.pathname).toMatch(/\/overview$/);
+      expect(Object.fromEntries(s.url.searchParams)).toMatchObject({ runs: "20", firings: "10", as: "service" });
+    }
+    expect([...got.keys()].sort()).toEqual([...ids].sort());
+    expect(got.get("a49")).toMatchObject({ runs: [{ id: "r-a49" }] });
+    expect(got.get("a3")!.unread).toEqual(["firings"]);
+    // One that no answer held is unread whole, and never an agent with nothing.
+    expect(got.get("a55")).toEqual({ unread: ["runs", "versions", "trial", "halt", "schedule", "firings", "last_job"] });
+  });
+
+  it("leaves the agents of an ask that failed unread, keeps the others, and never asks for ever", async () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const ids = Array.from({ length: 51 }, (_, i) => `a${i}`);
+      const { agents } = server((s) => s.url.searchParams.get("agents") === "a50"
+        ? new Response(JSON.stringify({ code: "internal", message: "internal error" }), { status: 500 })
+        : new Response(JSON.stringify({ agents: ids.slice(0, 50).map((agent) => ({ agent, runs: [] })) }), { status: 200 }));
+      const got = await agents.overview("t1", ids, { runs: 20, firings: 20 });
+      expect(got.get("a0")).toEqual({ runs: [] });
+      expect(got.get("a50")!.unread).toContain("runs");
+      expect(said.mock.calls.map((c) => JSON.parse(String(c[0])))).toEqual([{ event: "overview_not_read", tenant: "t1", agents: 1, status: 500 }]);
+      const stuck = server((s) => new Response(JSON.stringify({ agents: [], rest: s.url.searchParams.get("agents")!.split(",") }), { status: 200 }));
+      expect((await stuck.agents.overview("t1", ["a1", "a2"], { runs: 20, firings: 20 })).get("a1")!.unread).toContain("halt");
+      expect(stuck.sent).toHaveLength(1);
+      // Nor does it wait for ever: an ask that isn't answered leaves its own agents unread, and what came in is kept.
+      said.mockClear();
+      const silent = server((s) => s.url.searchParams.get("agents") === "a50" ? new Promise<Response>(() => {})
+        : new Response(JSON.stringify({ agents: ids.slice(0, 50).map((agent) => ({ agent, runs: [] })) }), { status: 200 }));
+      const waited = await silent.agents.overview("t1", ids, { runs: 20, firings: 20, ms: 50 });
+      expect([waited.get("a0"), waited.get("a50")!.unread!.includes("runs")]).toEqual([{ runs: [] }, true]);
+      expect(said.mock.calls.map((c) => JSON.parse(String(c[0])))).toEqual([{ event: "overview_not_read", tenant: "t1", agents: 1, status: 504 }]);
+    } finally {
+      said.mockRestore();
+    }
+  });
+
   it("is only ever called over https", () => {
     expect(() => new Agents({ url: "http://abc123.lambda-url.eu-west-1.on.aws", region: "eu-west-1", credentials: async () => CREDS })).toThrow(/https/);
   });

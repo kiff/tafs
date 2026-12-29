@@ -1,0 +1,20 @@
+{
+  "about": "GET /v1/home where a read failed: `unread` names the parts of Home it couldn't read, `needs_you` is left out while one that counts in it is among them, and a taf's own `unread` names its `state` or its `doors`. An app says there that it couldn't be read, and never that nothing waits. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "unread": [
+      "needs_you",
+      "refusals",
+      "replies_waiting",
+      "your_steps"
+    ],
+    "tafs": [
+      {
+        "id": "taf-aaaa0000000000000000",
+        "name": "Rae",
+        "unread": [
+          "state"
+        ]
+      }
+    ]
+  }
+}

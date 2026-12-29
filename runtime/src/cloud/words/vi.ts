@@ -379,6 +379,7 @@ export const vi: Words = {
   work_provider_refused: "nhà cung cấp không chấp nhận",
   work_skipped_busy: (t: When) => `Đã bỏ qua lượt chạy lúc ${at(t)}: lượt trước vẫn đang chạy`,
   work_skipped_late: (t: When) => `Đã bỏ qua lượt chạy lúc ${at(t)}: đến quá muộn để chạy`,
+  work_skipped_not_begun: (t: When) => `Đã bỏ qua lượt chạy lúc ${at(t)}: tafs không thể bắt đầu đúng giờ, và sau đó thì đã quá muộn`,
   work_skipped_too_large: (t: When) => `Đã bỏ qua lượt chạy lúc ${at(t)}: công việc của nó quá lớn cho một lượt chạy`,
   work_skipped_credits: (t: When) => `Đã bỏ qua lượt chạy lúc ${at(t)}: các taf của tài khoản bạn đang chờ tín dụng`,
   work_skipped_sign_in: (t: When) => `Đã giữ lượt chạy lúc ${at(t)}: đăng nhập đã lưu tại một trang web đã ngừng hoạt động`,
