@@ -456,7 +456,7 @@ money: a money tool is never a place, and tafs cloud refuses one the taf's Cards
 at the dial and when the version goes live (`places.ts`). Another taf can be the place: the result becomes its
 work, never Coach, and that taf may hand its own result on once more. tafs cloud hands one piece of
 work on twice at most and never to a taf that already had it, and Coach says so when the owner asks
-for a longer chain or a loop (skill `the-dial@4`). Opened from a delivery that wasn't made ("Rae
+for a longer chain or a loop (skill `the-dial`). Opened from a delivery that wasn't made ("Rae
 didn't deliver to Google Sheets · Refunds 2026"), Coach reads the taf's last request for why
 and proposes the fix as a version; it never retries the delivery itself, which is Send again
 on the taf's page (`docs/reliability.md`, "The taf's own places").
@@ -1150,15 +1150,10 @@ a shop said by its name alone took a second
 round of questions (`a-browser-taf@40`).
 Its Card names the tools by the names its grant's answer gave them (`browse_open_4vxj`),
 which KIFF requires, and its instructions open one page at a time, never several at once,
-in either browser; planque spaces the opens (`a-browser-taf@15`). From `a-browser-taf@16` the
-skill says only that, since a site's crawl-delay is kept from planque's Web Bot Auth batch on:
-a skill states only what's live. A job that wants items from a list (the cheapest, the newest)
-uses the shop's own sort and filters, from its search address or the sort links its read gives,
-rather than reading a whole list page through: what's sorted first lands in the first part
-(`a-browser-taf@16`). A job that reports pages gives each link a readable name, as a Markdown
-link (`a-browser-taf@17`). For the cheapest of a kind of thing, the shop's category with its filters
-(size, type) comes before a search by words, which mixes in accessories, and each item reported
-names its seller and whether it delivers (`a-browser-taf@18`). A job that compares or picks products asks for
+in either browser; planque spaces the opens (`a-browser-taf@15`), and a page or a list is never named a delay or a size.
+A job that reports pages gives each link a readable name, as a Markdown
+link (`a-browser-taf@17`). Since `a-browser-taf@42` the page is a guide, true for any job: how to go through a list of items
+isn't on it, nor any site by its name. A job that compares or picks products asks for
 `browse_product` beside its page reads, in the hosted browser only: planque offers it only when a request names it,
 and it keeps a product page's own facts for the taf's picks (`a-browser-taf@31`). A taf that pays has its pay granted with KIFF's
 purchase rule: money opened, asked each time unless the owner gave limits for buying within them,
@@ -1166,8 +1161,8 @@ the owner's categories and limits in minor units, and never a sum, since a pay d
 Its Card's total is KIFF's count, never a count of 0, since
 every purchase asking is the purchase rule's mode.
 Each of a pay's limits is in its rules, and on its Card.
-A taf pays one way today: a card made for the order, entered on the shop's page (`card_on_page`). Coach's page says so as
-a fact, with nothing to pick and nothing to say of it (`a-browser-taf@39`), and the person sees it on the Card they sign. A rule
+A taf pays one way today: a card made for the order, entered on the shop's page (`card_on_page`). The approval's own tool
+puts it on the purchase, so Coach neither picks it nor asks, and the person sees it on the Card they sign. A rule
 with no ways signs nothing, since a pay with none is refused at its first purchase, and Coach hears what to put, never to ask
 (`pay_ways`). Whether a purchase asks isn't on that page: the chat's own purchase line says it, from what KIFF answers. A streamed message's log line names the skills its run started with, as name@version, so a
 run shows which skills wrote its cards. A browser taf gets the product read whenever its job reports products with their
@@ -1762,12 +1757,8 @@ first turn (a free start, a recipe, a door's knock and an improvement load `the-
 note `the-dial`; lines about a task `the-tafs`; "Did this happen?" `did-this-happen` and `cards-and-holds`; a call held
 for the owner adds `cards-and-holds`, a halt `halting`, and an account with a taf of its own adds both and
 `the-tafs` to every start,
-since "it hasn't done anything" and "stop everything" never name a skill; an improvement of a taf on websites, and a free
-start or any improvement on an account that has a taf on websites, adds `a-browser-taf`, which lists the hosted browser's
-tools, so Coach never says one of them doesn't exist when it's asked to add it from a new conversation; and a setup (a free,
-recipe or door start) on an account the hosted browser is offered to, read from the start's own Hosted browser line, adds it
-too, so a first taf on websites is drafted with the browser's tools, `browse_product` for a job that compares or picks
-products, not only Open a page and Read a page; a door's start reads no connections, so it has no such line), sent as the run's `skills`, which kiff/agents keeps on the
+since "it hasn't done anything" and "stop everything" never name a skill; an improvement of a taf on websites
+adds `a-browser-taf`; any other chat reads that guide itself, by its line in the core's map, once its job turns to a website), sent as the run's `skills`, which kiff/agents keeps on the
 session and puts in every turn's context after the instructions, in the definition's order; and by
 the tool, when it is used, for tafs cloud's own tools: a tool whose procedure is a skill
 (`taf_dial`, `taf_results` → `the-dial`; `tafs_state`, `taf_task`, `version_install`… → `the-tafs`;
