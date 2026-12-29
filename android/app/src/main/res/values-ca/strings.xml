@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s s\'ha bloquejat després de massa intents. Bloqueja aquest dispositiu (%2$s), desbloqueja\'l amb el codi d\'accés i torna a comprovar.</string>
     <string name="approval_locked_unlock_device">%1$s s\'ha bloquejat després de massa intents. Desbloqueja aquest dispositiu amb el codi d\'accés i torna-ho a provar.</string>
     <string name="approval_new_fingerprint">Si més endavant afegeixes una altra empremta, aprovar en aquest telèfon s\'atura fins que el tornis a aprovar.</string>
+    <string name="approval_no_alert_open_there">El teu telèfon no ha rebut cap alerta. Obre tafs allà per respondre.</string>
     <string name="approval_no_app_text">No hi ha cap app connectada i no té Card, així que no pot actuar en cap app ni moure diners. Aprova per configurar-lo.</string>
     <string name="approval_no_app_title">Configura un taf sense app</string>
     <string name="approval_no_fingerprint">Afegeix una empremta a aquest telèfon per aprovar des d\'ell. Rebutjar continua funcionant.</string>
     <string name="approval_no_key">No hi ha cap clau per signar</string>
-    <string name="approval_no_phone_told">No s\'ha avisat cap telèfon d\'aquesta sol·licitud.</string>
+    <string name="approval_no_phone_told">El teu telèfon no ha rebut cap alerta d\'aquesta sol·licitud.</string>
     <string name="approval_not_confirmed">No confirmat</string>
     <string name="approval_not_recognized">Torna-ho a provar o torna a iniciar la sessió si les empremtes han canviat.</string>
     <string name="approval_not_recognized_biometry">Torna-ho a provar o torna a iniciar la sessió si la teva %1$s ha canviat.</string>

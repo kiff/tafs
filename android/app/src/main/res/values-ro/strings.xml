@@ -153,11 +153,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s este blocat după prea multe încercări. Blocați acest dispozitiv (%2$s), deblocați-l cu codul de acces, apoi verificați din nou.</string>
     <string name="approval_locked_unlock_device">%1$s este blocat după prea multe încercări. Deblocați acest dispozitiv cu codul de acces, apoi încercați din nou.</string>
     <string name="approval_new_fingerprint">Dacă adăugați mai târziu o altă amprentă, aprobarea pe acest telefon se oprește până îl aprobați din nou.</string>
+    <string name="approval_no_alert_open_there">Telefonul dumneavoastră nu a primit nicio alertă. Deschideți tafs acolo pentru a răspunde.</string>
     <string name="approval_no_app_text">Nicio aplicație nu este conectată și nu are Card, așa că nu poate acționa în nicio aplicație și nici muta bani. Aprobați pentru a-l configura.</string>
     <string name="approval_no_app_title">Configurează un taf fără aplicație</string>
     <string name="approval_no_fingerprint">Adăugați o amprentă pe acest telefon pentru a aproba de pe el. Refuzul funcționează în continuare.</string>
     <string name="approval_no_key">Nicio cheie cu care să se semneze</string>
-    <string name="approval_no_phone_told">Niciun telefon nu a fost anunțat despre această cerere.</string>
+    <string name="approval_no_phone_told">Telefonul dumneavoastră nu a primit nicio alertă pentru această cerere.</string>
     <string name="approval_not_confirmed">Neconfirmat</string>
     <string name="approval_not_recognized">Încercați din nou sau conectați-vă din nou dacă amprentele s-au schimbat.</string>
     <string name="approval_not_recognized_biometry">Încercați din nou sau conectați-vă din nou dacă %1$s s-a schimbat.</string>

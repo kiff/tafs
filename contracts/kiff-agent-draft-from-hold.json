@@ -54,7 +54,8 @@
                   "scale": 2,
                   "unit": "EUR"
                 }
-              ]
+              ],
+              "title": "refund"
             }
           ],
           "hold_expiry_seconds": 600,
@@ -62,7 +63,7 @@
           "lines": [
             "refund: up to €150 each; more asks you first",
             "€2,000 in total a day, UTC, then it asks you",
-            "If you don't answer within 10 minutes, nothing is done"
+            "If you don't answer within 10 minutes, nothing is done."
           ],
           "location": "",
           "on_exceed": "owner",
@@ -86,14 +87,16 @@
                 "scale": 2,
                 "unit": "EUR"
               }
-            ]
+            ],
+            "title": "refund"
           }
         ],
         "id": "rae-refund",
         "lines": [
           "refund: up to €320 each; more asks you first",
           "€2,000 in total a day, UTC, then it asks you",
-          "If you don't answer within 10 minutes, nothing is done"
+          "Already counted: €100 of €2,000",
+          "If you don't answer within 10 minutes, nothing is done."
         ],
         "on_exceed": "owner",
         "revises": "rae-refund",
@@ -102,29 +105,45 @@
     ],
     "category_lines": [
       {
+        "category": "changed",
+        "group": "cant",
+        "words": "refund: up to €150 each; more asks you first → refund: up to €320 each; more asks you first"
+      },
+      {
         "category": "limit",
         "group": "asks_first",
+        "group_words": "Asks you first",
         "words": "refund: up to €320 each; more asks you first"
       },
       {
         "category": "limit",
         "group": "asks_first",
+        "group_words": "Asks you first",
         "words": "€2,000 in total a day, UTC, then it asks you"
       },
       {
         "category": "limit",
         "group": "asks_first",
-        "words": "If you don't answer within 10 minutes, nothing is done"
+        "group_words": "Asks you first",
+        "words": "Already counted: €100 of €2,000"
+      },
+      {
+        "category": "limit",
+        "group": "asks_first",
+        "group_words": "Asks you first",
+        "words": "If you don't answer within 10 minutes, nothing is done."
       },
       {
         "category": "unclear",
         "folded": true,
         "group": "cant",
+        "group_words": "Can't",
         "words": "If it can't tell what a step would do, it doesn't do it."
       },
       {
         "category": "closed",
         "group": "cant",
+        "group_words": "Can't",
         "words": "It can't send, change or share anything else."
       }
     ],
@@ -142,12 +161,14 @@
       "rae-refund": [
         "refund: up to €320 each; more asks you first",
         "€2,000 in total a day, UTC, then it asks you",
-        "If you don't answer within 10 minutes, nothing is done"
+        "Already counted: €100 of €2,000",
+        "If you don't answer within 10 minutes, nothing is done."
       ]
     },
     "version": "41e0facb834a98ce1b4e41a9d452a0a2768b38fed1c583540c86dfe1ff687122",
     "widens": [
       {
+        "action": "refund",
         "card": "rae-refund",
         "kind": "per_action",
         "words": "Raises a limit on refund: up to €150 each → up to €320 each"

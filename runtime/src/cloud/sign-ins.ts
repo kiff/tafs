@@ -8,6 +8,8 @@ import { type Lang, wordsIn } from "./words/index.js";
  * tafs cloud words them; the apps draw them and work out nothing.
  */
 export interface SignInItem {
+  /** Its own id, one for each kind, taf, grant and site: what Needs you's one order names it by (needs-you-order.ts). */
+  id: string;
   kind: "sign_in_soon" | "sign_in_stopped";
   grant: string;
   site: string;
@@ -16,6 +18,9 @@ export interface SignInItem {
   run_at?: string;
   words: { eyebrow: string; title: string; line: string; sign_in: string; later?: string; skip?: string; why?: string; why_title?: string };
 }
+
+/** A sign-in item's own id: its kind, taf, grant and site, so two tafs held on one site are two. */
+const signInID = (kind: SignInItem["kind"], taf: string, grant: string, site: string) => `${kind}:${taf}:${grant}:${site}`;
 
 interface TafLike { id: string; name: string; signInLater?: Record<string, string>; signInSkipped?: string }
 
@@ -27,12 +32,21 @@ export function heldSignIn(fired: readonly Fired[], taf: Pick<TafLike, "signInSk
   return last as Fired & { grant: string; site: string };
 }
 
+/** The last day of a saved sign-in: one put off before it is said once more then. */
+const LAST_DAY_MS = 86400_000;
+
+/** Until when Later puts off a sign-in that ends then: the day before its end, or, in that last day, its end. */
+export function putOffUntil(ends: string, now: Date): string {
+  const end = new Date(ends).getTime();
+  return new Date(now.getTime() < end - LAST_DAY_MS ? end - LAST_DAY_MS : end).toISOString();
+}
+
 /** The key Later is kept under, on each taf that uses the connection. */
 export const laterKey = (grant: string, site: string) => `${grant}|${site}`;
 
 /**
  * The items for the given tafs: each one's held run, then each site of its connection that needs the owner soon (one item
- * per connection and site, under the first taf that uses it), unless put off with Later at the check it shows. Days and
+ * per connection and site, under the first taf that uses it), unless put off with Later (`putOffUntil`). Days and
  * times in the account's zone.
  */
 export function signInItems(input: {
@@ -49,14 +63,8 @@ export function signInItems(input: {
     const held = heldSignIn(input.fired[i] ?? [], t);
     if (!held) return;
     stopped.add(laterKey(held.grant, held.site));
-    // How tafs knows it stopped, from planque's last check of that site: Why? beside Skip. Only when that check found it
-    // stopped; a "soon" check's reason beside "stopped" would be untrue, so then none, as with no check.
-    const verdict = input.health.get(held.grant)?.find((v) => v.site === held.site);
-    const health = verdict ? healthOf(verdict, input.now, input.timeZone, lang) : undefined;
-    const why = health?.state === "stopped" ? health.words.why : undefined;
-    out.push({ kind: "sign_in_stopped", grant: held.grant, site: held.site, taf: { id: t.id, name: t.name }, run_at: held.due,
-      words: { eyebrow: w.browse_sign_in_eyebrow_stopped, title: w.browse_sign_in_title(held.site), line: w.browse_sign_in_held(t.name, time(held.due)), sign_in: w.browse_sign_in_again, skip: w.browse_sign_in_skip,
-        ...(why ? { why, why_title: w.browse_why_title } : {}) } });
+    out.push({ id: signInID("sign_in_stopped", t.id, held.grant, held.site), kind: "sign_in_stopped", grant: held.grant, site: held.site, taf: { id: t.id, name: t.name }, run_at: held.due,
+      words: { eyebrow: w.browse_sign_in_eyebrow_stopped, title: w.browse_sign_in_title(held.site), line: w.browse_sign_in_held(t.name, time(held.due)), sign_in: w.browse_sign_in_again, skip: w.browse_sign_in_skip } });
   });
   const seen = new Set<string>();
   for (const t of input.tafs) {
@@ -68,8 +76,9 @@ export function signInItems(input: {
       const h = healthOf(v, input.now, input.timeZone, lang);
       if (h.state !== "needs_you_soon") continue;
       seen.add(key);
-      if (h.checked_at && t.signInLater?.[key] === h.checked_at) continue;
-      out.push({ kind: "sign_in_soon", grant, site: v.site, taf: { id: t.id, name: t.name }, needs_you_by: h.needs_you_by,
+      const until = t.signInLater?.[key];
+      if (until && input.now < new Date(until)) continue;
+      out.push({ id: signInID("sign_in_soon", t.id, grant, v.site), kind: "sign_in_soon", grant, site: v.site, taf: { id: t.id, name: t.name }, needs_you_by: h.needs_you_by,
         words: { eyebrow: w.browse_sign_in_eyebrow_soon, title: w.browse_sign_in_title(v.site), line: h.words.line, sign_in: w.browse_sign_in_again, later: w.brief_later,
           ...(h.words.why ? { why: h.words.why, why_title: w.browse_why_title } : {}) } });
     }

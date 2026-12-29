@@ -12,7 +12,7 @@ export type HealthLevel = "healthy" | "at_risk" | "failing";
 /** Why a taf isn't healthy. `n` of `of` where it counts; `since` is when the spell it names began. */
 export interface HealthReason {
   code: "dropped" | "streak" | "check_failing" | "all_failed" | "capped" | "failed_some" | "skipped" | "retrying" | "streak_one" | "check_failing_one"
-    | "too_large" | "too_large_one" | "credits";
+    | "too_large" | "too_large_one" | "credits" | "key_refused";
   level: Exclude<HealthLevel, "healthy">;
   n?: number;
   of?: number;
@@ -147,6 +147,8 @@ export function healthOf(runs: Run[], fired: Fired[], now: Date): Health {
       const more = { ...(streak[0]!.vendor ? { vendor: streak[0]!.vendor } : {}), ...(cause ? { check: cause } : {}) };
       reasons.push(streak.length >= STREAK_FAILING ? { code: "check_failing", level: "failing", n: streak.length, since: began, ...more } : { code: "check_failing_one", level: "at_risk", since: began, ...more });
     }
+    // KIFF's own no to its key, which no later hour mends: one is enough, and it says so (kiff/agents' docs/schedules.md).
+    else if (streak[0]!.reason === "key_refused") reasons.push({ code: "key_refused", level: "failing", since: began });
     else reasons.push(streak.length >= STREAK_FAILING ? { code: "streak", level: "failing", n: streak.length, since: began } : { code: "streak_one", level: "at_risk", since: began });
   }
   if (retrying) reasons.push({ code: "retrying", level: "at_risk" });
@@ -202,6 +204,7 @@ export function healthLine(r: HealthReason, lang: Lang = "en", zone = "UTC", now
     case "dropped": return w.health_dropped;
     case "streak": return w.health_streak(r.n ?? STREAK_FAILING);
     case "streak_one": return w.health_streak_one;
+    case "key_refused": return w.health_key_refused;
     // A check of its own cause failed, the app wasn't unreadable: the line never says it was (healthDo says why).
     case "check_failing": return r.check ? w.health_check_stuck(r.n ?? STREAK_FAILING, timeIn(r.since ?? now.toISOString(), zone, now, lang))
       : w.health_check_failing(r.n ?? STREAK_FAILING, timeIn(r.since ?? now.toISOString(), zone, now, lang), app);
@@ -249,6 +252,7 @@ function healthDo(r: HealthReason, lang: Lang, app?: string, tool?: string): str
     case "dropped": return w.health_do_that_run;
     case "streak": case "all_failed": case "failed_some": case "skipped": return w.health_do_open;
     case "streak_one": case "check_failing_one": return w.health_do_wait;
+    case "key_refused": return w.health_do_make_again;
     case "check_failing": return w.health_do_connection;
     case "capped": return w.health_do_limit;
     case "too_large": case "too_large_one": return w.health_do_narrow;

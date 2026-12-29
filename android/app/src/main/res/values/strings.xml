@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s is locked after too many tries. Lock this %2$s, unlock it with its passcode, then check again.</string>
     <string name="approval_locked_unlock_device">%1$s is locked after too many tries. Unlock this device with its passcode, then try again.</string>
     <string name="approval_new_fingerprint">If you add another fingerprint later, approving on this phone stops until you approve it again.</string>
+    <string name="approval_no_alert_open_there">Your phone got no alert. Open tafs there to answer it.</string>
     <string name="approval_no_app_text">No app is connected and it has no Card, so it can\'t act in any app or move money. Approve to set it up.</string>
     <string name="approval_no_app_title">Set up a taf with no app</string>
     <string name="approval_no_fingerprint">Add a fingerprint to this phone to approve from it. Refusing still works.</string>
     <string name="approval_no_key">No key to sign with</string>
-    <string name="approval_no_phone_told">No phone was told of this request.</string>
+    <string name="approval_no_phone_told">Your phone got no alert for this request.</string>
     <string name="approval_not_confirmed">Not confirmed</string>
     <string name="approval_not_recognized">Try again, or sign in again if your fingerprints changed.</string>
     <string name="approval_not_recognized_biometry">Try again, or sign in again if your %1$s changed.</string>

@@ -12,6 +12,8 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
  * age) aren't: they read as pt's until the language reviewer writes them (docs/languages.md, Regional variants).
  */
 export const ptBR: Partial<Words> = {
+  // Under an approval that somebody else on the account answered.
+  approval_answer_approved_by_colleague: "Aprovado por outra pessoa da equipe",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site: string) => `Ele precisa preencher e clicar em ${site}`,
   refusal_closed_body: "O Card dele ainda não permite. O Coach redige a mudança para você assinar.",
@@ -187,13 +189,12 @@ export const ptBR: Partial<Words> = {
   browse_reason_pays_within_card: (taf) => `O Coach escolheu o navegador na nuvem porque ${taf} paga por você no checkout, dentro do que o Card dele permite. No seu Chrome, você pagaria por conta própria.`,
   browse_reason_signed_in: (taf) => `O Coach escolheu o seu Chrome porque ${taf} precisa dos logins que já estão nele.`,
   browse_reason_occasional: (taf) => `O Coach escolheu o seu Chrome porque ${taf} só é executado quando você pede.`,
-  browse_health_signed_in_today: (time) => `Conectado · verificado hoje às ${time}`,
-  browse_health_signed_in_on: (day) => `Conectado · verificado em ${day}`,
+  browse_health_signed_in: (when) => `Conectado · ${when}`,
   browse_health_soon: (day) => `Precisa de você até ${day}`,
   browse_health_stopped: (time) => `Parou de funcionar às ${time}`,
-  browse_health_unknown: "Não verificado",
-  browse_health_why_soon: (time, day) => `Às ${time}, o tafs abriu uma página do site com o seu login salvo, sem clicar em nada. O site definiu o fim do seu login salvo para ${day}.`,
-  browse_health_why_stopped: (time) => `Às ${time}, o tafs abriu uma página do site com o seu login salvo, sem clicar em nada. O site pediu para entrar novamente.`,
+  browse_health_stopped_on: (day) => `Parou de funcionar em ${day}`,
+  browse_health_unknown: "Ainda não se sabe",
+  browse_health_why_soon: (day) => `O site definiu o fim do seu login salvo para ${day}.`,
   browse_sign_in_title: (site) => `Seu login em ${site}`,
   browse_sign_in_eyebrow_soon: "Login · vai precisar de você em breve",
   browse_sign_in_eyebrow_stopped: "Login · parou de funcionar",
@@ -264,6 +265,8 @@ export const ptBR: Partial<Words> = {
   work_run_unfinished: (t) => `A execução prevista ${at(t)} parou no meio: aquilo em que estava trabalhando não voltará a ser tentado`,
   health_streak: (n) => `Suas últimas ${n} execuções agendadas não conseguiram começar`,
   health_streak_one: "Sua última execução agendada não conseguiu começar",
+  health_key_refused: "O KIFF não aceita mais a chave dele, então suas execuções agendadas não podem começar",
+  health_do_make_again: "Peça ao Coach para criá-lo de novo.",
   health_check_failing: (n, since, app) => `A verificação prevista não conseguiu ler ${app ?? "o app"} ${n} vezes seguidas, desde ${since}`,
   health_check_failing_one: (t, app) => `A verificação prevista não conseguiu ler ${app ?? "o app"} ${at(t)}`,
   health_dropped: "Uma execução agendada parou no meio, e aquilo em que estava trabalhando não voltará a ser tentado",

@@ -149,10 +149,12 @@ export function cardsResult(r: Run): boolean {
 /**
  * A run's count from its record (kiff/agents' `tally`), summed over its tools, in the owner's language: what the owner
  * reads as the run's numbers, so a total the model got wrong never reaches them as the run's (Eval 43243736555). No line
- * when the run counted nothing, or kiff/agents doesn't keep a count.
+ * when the run counted nothing, or kiff/agents doesn't keep a count. That count leaves out the calls a run still waits for
+ * (its Turn.Tally): each one KIFF holds with no answer yet is counted here, from what the run waits for, so a mail that
+ * stands ready is said to wait, and is said as done or refused once it is.
  */
-export function countedLine(run: Pick<Run, "tally">, lang: Lang = "en"): string | undefined {
-  const n = { sent: 0, held: 0, refused: 0, failed: 0, unknown: 0 };
+export function countedLine(run: Pick<Run, "tally" | "requirements">, lang: Lang = "en"): string | undefined {
+  const n = { sent: 0, held: (run.requirements ?? []).filter((q) => q.exception && !q.answered).length, refused: 0, failed: 0, unknown: 0 };
   for (const t of Object.values(run.tally ?? {})) {
     for (const k of Object.keys(n) as Array<keyof typeof n>) {
       const v = t?.[k];

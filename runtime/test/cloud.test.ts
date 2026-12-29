@@ -13,11 +13,11 @@ import { triggerWords, wakeOf } from "../src/cloud/triggers.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { type CardRule, type RuleLimit, rulesDigest } from "../src/cloud/agreed-rules.js";
-import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents.js";
+import { AgentsError, type Looked, type Requirement, type SessionEvent } from "../src/cloud/agents.js";
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, madeAnswer, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, upgradeAskedBy, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -1486,6 +1486,24 @@ describe("tafs cloud", () => {
     expect(home.body.tafs[0].state).not.toBe("waiting");
   });
 
+  // Needs you in one simple order, the newest at the top, on every app alike.
+  it("says Needs you's one order with Home, newest first across its lists, and says none while a part is unread", async () => {
+    const w = world();
+    w.account.held = [
+      { id: "h_old", subject: "rae", kind: "hold", created_at: "2026-10-28T08:00:00Z" },
+      { id: "exc-1", kind: "card_unit", subject: "rae", action: "answer_case", status: "held", count: 1, created_at: "2026-10-28T12:00:00Z",
+        last_at: "2026-10-28T12:00:00Z", breaches: [{ outcome: "amount_unit_mismatch", unit: "USD", card_unit: "EUR" }] },
+      { id: "h_new", subject: "rae", kind: "hold", created_at: "2026-10-28T10:00:00Z" },
+    ];
+    const home = (await call(w, "GET", "/v1/home", { token: "ana" })).body;
+    expect(home.needs_you_order).toEqual([{ list: "card_unit_exceptions", id: "exc-1" }, { list: "kiff_held", id: "h_new" }, { list: "kiff_held", id: "h_old" }]);
+    // A part that couldn't be read: no count, and no order an app could draw short.
+    w.account.unsure = "down";
+    const unread = (await call(w, "GET", "/v1/home", { token: "ana" })).body;
+    expect(unread.needs_you).toBeUndefined();
+    expect(unread.needs_you_order).toBeUndefined();
+  });
+
   it("counts what Needs you lists for Home, and leaves the count out when KIFF's \"Did this happen?\" can't be read", async () => {
     const w = world();
     w.account.held = [{ subject: "rae", kind: "hold" }, { subject: "rae" }];
@@ -1522,6 +1540,19 @@ describe("tafs cloud", () => {
     const refuse = (name: "runs" | "halted" | "scheduleFirings" | "getSchedule" | "listSchedules" | "pausedRuns") => (w: World) => { (w.agents.api as unknown as Record<string, unknown>)[name] = async () => { throw new Error("down"); }; };
 
     const withCoach = (w: World) => w.tafs.held.set("t_acme#taf-22222222222222222222", { id: "taf-22222222222222222222", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+
+    // Coach reads its tafs with no person's session, so what a Home reads of their apps is kept for it.
+    it("keeps which apps are signed out for Coach, and leaves what's kept where planque can't be read", async () => {
+      const coach = memoryCoach(() => world().now), kept = async () => (await coach.get("t_acme#signed-out") as { agents?: unknown } | undefined)?.agents;
+      const planque = (status: string) => (url: string) => url.endsWith("/connections")
+        ? new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "Stripe", kind: "vendor_sign_in", status }] }), { status: 200 }) : undefined;
+      await homeOf({ planque: planque("needs_reconnect"), deps: () => ({ coach }) });
+      expect(await kept()).toEqual({ rae: ["Stripe"] });
+      await homeOf({ planque: (url) => url.endsWith("/connections") ? down() : undefined, deps: () => ({ coach }) });
+      expect(await kept()).toEqual({ rae: ["Stripe"] });
+      await homeOf({ planque: planque("connected"), deps: () => ({ coach }) });
+      expect(await kept()).toEqual({});
+    });
 
     it("names nothing, and counts, when all of it was read", async () => {
       const { home, log } = await homeOf({ api: withCoach }, "can=reconnect,ran_out,phone_line");
@@ -1985,13 +2016,14 @@ describe("tafs cloud", () => {
     const healthAsked: Array<{ url: string; auth: string }> = [];
     let healthStatus = 200;
     const browser = (id: string, extra: Record<string, unknown> = {}) => ({ id, status: "connected", provider: "browser", vendor: "Browser", used_by: ["Rae"],
-      request: { agent: "rae", browser: { sites: ["portal.example", "shop.example"], ...extra }, tools: [{ tool: "browse_open", title: "Open a page" }] } });
+      request: { agent: "rae", browser: { sites: ["portal.example", "shop.example", "news.example"], ...extra }, tools: [{ tool: "browse_open", title: "Open a page" }] } });
     const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/health")) {
         healthAsked.push({ url, auth: String((init?.headers as Record<string, string>)?.authorization ?? "") });
         return new Response(JSON.stringify({ grant: "grt_cloud", sites: [
           { site: "portal.example", verdict: "signed_in", checked_at: "2026-11-28T06:00:00Z", expires_at: "2026-11-30T06:00:00Z" },
           { site: "shop.example", verdict: "signed_out", checked_at: "2026-11-28T06:55:00Z", page: "never kept" },
+          { site: "news.example", verdict: "unknown", kept: false },
         ] }), { status: healthStatus });
       }
       // An account that keeps sign-ins in the hosted browser is one it's offered to: planque lists it.
@@ -2004,7 +2036,7 @@ describe("tafs cloud", () => {
       headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps)).body);
     const setup = await get(`/v1/tafs/${RAE}/setup`) as { connections: Array<{ id: string; sites?: Array<{ site: string; health?: { state: string; needs_you_by?: string; words: { line: string } } }> }> };
     const cloud = setup.connections.find((c) => c.id === "grt_cloud")!;
-    expect(cloud.sites?.map((x) => [x.site, x.health?.state])).toEqual([["portal.example", "needs_you_soon"], ["shop.example", "stopped"]]);
+    expect(cloud.sites?.map((x) => [x.site, x.health?.state])).toEqual([["portal.example", "needs_you_soon"], ["shop.example", "stopped"], ["news.example", undefined]]);
     expect(cloud.sites?.[0].health?.needs_you_by).toBe("2026-11-30T06:00:00.000Z");
     // The owner's Chrome keeps no sign-in at tafs: no health, and planque isn't asked for it.
     expect(setup.connections.find((c) => c.id === "grt_chrome")!.sites?.every((x) => x.health === undefined)).toBe(true);
@@ -2016,6 +2048,7 @@ describe("tafs cloud", () => {
     // Its schedule now names the connection, so kiff/agents checks the sign-in before a firing starts a run.
     expect(w.agents.schedules.get(`t_acme|${RAE}`)?.sign_in).toEqual({ grant: "grt_cloud" });
     const apps = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ grant: string; site: string; used_by: string[]; health?: { state: string }; sign_in: { title: string } }> };
+    // Nobody signed in at news.example, so nothing there says "Sign in again".
     expect(apps.saved_sign_ins?.map((r) => [r.grant, r.site, r.used_by, r.health?.state])).toEqual([
       ["grt_cloud", "portal.example", ["Rae"], "needs_you_soon"], ["grt_cloud", "shop.example", ["Rae"], "stopped"]]);
     expect(apps.saved_sign_ins?.[0].sign_in.title).toBeTruthy();
@@ -2024,13 +2057,16 @@ describe("tafs cloud", () => {
     // The same page grouped by site, for the apps that draw it: each site once, the one that needs its person first.
     const grouped = apps as unknown as { cloud_sites?: Array<{ site: string; tafs: Array<{ name: string; grant: string }>; needs?: { words: string } }>; cloud_sign_in?: { title: string } };
     expect(grouped.cloud_sites?.map((r) => [r.site, r.tafs.map((t) => [t.name, t.grant]), r.needs?.words])).toEqual([
-      ["portal.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"], ["shop.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"]]);
+      ["portal.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"], ["shop.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"],
+      // A site that Rae opens and nobody signed in to is listed too, with nothing said of a sign-in.
+      ["news.example", [["Rae", "grt_cloud"]], undefined]]);
+    expect(grouped.cloud_sites?.[2].tafs[0]).not.toHaveProperty("health");
     expect(grouped.cloud_sign_in?.title).toBeTruthy();
     contract("connect-apps-saved-sign-ins", "GET /v1/connect/apps for someone who manages the account's Cards, with saved_sign_ins: one row per site a tafs browser connection keeps a sign-in for, with the tafs that use it and its health (one needs the owner soon, one stopped).", apps);
     // planque can't say: the rows stay, with no health rather than a guess.
     healthStatus = 503;
     const unread = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ health?: unknown }> };
-    expect(unread.saved_sign_ins?.length).toBe(2);
+    expect(unread.saved_sign_ins?.length).toBe(3);
     expect(unread.saved_sign_ins?.every((r) => r.health === undefined)).toBe(true);
     expect((await get(`/v1/tafs/${RAE}/setup`) as typeof setup).connections.find((c) => c.id === "grt_cloud")!.sites?.every((x) => x.health === undefined)).toBe(true);
   });
@@ -2435,15 +2471,15 @@ describe("tafs cloud", () => {
     expect([wordsOf(0).eyebrow, wordsOf(1).eyebrow]).toEqual(["Sign-in · stopped working", "Sign-in · needs you soon"]);
     expect(wordsOf(1).why).toBeTruthy();
     expect(wordsOf(1).why_title).toBe("Why?");
-    // The stopped item says how tafs knows too, from planque's last check of that site: Why? beside Skip.
-    expect(wordsOf(0).why).toBe("At 05:59, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again.");
-    expect(wordsOf(0).why_title).toBe("Why?");
-    contract("home-sign-ins", "GET /v1/home for someone who manages the tafs, with sign_ins: a run a stopped sign-in holds (Skip this run, and Why?) and a sign-in that needs the owner soon (Later, and Why?), each in tafs cloud's words.", before);
+    // The stopped item says that the run waits; nobody saw why the site ended the sign-in.
+    expect(wordsOf(0)).not.toHaveProperty("why");
+    expect(wordsOf(0)).not.toHaveProperty("why_title");
+    contract("home-sign-ins", "GET /v1/home for someone who manages the tafs, with sign_ins: a run a stopped sign-in holds (Skip this run) and a sign-in that needs the owner soon (Later, and Why?), each in tafs cloud's words.", before);
     const count = before.needs_you!.count;
-    // Later: hidden until planque's next check of that site.
+    // Later: hidden until the day before it ends.
     const later = await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later");
     expect(later.statusCode).toBe(200);
-    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until planque's next check of that site.", JSON.parse(later.body));
+    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until the day before the sign-in ends, or, pressed on that day, until it ends.", JSON.parse(later.body));
     // Skip this run: that held run's item goes.
     const skipped = await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`);
     expect(skipped.statusCode).toBe(200);
@@ -2452,6 +2488,17 @@ describe("tafs cloud", () => {
     expect(after.sign_ins).toBeUndefined();
     expect(after.needs_you!.count).toBe(count - 2);
     expect((await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`)).statusCode).toBe(409);
+    // The day before the sign-in ends it's said once more; Later then puts it off to its end, and what has ended isn't "soon".
+    const soon = async (at: string) => { w.now = new Date(at); return (await home()).sign_ins?.map((i) => i.site); };
+    expect(await soon("2026-11-29T05:59:00Z")).toBeUndefined();
+    expect(await soon("2026-11-29T06:00:00Z")).toEqual(["portal.example"]);
+    expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);
+    expect(await soon("2026-11-30T05:59:00Z")).toBeUndefined();
+    expect(await soon("2026-11-30T06:01:00Z")).toBeUndefined();
+    const kept = w.tafs.held.get(`t_acme#${RAE}`)!.signInLater;
+    // A press that comes after the end is answered, and puts nothing off.
+    expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.signInLater).toEqual(kept);
     // A later firing held again shows again.
     w.agents.firings.set(`t_acme|${RAE}`, [{ due: "2026-11-29T06:00:00.000Z", at: "2026-11-29T06:00:01.000Z", outcome: "held_sign_in", grant: "grt_cloud", site: "shop.example" }]);
     expect((await home()).sign_ins?.map((i) => i.kind)).toEqual(["sign_in_stopped"]);
@@ -2511,7 +2558,7 @@ describe("tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${BOOKS}`)?.signInLater).toBeUndefined();
     w.account.access = { rae: { use: true, oversee: true, manage: true }, books: { use: true, oversee: true, manage: true } };
     expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).status).toBe(200);
-    for (const id of [RAE, BOOKS]) expect(w.tafs.held.get(`t_acme#${id}`)?.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-28T06:00:00.000Z" });
+    for (const id of [RAE, BOOKS]) expect(w.tafs.held.get(`t_acme#${id}`)?.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-29T06:00:00.000Z" });
   });
 
   it("keeps a re-point's draft that lands while Later or Skip writes the taf", async () => {
@@ -2533,7 +2580,7 @@ describe("tafs cloud", () => {
     expect((await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`)).status).toBe(200);
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     expect(rae.draftBy).toEqual({ "2": "drf_2", "3": "drf_3" });
-    expect(rae.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-28T06:00:00.000Z" });
+    expect(rae.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-29T06:00:00.000Z" });
     expect(rae.signInSkipped).toBe("2026-11-28T06:00:00.000Z");
   });
 
@@ -3047,6 +3094,12 @@ describe("countedLine", () => {
     expect(countedLine({})).toBeUndefined();
     // Only whole counts above 0, whatever a reply holds.
     expect(countedLine({ tally: { a: { sent: -3, refused: Number.NaN, held: 1.7 } } })).toBe("From the Record — waiting for you: 1");
+    // What a run waits for isn't in its count: a call KIFF holds is said to wait, until it's answered. A card's question and
+    // an app's event are no call that waits for a yes.
+    const q = (over: Partial<Requirement>): Requirement => ({ call_id: "c1_end", tool: "gmail_send", input: {}, operation: "op", expires: "2026-12-29T00:00:00Z", ...over });
+    expect(countedLine({ requirements: [q({ exception: "exc_1" })] })).toBe("From the Record — waiting for you: 1");
+    expect(countedLine({ tally: { sheet_add: { sent: 1 } }, requirements: [q({ exception: "exc_1" })] })).toBe("From the Record — done: 1 · waiting for you: 1");
+    expect(countedLine({ requirements: [q({ exception: "exc_1", answered: "2026-12-28T10:00:00Z", answer: "approved" }), q({ kind: "card" }), q({ kind: "event" })] })).toBeUndefined();
   });
 });
 
@@ -3703,6 +3756,7 @@ describe("Connect apps' contracts", () => {
     const coach = memoryCoach(() => w.now);
     w.tafs.held.set(`t_acme#${NEW}`, { id: NEW, name: "Chargebacks", job: "refunds", kiffAgent: "chargebacks", nameClaim: "c", created: "2026-10-14T09:00:00Z" });
     const ok = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
+    let agentsDown = false;
     const NOTION = { entry: "notion@1", vendor: "Notion", title: "Notion: pages and databases", how: "oauth", state: "available" };
     const first = { entries: [
       { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g-stripe", icon: "https://logos.example.com/stripe.png" },
@@ -3747,9 +3801,11 @@ describe("Connect apps' contracts", () => {
             { id: "g-old-sheets", status: "connected", tools: ["sheets.append"], request: { agent: "old-refunds" } },
             // Chargebacks' own Stripe connection: listed under Stripe, for that taf, with who keeps its sign-in.
             { id: "g-stripe", entry: "stripe@3", status: "connected", status_words: "Connected", custody: "planque", account_name: "Acme Ltd", since: "2026-11-20", tools: ["stripe.refund"], request: { agent: "chargebacks" } },
+            // Asked in a Coach chat for a taf that was never made: no taf of the account keeps its agent.
+            { id: "g-coach-stripe", entry: "stripe@3", status: "pending", status_words: "Waiting for your approval", since: "2026-11-21", used_by: "Deposit links", request: { agent: "deposit-links-q7k2m9x1" } },
           ] });
           if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
-          if (url.endsWith("/v1/me/agents")) return ok({ agents: [{ id: "old-refunds", recorded: true, archived_at: "2026-11-07T20:00:00Z", sources: ["record"] }] });
+          if (url.endsWith("/v1/me/agents")) return agentsDown ? new Response("{}", { status: 503 }) : ok({ agents: [{ id: "old-refunds", recorded: true, archived_at: "2026-11-07T20:00:00Z", sources: ["record"] }] });
           if (url.endsWith("/v1/me/mandates")) return ok({ mandates: [{ id: "m1", subject: "chargebacks", active: true, grants: [{ action: "stripe.refund" }] }] });
           return depsOf(w).fetch!(url, init);
         }) as Deps["fetch"] });
@@ -3805,6 +3861,15 @@ describe("Connect apps' contracts", () => {
     expect(removed.apps.find((a) => a.name === "Stripe")!.connections).toEqual([{ grant: "g-stripe", taf: { id: NEW, name: "Chargebacks" }, account: "Acme Ltd",
       route: { entry: "stripe@3", how: "oauth", holder: "tafs", holder_words: "tafs keeps it encrypted" }, health: { status: "connected", words: "Connected" }, since: "2026-11-20" }]);
     expect(removed.apps.find((a) => a.name === "Gmail")!.connections).toEqual([]);
+    // One that no taf of the account keeps, a removed one's apart: under the app, by planque's name for it, never a taf's.
+    expect(removed.apps.find((a) => a.name === "Stripe")!.others).toEqual([{ grant: "g-coach-stripe", used_by: "Deposit links",
+      health: { status: "pending", words: "Waiting for your approval" }, since: "2026-11-21" }]);
+    expect(removed.apps.find((a) => a.name === "Gmail")).not.toHaveProperty("others");
+    // With the removed tafs unread, a removed taf's connection can't be told from nobody's: none is said to be nobody's.
+    agentsDown = true;
+    const unread = await get("", "proof-1");
+    expect(unread.apps.some((a) => "others" in a)).toBe(false);
+    agentsDown = false;
     // Without it, nothing is said of connections, never an empty list.
     expect(page.apps.some((a) => "connections" in a)).toBe(false);
     // With the proof, the grants are read: no Chrome is paired, and the way says so.
@@ -11516,6 +11581,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(unmade.answer.check).toMatch(/couldn't be made: KIFF makes this one only once it's started\..*never that it's ready/);
     expect(unmade.kept).not.toHaveProperty("lookRefused");
 
+    // Its connection's own no is never told as the app's: the app was perhaps never asked.
+    const kept = await made([{ looked: false, reason: "read_not_made", connection: "waits_for_approval" }]);
+    expect(kept.w.agents.looks.made).toHaveLength(1);
+    expect(kept.answer.check).toMatch(/^its first look, cal__list, couldn't be made: its app's connection answered in the app's place \(waits_for_approval\), so the app itself said nothing, and refused nothing\. Say it hasn't been tried on its app yet/);
+    expect(kept.kept).not.toHaveProperty("lookRefused");
+
     // Seconds after the yes that named the tool, a name nobody has yet is waited for as well, and said as not there so far at the last.
     const noTool = () => new AgentsError(409, "the look asks for cal__list, which none of the agent's connections has now", undefined, "no_tool");
     const late = await made([noTool(), noTool(), { looked: true }]);
@@ -11967,6 +12038,13 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w3.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([]);
   });
 
+  // A refusal's reason is written for Coach: on the card its person reads only that it didn't go through.
+  it("never shows a made taf's refusal reason to its person, and keeps it for Coach", () => {
+    const why = "the draft names a tool no grant has; draft it again from the connection's list";
+    expect(madeAnswer({ failed: why }, "en")).toEqual({ answer: `failed: ${why}`, words: "Approve · it didn't go through" });
+    expect(madeAnswer({ taf_id: "taf_1" }, "en")).toMatchObject({ answer: "approved", outcome: { taf_id: "taf_1" } });
+  });
+
   it("makes an improvement's version for the taf it improves, once, and answers with it; nothing goes live", async () => {
     const better = { type: "result", id: "better", text: "Rae checks first.", taf: { agent: "rae", name: "Rae", improves: RAE, draft: "drf_v9", note: "Reads a charge before refunding it" } };
     const { w, note, answer } = await paused(better);
@@ -12236,6 +12314,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
       const ready = (t: Handed, more: Parameters<typeof call>[3] = {}, n = 2) => t.go("POST", `/versions/${n}/ready`, { unsigned: true, ...more });
       const live = (t: Handed) => vs(t.w).find((v) => v.live)?.n;
       const standing = (t: Handed) => t.w.agents.switching.get(`t_acme|${RAE}`);
+
+      it.each([["told by the person's own words", "chat-lang"], ["said by Coach alone", "notice-lang"], ["said by nobody", undefined]])("tells KIFF the language of the chat that the change was made in, %s", async (_, key) => {
+        const t = await handed();
+        const { chat } = t.w.tafs.held.get(`t_acme#${RAE}`)!.madeIn!["2"]!;
+        if (key) await t.deps.coach!.put(`t_acme#${key}#${chat}`, { lang: "nl", at: "2026-10-29T09:00:00Z" }, new Date("2027-10-29T09:00:00Z"));
+        expect((await ready(t, { headers: { "accept-language": "en" } })).status).toBe(200);
+        expect(t.w.account.completed).toEqual([{ id: "drf_v2", suggested: MARKS, ...(key ? { chat_lang: "nl" } : {}) }]);
+      });
 
       it("makes the Card ready, then one signature installs both: the taf stops, KIFF takes the Card, the version is live", async () => {
         const t = await handed();
@@ -14548,6 +14634,82 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((await home(deps)).coach_waiting).toBeUndefined();
   });
 
+  // Four "runs" pages failed at once on 29 December: the data store refused a burst for its rate, and the person saw an
+  // error. That's a wait and one more try: 503 with a Retry-After, which every app takes as "try again in a moment".
+  it("answers a burst its own data store refused for its rate as busy, to try again, and any other fault as before", async () => {
+    const w = world();
+    const deps = depsOf(w);
+    const get = deps.tafs.get.bind(deps.tafs);
+    let fault: Error | undefined;
+    deps.tafs.get = async (tenant, id) => { if (fault) throw fault; return get(tenant, id); };
+    const refused = (name: string) => Object.assign(new Error("Rate exceeded"), { name, $metadata: { httpStatusCode: 400 } });
+    for (const name of ["ThrottlingException", "ProvisionedThroughputExceededException"]) {
+      fault = refused(name);
+      const out = await handle({ rawPath: `/v1/tafs/${RAE}/runs`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+      expect([out.statusCode, JSON.parse(out.body).code, out.headers?.["retry-after"]], name).toEqual([503, "busy", "2"]);
+    }
+    // Wrapped as a cause, the same.
+    fault = Object.assign(new Error("read failed"), { cause: refused("ThrottlingException") });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(503);
+    // The same name with no answer from Amazon behind it, or another fault: as before.
+    fault = Object.assign(new Error("x"), { name: "ThrottlingException" });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(500);
+    fault = refused("ValidationException");
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(500);
+    fault = undefined;
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", deps })).status).toBe(200);
+  });
+
+  // What's out of date leaves Needs you at its end. A Coach chat's request that planque ended (a
+  // sign-in's window ran out, it was turned down elsewhere) can't be approved any more, though the chat goes on.
+  it("leaves a Coach chat out of Needs you and its count once planque has ended the request its card asks a yes for", async () => {
+    const approval = { id: "approve-card-2", type: "approval", grant: "g1", reason: "Approve the reading-only rules" };
+    const { w, deps: base } = await paused(approval);
+    w.account.unsure = 0;
+    let status = "pending";
+    const asked: string[] = [];
+    const deps = { ...base, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      const path = url.slice("https://planque.test".length);
+      if (path === "/v1/accounts/t_acme/connections") return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      if (path === "/v1/accounts/t_acme/hands") return new Response(JSON.stringify({ hands: [] }), { status: 200 });
+      if (path === "/v1/accounts/t_acme/grants/g1") {
+        asked.push(path);
+        return new Response(JSON.stringify({ id: "g1", status, digest: "d", request: { agent: "refunds-x", server: "https://mcp.example.test" } }), { status: 200 });
+      }
+      return new Response("{}", { status: 404 });
+    }) as Deps["fetch"] };
+    type Home = { needs_you?: { count: number }; coach_waiting?: unknown[] };
+    const home = async () => JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana" } }, deps)).body) as Home;
+    // Still open at planque: it waits, and counts.
+    const open = await home();
+    expect([open.coach_waiting?.length, open.needs_you?.count]).toEqual([1, 1]);
+    // Ended there: out of the list and the number, and kept, so the next Home doesn't ask planque again.
+    status = "failed";
+    const ended = await home();
+    expect([ended.coach_waiting, ended.needs_you?.count]).toEqual([undefined, 0]);
+    expect(await deps.coach.get("t_acme#request-ended#g1")).toMatchObject({ why: "over" });
+    asked.length = 0;
+    expect((await home()).coach_waiting).toBeUndefined();
+    expect(asked).toEqual([]);
+  });
+
+  // A read that fails or is slow ends nothing: what can't be told to be over still waits.
+  it("keeps a Coach chat in Needs you when planque can't say whether its request ended", async () => {
+    const { w, deps: base } = await paused({ id: "approve-card-2", type: "approval", grant: "g1" });
+    w.account.unsure = 0;
+    const deps = { ...base, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      if (url.endsWith("/connections")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      if (url.endsWith("/hands")) return new Response(JSON.stringify({ hands: [] }), { status: 200 });
+      return new Response("{}", { status: 503 });
+    }) as Deps["fetch"] };
+    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting?: unknown[] };
+    expect(home.coach_waiting).toHaveLength(1);
+  });
+
   // Five rows that read the same, "why can't I remove them, or clear them all?"
   it("names each waiting chat as Coach's history does, with what it waits for and since when", async () => {
     const { w, run, deps } = await paused({ id: "approve-card-2", type: "approval", grant: "g1" });
@@ -15076,6 +15238,36 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(next.body.new_session).toBe(true);
     expect(next.body.session).not.toBe(done);
     expect(w.agents.calls.at(-1)).toMatch(new RegExp(`^startRun ${COACH} new`));
+  });
+
+  // 29 December, the hive job: after its first run Coach asked in the chat, by itself, whether to change how the taf reads
+  // the forecast. The person's "Yes please." went to a new chat, twice, where Coach couldn't see what it was for.
+  it("keeps a handed-over Coach chat going where Coach has spoken to its person since, in a run of its own, until they answer", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const first = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Pick a dry day for the hives", new_chat: true } });
+    const chat = first.body.session as string;
+    const add = (run: string, kind: string, body: unknown) => {
+      const list = w.agents.events.get(chat) ?? [];
+      list.push({ session: chat, run, seq: list.length + 1, time: w.now.toISOString(), kind, body } as never);
+      w.agents.events.set(chat, list);
+    };
+    const send = async (text: string) => {
+      const r = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text, session: chat, new_chat_after_handover: true } });
+      return r.body.session === chat;
+    };
+    // Handed over, and Coach's closing words in that same run: a new job written here gets a chat of its own.
+    add("r_made", "answered", { id: "res1", type: "result", answer: { taf_id: "taf_9" }, answered_by: "tafs cloud" });
+    add("r_made", "agent_message", { text: "It's set up." });
+    expect(await send("Another job: count my invoices")).toBe(false);
+    // Coach speaks again in a run of its own, after the taf's first run, and asks: the answer goes where it was asked.
+    add("r_after", "agent_message", { text: "Shall I change how it reads the forecast?" });
+    expect(await send("Yes please.")).toBe(true);
+    // Once the person has answered there, and Coach answered them in that run of theirs, a new job opens a new chat again.
+    add("r_reply", "owner_message", { text: "Yes please." });
+    add("r_reply", "agent_message", { text: "Done: it reads the forecast by the site's links now." });
+    expect(await send("Another job: count my invoices")).toBe(false);
   });
 
   /** A Coach chat that made a taf before, and a message to it from an app that follows the new chat: where it went. */
@@ -16151,6 +16343,30 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(last.split("Buying:")).toHaveLength(2);
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "thanks" });
     expect((await said()).at(-1)).not.toContain("Buying:");
+  });
+
+  // Whoever signs in again and asks Coach a minute later isn't sent to do it twice: Coach's own read has no session of theirs.
+  it("reads again what's signed out with each message to Coach while something is, and at no other", async () => {
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    let status = "needs_reconnect", reads = 0, down = false;
+    const deps = { ...planque(w, () => { reads++; return down ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "Stripe", kind: "vendor_sign_in", status }] }), { status: 200 }); }), coach };
+    const kept = async () => (await coach.get("t_acme#signed-out") as { agents?: unknown } | undefined)?.agents;
+    const started = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "Refund what I tell you", new_chat: true });
+    expect(await kept()).toEqual({ rae: ["Stripe"] });
+    // One that can't be read leaves what's kept, and the message goes on.
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    down = true;
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and now?", session: started.session });
+    said.mockRestore();
+    expect(await kept()).toEqual({ rae: ["Stripe"] });
+    down = false; status = "connected";
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "I signed in again", session: started.session });
+    expect(await kept()).toEqual({});
+    const before = reads;
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "thanks", session: started.session });
+    expect(reads).toBe(before);
   });
 
   // In tafs cloud's envelope already (a chat's notes before it), the line goes before the envelope's own marker, the first:
@@ -17509,7 +17725,7 @@ describe("GET /v1/brief and Later", () => {
     return { w, ask };
   };
 
-  it("lists the held calls and steps as decisions, the urgent first, in the account's time zone and the reader's language", async () => {
+  it("lists the held calls and steps as decisions, newest first, an urgent one marked in its place, in the account's time zone and the reader's language", async () => {
     const { ask } = setUp();
     const r = await ask("GET", "/v1/brief");
     expect(r.status).toBe(200);
@@ -17517,19 +17733,19 @@ describe("GET /v1/brief and Later", () => {
     expect(r.body).toMatchObject({ at: "2026-10-29T07:00:00.000Z", next_at: "2026-10-29T17:00:00.000Z", done: [], rest: { count: 0, words: "Nothing else." },
       words: { title: "Your brief", decisions: "Decisions", done: "Done", rest: "The rest" } });
     expect(r.body.decisions).toEqual([
-      { id: "step:ho_1", question: "Approve 3 supplier payments", answers: [{ words: "Done", answer: "done", recommended: false }, { words: "Skip it", answer: "skip", recommended: false }],
-        meanwhile: "Its run waits for this step.", deadline: "2026-10-29T13:00:00.000Z", deadline_words: "by 14:00", urgent: true, ref: { kind: "step", id: "ho_1", taf: RAE } },
       { id: "hold:h1", question: "Refund order 1042, €80", answers: [{ words: "Approve", answer: "approve", recommended: false }, { words: "Refuse", answer: "refuse", recommended: false }],
         meanwhile: "Nothing is done until you answer.", urgent: false, later: { words: "Later" }, ref: { kind: "hold", id: "h1", taf: RAE } },
+      { id: "step:ho_1", question: "Approve 3 supplier payments", answers: [{ words: "Done", answer: "done", recommended: false }, { words: "Skip it", answer: "skip", recommended: false }],
+        meanwhile: "Its run waits for this step.", deadline: "2026-10-29T13:00:00.000Z", deadline_words: "by 14:00", urgent: true, ref: { kind: "step", id: "ho_1", taf: RAE } },
     ]);
     expect(r.body.more).toBeUndefined();
     expect(r.body.credits).toBeUndefined();
-    contract("brief", "GET /v1/brief, Your brief, at 11:00 in Paris: a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`), and a held call with Later.", r.body);
+    contract("brief", "GET /v1/brief, Your brief, at 11:00 in Paris: newest first: a held call with Later, and a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`).", r.body);
     const de = await ask("GET", "/v1/brief", { headers: { "accept-language": "de" } });
     expect(de.body.words).toEqual({ title: "Dein Briefing", decisions: "Entscheidungen", done: "Erledigt", rest: "Der Rest" });
     // The deadline in words, in the account's zone (Paris: 14:00) and the reader's language.
-    expect(de.body.decisions[0].deadline_words).toBe("bis 14:00");
-    expect(de.body.decisions[1]).toMatchObject({ meanwhile: "Bis du antwortest, passiert nichts.", answers: [{ words: "Genehmigen" }, { words: "Ablehnen" }], later: { words: "Später" } });
+    expect(de.body.decisions[1].deadline_words).toBe("bis 14:00");
+    expect(de.body.decisions[0]).toMatchObject({ meanwhile: "Bis du antwortest, passiert nichts.", answers: [{ words: "Genehmigen" }, { words: "Ablehnen" }], later: { words: "Später" } });
     // A label no taf carries narrows the brief to nothing.
     expect((await ask("GET", "/v1/brief", { query: "label=lbl_none" })).body).toMatchObject({ decisions: [], rest: { count: 0 } });
   });
@@ -17545,7 +17761,7 @@ describe("GET /v1/brief and Later", () => {
     w.account.access = { rae: { ...no, use: true }, bo: no };
     const r = (await ask("GET", "/v1/brief")).body;
     // Only Rae's step and hold: Bo isn't shared with her, so its step isn't hers to decide and it isn't counted in the rest.
-    expect(r.decisions.map((d: { id: string }) => d.id)).toEqual(["step:ho_1", "hold:h1"]);
+    expect(r.decisions.map((d: { id: string }) => d.id)).toEqual(["hold:h1", "step:ho_1"]);
     expect(r.rest.count).toBe(0);
   });
 
@@ -17559,7 +17775,7 @@ describe("GET /v1/brief and Later", () => {
     expect(await ask("POST", "/v1/brief/decisions/hold%3Ah1/later")).toEqual({ status: 200, body: { id: "hold:h1", until: "2026-10-29T17:00:00.000Z" } });
     expect((await ask("POST", "/v1/brief/decisions/hold%E0%A4%A/later")).status).toBe(404);
     // It's Ana's brief alone: another person on the account still sees the decision she put off.
-    expect((await ask("GET", "/v1/brief", { token: "owner" })).body.decisions.map((d: { id: string }) => d.id)).toEqual(["step:ho_1", "hold:h1"]);
+    expect((await ask("GET", "/v1/brief", { token: "owner" })).body.decisions.map((d: { id: string }) => d.id)).toEqual(["hold:h1", "step:ho_1"]);
     // At 18:00 Paris it's back (the step has expired by then and left).
     w.now = new Date("2026-10-29T17:00:00Z");
     expect((await ask("GET", "/v1/brief")).body.decisions.map((d: { id: string }) => d.id)).toContain("hold:h1");
@@ -18480,7 +18696,8 @@ describe("KIFF's word that a person approved a draft", () => {
           };
           const read = async (token?: string) => {
             const { body } = await ask("GET", "/v1/home", token);
-            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[] };
+            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[], older: (body.coach_waiting_older?.count ?? 0) as number,
+              olderLine: body.coach_waiting_older };
           };
           return { ...d, ask, read };
         }
@@ -18550,8 +18767,11 @@ describe("KIFF's word that a person approved a draft", () => {
           }
           h.run.requirements = [old];
           expect((await h.read()).waits).toBe(0);
+          // A day on it waits again, and it's a day old: said in the one line of older ones, and counted nowhere.
           h.w.now = new Date(h.w.now.getTime() + 25 * 3600_000);
-          expect((await h.read()).waits).toBe(1);
+          const later = await h.read();
+          expect(later).toMatchObject({ waits: 0, older: 1 });
+          contract("home-coach-waiting-older", "Home's Coach chats that have waited more than a day (GET /v1/home): one line with their number, counted nowhere; `words.open` opens Coach's own list of chats.", { coach_waiting_older: later.olderLine });
         });
 
         it("waits still where its yes can't be read", async () => {
@@ -20933,7 +21153,12 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect((await t.read()).component.options).toHaveLength(2);
     // Its check still finds no work there, so its first try stays one that failed.
     expect(t.w.tafs.held.get(key)!.firstLook).toBe("failed");
+    // It couldn't take the look as Coach asked it: that says nothing of the taf, which has its Start back and is told as not tried yet.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push({ ...refused, vendor: "400" });
+    expect((await t.read()).component.options).toHaveLength(2);
+    expect(t.w.tafs.held.get(key)).not.toHaveProperty("lookRefused");
+    expect(t.w.tafs.held.get(key)!.firstLook).toBe("none");
     // The app answers: the same tap starts it.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     expect(await t.start()).toBe(value);

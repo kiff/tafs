@@ -37,7 +37,10 @@ On Android, Coach opens from ✦ Coach on the home list, as a screen of its own
   about a taf ("Improve Refunds") included, it opens a plain new one (Android `CoachWords.newChatStays`,
   1.27.6; iOS's New conversation button keeps an empty one, `coachChatIsEmpty`, and follows). A message to a chat that
   already handed a taf over goes to a new chat tafs cloud starts (`new_chat_after_handover`, [api.md](api.md)), once no
-  card and no change made there waits for the person; while one does, it stays where that card is. Android
+  card and no change made there waits for the person, and Coach hasn't spoken to them there since in a run of its own
+  (`spokeSinceHandover`: telling of the taf's first run, say, and asking); while one does, or it's their turn, it stays
+  there. A run of Coach's own holds no message of the person's: its reply in a run they started doesn't count, nor do
+  its closing words in the run that handed the taf over. Android
   sends the flag and shows that chat from then on, with the message on its way (`AppModel.coachSession`, 1.27.7); iOS
   follows. Under it, the plan in tafs cloud's one line
   (`line`, [The plan in one line](#the-plan-in-one-line)); tapped, it opens to the steps. The
@@ -1043,6 +1046,9 @@ bytes, whatever the account has, and says what it left out:
 - Each taf has the versions a change needs: the live one and the one before it, the newest, the one that waits for its yes,
   the one being tried and the last one declined. `versions_made` says how many there are where some are left out. It
   names five open runs at most, and leaves a held call's long arguments to `taf_run`.
+- Each taf's `signed_out` names its apps that are signed out, as the account's connections said it when a person's own
+  session last read them (a Home, a chat's start, a connection approved), a day at most (`signed-out.ts`). While one is
+  signed out they're read again with each message to Coach, so signing in again ends it (`signedInSince`).
 - `tafs_state {taf}` reads one taf by its id or its name, with its older versions too, the newest first to stay.
 - A name that no taf has, letter for letter, is refused with the nearest names among the tafs this person may see, and their
   ids. It's a fact for Coach, never a pick.

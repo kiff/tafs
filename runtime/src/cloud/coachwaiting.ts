@@ -14,13 +14,36 @@
  */
 import type { Run } from "./agents.js";
 import { newestFirst } from "./newest-first.js";
+import { stillOpen } from "./still-open.js";
 import type { Lang } from "./words/index.js";
-import { endSentence, wordsIn } from "./words/index.js";
+import { endSentence, plural, wordsIn } from "./words/index.js";
 
 /** The cards a person answers in Coach's chat that count as waiting on them. */
 const WAITS_ON_YOU = new Set(["approval", "sign_in", "questions", "confirm"]);
 /** Of those, the ones that ask for an approval, said as such. */
 const APPROVES = new Set(["approval", "sign_in"]);
+
+const NONE: ReadonlySet<string> = new Set();
+
+/**
+ * How long a Coach chat that waits on its person is counted in Needs you: its first day. After it, it's said in one line
+ * with the others, and counted nowhere, until it ends at COACH_WAITING_KEPT_MS: Needs you counts what an answer can still
+ * change, and a setup left for a day is one the person has set aside in all but name.
+ */
+export const COACH_COUNTED_MS = 24 * 3600_000;
+
+/** Coach's waiting chats, split: those counted (their first day) and those older, said by their number alone. */
+export function coachCounted(rows: CoachWaiting[], now: Date): { counted: CoachWaiting[]; older: CoachWaiting[] } {
+  const fresh = (r: CoachWaiting) => !(now.getTime() - Date.parse(r.since) >= COACH_COUNTED_MS);
+  return { counted: rows.filter(fresh), older: rows.filter((r) => !fresh(r)) };
+}
+
+/** The one line for Coach's chats older than a day, opening Coach's own list of chats; undefined for none. */
+export function coachWaitingOlder(older: CoachWaiting[], lang: Lang = "en"): { count: number; words: { line: string; open: string } } | undefined {
+  if (!older.length) return undefined;
+  const w = wordsIn(lang);
+  return { count: older.length, words: { line: w.coach_waiting_older(older.length, plural(lang, older.length)), open: w.coach_waiting_open } };
+}
 
 /** A Coach chat that has waited on its person this long ends on its own (sweepStaleCoach), as if set aside. */
 export const COACH_WAITING_KEPT_MS = 48 * 3600_000;
@@ -36,14 +59,18 @@ export interface CoachWaiting {
   words: { line: string; open: string; set_aside: string };
 }
 
-/** The cards of a run that wait on its person now, with the connection or draft each names, and `whole` on an approval that holds its new taf. */
-export function waitingCards(r: Run, now: Date): Array<{ id: string; type: string; grant?: string; draft?: string; whole?: true }> {
+/**
+ * The cards of a run that wait on its person now, with the connection or draft each names, and `whole` on an approval that
+ * holds its new taf. `ended` are requests planque has ended (request-ended.ts): a card that asks for one can't be answered
+ * any more, so it waits on nobody, though its chat goes on.
+ */
+export function waitingCards(r: Run, now: Date, ended: ReadonlySet<string> = NONE): Array<{ id: string; type: string; grant?: string; draft?: string; whole?: true }> {
   return (r.requirements ?? []).flatMap((q) => {
     if (q.kind !== "card" || q.answered) return [];
     const card = (q.input ?? {}) as { id?: unknown; type?: unknown; grant?: unknown; draft?: unknown; taf?: unknown };
     if (typeof card.type !== "string" || !WAITS_ON_YOU.has(card.type)) return [];
-    const expires = Date.parse(q.expires);
-    if (!Number.isNaN(expires) && expires <= now.getTime()) return [];
+    if (!stillOpen(q.expires, now)) return [];
+    if (typeof card.grant === "string" && ended.has(card.grant)) return [];
     return [{ id: typeof card.id === "string" ? card.id : q.call_id, type: card.type,
       ...(typeof card.grant === "string" && card.grant ? { grant: card.grant } : {}),
       ...(typeof card.draft === "string" && card.draft ? { draft: card.draft } : {}),
@@ -65,13 +92,13 @@ function nameOf(said: string): string {
   return shortened(said.trim().replace(/\s+/g, " ").replace(/[\s?!.:;,。．？！、，؟،۔।։…]+$/u, "").replace(/^[¿¡]+/u, ""));
 }
 
-export function waitingOn(r: Run, now: Date): string | undefined {
+export function waitingOn(r: Run, now: Date, ended: ReadonlySet<string> = NONE): string | undefined {
   for (const q of r.requirements ?? []) {
     if (q.kind !== "card" || q.answered) continue;
-    const card = (q.input ?? {}) as { type?: unknown; title?: unknown; text?: unknown; questions?: unknown };
+    const card = (q.input ?? {}) as { type?: unknown; title?: unknown; text?: unknown; questions?: unknown; grant?: unknown };
     if (typeof card.type !== "string" || !WAITS_ON_YOU.has(card.type)) continue;
-    const expires = Date.parse(q.expires);
-    if (!Number.isNaN(expires) && expires <= now.getTime()) continue;
+    if (!stillOpen(q.expires, now)) continue;
+    if (typeof card.grant === "string" && ended.has(card.grant)) continue;
     const first = Array.isArray(card.questions) ? (card.questions[0] as { text?: unknown } | undefined)?.text : undefined;
     const said = [card.title, first, card.text].find((x): x is string => typeof x === "string" && x.trim() !== "");
     // The row adds its own ": Coach is waiting…", so the name keeps no end punctuation of its own ("Which day?").
@@ -88,12 +115,12 @@ function shortened(line: string): string {
 }
 
 /** The person's Coach runs that wait on them, one per chat. */
-export function waitingRuns(paused: Run[], coach: string, subject: string, now: Date): Run[] {
+export function waitingRuns(paused: Run[], coach: string, subject: string, now: Date, ended: ReadonlySet<string> = NONE): Run[] {
   const out = new Map<string, Run>();
   for (const r of paused) {
     if (r.agent !== coach || r.status !== "PAUSED") continue;
     if (r.requester?.kind !== "member" || r.requester.id !== subject) continue;
-    if (!waitingCards(r, now).length || out.has(r.session)) continue;
+    if (!waitingCards(r, now, ended).length || out.has(r.session)) continue;
     out.set(r.session, r);
   }
   return [...out.values()];
@@ -122,7 +149,8 @@ export function waitedSince(since: string, now: Date, lang: Lang, zone: string):
  * wait as a question does, one line a chat, and none where the chat waits already.
  */
 export function coachWaitingOf(paused: Run[], coach: string, subject: string, now: Date, lang: Lang = "en", zone = "UTC",
-  titles: Map<string, string> = new Map(), late: Array<{ session: string; run: string; name: string; since: string }> = []): CoachWaiting[] {
+  titles: Map<string, string> = new Map(), late: Array<{ session: string; run: string; name: string; since: string }> = [],
+  ended: ReadonlySet<string> = NONE): CoachWaiting[] {
   const w = wordsIn(lang);
   const row = (session: string, run: string, since: string, approves: boolean, on: string | undefined): CoachWaiting => {
     const titled = titles.get(session)?.trim();
@@ -134,8 +162,8 @@ export function coachWaitingOf(paused: Run[], coach: string, subject: string, no
     const line = title ? endSentence(named(title)) : (approves ? w.coach_waiting_approval : w.coach_waiting_answer);
     return { taf: coach, session, run, since, words: { line, open: w.coach_waiting_open, set_aside: w.coach_waiting_set_aside } };
   };
-  const rows = waitingRuns(paused, coach, subject, now).map((r) =>
-    row(r.session, r.id, r.updated || r.created, waitingCards(r, now).some((c) => APPROVES.has(c.type)), waitingOn(r, now)));
+  const rows = waitingRuns(paused, coach, subject, now, ended).map((r) =>
+    row(r.session, r.id, r.updated || r.created, waitingCards(r, now, ended).some((c) => APPROVES.has(c.type)), waitingOn(r, now, ended)));
   for (const y of late) if (!rows.some((r) => r.session === y.session)) rows.push(row(y.session, y.run, y.since, false, nameOf(y.name) || undefined));
   return rows.sort(newestFirst);
 }

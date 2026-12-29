@@ -1,0 +1,12 @@
+{
+  "about": "Home's Coach chats that have waited more than a day (GET /v1/home): one line with their number, counted nowhere; `words.open` opens Coach's own list of chats. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "coach_waiting_older": {
+      "count": 1,
+      "words": {
+        "line": "1 setup with Coach isn't finished.",
+        "open": "Open Coach"
+      }
+    }
+  }
+}

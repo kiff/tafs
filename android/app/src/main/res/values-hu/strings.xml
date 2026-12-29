@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">Túl sok próbálkozás után zárolva: %1$s. Zárold le ezt az eszközt (%2$s), oldd fel a jelkódjával, majd ellenőrizd újra.</string>
     <string name="approval_locked_unlock_device">Túl sok próbálkozás után zárolva: %1$s. Oldd fel ezt az eszközt a jelkódjával, majd próbáld újra.</string>
     <string name="approval_new_fingerprint">Ha később újabb ujjlenyomatot adsz hozzá, a jóváhagyás ezen a telefonon leáll, amíg újra jóvá nem hagyod.</string>
+    <string name="approval_no_alert_open_there">A telefonod nem kapott riasztást. Nyisd meg ott a tafs-t, és válaszolj.</string>
     <string name="approval_no_app_text">Nincs csatlakoztatott alkalmazás, és nincs Cardja, így egyetlen alkalmazásban sem tud műveletet végezni, és pénzt sem mozgathat. Hagyd jóvá a beállításhoz.</string>
     <string name="approval_no_app_title">Taf beállítása app nélkül</string>
     <string name="approval_no_fingerprint">Adj hozzá ujjlenyomatot ehhez a telefonhoz, hogy jóváhagyhass róla. Az elutasítás továbbra is működik.</string>
     <string name="approval_no_key">Nincs kulcs az aláíráshoz</string>
-    <string name="approval_no_phone_told">Erről a kérésről egyik telefon sem kapott értesítést.</string>
+    <string name="approval_no_phone_told">A telefonod nem kapott riasztást erről a kérésről.</string>
     <string name="approval_not_confirmed">Nincs megerősítve</string>
     <string name="approval_not_recognized">Próbáld újra, vagy jelentkezz be újra, ha az ujjlenyomataid megváltoztak.</string>
     <string name="approval_not_recognized_biometry">Próbáld újra, vagy jelentkezz be újra, ha ez megváltozott: %1$s.</string>

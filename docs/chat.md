@@ -888,6 +888,11 @@ couldn't be read isn't one that ended: that card stays as it was, with Try again
 It's read with the person's session, so a computer that can't approve hears it too, and only for a card that may have ended:
 one that another request follows in the chat, or one that has waited a day. That one ended is kept for 30 days and not read again;
 each later request in the chat is held against it once, so the button goes when a newer one takes its place.
+**An answered card** whose yes didn't go through, or whose connection ended since, says the same once a later card in the
+chat asks for the same app and that one stands (a card that holds the connection and the taf's Card in one, by its draft
+and no grant, asks for the apps its draft connects, as KIFF's read of it names them): `ended` with "A newer card replaced this one.", and its answer kept. So an app
+draws no "Not connected" beside the connection that worked, and no app has a rule of its own for it. Alone, or before another
+app's card, it stays as it was answered.
 
 ### The Start card
 
@@ -1056,7 +1061,8 @@ couldn't start it at its hour, and later was too late"): Android
 draws it as a quiet centred line, whole, with no bubble and no actions, whatever its `kind`, and never counts it as the taf's
 answer (`ChatMessage.Kind.note`). An owner's message is never a note. It may carry `counted` too: the run's count
 from its record (kiff/agents' `tally`, summed over its tools), in tafs cloud's words, "From the Record —
-done: 5 · waiting for you: 1 · refused: 2", each part at 0 left out (`countedLine`). The taf gives no
+done: 5 · waiting for you: 1 · refused: 2", each part at 0 left out (`countedLine`). The tally leaves out what a run still
+waits for, so "waiting for you" is each call KIFF holds with no answer yet, from the run's `requirements`. The taf gives no
 totals of its own (kiff/agents#421), so this is where the owner reads them, never the model's
 numbers. None for a run that counted nothing. `GET /v1/tafs/{id}/runs/{session}` gives the same line
 on its `report`.
