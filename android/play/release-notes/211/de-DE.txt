@@ -1,0 +1,4 @@
+Neu:
+• „Braucht dich“ zeigt in einer Liste, was wartet, das Neueste zuerst, und sagt, wenn sie nicht gelesen werden konnte, mit „Erneut versuchen“.
+• Eine Karte zeigt zuerst, was entscheidet; der Rest steht unter „Details“.
+• Eine Frage, deren Zeit abgelaufen ist, bleibt in ihrem Chat.

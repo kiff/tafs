@@ -1,0 +1,4 @@
+Nowości:
+• „Czeka na Ciebie” pokazuje na jednej liście to, co czeka, od najnowszych, i mówi, gdy nie udało się jej odczytać, z przyciskiem „Spróbuj ponownie”.
+• Karta pokazuje najpierw to, co decyduje; reszta jest pod „Szczegóły”.
+• Pytanie, któremu minął czas, zostaje w swoim czacie.

@@ -1,0 +1,4 @@
+New:
+• Needs you shows what waits in one list, newest first, and says when it couldn't be read, with Try again.
+• A card shows first what decides; the rest is under Details.
+• A question that ran out stays in its chat.
