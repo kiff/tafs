@@ -912,6 +912,7 @@ export const sk: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Zmeň ${taf}: ` : ""}${what} zlyhalo.${said ? ` Aplikácia povedala: „${said}“` : ""}`,
   refused_conn: (why: string) => `Pripojenie to odmietlo: ${why}. Nič nebolo odoslané.`,
   refused_conn_none: "Pripojenie to odmietlo pred odoslaním. Nič nebolo odoslané.",
+  stopped_conn: "Pripojenie to zastavilo v polovici: kroky predtým prebehli, nič potom už nie.",
   rw_halt_unknown: "nemohol zistiť, či bol taf zastavený",
   rw_halted: "taf alebo jeho účet je zastavený",
   rw_halted_before: "volanie bolo schválené pred posledným zastavením",

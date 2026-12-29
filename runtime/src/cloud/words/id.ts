@@ -912,6 +912,7 @@ export const id: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Ubah ${taf}: ` : ""}${what} gagal.${said ? ` Aplikasi berkata: "${said}"` : ""}`,
   refused_conn: (why: string) => `Koneksi menolaknya: ${why}. Tidak ada yang dikirim.`,
   refused_conn_none: "Koneksi menolaknya sebelum mengirim. Tidak ada yang dikirim.",
+  stopped_conn: "Koneksi menghentikannya di tengah jalan: langkah sebelumnya berjalan, dan tidak ada sesudahnya.",
   rw_halt_unknown: "tidak bisa memeriksa apakah taf dihentikan",
   rw_halted: "taf atau akunnya dihentikan",
   rw_halted_before: "panggilan disetujui sebelum penghentian terakhir",

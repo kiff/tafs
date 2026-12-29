@@ -1053,6 +1053,7 @@ export const en = {
   // A connection's refusal (refusal.ts), by its code: "The connection refused it: <why>. Nothing was sent."
   refused_conn: (why: string) => `The connection refused it: ${why}. Nothing was sent.`,
   refused_conn_none: "The connection refused it before sending. Nothing was sent.",
+  stopped_conn: "The connection stopped it part of the way: the steps before it ran, and nothing after.",
   rw_halt_unknown: "it couldn't check whether the taf was halted",
   rw_halted: "the taf or its account is halted",
   rw_halted_before: "the call was approved before the latest halt",

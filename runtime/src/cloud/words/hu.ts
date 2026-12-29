@@ -912,6 +912,7 @@ export const hu: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Módosítsd: ${taf}: ` : ""}${what} sikertelen volt.${said ? ` Az alkalmazás ezt mondta: „${said}”` : ""}`,
   refused_conn: (why: string) => `A kapcsolat elutasította: ${why}. Semmi sem lett elküldve.`,
   refused_conn_none: "A kapcsolat elutasította küldés előtt. Semmi sem lett elküldve.",
+  stopped_conn: "A kapcsolat félúton leállította: az előző lépések lefutottak, utána semmi.",
   rw_halt_unknown: "nem tudta ellenőrizni, hogy a taf le volt-e állítva",
   rw_halted: "a taf vagy a fiókja le van állítva",
   rw_halted_before: "a hívást az utolsó leállítás előtt hagyták jóvá",

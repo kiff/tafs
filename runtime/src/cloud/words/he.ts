@@ -937,6 +937,7 @@ export const he: Partial<Words> = {
   next_ask_message: (taf, what, said) => `${taf ? `לשנות את ${taf}: ` : ""}${what} נכשל.${said ? ` האפליקציה השיבה: „${said}“` : ""}`,
   refused_conn: (why) => `החיבור סירב: ${why}. שום דבר לא נשלח.`,
   refused_conn_none: "החיבור סירב לפני השליחה. שום דבר לא נשלח.",
+  stopped_conn: "החיבור עצר את זה באמצע הדרך: השלבים שלפני כן בוצעו, ושום דבר אחרי.",
   rw_halt_unknown: "לא ניתן היה לבדוק אם ה-taf מושבת",
   rw_halted: "ה-taf או החשבון שלו מושבתים",
   rw_halted_before: "הקריאה אושרה לפני ההשבתה האחרונה",
