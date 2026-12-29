@@ -3674,6 +3674,7 @@ final class AppModel: ObservableObject {
         // `-screen coach`: Coach open over the sample, empty, for the reference set; `coach-chat`, mid-conversation.
         if Screenshots.coachChat, let thread = SampleScreens.coachThread { setupThread = thread }
         if Screenshots.coachCards { loadSampleCoachCards() }
+        if Screenshots.trialInstall { loadSampleTrial() }
         // `-talksFirst YES` with it: tafs cloud's talks-first start on a phone that holds its approval key, so Coach's box
         // is open before any tool is given (`coachTalksFirst`, unchanged). Nothing is sent: the sample's Coach never starts.
         if Screenshots.coach, Screenshots.talksFirst {
@@ -7098,6 +7099,7 @@ final class AppModel: ObservableObject {
     /// The open try's Card as KIFF holds it now, for the install's own question: what its yes signs is drawn there. Nil for a
     /// try with no Card, or one that can't be read.
     func trialInstallDraft(_ tafID: UUID) async -> KIFFClient.AgentDraft? {
+        if mode == .sample, Screenshots.trialInstall { return openTrials[tafID] == nil ? nil : sampleTrialDraft }
         guard mode == .kiff, let tenant = kiffTenant, let open = openTrials[tafID], !open.isCardless else { return nil }
         let gen = accountGeneration
         kiff.tenant = tenant
@@ -9080,6 +9082,24 @@ final class AppModel: ObservableObject {
             try? await Task.sleep(nanoseconds: 6_000_000_000)
             self?.knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(["version": 8, "wakes": [Any]()] as [String: Any]))
         }
+    }
+
+    /// `-sampleTrialInstall`'s try's Card, as KIFF's draft would carry it: one new Card, in the sample taf's own rules' words.
+    private var sampleTrialDraft: KIFFClient.AgentDraft?
+
+    /// `-sampleTrialInstall`: Support replies tries version 2 under a Card of its own, its chat open, with nothing of a server's.
+    private func loadSampleTrial() {
+        guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
+        func json(_ object: Any) -> Data { (try? JSONSerialization.data(withJSONObject: object)) ?? Data() }
+        let now = ISO8601DateFormatter().string(from: Date())
+        let open: [String: Any] = ["id": "trial_sample", "n": 2, "draft": "d_sample_trial", "started": now, "used": now]
+        guard let trial = try? KIFFClient.decoder.decode(TafsCloud.OpenTrial.self, from: json(open)) else { return }
+        let lines = support.card.rules.map { "\($0.label): \($0.summary)" }
+        let card: [String: Any] = ["title": support.name, "lines": lines]
+        let draft: [String: Any] = ["id": "d_sample_trial", "agent_id": "sample-support", "status": "draft", "version": "v2",
+                                    "label": support.name, "cards": [card] as [Any]]
+        sampleTrialDraft = try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(draft))
+        setTrial(trial, of: support.id)
     }
 
     /// The SHA-256 of the sample requests' body, `{}`: a request is read only where its body is the one its hash names
@@ -14266,6 +14286,9 @@ enum Screenshots {
     /// title with the taf's job in it, and a change's card whose version goes live elsewhere a few seconds after it's drawn
     /// (`AppModel.loadSampleCoachCards`), for their UI tests and their films.
     static var coachCards: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleCoachCards") }
+    /// `-sampleTrialInstall YES`, with `-screen taf`: Support replies tries version 2 with a Card of its own, so its trial's Install
+    /// asks on the sheet that draws that Card (`AppModel.loadSampleTrial`), for its UI test and its film.
+    static var trialInstall: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleTrialInstall") }
     /// `-samplePlansOn solo`: the sample's account is on that plan already, so Plan & usage says Change plan and the others
     /// are its upgrades.
     static var plansOn: String? { plans ? UserDefaults.standard.string(forKey: "samplePlansOn") : nil }
