@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">स्वीकृत गर्न %1$s चाहिन्छ, र कुनै सेट गरिएको छैन। %2$s मा सेट गर्नुहोस्।</string>
     <string name="approval_approving_needs_passcode_set_passcode">स्वीकृत गर्न पासकोड र %1$s चाहिन्छ। %2$s मा पासकोड सेट गर्नुहोस्, त्यसपछि %3$s थप्नुहोस्।</string>
     <string name="approval_ask_again">फेरि माग्नुहोस्</string>
+    <string name="approval_ask_another_phone">अर्को फोनमा माग्नुहोस्</string>
     <string name="approval_ask_approved_finishing">%1$s मा स्वीकृत गरियो। पूरा गरिँदै…</string>
     <string name="approval_ask_approved_finishing_unnamed">तपाईंको फोनमा स्वीकृत गरियो। पूरा गरिँदै…</string>
     <string name="approval_ask_approved_not_done">%1$s मा स्वीकृत गरियो। यो गरिएन: किन भनेर हेर्न यसलाई खोल्नुहोस्।</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">एप बिनाको taf सेट अप गर्नुहोस्</string>
     <string name="approval_no_fingerprint">यो फोनबाट स्वीकृत गर्न यसमा फिंगरप्रिन्ट थप्नुहोस्। अस्वीकार गर्न अझै मिल्छ।</string>
     <string name="approval_no_key">हस्ताक्षर गर्ने कुञ्जी छैन</string>
+    <string name="approval_no_phone_told">यो अनुरोधबारे कुनै फोनलाई जानकारी दिइएन।</string>
     <string name="approval_not_confirmed">पुष्टि भएन</string>
     <string name="approval_not_recognized">फेरि प्रयास गर्नुहोस्, वा फिंगरप्रिन्ट परिवर्तन भएको भए फेरि साइन इन गर्नुहोस्।</string>
     <string name="approval_not_recognized_biometry">फेरि प्रयास गर्नुहोस्, वा तपाईंको %1$s परिवर्तन भएको भए फेरि साइन इन गर्नुहोस्।</string>
     <string name="approval_nothing_approved_request_kept_approve">केही स्वीकृत भएन। अनुरोध राखिएको छ: तयार हुँदा फेरि स्वीकृत गर्नुहोस्।</string>
     <string name="approval_on_my_phone">मेरो फोनमा स्वीकृत गर्नुहोस्</string>
     <string name="approval_open_settings">सेटिङ खोल्नुहोस्</string>
+    <string name="approval_phone_added">थपिएको: %1$s</string>
     <string name="approval_phone_signed_out">तपाईंको फोन “%1$s” साइन आउट छ। त्यहाँ फेरि साइन इन गर्नुहोस्, अनि फेरि माग्नुहोस्।</string>
     <string name="approval_phone_signed_out_unnamed">तपाईंको फोनमा तपाईं tafs बाट साइन आउट हुनुहुन्छ। त्यहाँ फेरि साइन इन गर्नुहोस्, अनि फेरि माग्नुहोस्।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF मा स्वीकृत गर्नुहोस्</string>
@@ -1432,6 +1435,8 @@
     <string name="connect_v2_browsers">ब्राउजरहरू</string>
     <string name="connect_v2_browsers_subtitle">तपाईंका tafs कहाँ ब्राउज गर्छन्।</string>
     <string name="connect_v2_checking">पहुँच हटाइयो कि भनेर जाँच गर्दै…</string>
+    <string name="connect_v2_chrome_card_limits_line">हरेक taf ले जुनसुकै सार्वजनिक साइट खोल्न सक्छ, तर साइन-इन पेज वा हाम्रो साइट कहिल्यै खोल्दैन, र मेल, स्वास्थ्य, सरकारी वा अन्य संवेदनशील साइट आफ्नो Card ले नाम लिएको ठाउँमा मात्र खोल्छ। त्यहाँ के गर्ने भन्ने कुरा आफ्नो Card ले तय गर्छ।</string>
+    <string name="connect_v2_chrome_card_line">हरेक taf ले आफ्नो जडानमा सूचीबद्ध साइटहरू मात्र खोल्छ, र आफ्नो Card ले दिएको अनुमति अनुसार मात्र गर्छ।</string>
     <string name="connect_v2_cloud_browser">क्लाउड ब्राउजर</string>
     <string name="connect_v2_cloud_browser_body">taf का लागि साइटहरू खोल्छ</string>
     <string name="connect_v2_connect_for_another">अर्को taf का लागि %1$s जडान गर्नुहोस्</string>
@@ -1444,6 +1449,8 @@
     <string name="connect_v2_full_chrome_no">तपाईंको Chrome ले साइट सूची प्रयोग गर्छ। पूर्ण पहुँच क्लाउड ब्राउजरका लागि मात्र हो।</string>
     <string name="connect_v2_full_pays">यसले तपाईंले सूचीमा राखेका साइटमा मात्र भुक्तानी गर्छ।</string>
     <string name="connect_v2_full_private_no">पूर्ण पहुँच तपाईंको मेल, फाइल, बैंक वा अन्य एप नपढ्ने taf का लागि मात्र हो।</string>
+    <string name="connect_v2_go_on">जारी राख्नुहोस्</string>
+    <string name="connect_v2_its_tafs">यसका tafs</string>
     <string name="connect_v2_key">कुञ्जी</string>
     <string name="connect_v2_key_kept">tafs ले तपाईंको कुञ्जी इन्क्रिप्ट गरेर राख्छ। यो जडान प्रयोग गर्ने tafs ले मात्र यसलाई प्रयोग गर्न सक्छन्। तपाईं यसलाई %1$s मा बनाउनुहुन्छ, र त्यहाँ जुनसुकै बेला मेटाउन सक्नुहुन्छ।</string>
     <string name="connect_v2_limited">सीमित</string>
@@ -1453,7 +1460,9 @@
     </plurals>
     <string name="connect_v2_new_taf">नयाँ taf</string>
     <string name="connect_v2_not_confirmed">अझै पुष्टि भएको छैन</string>
+    <string name="connect_v2_not_finished">पूरा भएको छैन</string>
     <string name="connect_v2_other_ways">अन्य तरिका</string>
+    <string name="connect_v2_pair_another_chrome">अर्को Chrome जोड्नुहोस्</string>
     <string name="connect_v2_pair_on_phone">आफ्नो फोनमा जोड्नुहोस्</string>
     <string name="connect_v2_pair_path">तपाईंको फोनमा tafs › एप जडान गर्नुहोस् › Chrome जोड्नुहोस्</string>
     <string name="connect_v2_paired_on">%1$s मा जोडिएको</string>
@@ -1461,12 +1470,21 @@
     <string name="connect_v2_pay_sites_hint">प्रत्येक लाइनमा एउटा साइट। खाली छोड्नुभयो भने यसले भुक्तानी गर्न सक्दैन।</string>
     <string name="connect_v2_pick">यसका साइट र taf हेर्न एउटा जडान छान्नुहोस्।</string>
     <string name="connect_v2_pick_taf">taf छान्नुहोस्, त्यसपछि साइन इन गर्नुहोस्।</string>
+    <string name="connect_v2_remove">हटाउनुहोस्</string>
     <string name="connect_v2_removed">पहुँच हटाइयो</string>
     <string name="connect_v2_save_key">कुञ्जी सुरक्षित गर्नुहोस्</string>
     <string name="connect_v2_sign_in_to">%1$s मा साइन इन गर्नुहोस्</string>
+    <string name="connect_v2_signed_out">साइन आउट भयो</string>
+    <string name="connect_v2_since">%1$s देखि</string>
     <string name="connect_v2_site_access">साइट पहुँच</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s साइट</item>
+        <item quantity="other">%1$s साइटहरू</item>
+    </plurals>
+    <string name="connect_v2_sites">साइटहरू</string>
     <string name="connect_v2_sites_hint">प्रत्येक लाइनमा एउटा साइट। साइटमा यसका सबडोमेन समावेश हुन्छन्; *.example.com पनि चल्छ।</string>
     <string name="connect_v2_sites_pending">तपाईंले नयाँ सूची स्वीकृत नगरेसम्म %1$s ले पुरानो सूची राख्छ।</string>
+    <string name="connect_v2_unfinished_for">%1$s का लागि</string>
     <string name="connect_v2_unpair_chrome">यो Chrome को जोडी हटाउनुहोस्</string>
     <string name="connect_v2_use_it">प्रयोग गर्नुहोस्</string>
     <string name="connect_v2_use_key">कुञ्जी प्रयोग गर्नुहोस्</string>
@@ -3156,6 +3174,7 @@
     <string name="taf_activity_reading_notes">यसका टिपोट पढ्दैछ…</string>
     <string name="taf_app_add_actions">Coach सँग कार्य थप्नुहोस्</string>
     <string name="taf_app_what_it_may_do">यसले के गर्न सक्छ</string>
+    <string name="taf_change_with_coach">Coach सँग बदल्नुहोस्</string>
     <string name="taf_gone">यो taf हराइसक्यो।</string>
     <string name="taf_halt_all_tafs">तपाईंका सबै taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF ले %1$s फेरि सुरु गर्‍यो, तर tafs cloud ले अझै गरेन। %2$s</string>
@@ -3180,6 +3199,7 @@
     <string name="taf_halt_title">रोक्नुहोस्</string>
     <string name="taf_halt_title_all">सबै रोक्नुहोस्</string>
     <string name="taf_halt_who_holds">रोक कसले राखेको छ</string>
+    <string name="taf_halt_any_time_below">तल जुनसुकै बेला रोक्न सक्नुहुन्छ।</string>
     <string name="taf_its_work">यसको काम</string>
     <string name="taf_job_label">%1$s को काम</string>
     <string name="taf_keys_kept_sealed">कुनै taf ले यसका कुञ्जी देख्दैन</string>

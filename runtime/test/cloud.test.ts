@@ -1335,9 +1335,8 @@ describe("tafs cloud", () => {
     expect(credits.body.health.fixes).toEqual([{ line: 0, kind: "credits", words: "Ask an admin for credits" }]);
   });
 
-  it("shows a taf as before, with no health, when its firings can't be read or come too slowly", async () => {
+  it("shows a taf as before, with no health, when its firings can't be read", async () => {
     const w = world();
-    const read = w.agents.api.scheduleFirings.bind(w.agents.api);
     w.agents.api.scheduleFirings = async () => { throw new Error("kiff/agents is down"); };
     const page = await call(w, "GET", `/v1/tafs/${RAE}/work`, { token: "ana" });
     expect(page.status).toBe(200);
@@ -1349,19 +1348,6 @@ describe("tafs cloud", () => {
     const rae = home.body.tafs.find((t: { id: string }) => t.id === RAE);
     expect(rae.health).toBeUndefined();
     expect(rae.work).toEqual({ status: "idle", line: "Next run Fri 16 Oct 12:30", needs_you: 0 });
-    // A read that never answers doesn't hold the list: it comes without the health.
-    vi.useFakeTimers();
-    try {
-      w.agents.api.scheduleFirings = () => new Promise(() => {});
-      const slow = call(w, "GET", "/v1/home", { token: "ana" });
-      await vi.advanceTimersByTimeAsync(1600);
-      const got = await slow;
-      expect(got.status).toBe(200);
-      expect(got.body.tafs.find((t: { id: string }) => t.id === RAE).health).toBeUndefined();
-    } finally {
-      vi.useRealTimers();
-      w.agents.api.scheduleFirings = read;
-    }
   });
 
   // Home asked its servers one after the other, and planque's list alone took over a second of everybody's wait.
@@ -1395,25 +1381,6 @@ describe("tafs cloud", () => {
     expect(got.body.your_turns).toEqual([expect.objectContaining({ taf: expect.objectContaining({ id: RAE }) })]);
   });
 
-  it("asks for what Needs you lists beside each taf's own view, and not after it", async () => {
-    const w = world();
-    const api = w.agents.api, asked: string[] = [];
-    let answer = () => {};
-    const slow = new Promise<void>((r) => { answer = r; });
-    const getSchedule = api.getSchedule.bind(api), listSchedules = api.listSchedules.bind(api);
-    api.getSchedule = async (...a) => { asked.push("a view's schedule"); await slow; return getSchedule(...a); };
-    api.listSchedules = async (...a) => { asked.push("the sign-ins' schedules"); return listSchedules(...a); };
-    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
-      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: [], hands: [] }), { status: 200 }) : depsOf(w).fetch!(url, init)) as Deps["fetch"] } as Deps;
-    const home = call(w, "GET", "/v1/home", { token: "ana", deps });
-    try {
-      await vi.waitFor(() => expect(asked).toEqual(expect.arrayContaining(["a view's schedule", "the sign-ins' schedules"])));
-    } finally {
-      answer();
-    }
-    expect((await home).status).toBe(200);
-  });
-
   it("lists the tafs with planque down", async () => {
     const w = world();
     const up = await call(w, "GET", "/v1/home", { token: "ana" });
@@ -1424,27 +1391,33 @@ describe("tafs cloud", () => {
     const down = await call(w, "GET", "/v1/home", { token: "ana", deps });
     expect(down.status).toBe(200);
     expect(down.body.tafs).toEqual(up.body.tafs);
+    expect([down.body.unread, down.body.needs_you]).toEqual([["held_sends", "needs_you", "your_turns"], undefined]);
   });
 
-  it("asks for no more than forty of the tafs' reads at once, however many tafs there are", async () => {
+  it("asks kiff/agents once for all of the tafs, and its own table for no more than forty at once", async () => {
     const w = world();
     const one = w.tafs.held.get(`t_acme#${RAE}`)!;
     for (let n = 0; n < 50; n++) {
       const id = `taf-${String(n).padStart(20, "0")}`;
       w.tafs.held.set(`t_acme#${id}`, { ...one, id, name: `Rae ${n}`, nameClaim: `claim-${id}` });
     }
+    // Every route that answers for one taf is one ask for each of them: none of those is asked.
+    const api = w.agents.api, asked: string[] = [], named: string[][] = [];
+    for (const route of ["runs", "versions", "openedTrial", "halted", "getSchedule", "scheduleRuns", "scheduleFirings"] as const) {
+      (api as unknown as Record<string, unknown>)[route] = async () => { asked.push(route); return []; };
+    }
+    api.overview = async (_, ids) => { named.push(ids); return new Map(ids.map((id) => [id, { runs: [], versions: [], firings: [] }])); };
     let underWay = 0, most = 0;
-    const counted = <A extends unknown[], R>(read: (...a: A) => Promise<R>) => async (...a: A): Promise<R> => {
+    const store = { get: async () => {
       most = Math.max(most, ++underWay);
-      try { await new Promise((r) => setImmediate(r)); return await read(...a); } finally { underWay--; }
-    };
-    const api = w.agents.api;
-    api.runs = counted(api.runs.bind(api));
-    api.halted = counted(api.halted.bind(api));
-    api.openedTrial = counted(api.openedTrial.bind(api));
-    api.versions = counted(api.versions.bind(api));
-    const home = await call(w, "GET", "/v1/home", { token: "ana" });
+      try { await new Promise((r) => setImmediate(r)); return undefined; } finally { underWay--; }
+    } };
+    const deps = { ...depsOf(w), doors: { store, config: async () => ({}) } } as unknown as Deps;
+    const home = await call(w, "GET", "/v1/home", { token: "ana", deps });
     expect(home.body.tafs.length).toBeGreaterThan(50);
+    expect(named).toHaveLength(1);
+    expect(new Set(named[0])).toEqual(new Set(home.body.tafs.map((t: { id: string }) => t.id)));
+    expect(asked).toEqual([]);
     expect(most).toBe(40);
   });
 
@@ -1525,6 +1498,192 @@ describe("tafs cloud", () => {
     w.account.unsure = "down";
     const r = await call(w, "GET", "/v1/home", { token: "ana" });
     expect(r.status).toBe(200); expect(r.body.needs_you).toBeUndefined();
+  });
+
+  // "Nothing there" and "couldn't be read" were one answer, so an app said "Nothing needs you." when nobody knew.
+  describe("names what Home couldn't read", () => {
+    type Broken = { api?: (w: World) => void; planque?: (url: string) => Response | undefined; deps?: (deps: Deps) => Partial<Deps> };
+    const down = () => new Response("{}", { status: 503 });
+    const homeOf = async (broken: Broken, query = "") => {
+      const w = world();
+      w.agents.schedules.set(`t_acme|${RAE}`, { tenant: "t_acme", id: RAE, agent: RAE, cron: "0 7 * * *", input: "Go", enabled: true, sign_in: { grant: "grt_cloud" } });
+      broken.api?.(w);
+      const base = { ...depsOf(w), coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+        url.startsWith("https://planque.test/") ? broken.planque?.(url) ?? new Response(JSON.stringify({ connections: [], hands: [], sites: [] }), { status: 200 }) : depsOf(w).fetch!(url, init)) as Deps["fetch"] } as Deps;
+      const said = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        const r = await call(w, "GET", "/v1/home", { token: "ana", query, deps: { ...base, ...broken.deps?.(base) } as Deps });
+        expect(r.status).toBe(200);
+        return { home: r.body, log: said.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("home_unread")).map((l) => JSON.parse(l)) };
+      } finally {
+        said.mockRestore();
+      }
+    };
+    const refuse = (name: "runs" | "halted" | "scheduleFirings" | "getSchedule" | "listSchedules" | "pausedRuns") => (w: World) => { (w.agents.api as unknown as Record<string, unknown>)[name] = async () => { throw new Error("down"); }; };
+
+    const withCoach = (w: World) => w.tafs.held.set("t_acme#taf-22222222222222222222", { id: "taf-22222222222222222222", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+
+    it("names nothing, and counts, when all of it was read", async () => {
+      const { home, log } = await homeOf({ api: withCoach }, "can=reconnect,ran_out,phone_line");
+      expect([home.unread, home.needs_you?.count, log]).toEqual([undefined, 0, []]);
+    });
+
+    it.each<[string, Broken, string, string[]]>([
+      ["the tafs' runs", { api: refuse("runs") }, "", ["needs_you", "refusals", "replies_waiting", "your_steps"]],
+      ["the schedules' firings", { api: refuse("scheduleFirings") }, "", ["needs_you", "sign_ins"]],
+      ["the schedules", { api: refuse("listSchedules") }, "", ["needs_you", "sign_ins"]],
+      ["Coach's paused chats", { api: refuse("pausedRuns") }, "", ["coach_waiting", "needs_you"]],
+      ["KIFF's \"Did this happen?\"", { api: (w) => { w.account.unsure = "down"; } }, "", ["needs_you"]],
+      ["planque's hand-overs", { planque: (url) => url.endsWith("/hands") ? down() : undefined }, "", ["held_sends", "needs_you", "your_turns"]],
+      ["planque's connections, for an app that draws a reconnect", { planque: (url) => url.endsWith("/connections") ? down() : undefined }, "can=reconnect", ["needs_you", "reconnects"]],
+      ["a sign-in's checks", { planque: (url) => url.endsWith("/health") ? down() : undefined }, "", ["needs_you", "sign_ins"]],
+    ])("%s", async (_, broken, query, fields) => {
+      const { home, log } = await homeOf({ ...broken, api: (w) => { withCoach(w); broken.api?.(w); } }, query);
+      expect(home.unread).toEqual(fields);
+      // A number that's short is worse than none.
+      expect(home).not.toHaveProperty("needs_you");
+      expect(home.tafs.length).toBeGreaterThan(0);
+      expect(log).toHaveLength(1);
+      expect(Object.keys(log[0].fields).sort()).toEqual(fields);
+    });
+
+    it("takes no schedule for an answer: nothing has fired, and nothing is unread", async () => {
+      const { home, log } = await homeOf({ api: (w) => { w.agents.api.scheduleFirings = async () => { throw new AgentsError(404, "not found"); }; } });
+      expect([home.unread, home.needs_you?.count, log]).toEqual([undefined, 0, []]);
+    });
+
+    it("says so of Coach's paused chats when their list was cut before its end", async () => {
+      const { home } = await homeOf({ api: (w) => {
+        withCoach(w);
+        const read = w.agents.api.pausedRuns.bind(w.agents.api);
+        w.agents.api.pausedRuns = async (...a) => ({ ...(await read(...a)), whole: false });
+      } });
+      expect([home.unread, home.needs_you]).toEqual([["coach_waiting", "needs_you"], undefined]);
+    });
+
+    it("says so of the replies that wait at a taf's doors, on its row too", async () => {
+      const store = { get: async () => { throw new Error("down"); } };
+      const { home } = await homeOf({ deps: () => ({ doors: { store, config: async () => ({}) } as unknown as Deps["doors"] }) });
+      expect([home.unread, home.needs_you]).toEqual([["needs_you"], undefined]);
+      expect(home.tafs.every((t: { unread?: string[] }) => t.unread?.join() === "doors")).toBe(true);
+    });
+
+    it("serves both to the apps: a part of Home, and a taf's own", async () => {
+      const { home } = await homeOf({ api: (w) => { refuse("runs")(w); refuse("halted")(w); } });
+      contract("home-unread", "GET /v1/home where a read failed: `unread` names the parts of Home it couldn't read, `needs_you` is left out while one that counts in it is among them, and a taf's own `unread` names its `state` or its `doors`. An app says there that it couldn't be read, and never that nothing waits.",
+        { unread: home.unread, tafs: home.tafs.map((t: { id: string; name: string; unread?: string[] }) => ({ id: t.id, name: t.name, unread: t.unread })) });
+      expect(home.unread).toEqual(["needs_you", "refusals", "replies_waiting", "your_steps"]);
+      expect(home.tafs.map((t: { unread?: string[] }) => t.unread)).toEqual(home.tafs.map(() => ["state"]));
+    });
+
+    it("names a taf's own part on that taf's row alone", async () => {
+      const { home } = await homeOf({ api: (w) => {
+        const id = "taf-00000000000000000001";
+        w.tafs.held.set(`t_acme#${id}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, id, name: "Bo", nameClaim: `claim-${id}` });
+        w.agents.agents.set(`t_acme|${id}`, w.agents.agents.get(`t_acme|${RAE}`)!);
+        const read = w.agents.api.halted.bind(w.agents.api);
+        w.agents.api.halted = async (tenant, agent) => { if (agent === RAE) throw new AgentsError(503, "down"); return read(tenant, agent); };
+      } });
+      const rows = home.tafs as { id: string; unread?: string[] }[];
+      expect(rows.length).toBeGreaterThan(1);
+      expect(rows.filter((t) => t.unread).map((t) => [t.id, t.unread])).toEqual([[RAE, ["state"]]]);
+    });
+
+    it("names a taf's state where its schedule wasn't read, since its pause stands there, and not where the pause is its own", async () => {
+      const paused = (w: World) => { w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, enabled: false }); };
+      const row = async (api: (w: World) => void) => {
+        const rows = (await homeOf({ api })).home.tafs as { id: string; state: string; status: string; unread?: string[] }[];
+        return rows.find((t) => t.id === RAE)!;
+      };
+      expect(await row(paused)).toMatchObject({ state: "paused", status: "paused" });
+      expect((await row(paused)).unread).toBeUndefined();
+      expect((await row((w) => { paused(w); refuse("getSchedule")(w); })).unread).toEqual(["state"]);
+      for (const own of [{ unscheduled: true }, { untimed: true }, { waits: true }]) {
+        const mine = await row((w) => { Object.assign(w.tafs.held.get(`t_acme#${RAE}`)!, own, { paused: true }); refuse("getSchedule")(w); });
+        expect([own, mine.unread, mine.status]).toEqual([own, undefined, "paused"]);
+      }
+    });
+
+    it("doesn't say so of what the app draws nothing of, or of a connection that planque says is gone", async () => {
+      const list = await homeOf({ planque: (url) => url.endsWith("/connections") ? down() : undefined });
+      expect([list.home.unread, list.home.needs_you?.count]).toEqual([undefined, 0]);
+      for (const status of [400, 403, 404]) {
+        const gone = await homeOf({ planque: (url) => url.endsWith("/health") ? new Response("{}", { status }) : undefined });
+        expect([status, gone.home.unread, gone.home.needs_you?.count]).toEqual([status, undefined, 0]);
+      }
+    });
+
+    /** A store that answers, but for the one kind of record whose key holds `part`. */
+    const but = <T extends object>(store: T, part: string): T => new Proxy(store, { get: (t, name) => name === "get"
+      ? async (key: string) => { if (key.includes(part)) throw new Error("down"); return (t as unknown as { get(k: string): Promise<unknown> }).get(key); }
+      : Reflect.get(t, name, t) });
+    const doorsBut = (part: string): Broken => ({ deps: () => ({ doors: { store: but({ get: async () => undefined }, part), config: async () => ({}) } as unknown as Deps["doors"] }) });
+
+    it("keeps a taf's doors and the replies that wait there apart: each names the row, and only a reply is waited for", async () => {
+      const lights = (await homeOf(doorsBut("#doors#"))).home;
+      expect([lights.unread, lights.needs_you?.count]).toEqual([undefined, 0]);
+      const replies = (await homeOf(doorsBut("#door-held-replies#"))).home;
+      expect([replies.unread, replies.needs_you]).toEqual([["needs_you"], undefined]);
+      for (const h of [lights, replies]) expect(h.tafs.map((t: { unread?: string[] }) => t.unread)).toEqual(h.tafs.map(() => ["doors"]));
+    });
+
+    it("names a phone line that couldn't be read, by its proposal or by the doors that say it's claimed", async () => {
+      const proposal = await homeOf({ deps: (d) => ({ coach: but(d.coach!, "#phone#proposal#"), doors: { store: { get: async () => undefined }, config: async () => ({}) } as unknown as Deps["doors"] }) }, "can=phone_line");
+      expect([proposal.home.unread, proposal.home.needs_you]).toEqual([["needs_you", "phone_lines"], undefined]);
+      const claimed = await homeOf({ deps: (d) => {
+        const offered = Object.assign(Object.create(d.coach!) as object, { get: async (key: string) => key.endsWith(`#phone#proposal#${RAE}`) ? { number: "+15550100123", until: "2099-01-01T00:00:00Z" } : d.coach!.get(key) });
+        return { coach: offered as Deps["coach"], ...doorsBut("#doors#").deps!(d) };
+      } }, "can=phone_line");
+      expect([claimed.home.unread, claimed.home.needs_you]).toEqual([["needs_you", "phone_lines"], undefined]);
+    });
+
+    it("names the questions that ran out, which count in nothing, only for an app that draws them", async () => {
+      const broken: Broken = { deps: (d) => ({ fetch: (async (url: string, init?: RequestInit) => {
+        if (url.includes("status=expired")) return down();
+        const r = await d.fetch!(url, init);
+        // Only somebody who may answer a held call is told of one that ran out.
+        if (!url.endsWith("/v1/me")) return r;
+        const me = await r.json() as { capabilities?: string[] };
+        return new Response(JSON.stringify({ ...me, capabilities: [...(me.capabilities ?? []), "holds.answer"] }), { status: r.status });
+      }) as Deps["fetch"] }) };
+      const { home } = await homeOf(broken, "can=ran_out");
+      expect([home.unread, home.needs_you?.count]).toEqual([["ran_out"], 0]);
+      expect((await homeOf(broken)).home.unread).toBeUndefined();
+    });
+
+    it("names the yeses that nobody was told of, with Coach's chats", async () => {
+      const { home } = await homeOf({ api: withCoach, deps: (d) => ({ coach: but(d.coach!, "#late-yes#") }) });
+      expect([home.unread, home.needs_you]).toEqual([["coach_waiting", "needs_you"], undefined]);
+    });
+
+    it("names what's being set up when Coach's paused chats were cut and KIFF has an agent that no taf explains", async () => {
+      const { home, log } = await homeOf({ api: (w) => {
+        withCoach(w);
+        w.account.mandates = [{ id: "card_refunds", subject: "refunds-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
+        refuse("pausedRuns")(w);
+      } });
+      expect(home.unread).toEqual(["coach_waiting", "needs_you", "setting_up"]);
+      // Our log says why the list is missing: a read that failed, and not one that was cut.
+      expect(log[0].fields.coach_waiting).not.toBe("cut");
+    });
+
+    it("doesn't name a refusal of a taf that this person doesn't manage: they'd get no card of it", async () => {
+      const { home } = await homeOf({ api: (w) => {
+        w.account.access = { rae: { use: true, oversee: true, manage: false } };
+        const runs = w.agents.api.runs.bind(w.agents.api);
+        w.agents.api.runs = async (tenant, agent, ...rest) => { if (agent === RAE) throw new Error("down"); return runs(tenant, agent, ...rest); };
+      } });
+      expect(home.unread).toEqual(["needs_you", "replies_waiting", "your_steps"]);
+    });
+
+    it("says on a taf's own row that its state couldn't be read, and still counts", async () => {
+      const { home, log } = await homeOf({ api: (w) => {
+        const halted = w.agents.api.halted.bind(w.agents.api);
+        w.agents.api.halted = async (tenant, agent) => { if (agent === RAE) throw new Error("down"); return halted(tenant, agent); };
+      } });
+      expect(home.tafs.map((t: { id: string; unread?: string[] }) => [t.id, t.unread])).toEqual(home.tafs.map((t: { id: string }) => [t.id, t.id === RAE ? ["state"] : undefined]));
+      expect([home.unread, home.needs_you?.count, log]).toEqual([undefined, 0, []]);
+    });
   });
 
   it("sends Home's first line, counted from the tafs it lists, so the apps count nothing", async () => {
@@ -2261,7 +2420,7 @@ describe("tafs cloud", () => {
         { site: "portal.example", verdict: "signed_in", checked_at: "2026-11-28T06:00:00Z", expires_at: "2026-11-30T06:00:00Z" },
         { site: "shop.example", verdict: "signed_out", checked_at: "2026-11-28T05:59:00Z" },
       ] }), { status: 200 });
-      if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [], hands: [] }), { status: 200 });
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] } as Deps;
     const req = (method: string, path: string) => handle({ rawPath: path, requestContext: { http: { method: method } }, headers: { Authorization: "Bearer ana", ...removalSig(method, path) } }, deps);
@@ -2462,6 +2621,97 @@ describe("tafs cloud", () => {
     expect(perTaf.size).toBe(tafs.filter((t) => t.id).length);
     expect([...perTaf.values()].every((n) => n === 1)).toBe(true);
     runs.mockRestore();
+  });
+
+  describe("a taf's last result on the home list", () => {
+    type Row = { id: string | null; last_result?: { session: string; at: string; status: string; line?: string; error?: string } | null };
+    const listed = async (w: World, lang = "en") =>
+      ((await call(w, "GET", "/v1/home", { token: "ana", headers: { "Accept-Language": lang } })).body.tafs as Row[]).find((t) => t.id === RAE)!;
+    /** Its job's run, by hand, as it ended. */
+    const ran = async (w: World, over: object) => Object.assign((await w.agents.api.trigger("t_acme", RAE)) as Run, { status: "COMPLETED", ...over });
+
+    it("is its newest job run's report, by its first line, with no app asking for its runs", async () => {
+      const w = world();
+      await ran(w, { output: "Yesterday's." });
+      w.now = new Date("2026-10-29T11:00:00Z");
+      const run = await ran(w, { output: "\n---\n## **3 refunds** made, 120 €\n\n- One waits for you." });
+      const own = vi.spyOn(w.agents.api, "scheduleRuns");
+      expect((await listed(w)).last_result).toEqual({ session: run.session, at: run.created, status: "idle", line: "3 refunds made, 120 €" });
+      expect(own).not.toHaveBeenCalled();
+    });
+
+    it("keeps an amount's own sign, and one line's length", async () => {
+      const w = world();
+      const run = await ran(w, { output: "-12 € since Monday" });
+      expect((await listed(w)).last_result?.line).toBe("-12 € since Monday");
+      run.output = `Paid ${"nine ".repeat(80)}`;
+      const line = (await listed(w)).last_result!.line!;
+      expect(line.length).toBeLessThanOrEqual(200);
+      expect(line.endsWith("…")).toBe(true);
+    });
+
+    it("says why it stopped, in the person's words, where it wrote nothing", async () => {
+      const w = world();
+      const run = await ran(w, { status: "ERROR", output: "", error: "the AI provider is down", code: "ai_unavailable" });
+      const asked = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", headers: { "Accept-Language": "fr" } });
+      const row = await listed(w, "fr");
+      expect(row.last_result).toEqual({ session: run.session, at: run.created, status: "terminated", error: asked.body.runs[0].error });
+      expect(row.last_result!.error).not.toContain("provider is down");
+    });
+
+    it("is the newest run that started, never one that couldn't", async () => {
+      const w = world();
+      const run = await ran(w, { output: "Two refunds made." });
+      w.now = new Date("2026-10-29T11:00:00Z");
+      const late = await ran(w, { status: "ERROR", output: "", error: "It couldn't start.", session: "" });
+      expect((await listed(w)).last_result?.session).toBe(run.session);
+      run.session = "";
+      expect((await listed(w)).last_result).toEqual({ session: "", at: late.created, status: "terminated", error: "It couldn't start." });
+    });
+
+    it("isn't a chat's answer or another schedule's, and a job that hasn't run yet has none", async () => {
+      const w = world();
+      expect((await listed(w)).last_result).toBeNull();
+      const chat = await w.agents.api.startRun("t_acme", RAE, "Refund ch_1.");
+      Object.assign(w.agents.runs.find((r) => r.id === chat.id)!, { status: "COMPLETED", output: "Refunded." });
+      expect((await listed(w)).last_result).toBeNull();
+      const run = await ran(w, { output: "None today." });
+      w.now = new Date("2026-10-29T11:00:00Z");
+      await w.agents.api.startRun("t_acme", RAE, "And ch_2?");
+      expect((await listed(w)).last_result?.session).toBe(run.session);
+      run.source = "another";
+      expect((await listed(w)).last_result).toBeNull();
+      // Whatever carries the schedule's id, only what the schedule started is its job's.
+      Object.assign(run, { source: RAE, trigger: "event" });
+      expect((await listed(w)).last_result).toBeNull();
+    });
+
+    it("is left out where its runs couldn't be read, never said as none", async () => {
+      const w = world();
+      await ran(w, { output: "Two refunds made." });
+      w.agents.fail.set("runs", new AgentsError(503, "down"));
+      expect(await listed(w)).not.toHaveProperty("last_result");
+    });
+
+    it("reads the job's own runs for a taf whose last twenty are its chat's, and for no other", async () => {
+      const w = world();
+      const run = await ran(w, { output: "Two refunds made." });
+      for (let i = 0; i < 20; i++) {
+        w.now = new Date(Date.parse("2026-10-29T11:00:00Z") + i * 60_000);
+        await w.agents.api.startRun("t_acme", RAE, `Refund ch_${i}.`);
+      }
+      const own = vi.spyOn(w.agents.api, "scheduleRuns");
+      expect((await listed(w)).last_result?.session).toBe(run.session);
+      expect(own).toHaveBeenCalledTimes(1);
+      own.mockRejectedValueOnce(new AgentsError(503, "down"));
+      expect(await listed(w)).not.toHaveProperty("last_result");
+      // Whether it has a job isn't known.
+      vi.spyOn(w.agents.api, "getSchedule").mockRejectedValueOnce(new AgentsError(503, "down"));
+      expect(await listed(w)).not.toHaveProperty("last_result");
+      // It has no schedule, so its job never ran.
+      w.agents.schedules.delete(`t_acme|${RAE}`);
+      expect((await listed(w)).last_result).toBeNull();
+    });
   });
 
   it("treats another account's taf, or an id that isn't one, as missing", async () => {
@@ -2934,6 +3184,8 @@ describe("the home list", () => {
       color: 0, state: "working", waiting: 0,
       // Its last change: no version yet, so when it was made.
       last_change: "2026-10-15T09:00:00Z",
+      // Its job hasn't run yet: said, so an app asks nothing more for it.
+      last_result: null,
       // Nothing of it waits, and it neither ran nor changed in the last 24 hours: not in a "relevant now" sidebar.
       relevant_now: false,
       // Where its work stands, in words (docs/reliability.md).
@@ -17417,7 +17669,9 @@ describe("GET /v1/brief and Later", () => {
     // Not read is its own answer, and Home stands.
     answer = () => new Response("{}", { status: 503 });
     const unread = await home();
-    expect([unread.ran_out, unread.ran_out_unread, unread.tafs.length > 0]).toEqual([undefined, true, true]);
+    expect([unread.ran_out, unread.ran_out_unread, unread.unread, unread.tafs.length > 0]).toEqual([undefined, true, ["ran_out"], true]);
+    // Nothing waits in them, so the count stands.
+    expect(unread.needs_you).toEqual((await home("")).needs_you);
   });
 
   // 26 Dec: the brief said "Nothing else." while a question that nobody had answered in time stood in the list behind it.
@@ -19336,6 +19590,29 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
   });
 
+  it("says that it couldn't read them where the run's session wasn't read, and not where that session is gone", async () => {
+    for (const status of [503, 404]) {
+      const w = world();
+      await refusedRun(w);
+      const deps = withBrowser(w, ["decathlon.fr"]);
+      const agents = { ...deps.agents, session: async () => { throw new AgentsError(status, "no"); } };
+      const home = await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } });
+      expect([status, home.status, home.body.refusals]).toEqual([status, 200, undefined]);
+      expect((home.body.unread ?? []).includes("refusals"), String(status)).toBe(status === 503);
+      expect(home.body.needs_you === undefined, String(status)).toBe(status === 503);
+    }
+  });
+
+  it("draws one from the person's own chat alone, and says nothing of another person's: no card, and nothing unread", async () => {
+    for (const [owner, drawn] of [["member:u_ana", 1], ["member:u_bob", undefined]] as const) {
+      const w = world();
+      const run = await refusedRun(w);
+      Object.assign(w.agents.sessions.find((x) => x.id === run.session)!, { kind: "chat", owner });
+      const home = (await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body;
+      expect([owner, home.refusals?.length, home.unread ?? []]).toEqual([owner, drawn, []]);
+    }
+  });
+
   it("reads no session, and the connection list only once, Home's own, when no taf's newest fill and click was refused", async () => {
     const w = world();
     const read: string[] = [];
@@ -19361,6 +19638,8 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
       }) as Deps["fetch"] };
       const home = await call(w, "GET", "/v1/home", { token: "ana", deps });
       expect([home.status, home.body.refusals], String(status)).toEqual([200, undefined]);
+      // A run has a refusal to show here, so the list it needs is said to be unread, and an empty one isn't.
+      expect(home.body.unread ?? [], String(status)).toEqual(status === 503 ? ["held_sends", "needs_you", "refusals", "your_turns"] : []);
       expect(read.filter((p) => p.endsWith("/connections")), String(status)).toEqual(["/v1/accounts/t_acme/connections"]);
     }
   });
@@ -21346,9 +21625,9 @@ describe("an open computer hears that something changed", () => {
     const t = setup();
     const agents = t.deps.agents;
     let once = true;
-    const during: Deps = { ...t.deps, agents: { ...agents, runs: async (...a: Parameters<typeof agents.runs>) => {
+    const during: Deps = { ...t.deps, agents: { ...agents, overview: async (...a: Parameters<typeof agents.overview>) => {
       if (once) { once = false; await t.phonePromises(9); }
-      return agents.runs(...a);
+      return agents.overview(...a);
     } } };
     const held = (await call(t.w, "GET", "/v1/home", { token: "ana", deps: during })).body.changed;
     expect(once).toBe(false);

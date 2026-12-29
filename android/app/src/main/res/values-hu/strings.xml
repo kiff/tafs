@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">A jóváhagyáshoz ez kell: %1$s, de egyik sincs beállítva. Állítsd be itt: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">A jóváhagyáshoz jelkód és ez kell: %1$s. Állíts be jelkódot itt: %2$s, majd add hozzá ezt: %3$s.</string>
     <string name="approval_ask_again">Kérd újra</string>
+    <string name="approval_ask_another_phone">Kérj egy másik telefont</string>
     <string name="approval_ask_approved_finishing">Jóváhagyva ezen: %1$s. Befejezés…</string>
     <string name="approval_ask_approved_finishing_unnamed">Jóváhagyva a telefonodon. Befejezés…</string>
     <string name="approval_ask_approved_not_done">Jóváhagyva ezen: %1$s. Nem történt meg: nyissa meg, hogy lássa, miért.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Taf beállítása app nélkül</string>
     <string name="approval_no_fingerprint">Adj hozzá ujjlenyomatot ehhez a telefonhoz, hogy jóváhagyhass róla. Az elutasítás továbbra is működik.</string>
     <string name="approval_no_key">Nincs kulcs az aláíráshoz</string>
+    <string name="approval_no_phone_told">Erről a kérésről egyik telefon sem kapott értesítést.</string>
     <string name="approval_not_confirmed">Nincs megerősítve</string>
     <string name="approval_not_recognized">Próbáld újra, vagy jelentkezz be újra, ha az ujjlenyomataid megváltoztak.</string>
     <string name="approval_not_recognized_biometry">Próbáld újra, vagy jelentkezz be újra, ha ez megváltozott: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.</string>
     <string name="approval_on_my_phone">Jóváhagyás a telefonomon</string>
     <string name="approval_open_settings">Beállítások megnyitása</string>
+    <string name="approval_phone_added">Hozzáadva: %1$s</string>
     <string name="approval_phone_signed_out">Ki vagy jelentkezve ezen a telefonon: „%1$s”. Jelentkezz be ott újra, aztán kérd újra.</string>
     <string name="approval_phone_signed_out_unnamed">A telefonodon ki vagy jelentkezve a tafsból. Jelentkezz be ott újra, aztán kérd újra.</string>
     <string name="approval_prompt_approve_on_kiff">Jóváhagyás a KIFF-en</string>
@@ -1432,6 +1435,8 @@
     <string name="connect_v2_browsers">Böngészők</string>
     <string name="connect_v2_browsers_subtitle">Ahol a tafjai böngésznek.</string>
     <string name="connect_v2_checking">Ellenőrzés, hogy a hozzáférés eltávolításra került-e…</string>
+    <string name="connect_v2_chrome_card_limits_line">Minden taf megnyithat bármilyen nyilvános webhelyet, de bejelentkezési oldalt vagy a mi webhelyeinket soha, levelezési, egészségügyi, állami vagy más érzékeny webhelyet pedig csak ott, ahol a Cardja megnevezi. Hogy ott mit tesz, azt a Cardja dönti el.</string>
+    <string name="connect_v2_chrome_card_line">Minden taf csak azokat a webhelyeket nyitja meg, amelyeket a kapcsolata felsorol, és azt teszi, amit a Cardja megenged.</string>
     <string name="connect_v2_cloud_browser">Felhőböngésző</string>
     <string name="connect_v2_cloud_browser_body">Webhelyeket nyit meg egy tafnak</string>
     <string name="connect_v2_connect_for_another">%1$s csatlakoztatása egy másik tafhoz</string>
@@ -1444,6 +1449,8 @@
     <string name="connect_v2_full_chrome_no">Az Ön Chrome-ja webhelylistát használ. A teljes hozzáférés csak a felhőböngészőé.</string>
     <string name="connect_v2_full_pays">Csak az Ön által felsorolt webhelyeken fizet.</string>
     <string name="connect_v2_full_private_no">A teljes hozzáférés csak olyan tafé, amely nem olvassa az Ön leveleit, fájljait, bankját vagy más alkalmazásait.</string>
+    <string name="connect_v2_go_on">Folytatás</string>
+    <string name="connect_v2_its_tafs">A tafjai</string>
     <string name="connect_v2_key">Kulcs</string>
     <string name="connect_v2_key_kept">A tafs titkosítva őrzi a kulcsát. Csak az ezt a kapcsolatot használó tafok használhatják. A kulcsot a(z) %1$s oldalán hozza létre, és ott bármikor törölheti.</string>
     <string name="connect_v2_limited">Korlátozott</string>
@@ -1453,7 +1460,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Új taf</string>
     <string name="connect_v2_not_confirmed">Még nincs megerősítve</string>
+    <string name="connect_v2_not_finished">Nincs befejezve</string>
     <string name="connect_v2_other_ways">Más módok</string>
+    <string name="connect_v2_pair_another_chrome">Másik Chrome párosítása</string>
     <string name="connect_v2_pair_on_phone">Párosítás a telefonján</string>
     <string name="connect_v2_pair_path">tafs a telefonján › Alkalmazások csatlakoztatása › Chrome párosítása</string>
     <string name="connect_v2_paired_on">Párosítva: %1$s</string>
@@ -1461,12 +1470,21 @@
     <string name="connect_v2_pay_sites_hint">Soronként egy webhely. Ha üresen hagyja, nem tud fizetni.</string>
     <string name="connect_v2_pick">Válassz egy kapcsolatot a webhelyei és tafjai megtekintéséhez.</string>
     <string name="connect_v2_pick_taf">Válassza ki a tafot, majd jelentkezzen be.</string>
+    <string name="connect_v2_remove">Eltávolítás</string>
     <string name="connect_v2_removed">Hozzáférés eltávolítva</string>
     <string name="connect_v2_save_key">Kulcs mentése</string>
     <string name="connect_v2_sign_in_to">Bejelentkezés: %1$s</string>
+    <string name="connect_v2_signed_out">Kijelentkeztetve</string>
+    <string name="connect_v2_since">%1$s óta</string>
     <string name="connect_v2_site_access">Webhely-hozzáférés</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s webhely</item>
+        <item quantity="other">%1$s webhely</item>
+    </plurals>
+    <string name="connect_v2_sites">Webhelyek</string>
     <string name="connect_v2_sites_hint">Soronként egy webhely. A webhely az aldomainjeit is magában foglalja; a *.example.com is működik.</string>
     <string name="connect_v2_sites_pending">%1$s megtartja a régi listáját, amíg Ön jóvá nem hagyja az újat.</string>
+    <string name="connect_v2_unfinished_for">Ehhez: %1$s</string>
     <string name="connect_v2_unpair_chrome">A Chrome párosításának megszüntetése</string>
     <string name="connect_v2_use_it">Használat</string>
     <string name="connect_v2_use_key">Kulcs használata</string>
@@ -3156,6 +3174,7 @@
     <string name="taf_activity_reading_notes">A jegyzetei beolvasása…</string>
     <string name="taf_app_add_actions">Műveletek hozzáadása a Coach-csal</string>
     <string name="taf_app_what_it_may_do">Mit tehet</string>
+    <string name="taf_change_with_coach">Módosítás a Coachcsal</string>
     <string name="taf_gone">Ez a taf már nincs meg.</string>
     <string name="taf_halt_all_tafs">Összes tafod</string>
     <string name="taf_halt_cloud_not_resumed">A KIFF folytatta ezt: %1$s, de a tafs cloud még nem. %2$s</string>
@@ -3180,6 +3199,7 @@
     <string name="taf_halt_title">Leállítás</string>
     <string name="taf_halt_title_all">Összes leállítása</string>
     <string name="taf_halt_who_holds">Ki tartja a leállítást</string>
+    <string name="taf_halt_any_time_below">Lent bármikor leállíthatod.</string>
     <string name="taf_its_work">A munkája</string>
     <string name="taf_job_label">%1$s munkája</string>
     <string name="taf_keys_kept_sealed">Egyetlen taf sem látja a kulcsait</string>

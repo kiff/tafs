@@ -86,6 +86,7 @@
     <string name="approval_approving_needs_none_set_up">تتطلب الموافقة %1$s، ولم يُعدّ أي منهما. أعدّه من %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">تتطلب الموافقة رمز مرور و%1$s. اضبط رمز مرور من %2$s، ثم أضف %3$s.</string>
     <string name="approval_ask_again">اطلب مرة أخرى</string>
+    <string name="approval_ask_another_phone">اطلب من هاتف آخر</string>
     <string name="approval_ask_approved_finishing">تمت الموافقة من %1$s. جارٍ الإنهاء…</string>
     <string name="approval_ask_approved_finishing_unnamed">تمت الموافقة من هاتفك. جارٍ الإنهاء…</string>
     <string name="approval_ask_approved_not_done">تمت الموافقة من %1$s. لم يُنفَّذ: يمكن فتحه لمعرفة السبب.</string>
@@ -159,12 +160,14 @@
     <string name="approval_no_app_title">إعداد taf بلا تطبيق</string>
     <string name="approval_no_fingerprint">أضف بصمة إلى هذا الهاتف لتوافق منه. الرفض ما زال يعمل.</string>
     <string name="approval_no_key">لا يوجد مفتاح للتوقيع</string>
+    <string name="approval_no_phone_told">لم يُبلَّغ أي هاتف بهذا الطلب.</string>
     <string name="approval_not_confirmed">لم يتم التأكيد</string>
     <string name="approval_not_recognized">حاول مرة أخرى، أو سجّل الدخول مرة أخرى إذا تغيّرت بصماتك.</string>
     <string name="approval_not_recognized_biometry">حاول مرة أخرى، أو سجّل الدخول مرة أخرى إذا تغيّر %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_on_my_phone">الموافقة على هاتفي</string>
     <string name="approval_open_settings">فتح الإعدادات</string>
+    <string name="approval_phone_added">أُضيف في %1$s</string>
     <string name="approval_phone_signed_out">تم تسجيل خروجك على هاتفك «%1$s». سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.</string>
     <string name="approval_phone_signed_out_unnamed">تم تسجيل خروجك من tafs على هاتفك. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.</string>
     <string name="approval_prompt_approve_on_kiff">الموافقة على KIFF</string>
@@ -1616,6 +1619,8 @@
     <string name="connect_v2_browsers">المتصفحات</string>
     <string name="connect_v2_browsers_subtitle">أين تتصفح tafs الخاصة بك.</string>
     <string name="connect_v2_checking">جارٍ التحقق مما إذا كان الوصول قد أُزيل…</string>
+    <string name="connect_v2_chrome_card_limits_line">يمكن لكل taf أن يفتح أي موقع عام، لكن لا يفتح أبدًا صفحة تسجيل دخول أو موقعًا من مواقعنا، ولا يفتح موقع بريد أو صحة أو حكومة أو أي موقع حساس آخر إلا حيث يذكره Card الخاص به. ويقرر Card الخاص به ما يفعله هناك.</string>
+    <string name="connect_v2_chrome_card_line">لا يفتح كل taf إلا المواقع التي يذكرها اتصاله، ويفعل ما يسمح به Card الخاص به.</string>
     <string name="connect_v2_cloud_browser">متصفح سحابي</string>
     <string name="connect_v2_cloud_browser_body">يفتح المواقع لـ taf</string>
     <string name="connect_v2_connect_for_another">ربط %1$s لـ taf آخر</string>
@@ -1628,6 +1633,8 @@
     <string name="connect_v2_full_chrome_no">يستخدم Chrome الخاص بك قائمة مواقع. الوصول الكامل للمتصفح السحابي فقط.</string>
     <string name="connect_v2_full_pays">لا يدفع إلا في المواقع التي تدرجها.</string>
     <string name="connect_v2_full_private_no">الوصول الكامل فقط لـ taf لا يقرأ بريدك أو ملفاتك أو بنكك أو تطبيقاتك الأخرى.</string>
+    <string name="connect_v2_go_on">متابعة</string>
+    <string name="connect_v2_its_tafs">tafs الخاصة به</string>
     <string name="connect_v2_key">مفتاح</string>
     <string name="connect_v2_key_kept">يحتفظ tafs بمفتاحك مشفّرًا. لا يستطيع استخدامه إلا الـ tafs التي تستخدم هذا الاتصال. تنشئه في %1$s، ويمكنك حذفه هناك في أي وقت.</string>
     <string name="connect_v2_limited">محدود</string>
@@ -1641,7 +1648,9 @@
     </plurals>
     <string name="connect_v2_new_taf">taf جديد</string>
     <string name="connect_v2_not_confirmed">لم يتأكد بعد</string>
+    <string name="connect_v2_not_finished">لم يكتمل</string>
     <string name="connect_v2_other_ways">طرق أخرى</string>
+    <string name="connect_v2_pair_another_chrome">إقران Chrome آخر</string>
     <string name="connect_v2_pair_on_phone">الإقران على هاتفك</string>
     <string name="connect_v2_pair_path">tafs على هاتفك › ربط التطبيقات › إقران Chrome</string>
     <string name="connect_v2_paired_on">مقترن في %1$s</string>
@@ -1649,12 +1658,25 @@
     <string name="connect_v2_pay_sites_hint">موقع واحد في كل سطر. اتركه فارغًا ولن يتمكن من الدفع.</string>
     <string name="connect_v2_pick">اختر اتصالًا لترى مواقعه وtafs الخاصة به.</string>
     <string name="connect_v2_pick_taf">اختر الـ taf، ثم سجّل الدخول.</string>
+    <string name="connect_v2_remove">إزالة</string>
     <string name="connect_v2_removed">تمت إزالة الوصول</string>
     <string name="connect_v2_save_key">حفظ المفتاح</string>
     <string name="connect_v2_sign_in_to">تسجيل الدخول إلى %1$s</string>
+    <string name="connect_v2_signed_out">تم تسجيل الخروج</string>
+    <string name="connect_v2_since">منذ %1$s</string>
     <string name="connect_v2_site_access">الوصول إلى المواقع</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="zero">لا مواقع</item>
+        <item quantity="one">موقع واحد</item>
+        <item quantity="two">موقعان</item>
+        <item quantity="few">%1$s مواقع</item>
+        <item quantity="many">%1$s موقعًا</item>
+        <item quantity="other">%1$s موقع</item>
+    </plurals>
+    <string name="connect_v2_sites">المواقع</string>
     <string name="connect_v2_sites_hint">موقع واحد في كل سطر. يشمل الموقع نطاقاته الفرعية؛ ويصلح أيضًا *.example.com.</string>
     <string name="connect_v2_sites_pending">يحتفظ %1$s بقائمته القديمة حتى توافق على الجديدة.</string>
+    <string name="connect_v2_unfinished_for">لـ %1$s</string>
     <string name="connect_v2_unpair_chrome">إلغاء إقران هذا Chrome</string>
     <string name="connect_v2_use_it">استخدامه</string>
     <string name="connect_v2_use_key">استخدام مفتاح</string>
@@ -3496,6 +3518,7 @@
     <string name="taf_activity_reading_notes">جارٍ قراءة ملاحظاته…</string>
     <string name="taf_app_add_actions">إضافة إجراءات مع Coach</string>
     <string name="taf_app_what_it_may_do">ما يجوز له فعله</string>
+    <string name="taf_change_with_coach">التغيير مع Coach</string>
     <string name="taf_gone">هذا الـ taf لم يعد موجودًا.</string>
     <string name="taf_halt_all_tafs">جميع tafs لديك</string>
     <string name="taf_halt_cloud_not_resumed">استأنف KIFF %1$s، لكن tafs cloud لم يستأنفه بعد. %2$s</string>
@@ -3520,6 +3543,7 @@
     <string name="taf_halt_title">تجميد</string>
     <string name="taf_halt_title_all">تجميد الكل</string>
     <string name="taf_halt_who_holds">من يمسك التجميد</string>
+    <string name="taf_halt_any_time_below">يمكنك تجميده في أي وقت أدناه.</string>
     <string name="taf_its_work">عمله</string>
     <string name="taf_job_label">مهمة %1$s</string>
     <string name="taf_keys_kept_sealed">لا يرى أي taf مفاتيحه</string>

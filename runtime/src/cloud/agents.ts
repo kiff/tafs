@@ -439,6 +439,26 @@ export interface VersionState {
   switching?: Switching;
 }
 
+/** What an overview says of an agent, by the names its `unread` gives them. */
+export const OVERVIEW_PARTS = ["runs", "versions", "trial", "halt", "schedule", "firings", "last_job"] as const;
+
+/**
+ * One agent of an overview: what a list of agents is drawn from, each part as its own route answers it. A part that
+ * couldn't be read isn't there and is named in `unread`. One that's missing and not named isn't there to read: no open
+ * trial, no schedule with the agent's id, or no `last_job`, which is its schedule's newest run, said where `runs` is
+ * full and holds none of the schedule's.
+ */
+export interface AgentOverview {
+  runs?: Run[];
+  versions?: AgentVersion[];
+  trial?: Trial;
+  halt?: AgentsHalt;
+  schedule?: Schedule;
+  firings?: Fired[];
+  last_job?: Run;
+  unread?: (typeof OVERVIEW_PARTS)[number][];
+}
+
 /** A trial write: what KIFF would decide, nothing sent (kiff/tafs#107). */
 export interface TrialWrite {
   tool: string;
@@ -651,6 +671,11 @@ export interface DeclaredFile {
  * by name. kiff/agents refuses a call that says neither, so a missing person never means everyone.
  */
 const AS_SERVICE = { as: "service" } as const;
+
+/** How many agents one overview may name: kiff/agents' own bound. */
+const OVERVIEW_AGENTS = 50;
+/** How long that ask may take in all: kiff/agents ends its own reads after 5 seconds, and says what it couldn't read. */
+const OVERVIEW_MS = 8_000;
 
 /** The query that names the person, or says the service acts. */
 function as(owner?: string): Record<string, string> {
@@ -1028,6 +1053,41 @@ export class Agents {
   async runs(tenant: string, agent: string, active = false, limit = 20): Promise<Run[]> {
     const out = await this.call<{ runs: Run[] }>("GET", tenant, ["agents", agent, "runs"], undefined, { limit: String(limit), ...(active ? { active: "true" } : {}), ...AS_SERVICE });
     return out.runs;
+  }
+
+  /**
+   * What a list of agents is drawn from, for all of them in one ask (GET /overview), by agent: each one's last `runs`, its
+   * versions, open trial, halt, schedule and last `firings`. kiff/agents takes OVERVIEW_AGENTS at a time and names those
+   * that didn't fit in an answer (`rest`), which are asked for again. Each agent named has its entry: one that no answer
+   * held, or whose ask failed or came later than OVERVIEW_MS, has every part unread, so it's never drawn as an agent with
+   * nothing.
+   */
+  async overview(tenant: string, agents: string[], limits: { runs: number; firings: number; ms?: number }): Promise<Map<string, AgentOverview>> {
+    const found = new Map<string, AgentOverview>();
+    let over = false;
+    const ask = async (asked: string[]): Promise<void> => {
+      while (asked.length && !over) {
+        const out: { agents: (AgentOverview & { agent: string })[]; rest?: string[] } = await this.call("GET", tenant, ["overview"], undefined,
+          { agents: asked.join(","), runs: String(limits.runs), firings: String(limits.firings), ...AS_SERVICE });
+        if (over) return;
+        for (const { agent, ...said } of out.agents) found.set(agent, said);
+        const rest = out.rest ?? [];
+        // An answer always holds one agent more, so what's left gets shorter: one that doesn't would be asked for ever.
+        if (rest.length >= asked.length) throw new AgentsError(502, "an overview that holds nobody");
+        asked = rest;
+      }
+    };
+    const batches: string[][] = [];
+    for (let i = 0; i < agents.length; i += OVERVIEW_AGENTS) batches.push(agents.slice(i, i + OVERVIEW_AGENTS));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new AgentsError(504, "an overview that came late")), limits.ms ?? OVERVIEW_MS); });
+    await Promise.all(batches.map((b) => Promise.race([ask(b), late]).catch((err: unknown) => {
+      console.error(JSON.stringify({ event: "overview_not_read", tenant, agents: b.length, status: err instanceof AgentsError ? err.status : 0 }));
+    })));
+    clearTimeout(timer);
+    over = true;
+    for (const a of agents) if (!found.has(a)) found.set(a, { unread: [...OVERVIEW_PARTS] });
+    return found;
   }
 
   /**

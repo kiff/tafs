@@ -1,0 +1,1 @@
+- The words that Connect apps' new pages, "Ask another phone" and the Card tab still lacked are in every shipped language, ready for each app to draw them. Nobody sees a change until an app does.

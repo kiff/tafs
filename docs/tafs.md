@@ -294,7 +294,21 @@ cloud keeps it with that version and makes it the job line when the version goes
 going back to an earlier version brings that version's line back, the job's fixed line for
 one that had none. Its `last_run` is its own
 latest run, scheduled or from its chat, never a trial's. The list reads each taf's recent
-runs once, for its last run and its work line.
+runs once, for its last run, its last result and its work line.
+
+<a id="its-last-result"></a>**Its last result.** On Home, each taf carries `last_result`: what came of its job the last
+time it ran, on its hour or by hand. An app draws it from here and asks for no taf's runs one by one:
+
+- `{session, at, status}`: the run's chat, when it started, and `idle` (done), `running` or `terminated` (it stopped).
+- `line`: its report's first line that says something, with heading, quote and list marks off, in 200 characters at most.
+  Left out while it runs, and where it wrote nothing.
+- `error`: why it stopped, in the person's language, the same words as `GET /v1/tafs/{id}/runs`.
+- A run that couldn't start (`session` empty) is shown only while no other has started. What somebody asked in the taf's
+  chat, or at a door, is never its last result.
+- **`null`: its job hasn't run yet. No `last_result` at all: it couldn't be read just now** (or tafs cloud is an older
+  one), and an app says neither "nothing yet" nor a result.
+- For a busy taf whose last twenty runs are all from its chat or its doors, kiff/agents says its job's newest run beside
+  them (`last_job`).
 
 A Card's totals carry KIFF's own `window` and its words, `window_words: {each, now}`, in the
 person's language (`Accept-Language`, all eight: `window_words` in tafs cloud's words), which the

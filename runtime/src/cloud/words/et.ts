@@ -379,6 +379,7 @@ export const et: Words = {
   work_provider_refused: "teenusepakkuja ei võtnud seda vastu",
   work_skipped_busy: (t: When) => `Jäeti vahele käivitus ${at(t)}: eelmine oli veel töös`,
   work_skipped_late: (t: When) => `Jäeti vahele käivitus ${at(t)}: see tuli liiga hilja, et käivituda`,
+  work_skipped_not_begun: (t: When) => `Jäeti vahele käivitus ${at(t)}: tafs ei saanud seda õigel ajal käivitada ja hiljem oli juba hilja`,
   work_skipped_too_large: (t: When) => `Jäeti vahele käivitus ${at(t)}: selle töö oli ühe käivituse jaoks liiga suur`,
   work_skipped_credits: (t: When) => `Jäeti vahele käivitus ${at(t)}: sinu konto tafid ootavad krediite`,
   work_skipped_sign_in: (t: When) => `Peatatud käivitus ${at(t)}: salvestatud sisselogimine saidil lakkas töötamast`,

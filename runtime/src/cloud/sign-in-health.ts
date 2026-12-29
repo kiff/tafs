@@ -53,6 +53,13 @@ function parsed(s: string | undefined): Date | undefined {
 /** At most this many sites are read from planque's health answer: planque's own bound on a browser grant's sites. */
 const MAX_HEALTH_SITES = 20;
 
+/** planque's refusal of a sign-in's health. */
+export class HealthError extends Error {
+  constructor(readonly status: number) { super(`planque answered ${status} for a sign-in's health`); }
+  /** What planque says of the connection itself: it isn't there (404), it isn't a hosted browser's (400), or the account has none (403). */
+  get answered(): boolean { return this.status === 404 || this.status === 400 || this.status === 403; }
+}
+
 /**
  * What planque keeps of a hosted-browser connection's sign-in checks (`GET …/grants/{id}/health`), read with the person's
  * own KIFF session, which runs no check (kiff/planque#515). Each site's verdict and dates only; anything else planque sends
@@ -62,7 +69,7 @@ export async function readHealth(fetchFn: Fetch, base: string, tenant: string, b
   const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants/${encodeURIComponent(grant)}/health`, {
     headers: { accept: "application/json", authorization: `Bearer ${bearer}` },
   });
-  if (!res.ok) throw new Error(`planque answered ${res.status} for a sign-in's health`);
+  if (!res.ok) throw new HealthError(res.status);
   const out = (await res.json().catch(() => ({}))) as { sites?: unknown };
   if (!Array.isArray(out.sites)) throw new Error("planque's health answer has no sites");
   const verdicts = new Set<Verdict>(["signed_in", "signed_out", "unknown"]);

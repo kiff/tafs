@@ -111,7 +111,7 @@ function failed(r: Run): boolean {
 
 /**
  * The taf's health from its recent runs and its schedule's recent firings, both newest first. Only the
- * last HEALTH_DAYS count. Skips for a halt or a version switch, a run paused for its owner and one its owner
+ * last HEALTH_DAYS count. Skips for a halt or a version switch, a time lost while KIFF couldn't be reached, a run paused for its owner and one its owner
  * stopped never count, and neither does an outcome this code doesn't know. Work skipped as too big for a run,
  * or waiting for credits, is never healthy: it says so, with the way to fix it (healthView).
  */
@@ -125,8 +125,9 @@ export function healthOf(runs: Run[], fired: Fired[], now: Date): Health {
   let retrying = false;
   // The scheduled times whose run failed on our side: they neither fail nor recover, like a skip.
   const oursToWatch = new Set(runs.filter(ours).map((r) => r.id));
-  // A firing that counts for nothing: skipped for a halt or a version switch, or whose run failed on our side.
-  const neutral = (f: Fired) => f.outcome === "skipped_halted" || f.outcome === "skipped_switching" || (f.run !== undefined && oursToWatch.has(f.run));
+  // A firing that counts for nothing: skipped for a halt or a version switch, or lost on our side: its run failed there,
+  // or never began, since KIFF couldn't be reached for its whole hour (`not_begun`).
+  const neutral = (f: Fired) => f.outcome === "skipped_halted" || f.outcome === "skipped_switching" || (f.outcome === "skipped_missed" && f.reason === "not_begun") || (f.run !== undefined && oursToWatch.has(f.run));
   for (const f of firings) {
     if (f.run && oursToWatch.has(f.run)) continue;
     // Work too big for a run isn't a good firing, but its check read the app: the check failures before it are over.
@@ -168,7 +169,7 @@ export function healthOf(runs: Run[], fired: Fired[], now: Date): Health {
     credits.push(f);
   }
   if (credits.length) reasons.push({ code: "credits", level: "at_risk", since: credits[credits.length - 1]!.due });
-  const skipped = firings.filter((f) => SKIPPED_FIRING.has(f.outcome)).length;
+  const skipped = firings.filter((f) => SKIPPED_FIRING.has(f.outcome) && !neutral(f)).length;
   if (skipped >= SKIPPED_AT_RISK) reasons.push({ code: "skipped", level: "at_risk", n: skipped, of: firings.length });
 
   // Its runs that ended, whatever started them.

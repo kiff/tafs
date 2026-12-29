@@ -83,6 +83,7 @@
     <string name="approval_approving_needs_none_set_up">Apstiprināšanai vajag %1$s, bet nekas nav iestatīts. Iestati to: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Apstiprināšanai vajag piekļuves kodu un %1$s. Iestati piekļuves kodu: %2$s, tad pievieno %3$s.</string>
     <string name="approval_ask_again">Lūgt vēlreiz</string>
+    <string name="approval_ask_another_phone">Lūgt citam tālrunim</string>
     <string name="approval_ask_approved_finishing">Apstiprināts ierīcē %1$s. Tiek pabeigts…</string>
     <string name="approval_ask_approved_finishing_unnamed">Apstiprināts tavā tālrunī. Tiek pabeigts…</string>
     <string name="approval_ask_approved_not_done">Apstiprināts ierīcē %1$s. Tas netika izdarīts: atver, lai redzētu, kāpēc.</string>
@@ -156,12 +157,14 @@
     <string name="approval_no_app_title">Iestatīt taf bez lietotnes</string>
     <string name="approval_no_fingerprint">Pievieno šim tālrunim pirksta nospiedumu, lai apstiprinātu no tā. Atteikt joprojām var.</string>
     <string name="approval_no_key">Nav atslēgas, ar ko parakstīt</string>
+    <string name="approval_no_phone_told">Neviens tālrunis par šo pieprasījumu netika informēts.</string>
     <string name="approval_not_confirmed">Nav apstiprināts</string>
     <string name="approval_not_recognized">Mēģini vēlreiz vai vēlreiz pieraksties, ja tavi pirkstu nospiedumi mainījās.</string>
     <string name="approval_not_recognized_biometry">Mēģini vēlreiz vai vēlreiz pieraksties, ja nomainīji %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_on_my_phone">Apstiprināt manā tālrunī</string>
     <string name="approval_open_settings">Atvērt iestatījumus</string>
+    <string name="approval_phone_added">Pievienots %1$s</string>
     <string name="approval_phone_signed_out">Tālrunī „%1$s“ sesija ir beigusies. Pieraksties tur vēlreiz un tad lūdz vēlreiz.</string>
     <string name="approval_phone_signed_out_unnamed">Tavā tālrunī tafs sesija ir beigusies. Pieraksties tur vēlreiz un tad lūdz vēlreiz.</string>
     <string name="approval_prompt_approve_on_kiff">Apstiprināt KIFF vietnē</string>
@@ -1478,6 +1481,8 @@
     <string name="connect_v2_browsers">Pārlūki</string>
     <string name="connect_v2_browsers_subtitle">Kur tavi taf pārlūko.</string>
     <string name="connect_v2_checking">Pārbauda, vai piekļuve tika noņemta…</string>
+    <string name="connect_v2_chrome_card_limits_line">Katrs taf drīkst atvērt jebkuru publisku vietni, bet nekad pieteikšanās lapu vai mūsu vietni, un pasta, veselības, valsts vai citu sensitīvu vietni tikai tur, kur to nosauc tā Card. Ko tas tur dara, nosaka tā Card.</string>
+    <string name="connect_v2_chrome_card_line">Katrs taf atver tikai tās vietnes, ko norāda tā savienojums, un dara to, ko atļauj tā Card.</string>
     <string name="connect_v2_cloud_browser">Mākoņpārlūks</string>
     <string name="connect_v2_cloud_browser_body">Atver vietnes taf</string>
     <string name="connect_v2_connect_for_another">Pievienot %1$s citam taf</string>
@@ -1490,6 +1495,8 @@
     <string name="connect_v2_full_chrome_no">Tavs Chrome izmanto vietņu sarakstu. Pilna piekļuve ir tikai mākoņpārlūkam.</string>
     <string name="connect_v2_full_pays">Tas maksā tikai vietnēs, kuras norādi.</string>
     <string name="connect_v2_full_private_no">Pilna piekļuve ir tikai taf, kas nelasa tavu e-pastu, failus, banku vai citas lietotnes.</string>
+    <string name="connect_v2_go_on">Turpināt</string>
+    <string name="connect_v2_its_tafs">Tā taf</string>
     <string name="connect_v2_key">Atslēga</string>
     <string name="connect_v2_key_kept">tafs glabā tavu atslēgu šifrētu. To var izmantot tikai taf, kas izmanto šo savienojumu. Tu to izveido %1$s un vari to tur jebkurā laikā izdzēst.</string>
     <string name="connect_v2_limited">Ierobežota</string>
@@ -1500,7 +1507,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Jauns taf</string>
     <string name="connect_v2_not_confirmed">Vēl nav apstiprināts</string>
+    <string name="connect_v2_not_finished">Nepabeigts</string>
     <string name="connect_v2_other_ways">Citi veidi</string>
+    <string name="connect_v2_pair_another_chrome">Savienot vēl vienu Chrome</string>
     <string name="connect_v2_pair_on_phone">Savienot pārī tālrunī</string>
     <string name="connect_v2_pair_path">tafs tavā tālrunī › Pievienot lietotnes › Savienot Chrome pārī</string>
     <string name="connect_v2_paired_on">Savienots pārī %1$s</string>
@@ -1508,12 +1517,22 @@
     <string name="connect_v2_pay_sites_hint">Viena vietne katrā rindā. Atstāj tukšu, un tas nevarēs maksāt.</string>
     <string name="connect_v2_pick">Izvēlies savienojumu, lai redzētu tā vietnes un taf.</string>
     <string name="connect_v2_pick_taf">Izvēlies taf, pēc tam pieraksties.</string>
+    <string name="connect_v2_remove">Noņemt</string>
     <string name="connect_v2_removed">Piekļuve noņemta</string>
     <string name="connect_v2_save_key">Saglabāt atslēgu</string>
     <string name="connect_v2_sign_in_to">Pierakstīties %1$s</string>
+    <string name="connect_v2_signed_out">Izrakstīts</string>
+    <string name="connect_v2_since">kopš %1$s</string>
     <string name="connect_v2_site_access">Piekļuve vietnēm</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="zero">%1$s vietņu</item>
+        <item quantity="one">%1$s vietne</item>
+        <item quantity="other">%1$s vietnes</item>
+    </plurals>
+    <string name="connect_v2_sites">Vietnes</string>
     <string name="connect_v2_sites_hint">Viena vietne katrā rindā. Vietne ietver savus apakšdomēnus; der arī *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s patur veco sarakstu, līdz tu apstiprini jauno.</string>
+    <string name="connect_v2_unfinished_for">Taf %1$s</string>
     <string name="connect_v2_unpair_chrome">Atvienot šo Chrome</string>
     <string name="connect_v2_use_it">Izmantot</string>
     <string name="connect_v2_use_key">Izmantot atslēgu</string>
@@ -3241,6 +3260,7 @@
     <string name="taf_activity_reading_notes">Lasa tā piezīmes…</string>
     <string name="taf_app_add_actions">Pievienot darbības ar Coach</string>
     <string name="taf_app_what_it_may_do">Ko tas drīkst darīt</string>
+    <string name="taf_change_with_coach">Mainīt ar Coach</string>
     <string name="taf_gone">Šis taf vairs nepastāv.</string>
     <string name="taf_halt_all_tafs">Visi tavi taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF turpināja %1$s, bet tafs cloud vēl ne. %2$s</string>
@@ -3265,6 +3285,7 @@
     <string name="taf_halt_title">Apturēt</string>
     <string name="taf_halt_title_all">Apturēt visus</string>
     <string name="taf_halt_who_holds">Kas uztur apturēšanu</string>
+    <string name="taf_halt_any_time_below">Zemāk to var apturēt jebkurā laikā.</string>
     <string name="taf_its_work">Tā darbs</string>
     <string name="taf_job_label">taf %1$s darbs</string>
     <string name="taf_keys_kept_sealed">Neviens taf neredz tā atslēgas</string>

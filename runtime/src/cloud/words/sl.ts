@@ -379,6 +379,7 @@ export const sl: Words = {
   work_provider_refused: "ponudnik ga ni sprejel",
   work_skipped_busy: (t: When) => `Preskočen zagon ${at(t)}: prejšnji je še deloval`,
   work_skipped_late: (t: When) => `Preskočen zagon ${at(t)}: prišel je prepozno za zagon`,
+  work_skipped_not_begun: (t: When) => `Preskočen zagon ${at(t)}: tafs ga ni mogel zagnati ob uri, pozneje pa je bilo prepozno`,
   work_skipped_too_large: (t: When) => `Preskočen zagon ${at(t)}: njegovo delo je bilo za en zagon preveliko`,
   work_skipped_credits: (t: When) => `Preskočen zagon ${at(t)}: tafi vašega računa čakajo na kredite`,
   work_skipped_sign_in: (t: When) => `Zadržan zagon ${at(t)}: shranjena prijava na spletnem mestu je prenehala delovati`,
