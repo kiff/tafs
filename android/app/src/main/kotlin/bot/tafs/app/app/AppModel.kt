@@ -6902,7 +6902,10 @@ class AppModel(
    * now is the page's own. A step that no longer waits (410) leaves the list.
    */
   suspend fun openYourTurn(turn: bot.tafs.app.kiff.YourTurn) = answerTurn(turn) {
-    val view = deviceSigned(signer) { routineInWindow(turn.words.title.ifBlank { Words.Connect.signInAgain }) { planque.handView(turn.grant, turn.hand) } }
+    // A held send's Open only opens planque's page, where Send it is: its fingerprint says it shows what it sends, never the
+    // send's own title ("Send this to …?"), which reads as if the fingerprint sent it.
+    val reason = if (turn.kind == bot.tafs.app.kiff.YourTurn.SEND) Words.Protect.Ask.seeSent else turn.words.title.ifBlank { Words.Connect.signInAgain }
+    val view = deviceSigned(signer) { routineInWindow(reason) { planque.handView(turn.grant, turn.hand) } }
     if (!onPlanque(view.view)) {
       fail(Words.Connect.SignInView.wrongAddress)
       return@answerTurn

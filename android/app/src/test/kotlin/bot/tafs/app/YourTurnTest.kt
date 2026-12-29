@@ -135,9 +135,13 @@ class YourTurnTest {
       "kind":"send","digest":"sha256:abc","method":"POST","origin":"https://shop.example","to":"shop.example","path":"/cart",
       "fields":[{"name":"item","value":"blue-pen"},{"name":"qty","value":"1"}]}""")
     val m = model()
+    auth.asked.clear()
     m.openYourTurn(m.state.value.yourTurns.single())
     assertTrue("device-signed", transport.requestsTo(view).single().headers.getValue("Planque-Device-Signature").startsWith("t="))
     assertEquals("https://planque.kiff.dev/browser/view/tok_9", m.state.value.siteSignIn?.view)
+    // Its fingerprint, where one is asked, says it shows what it sends: Open sends nothing, so never the send's own title.
+    assertTrue(auth.asked.toString(), auth.asked.none { it == "Send to shop.example?" })
+    assertTrue(auth.asked.toString(), auth.asked.isNotEmpty() && auth.asked.all { it == bot.tafs.app.model.Words.Protect.Ask.seeSent })
     // Closing the view reads Home again: a send pressed on planque's page leaves its row only when tafs cloud says so.
     val homes = transport.requestsTo("GET /v1/home").size
     m.closeSiteSignIn()?.join()
