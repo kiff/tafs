@@ -1882,6 +1882,23 @@ class AppModel(
   val planAndReady: StateFlow<PlanAndReady> = _planAndReady
 
   /** The sheet after a plan bought in Choose a plan (design/purchase-confirm-mockup, frames 2 and 3), kept apart from [AppState] (its size limit). */
+  /**
+   * A fresh sign-in waiting for its person, before the fingerprint: the connections its yes brings back, as planque served them
+   * on the grant read alone (`fresh_moves`). [answerFreshAsk] answers it; the yes signs the hash of exactly this list. A
+   * StateFlow of its own, beside AppState.
+   */
+  data class FreshAsk(val grantId: String, val moves: List<bot.tafs.app.kiff.FreshMove>, internal val answer: CompletableDeferred<Boolean>)
+
+  private val _freshAsk = MutableStateFlow<FreshAsk?>(null)
+  val freshAsk: StateFlow<FreshAsk?> = _freshAsk
+
+  /** The person's answer on a fresh sign-in's sheet: Sign in again goes on to the fingerprint, Not now ends it, nothing sent. */
+  fun answerFreshAsk(yes: Boolean) {
+    val ask = _freshAsk.value ?: return
+    _freshAsk.value = null
+    ask.answer.complete(yes)
+  }
+
   private val _purchaseConfirm = MutableStateFlow<PurchaseConfirm?>(null)
   val purchaseConfirm: StateFlow<PurchaseConfirm?> = _purchaseConfirm
 
@@ -5568,6 +5585,34 @@ class AppModel(
   // MARK: Coach's approvals (planque and KIFF)
 
   /** What a connection's approval came to. */
+  /** A fresh sign-in's list, answered: go on, signing this hash (none where planque served no list), or stop with [result]. */
+  private sealed interface FreshYes {
+    data class Go(val withSha256: String?) : FreshYes
+    data class Stop(val result: Connected) : FreshYes
+  }
+
+  /**
+   * Before a new sign-in's fingerprint: read alone, planque says which connections it brings back (`fresh_moves`), and the person
+   * reads that list ([freshAsk]); their yes signs its hash (`with_sha256`). A list that can't be read stops it, nothing sent; none
+   * served (a planque before the list) goes on as before, with no hash.
+   */
+  private suspend fun freshYes(grant: Grant, generation: Int): FreshYes {
+    val alone = try {
+      planque.grantAlone(grant.id)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      return FreshYes.Stop(Connected.Failed(Words.Connect.approveNotRead(why = ErrorWords.of(e)), "couldn't read what to approve: ${e.message}"))
+    }
+    val moves = alone?.freshMoves
+    if (moves.isNullOrEmpty()) return FreshYes.Go(null)
+    val answer = CompletableDeferred<Boolean>()
+    _freshAsk.value = FreshAsk(grant.id, moves, answer)
+    val yes = try { answer.await() } finally { _freshAsk.update { if (it?.answer === answer) null else it } }
+    if (!yes || generation != accountGeneration) return FreshYes.Stop(Connected.Stopped)
+    return FreshYes.Go(bot.tafs.app.kiff.FreshMoves.sha256(moves))
+  }
+
   sealed interface Connected {
     /** Connected, or its Cards confirmed. */
     data class Done(val grant: Grant) : Connected
@@ -8008,6 +8053,14 @@ class AppModel(
       val words = grant.request.profile?.let {
         _state.value.profileWordsFor(grant) ?: return Connected.Failed(Words.Connect.profileWordsUnread, told = "KIFF's words for this connection aren't read yet. Nothing was approved.")
       }
+      // A new sign-in brings back every connection planque would move with it: the person reads that list first ([freshYes]).
+      var withSha256: String? = null
+      if (ask == null && (fresh || grant.reconnectsFresh)) {
+        when (val yes = freshYes(grant, generation)) {
+          is FreshYes.Stop -> return yes.result
+          is FreshYes.Go -> withSha256 = yes.withSha256
+        }
+      }
       // The person's yes, behind the fingerprint: an approval window at KIFF (kiff/tafs#494), so planque's approve and confirm go
       // as taps that KIFF says are inside it (`v2`, the window's id), as Coach's step does. Where KIFF opens none (a KIFF from
       // before windows, no approval key, a drive), the phone asks for the fingerprint itself and the device key signs as before.
@@ -8064,7 +8117,7 @@ class AppModel(
         val approved = if (ask != null) {
           planque.approveAsked(grant, ask.id, words) { built -> signer.signCritical(prompt, built) }
         } else {
-          inWindow { if (fresh || grant.reconnectsFresh) planque.connectFresh(grant, words, sitesSig) else planque.approve(grant, words, sitesSig) }
+          inWindow { if (fresh || grant.reconnectsFresh) planque.connectFresh(grant, words, sitesSig, withSha256) else planque.approve(grant, words, sitesSig) }
         } ?: return Connected.Stopped
         val url = approved.signInUrl
         if (url == null && approved.status == "signed_in" && !approved.confirm.isNullOrBlank()) {

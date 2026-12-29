@@ -1291,6 +1291,9 @@
     <string name="connect_disconnect_body">Các hành động của nó ngừng hoạt động với taf này.</string>
     <string name="connect_disconnect_button">Gỡ quyền truy cập</string>
     <string name="connect_disconnecting">Đang gỡ quyền truy cập…</string>
+    <string name="connect_fresh_brings_back">Lần đăng nhập này cũng kết nối lại:</string>
+    <string name="connect_fresh_no_taf">Một kết nối không taf nào dùng</string>
+    <string name="connect_fresh_not_compared">Hãy đăng nhập vào cùng tài khoản như trước: tafs không thể kiểm tra đó có phải cùng một tài khoản không.</string>
     <string name="connect_from_removed">Từ các taf đã gỡ</string>
     <string name="connect_give_key_on_sheet">Đưa khóa qua một bảng bảo mật</string>
     <string name="connect_give_key_with">Đưa khóa bằng %1$s</string>

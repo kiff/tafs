@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">Selle toimingud lakkavad selle tafi jaoks töötamast.</string>
     <string name="connect_disconnect_button">Eemalda juurdepääs</string>
     <string name="connect_disconnecting">Juurdepääsu eemaldamine…</string>
+    <string name="connect_fresh_brings_back">See sisselogimine ühendab uuesti ka need:</string>
+    <string name="connect_fresh_no_taf">Ühendus, mida ükski taf ei kasuta</string>
+    <string name="connect_fresh_not_compared">Logi sisse samasse kontosse kui varem: tafs ei saa kontrollida, et see on sama.</string>
     <string name="connect_from_removed">Eemaldatud tafidelt</string>
     <string name="connect_give_key_on_sheet">Anna võti turvalisel lehel</string>
     <string name="connect_give_key_with">Anna võti %1$s abil</string>

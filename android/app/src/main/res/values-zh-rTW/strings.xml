@@ -1291,6 +1291,9 @@
     <string name="connect_disconnect_body">它的動作對這個 taf 將停止運作。</string>
     <string name="connect_disconnect_button">移除存取權限</string>
     <string name="connect_disconnecting">正在移除存取權限…</string>
+    <string name="connect_fresh_brings_back">這次登入也會重新連接:</string>
+    <string name="connect_fresh_no_taf">沒有任何 taf 使用的連線</string>
+    <string name="connect_fresh_not_compared">請登入與先前相同的帳號:tafs 無法確認是否為同一個帳號。</string>
     <string name="connect_from_removed">來自已移除的 taf</string>
     <string name="connect_give_key_on_sheet">在安全表單上提供金鑰</string>
     <string name="connect_give_key_with">用%1$s提供金鑰</string>

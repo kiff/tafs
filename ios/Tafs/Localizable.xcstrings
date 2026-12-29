@@ -331713,6 +331713,795 @@
         }
       }
     },
+    "connect.fresh_brings_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول هذا يعيد ربط هذه أيضًا:"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş bunları da yenidən qoşur:"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това влизане свързва отново и:"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সাইন-ইন এগুলোও আবার যুক্ত করে:"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest inici de sessió també torna a connectar:"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto přihlášení znovu připojí i tato:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anmeldung verbindet auch diese wieder:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in also connects these again:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este inicio de sesión también vuelve a conectar:"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See sisselogimine ühendab uuesti ka need:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion reconnecte aussi :"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו מחברת מחדש גם את אלה:"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह साइन-इन इन्हें भी फिर से जोड़ता है:"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova prijava ponovno povezuje i:"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a bejelentkezés ezeket is újra összekapcsolja:"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս մուտքը վերակապում է նաև սրանք."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk ini juga menghubungkan kembali:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo accesso ricollega anche:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサインインで次も再接続されます:"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს შესვლა ამათაც ხელახლა დააკავშირებს:"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចូលនេះក៏ភ្ជាប់ទាំងនេះឡើងវិញដែរ៖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 로그인으로 다음도 다시 연결됩니다:"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຂົ້າສູ່ລະບົບນີ້ຍັງເຊື່ອມຕໍ່ລາຍການເຫຼົ່ານີ້ຄືນອີກ:"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis prisijungimas taip pat iš naujo prijungia:"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī pieteikšanās atkal savieno arī šos:"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа најава повторно поврзува и:"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ нэвтрэлт эдгээрийг мөн дахин холбоно:"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो साइन-इनले यिनलाई पनि फेरि जोड्छ:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze aanmelding verbindt ook deze opnieuw:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To logowanie połączy ponownie także:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este início de sessão também volta a ligar:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este login também reconecta:"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această conectare reconectează și:"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto prihlásenie znova pripojí aj tieto:"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta prijava znova poveže tudi te:"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo hyrje lidh sërish edhe këto:"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova prijava ponovo povezuje i:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การลงชื่อเข้าใช้นี้จะเชื่อมต่อรายการเหล่านี้อีกครั้งด้วย:"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş şulary hem täzeden birikdirýär:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oturum açma şunları da yeniden bağlar:"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ سائن اِن انہیں بھی دوبارہ جوڑتا ہے:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần đăng nhập này cũng kết nối lại:"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這次登入也會重新連接:"
+          }
+        }
+      }
+    },
+    "connect.fresh_no_taf": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال لا يستخدمه أي taf"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heç bir taf-ın istifadə etmədiyi bağlantı"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Връзка, която не се използва от никой taf"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এমন একটি সংযোগ যা কোনো taf ব্যবহার করে না"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una connexió que cap taf no fa servir"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připojení, které žádný taf nepoužívá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Verbindung, die kein taf nutzt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A connection no taf uses"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una conexión que ningún taf usa"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ühendus, mida ükski taf ei kasuta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une connexion qu'aucun taf n'utilise"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חיבור שאף taf לא משתמש בו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐसा कनेक्शन जिसे कोई taf इस्तेमाल नहीं करता"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veza koju ne koristi nijedan taf"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapcsolat, amelyet egy taf sem használ"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կապ, որը ոչ մի taf չի օգտագործում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koneksi yang tidak dipakai taf mana pun"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una connessione che nessun taf usa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの taf も使っていない接続"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კავშირი, რომელსაც არცერთი taf არ იყენებს"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការភ្ជាប់ដែលគ្មាន taf ណាមួយប្រើ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어떤 taf도 쓰지 않는 연결"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຊື່ອມຕໍ່ທີ່ບໍ່ມີ taf ໃດໃຊ້"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ryšys, kurio nenaudoja joks taf"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savienojums, ko neizmanto neviens taf"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Врска што не ја користи ниеден taf"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ямар ч taf ашигладаггүй холболт"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुनै पनि taf ले प्रयोग नगर्ने जडान"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een verbinding die geen taf gebruikt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączenie, którego nie używa żaden taf"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma ligação que nenhum taf usa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma conexão que nenhum taf usa"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O conexiune pe care n-o folosește niciun taf"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripojenie, ktoré nepoužíva žiadny taf"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povezava, ki je ne uporablja noben taf"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një lidhje që nuk e përdor asnjë taf"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veza koju ne koristi nijedan taf"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเชื่อมต่อที่ไม่มี taf ใดใช้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiç bir taf-yň ulanmaýan birikmesi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiçbir taf'ın kullanmadığı bir bağlantı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایسا کنکشن جسے کوئی taf استعمال نہیں کرتا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một kết nối không taf nào dùng"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有任何 taf 使用的連線"
+          }
+        }
+      }
+    },
+    "connect.fresh_not_compared": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول إلى الحساب نفسه كما في السابق: لا يستطيع tafs التحقق من أنه الحساب نفسه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Əvvəlki eyni hesaba daxil olun: tafs onun eyni hesab olduğunu yoxlaya bilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Влезте в същия профил като преди: tafs не може да провери дали е същият."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আগের একই অ্যাকাউন্টে সাইন ইন করুন: এটি একই কিনা tafs যাচাই করতে পারে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia la sessió al mateix compte que abans: tafs no pot comprovar que sigui el mateix."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlaste se ke stejnému účtu jako předtím: tafs nemůže ověřit, že je to tentýž."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich beim selben Konto an wie zuvor: tafs kann nicht prüfen, ob es dasselbe ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to the same account as before: tafs can't check that it's the same one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión en la misma cuenta que antes: tafs no puede comprobar que sea la misma."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logi sisse samasse kontosse kui varem: tafs ei saa kontrollida, et see on sama."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous au même compte qu'avant : tafs ne peut pas vérifier que c'est le même."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "היכנסו לאותו חשבון כמו קודם: tafs לא יכול לבדוק שזה אותו חשבון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले वाले उसी खाते में साइन इन करें: tafs यह जाँच नहीं सकता कि यह वही खाता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijavite se na isti račun kao prije: tafs ne može provjeriti je li isti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ugyanabba a fiókba jelentkezzen be, mint korábban: a tafs nem tudja ellenőrizni, hogy ugyanaz-e."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մուտք գործեք նույն հաշիվ, ինչ նախկինում. tafs-ը չի կարող ստուգել, որ այն նույնն է։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk ke akun yang sama seperti sebelumnya: tafs tidak bisa memeriksa bahwa itu akun yang sama."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi allo stesso account di prima: tafs non può verificare che sia lo stesso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前と同じアカウントにサインインしてください。tafs は同じアカウントかどうかを確認できません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შედით იმავე ანგარიშზე, რაც ადრე: tafs ვერ შეამოწმებს, იგივეა თუ არა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ចូលទៅគណនីដដែលដូចមុន៖ tafs មិនអាចពិនិត្យថាវាជាគណនីដដែលបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전과 같은 계정으로 로그인하세요. tafs는 같은 계정인지 확인할 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເຂົ້າສູ່ລະບົບບັນຊີດຽວກັນກັບກ່ອນ: tafs ກວດບໍ່ໄດ້ວ່າເປັນບັນຊີດຽວກັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prisijunkite prie tos pačios paskyros kaip anksčiau: tafs negali patikrinti, ar tai ta pati."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piesakies tajā pašā kontā kā iepriekš: tafs nevar pārbaudīt, vai tas ir tas pats."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Најавете се на истата сметка како претходно: tafs не може да провери дали е истата."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өмнөхтэй ижил бүртгэлээр нэвтэрнэ үү: tafs үүнийг ижил эсэхийг шалгаж чадахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहिलेकै खातामा साइन इन गर्नुहोस्: tafs ले त्यो उही हो भनी जाँच्न सक्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meld je aan bij hetzelfde account als eerst: tafs kan niet controleren of het hetzelfde is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się na to samo konto co wcześniej: tafs nie może sprawdzić, czy to to samo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicie sessão na mesma conta de antes: o tafs não consegue verificar que é a mesma."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre na mesma conta de antes: o tafs não consegue verificar se é a mesma."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectează-te la același cont ca înainte: tafs nu poate verifica dacă e același."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihláste sa do rovnakého účtu ako predtým: tafs nemôže overiť, že je to ten istý."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijavite se v isti račun kot prej: tafs ne more preveriti, da je isti."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hyni në të njëjtën llogari si më parë: tafs nuk mund të kontrollojë nëse është e njëjta."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijavite se na isti nalog kao ranije: tafs ne može da proveri da li je isti."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลงชื่อเข้าใช้บัญชีเดียวกับก่อนหน้า: tafs ตรวจสอบไม่ได้ว่าเป็นบัญชีเดียวกัน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öňküsi ýaly şol bir hasaba giriň: tafs onuň şol bir hasapdygyny barlap bilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki hesabın aynısına giriş yapın: tafs aynı hesap olduğunu doğrulayamaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پہلے والے اسی اکاؤنٹ میں سائن اِن کریں: tafs یہ جانچ نہیں سکتا کہ یہ وہی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy đăng nhập vào cùng tài khoản như trước: tafs không thể kiểm tra đó có phải cùng một tài khoản không."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請登入與先前相同的帳號:tafs 無法確認是否為同一個帳號。"
+          }
+        }
+      }
+    },
     "connect.from_removed": {
       "extractionState": "manual",
       "localizations": {

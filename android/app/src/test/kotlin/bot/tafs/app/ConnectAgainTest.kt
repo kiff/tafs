@@ -33,6 +33,8 @@ class ConnectAgainTest {
   private val grants = "GET /v1/accounts/t_01/grants"
   private val approve = "POST /v1/accounts/t_01/grants/g1/approve"
   private val confirm = "POST /v1/accounts/t_01/grants/g1/confirm"
+  /** The grant read alone, as a fresh sign-in reads it for what it brings back. */
+  private val alone = "GET /v1/accounts/t_01/grants/g1"
   private val setup = "GET /v1/tafs/taf_1/setup"
   private val request = """{"server":"https://gmail.mcp.example","agent":"mail-1","tools":[{"tool":"read_message","read_only":true}]}"""
 
@@ -174,6 +176,8 @@ class ConnectAgainTest {
     reads("{$fresh}")
     val connectFresh = "POST /v1/accounts/t_01/grants/g1/connect-fresh"
     transport.answer(grants, 200, """{"grants":[${grant("needs_reconnect")}]}""")
+    // Read alone: a planque that serves no list of what comes back, so it goes on as before.
+    transport.answer(alone, 200, grant("needs_reconnect"))
     transport.answer(connectFresh, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
     transport.answer(confirm, 200, grant("connected").dropLast(1) + ""","grants":["g1","g2","g3"]}""")
     val m = model()
@@ -197,6 +201,7 @@ class ConnectAgainTest {
     val fresh = """"connect_again":{"grant":"g1","app":"Gmail","title":"Connect again","fresh":true,"words":"w","done_words":"Gmail is connected again on the new sign-in. Every taf that used it can use it again."}"""
     reads("{$fresh}")
     transport.answer(grants, 200, """{"grants":[${grant("needs_reconnect")}]}""")
+    transport.answer(alone, 200, grant("needs_reconnect"))
     transport.answer("POST /v1/accounts/t_01/grants/g1/connect-fresh", 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
     transport.answer(confirm, 200, grant("connected"))
     val m = model()
@@ -213,6 +218,7 @@ class ConnectAgainTest {
     reads("{$connectAgain}")
     val connectFresh = "POST /v1/accounts/t_01/grants/g1/connect-fresh"
     transport.answer(grants, 200, """{"grants":[${grant("needs_reconnect").dropLast(1) + ""","reconnect":"fresh"}"""}]}""")
+    transport.answer(alone, 200, grant("needs_reconnect").dropLast(1) + ""","reconnect":"fresh"}""")
     transport.answer(connectFresh, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
     transport.answer(confirm, 200, grant("connected"))
     val m = model()

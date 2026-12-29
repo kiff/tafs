@@ -618,6 +618,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // App 1.2's reads (KIFF's offering, "Get tafs ready"), a flow beside the state's.
   val planAndReady by model.planAndReady.collectAsState()
   val purchaseConfirm by model.purchaseConfirm.collectAsState()
+  // A new sign-in that brings back other connections: the list it moves, read before its fingerprint (AppModel.freshAsk).
+  val freshAsk by model.freshAsk.collectAsState()
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
   val heldUnread by model.heldUnread.collectAsState()
@@ -1572,6 +1574,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       }
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides wide) {
+      freshAsk?.let { ask -> bot.tafs.app.views.FreshSignInSheet(ask.moves) { yes -> model.answerFreshAsk(yes) } }
       if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, confirm = purchaseConfirm, startOnPlans = usageOnPlans, at = usageAt, onClose = { usageOpen = false; usageOnPlans = false; usageAt = null; model.closeTafCredits(); model.dismissPurchaseConfirm() })
     }
     // A taf's runs: over Plan & usage from its Credits row, or over its page from its Usage row.
