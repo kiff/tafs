@@ -36,6 +36,8 @@ final class AppModel: ObservableObject {
     /// The saved sign-ins that need the person, soon or stopped, as Home lists them (docs/api.md, "Needs you, and the run
     /// that waits"), less those put off or skipped here while tafs cloud answers.
     @Published var signInNeeds: [SignInNeed] = []
+    /// Home's one order of what waits (`needs_you_order`); nil while Home leaves it out, and Needs you keeps its own order.
+    @Published private(set) var needsYouOrder: [NeedsYouRef]?
     /// Apps whose sign-in ended, for a taf this person manages, as Home lists them (`reconnects`): the brief's "Sign in
     /// again", with its row in Needs you.
     @Published var reconnects: [Reconnect] = []
@@ -883,7 +885,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
-            signInNeeds = []; reconnects = []; ranOut = []; ranOutUnread = false; ranOutErrors = [:]; ranOutNote = nil; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
+            signInNeeds = []; needsYouOrder = nil; reconnects = []; ranOut = []; ranOutUnread = false; ranOutErrors = [:]; ranOutNote = nil; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -3312,6 +3314,7 @@ final class AppModel: ObservableObject {
         repliesWaiting = home.repliesWaiting?.items ?? []
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
+        needsYouOrder = home.needsYouOrder?.refs
         reconnects = home.reconnects?.items ?? []
         ranOut = home.ranOut?.items ?? []
         ranOutUnread = home.ranOutUnread?.value ?? false

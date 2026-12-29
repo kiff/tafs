@@ -496,6 +496,8 @@ final class TafsCloud {
         var ranOut: RanOuts? = nil
         /// tafs cloud couldn't read them (`ran_out_unread`): never the same as none.
         var ranOutUnread: RanOutUnread? = nil
+        /// Needs you's one order (`needs_you_order`, `NeedsYouOrder`): absent from a tafs cloud before it, and the page keeps its own.
+        var needsYouOrder: NeedsYouOrderRead? = nil
         /// How the apps move the mascot (`look.mascot_motion`), the same for every account: absent from a tafs cloud before
         /// it, and the app moves it `simple`.
         var look: Look? = nil
@@ -598,6 +600,7 @@ final class TafsCloud {
             case reconnects
             case ranOut = "ran_out"
             case ranOutUnread = "ran_out_unread"
+            case needsYouOrder = "needs_you_order"
             case look
         }
     }
