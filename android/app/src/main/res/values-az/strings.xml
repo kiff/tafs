@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s çox cəhddən sonra kilidləndi. Bu cihazı (%2$s) kilidləyin, parolla kilidini açın, sonra yenidən yoxlayın.</string>
     <string name="approval_locked_unlock_device">%1$s çox cəhddən sonra kilidləndi. Bu cihazın kilidini parolla açın, sonra yenidən cəhd edin.</string>
     <string name="approval_new_fingerprint">Sonradan başqa barmaq izi əlavə etsəniz, bu telefonda təsdiq yenidən təsdiq edənə qədər dayanır.</string>
+    <string name="approval_no_alert_open_there">Telefonunuz bildiriş almayıb. Cavab vermək üçün orada tafs-ı açın.</string>
     <string name="approval_no_app_text">Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin.</string>
     <string name="approval_no_app_title">Tətbiqsiz taf qur</string>
     <string name="approval_no_fingerprint">Bu telefondan təsdiq etmək üçün ona barmaq izi əlavə edin. Rədd etmək yenə də işləyir.</string>
     <string name="approval_no_key">İmzalamaq üçün açar yoxdur</string>
-    <string name="approval_no_phone_told">Bu sorğu barədə heç bir telefona xəbər verilməyib.</string>
+    <string name="approval_no_phone_told">Telefonunuz bu sorğu barədə bildiriş almayıb.</string>
     <string name="approval_not_confirmed">Təsdiqlənmədi</string>
     <string name="approval_not_recognized">Yenidən cəhd edin və ya barmaq izləri dəyişibsə yenidən daxil olun.</string>
     <string name="approval_not_recognized_biometry">Yenidən cəhd edin və ya dəyişibsə yenidən daxil olun: %1$s.</string>

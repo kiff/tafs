@@ -15231,6 +15231,36 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).toMatch(new RegExp(`^startRun ${COACH} new`));
   });
 
+  // 29 December, the hive job: after its first run Coach asked in the chat, by itself, whether to change how the taf reads
+  // the forecast. The person's "Yes please." went to a new chat, twice, where Coach couldn't see what it was for.
+  it("keeps a handed-over Coach chat going where Coach has spoken to its person since, in a run of its own, until they answer", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const first = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Pick a dry day for the hives", new_chat: true } });
+    const chat = first.body.session as string;
+    const add = (run: string, kind: string, body: unknown) => {
+      const list = w.agents.events.get(chat) ?? [];
+      list.push({ session: chat, run, seq: list.length + 1, time: w.now.toISOString(), kind, body } as never);
+      w.agents.events.set(chat, list);
+    };
+    const send = async (text: string) => {
+      const r = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text, session: chat, new_chat_after_handover: true } });
+      return r.body.session === chat;
+    };
+    // Handed over, and Coach's closing words in that same run: a new job written here gets a chat of its own.
+    add("r_made", "answered", { id: "res1", type: "result", answer: { taf_id: "taf_9" }, answered_by: "tafs cloud" });
+    add("r_made", "agent_message", { text: "It's set up." });
+    expect(await send("Another job: count my invoices")).toBe(false);
+    // Coach speaks again in a run of its own, after the taf's first run, and asks: the answer goes where it was asked.
+    add("r_after", "agent_message", { text: "Shall I change how it reads the forecast?" });
+    expect(await send("Yes please.")).toBe(true);
+    // Once the person has answered there, and Coach answered them in that run of theirs, a new job opens a new chat again.
+    add("r_reply", "owner_message", { text: "Yes please." });
+    add("r_reply", "agent_message", { text: "Done: it reads the forecast by the site's links now." });
+    expect(await send("Another job: count my invoices")).toBe(false);
+  });
+
   /** A Coach chat that made a taf before, and a message to it from an app that follows the new chat: where it went. */
   async function handedOverBefore() {
     const w = world(), said: string[] = [];
@@ -17686,7 +17716,7 @@ describe("GET /v1/brief and Later", () => {
     return { w, ask };
   };
 
-  it("lists the held calls and steps as decisions, the urgent first, in the account's time zone and the reader's language", async () => {
+  it("lists the held calls and steps as decisions, newest first, an urgent one marked in its place, in the account's time zone and the reader's language", async () => {
     const { ask } = setUp();
     const r = await ask("GET", "/v1/brief");
     expect(r.status).toBe(200);
@@ -17694,19 +17724,19 @@ describe("GET /v1/brief and Later", () => {
     expect(r.body).toMatchObject({ at: "2026-10-29T07:00:00.000Z", next_at: "2026-10-29T17:00:00.000Z", done: [], rest: { count: 0, words: "Nothing else." },
       words: { title: "Your brief", decisions: "Decisions", done: "Done", rest: "The rest" } });
     expect(r.body.decisions).toEqual([
-      { id: "step:ho_1", question: "Approve 3 supplier payments", answers: [{ words: "Done", answer: "done", recommended: false }, { words: "Skip it", answer: "skip", recommended: false }],
-        meanwhile: "Its run waits for this step.", deadline: "2026-10-29T13:00:00.000Z", deadline_words: "by 14:00", urgent: true, ref: { kind: "step", id: "ho_1", taf: RAE } },
       { id: "hold:h1", question: "Refund order 1042, €80", answers: [{ words: "Approve", answer: "approve", recommended: false }, { words: "Refuse", answer: "refuse", recommended: false }],
         meanwhile: "Nothing is done until you answer.", urgent: false, later: { words: "Later" }, ref: { kind: "hold", id: "h1", taf: RAE } },
+      { id: "step:ho_1", question: "Approve 3 supplier payments", answers: [{ words: "Done", answer: "done", recommended: false }, { words: "Skip it", answer: "skip", recommended: false }],
+        meanwhile: "Its run waits for this step.", deadline: "2026-10-29T13:00:00.000Z", deadline_words: "by 14:00", urgent: true, ref: { kind: "step", id: "ho_1", taf: RAE } },
     ]);
     expect(r.body.more).toBeUndefined();
     expect(r.body.credits).toBeUndefined();
-    contract("brief", "GET /v1/brief, Your brief, at 11:00 in Paris: a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`), and a held call with Later.", r.body);
+    contract("brief", "GET /v1/brief, Your brief, at 11:00 in Paris: newest first: a held call with Later, and a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`).", r.body);
     const de = await ask("GET", "/v1/brief", { headers: { "accept-language": "de" } });
     expect(de.body.words).toEqual({ title: "Dein Briefing", decisions: "Entscheidungen", done: "Erledigt", rest: "Der Rest" });
     // The deadline in words, in the account's zone (Paris: 14:00) and the reader's language.
-    expect(de.body.decisions[0].deadline_words).toBe("bis 14:00");
-    expect(de.body.decisions[1]).toMatchObject({ meanwhile: "Bis du antwortest, passiert nichts.", answers: [{ words: "Genehmigen" }, { words: "Ablehnen" }], later: { words: "Später" } });
+    expect(de.body.decisions[1].deadline_words).toBe("bis 14:00");
+    expect(de.body.decisions[0]).toMatchObject({ meanwhile: "Bis du antwortest, passiert nichts.", answers: [{ words: "Genehmigen" }, { words: "Ablehnen" }], later: { words: "Später" } });
     // A label no taf carries narrows the brief to nothing.
     expect((await ask("GET", "/v1/brief", { query: "label=lbl_none" })).body).toMatchObject({ decisions: [], rest: { count: 0 } });
   });
@@ -17722,7 +17752,7 @@ describe("GET /v1/brief and Later", () => {
     w.account.access = { rae: { ...no, use: true }, bo: no };
     const r = (await ask("GET", "/v1/brief")).body;
     // Only Rae's step and hold: Bo isn't shared with her, so its step isn't hers to decide and it isn't counted in the rest.
-    expect(r.decisions.map((d: { id: string }) => d.id)).toEqual(["step:ho_1", "hold:h1"]);
+    expect(r.decisions.map((d: { id: string }) => d.id)).toEqual(["hold:h1", "step:ho_1"]);
     expect(r.rest.count).toBe(0);
   });
 
@@ -17736,7 +17766,7 @@ describe("GET /v1/brief and Later", () => {
     expect(await ask("POST", "/v1/brief/decisions/hold%3Ah1/later")).toEqual({ status: 200, body: { id: "hold:h1", until: "2026-10-29T17:00:00.000Z" } });
     expect((await ask("POST", "/v1/brief/decisions/hold%E0%A4%A/later")).status).toBe(404);
     // It's Ana's brief alone: another person on the account still sees the decision she put off.
-    expect((await ask("GET", "/v1/brief", { token: "owner" })).body.decisions.map((d: { id: string }) => d.id)).toEqual(["step:ho_1", "hold:h1"]);
+    expect((await ask("GET", "/v1/brief", { token: "owner" })).body.decisions.map((d: { id: string }) => d.id)).toEqual(["hold:h1", "step:ho_1"]);
     // At 18:00 Paris it's back (the step has expired by then and left).
     w.now = new Date("2026-10-29T17:00:00Z");
     expect((await ask("GET", "/v1/brief")).body.decisions.map((d: { id: string }) => d.id)).toContain("hold:h1");

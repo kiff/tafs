@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">Liiga palju katseid, seega on lukus: %1$s. Lukusta see %2$s, ava see pääsukoodiga ja kontrolli siis uuesti.</string>
     <string name="approval_locked_unlock_device">Liiga palju katseid, seega on lukus: %1$s. Ava see seade pääsukoodiga ja proovi siis uuesti.</string>
     <string name="approval_new_fingerprint">Kui lisad hiljem veel ühe sõrmejälje, ei saa selles telefonis kinnitada enne, kui kinnitad selle uuesti.</string>
+    <string name="approval_no_alert_open_there">Sinu telefon ei saanud teavitust. Ava seal tafs, et vastata.</string>
     <string name="approval_no_app_text">Ühtegi rakendust pole ühendatud ja tal pole Cardi, seega ei saa ta üheski rakenduses tegutseda ega raha liigutada. Kinnita, et see seadistada.</string>
     <string name="approval_no_app_title">Seadista taf ilma rakenduseta</string>
     <string name="approval_no_fingerprint">Sellest telefonist kinnitamiseks lisa sellele sõrmejälg. Keeldumine töötab ikka.</string>
     <string name="approval_no_key">Pole võtit, millega allkirjastada</string>
-    <string name="approval_no_phone_told">Ükski telefon ei saanud sellest taotlusest teadet.</string>
+    <string name="approval_no_phone_told">Sinu telefon ei saanud selle taotluse kohta teavitust.</string>
     <string name="approval_not_confirmed">Kinnitamata</string>
     <string name="approval_not_recognized">Proovi uuesti või logi uuesti sisse, kui sinu sõrmejäljed muutusid.</string>
     <string name="approval_not_recognized_biometry">Proovi uuesti või logi uuesti sisse, kui %1$s andmed muutusid.</string>

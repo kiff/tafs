@@ -181,6 +181,7 @@ object Words {
     fun lockedAfterTooManyTries(either: String, device: String): String = Res.s(R.string.approval_locked_after_too_many_tries, either, device, Words.demonstrative(device))
     fun lockedUnlockDevice(either: String): String = Res.s(R.string.approval_locked_unlock_device, either)
     val newFingerprint: String get() = Res.s(R.string.approval_new_fingerprint)
+    val noAlertOpenThere: String get() = Res.s(R.string.approval_no_alert_open_there)
     object NoApp {
       val text: String get() = Res.s(R.string.approval_no_app_text)
       val title: String get() = Res.s(R.string.approval_no_app_title)
