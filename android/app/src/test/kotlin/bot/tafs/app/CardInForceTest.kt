@@ -304,7 +304,8 @@ internal class CardPage {
     qualifiers: String = "en-w400dp-h1100dp-port-xhdpi", dark: Boolean = false, name: String = "Refunds",
     job: String = "Refunds a customer's payment when they ask for it, within its limits.", starts: String = "When a request comes in.",
   ) {
-    RuntimeEnvironment.setQualifiers(qualifiers + if (dark) "-night" else "")
+    // Night stands before the density: Android takes its qualifiers in one order.
+    RuntimeEnvironment.setQualifiers(if (dark) qualifiers.replace("-xhdpi", "-night-xhdpi") else qualifiers)
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     val taf = Taf(
       id = "refunds-1", name = name, job = job, tools = emptyList(), colorIndex = 1, card = Card(emptyList(), "You"), cloudId = "taf_1",
