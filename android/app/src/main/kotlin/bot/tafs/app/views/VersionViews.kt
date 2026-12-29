@@ -565,26 +565,37 @@ object CardLineWords {
   }
 }
 
-/** A draft's served lines, in their groups: each group's heading, then each line in KIFF's words with its category's label under it. */
+/** Opens and closes what a draft's card folds under Details. */
+internal const val DRAFT_DETAILS = "draft-details"
+/** What stands under Details once it's open. */
+internal const val DRAFT_DETAILS_LINES = "draft-details-lines"
+
+/**
+ * A draft's served lines as the card draws them before the yes, the owner's shorter card ([bot.tafs.app.kiff.DraftLine.layout]):
+ * on top, each group's heading and its lines in KIFF's words; under Details, on the same card and word for word, what KIFF folds,
+ * then the names of the categories drawn on top. Nothing signed is left out.
+ */
 @Composable
 private fun DraftLinesView(draft: AgentDraft) {
+  val layout = bot.tafs.app.kiff.DraftLine.layout(draft.lines.orEmpty())
+  var detailsOpen by androidx.compose.runtime.saveable.rememberSaveable(draft.id, draft.version) { mutableStateOf(false) }
   Column(Modifier.testTag("draft-lines"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    draft.linesByGroup.forEach { (group, lines) ->
+    layout.top.forEach { (group, rows) ->
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         androidx.compose.foundation.layout.Box(Modifier.size(8.dp).clip(CircleShape).background(CardLineWords.color(group)))
         Text(CardLineWords.group(group).orEmpty(), style = scaled(13, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag("draft-lines-group-$group"))
       }
-      lines.forEach { line ->
-        Panel {
-          Text(line.words, style = scaled(14, color = Theme.ink))
-          CardLineWords.category(line.category)?.let { label ->
-            Text(
-              label,
-              style = scaled(11, color = Theme.soft),
-              modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Theme.raised).padding(horizontal = 6.dp, vertical = 1.dp),
-            )
-          }
-        }
+      rows.forEach { row -> Panel { Text(row.words, style = scaled(14, color = Theme.ink)) } }
+    }
+    val names = layout.categories.mapNotNull(CardLineWords::category)
+    if (layout.folded.isNotEmpty() || names.isNotEmpty()) {
+      Text(
+        if (detailsOpen) Words.Coach.detailsOpen else Words.Coach.detailsClosed,
+        style = scaled(13, FontWeight.SemiBold, Theme.soft),
+        modifier = Modifier.heightIn(min = 44.dp).testTag(DRAFT_DETAILS).tapping { detailsOpen = !detailsOpen }.padding(vertical = 10.dp),
+      )
+      if (detailsOpen) Column(Modifier.testTag(DRAFT_DETAILS_LINES), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        (layout.folded + names).forEach { Text(it, style = scaled(13, color = Theme.soft)) }
       }
     }
   }

@@ -119,6 +119,32 @@ class ComputerAsksTest {
     compose.onNodeWithTag("the-scroll").onChildren().filterToOne(hasTestTag(COMPUTER_ASKS)).assertExists()
   }
 
+  /** What "This wasn't me" did stands in its own line, with no ask left, and never as a failure. */
+  @Test fun thisWasntMesOutcomeIsItsOwnLineNeverAFailure() {
+    val outcome = androidx.compose.runtime.mutableStateOf<bot.tafs.app.app.AskOutcome?>(bot.tafs.app.app.AskOutcome(Words.Approval.Unpaired.declined, stillIn = false))
+    compose.setContent {
+      TafsTheme {
+        ComputerAsks(AppState(mode = Mode.kiff), emptyList(), askAct = { null }, askFrame = { null }, askOutcome = outcome.value, onAsk = { _, _, _ -> }) { first -> Column { first?.invoke() } }
+      }
+    }
+    compose.onNodeWithTag(bot.tafs.app.views.ASK_OUTCOME).assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.Unpaired.declined).assertIsDisplayed()
+    compose.onNodeWithTag("ask-error").assertDoesNotExist()
+    compose.onNodeWithTag(bot.tafs.app.views.ASK_ERROR_GONE).assertDoesNotExist()
+    outcome.value = bot.tafs.app.app.AskOutcome(Words.Approval.Unpaired.declinedStillSignedIn, stillIn = true)
+    compose.onNodeWithText(Words.Approval.Unpaired.declinedStillSignedIn).assertIsDisplayed()
+    outcome.value = null
+    compose.onNodeWithTag(COMPUTER_ASKS).assertDoesNotExist()
+  }
+
+  /** Its colour: the soft one when the computer is out, amber while it's still signed in and needs its person in Devices. */
+  @Test fun thisWasntMesOutcomeColourFollowsKiffsWord() {
+    val view = File("src/main/kotlin/bot/tafs/app/views/NeedsYouView.kt").readText()
+    assertTrue(view.contains("color = if (o.stillIn) Theme.amberText else Theme.soft), modifier = Modifier.testTag(ASK_OUTCOME)"))
+    val model = File("src/main/kotlin/bot/tafs/app/app/AppModel.kt").readText()
+    assertTrue("never as an error", !model.contains("_askError.value = if (signedOut)"))
+  }
+
   /** A computer's ask for a draft, drawn as ComputerAsks draws it: confirming draft dr_1 at v1, its frame KIFF's draft. */
   private fun draftAsk(draft: bot.tafs.app.kiff.AgentDraft) = compose.setContent {
     TafsTheme {

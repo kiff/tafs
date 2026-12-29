@@ -409,10 +409,57 @@ data class DraftHold(val id: String = "", val status: String = "")
  * and the owner's words, and for a replying door's line, the door. KIFF checks them against the Cards; the app only draws them.
  */
 @Serializable
-data class DraftLine(val group: String = "", val category: String = "", val words: String = "", val door: String? = null) {
+data class DraftLine(
+  val group: String = "",
+  val category: String = "",
+  val words: String = "",
+  val door: String? = null,
+  /** KIFF says it may stand under Details before a yes, on the same card and word for word (the owner's shorter card). */
+  val folded: Boolean = false,
+  /** What a line of several says, one by one, only where their words joined with " · " are the line's ([DraftLines]). */
+  val terms: List<DraftTerm> = emptyList(),
+) {
   companion object {
     /** The groups, in the order they're drawn. A line in any other group makes the whole list unread ([DraftLines]). */
     val GROUPS = listOf("goes_ahead", "asks_first", "hands_to_you", "cant")
+
+    /**
+     * The categories whose name says more than their line does, listed under Details for those drawn on top; "unclear" and
+     * "closed" only repeat their line, and an id KIFF adds later has no name. As the iPhone's `namedCategories`.
+     */
+    val NAMED_CATEGORIES = listOf("read", "search", "change", "send", "identity", "data_out", "money")
+
+    /**
+     * The one kind of term that may go under Details: how it buys. A figure, a total, a way to pay, the shops, the address,
+     * whom the order names and what asks stay on top whatever their mark, so a fault that folds a sum away never reaches the
+     * screen; a kind KIFF adds later stays on top too. As the iPhone's `foldableTerms`.
+     */
+    val FOLDABLE_TERMS = setOf("fills_in")
+
+    /**
+     * What the card draws before the yes (the owner's shorter card, as the iPhone's `layout()`): on top, by group, each line
+     * that isn't folded, and a line that buys term by term with its folded terms left out; under Details, on the same card and
+     * word for word, every folded line and term, then the categories drawn on top, once each and none of what it can't do.
+     * Were every line folded, none is; a line whose every term is folded is drawn whole.
+     */
+    fun layout(lines: List<DraftLine>): DraftLayout {
+      val fold = lines.any { !it.folded }
+      val folded = mutableListOf<String>()
+      val categories = mutableListOf<String>()
+      val top = GROUPS.mapNotNull { g ->
+        val rows = mutableListOf<DraftRow>()
+        for (l in lines.filter { it.group == g }) {
+          if (fold && l.folded) { folded += l.words; continue }
+          val folds = { t: DraftTerm -> t.folded && t.kind in FOLDABLE_TERMS }
+          val terms = if (l.terms.any { !folds(it) }) l.terms else emptyList()
+          if (terms.isEmpty()) rows += DraftRow(l.words, l.category)
+          else terms.forEach { t -> if (folds(t)) folded += t.words else rows += DraftRow(t.words, l.category) }
+          if (g != "cant" && l.category in NAMED_CATEGORIES && l.category !in categories) categories += l.category
+        }
+        rows.takeIf { it.isNotEmpty() }?.let { g to it.toList() }
+      }
+      return DraftLayout(top, folded.toList(), categories.toList())
+    }
 
     /** A group's heading, in the app's words (as the iPhone's): Goes ahead, Asks you first, Hands to you, Can't. */
     fun heading(group: String): String? = when (group) {
@@ -424,6 +471,16 @@ data class DraftLine(val group: String = "", val category: String = "", val word
     }
   }
 }
+
+/** One thing a line of several says ([DraftLine.terms]): its kind, its words, and whether KIFF says it may fold. */
+@Serializable
+data class DraftTerm(val kind: String = "", val words: String = "", val folded: Boolean = false)
+
+/** A row drawn on top of the card: a line's words, or one of its terms, with the line's category. */
+data class DraftRow(val words: String, val category: String)
+
+/** What the card draws before the yes ([DraftLine.layout]): on top by group, and under Details. */
+data class DraftLayout(val top: List<Pair<String, List<DraftRow>>>, val folded: List<String>, val categories: List<String>)
 
 /**
  * A draft's lines, all or nothing: a line that isn't an object, sits in a group this build doesn't know, or has no words makes the
@@ -439,11 +496,31 @@ object DraftLines : kotlinx.serialization.KSerializer<List<DraftLine>?> {
     // (KiffMapping.shownLines): a served line can't reorder an amount or a payee. A line left blank by that makes the whole list
     // unread, so the Cards are drawn, rather than a line (a Can't) being dropped without a word.
     val lines = e.map { el ->
-      (el as? JsonObject)?.let { runCatching { d.json.decodeFromJsonElement(DraftLine.serializer(), it) }.getOrNull() }
+      val o = el as? JsonObject ?: return null
+      // Its mark and its terms are read on their own: anything but true keeps a line on top, and terms of another shape are no
+      // terms, so the line is drawn whole; neither makes the list unread.
+      JsonObject(o - "folded" - "terms").let { runCatching { d.json.decodeFromJsonElement(DraftLine.serializer(), it) }.getOrNull() }
         ?.let { it.copy(words = KiffMapping.visible(it.words), door = it.door?.takeIf(KiffMapping::shows)?.let(KiffMapping::visible)) }
-        ?.takeIf { it.group in DraftLine.GROUPS && KiffMapping.shows(it.words) } ?: return null
+        ?.takeIf { it.group in DraftLine.GROUPS && KiffMapping.shows(it.words) }
+        ?.let { it.copy(folded = (o["folded"] as? JsonPrimitive)?.let { f -> !f.isString && f.content == "true" } == true, terms = terms(o["terms"], it.words)) }
+        ?: return null
     }
     return lines.ifEmpty { null }
+  }
+
+  /**
+   * A line's terms, only where every one reads and their words joined with " · " are exactly the line's: else none, and the
+   * line is drawn whole, so a term is never drawn that the signed line doesn't say. As the iPhone's `terms(_:joinedAs:)`.
+   */
+  internal fun terms(e: JsonElement?, line: String): List<DraftTerm> {
+    val raw = (e as? JsonArray)?.takeIf { it.isNotEmpty() } ?: return emptyList()
+    val read = raw.map { t ->
+      val o = t as? JsonObject ?: return emptyList()
+      val kind = (o["kind"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() } ?: return emptyList()
+      val words = (o["words"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let(KiffMapping::visible)?.takeIf(KiffMapping::shows) ?: return emptyList()
+      DraftTerm(kind, words, folded = (o["folded"] as? JsonPrimitive)?.let { f -> !f.isString && f.content == "true" } == true)
+    }
+    return if (read.joinToString(" · ") { it.words } == line) read else emptyList()
   }
   override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: List<DraftLine>?) {
     val j = encoder as kotlinx.serialization.json.JsonEncoder

@@ -247,6 +247,12 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
 - **Needs you's list says "Nothing is waiting" only once it's read** (`needsYouRead`, from `listLoaded` and `listUnread`): until
   this account's first read ends it says `common.loading`; a first read that failed says `home.couldnt_load_from_kiff`, with
   Try again, which reads again. As iPhone and iPad's `NotRead`, in the same words.
+- **Needs you in tafs cloud's one order** (`needs_you_order` on Home, `NeedsYouRef`, `inNeedsYouOrder`, `NeedsYouOrderTest`):
+  every row that waits (a step, a phone line, a sign-in to renew, a Coach chat, a currency request, a held call, a step in the
+  hosted browser or a held send, a saved sign-in, a refusal, a taf's question, a held reply) is one list, drawn where the order
+  names it by its list and its id there, newest first as tafs cloud made it; the app sorts nothing. A row it doesn't name, a knock
+  among them, follows in its usual place; with no order sent, the rows draw as before. A part of the order that doesn't read is
+  left out alone. A saved sign-in is named by tafs cloud's `id`. A computer's asks stay first, above the list.
 - **Later** (`POST /v1/brief/decisions/{id}/later`) moves a card to the next brief only once tafs cloud took it; refused, the
   card stays and the alert says why. Never on an urgent decision, whatever was sent (`Decision.laterShown`, and the model
   refuses it too).
@@ -1079,8 +1085,12 @@ left of each limit, a meter only where KIFF read the use; what goes ahead, four 
 it can't, its accounts and who issued it; and "Change it with Coach". The band is calm where KIFF says that nothing asks
 (`asks_none`), with KIFF's own stop small under it, and where the lines couldn't be read it holds KIFF's reason alone. The app works
 out none of these sentences: one that KIFF didn't send isn't drawn. A failed read later keeps the lines and drops what was left.
-From 640 dp the band and the list stand side by side. Where KIFF has no such answer (one from before, no Card, a line this build
-doesn't know), and for a revoked taf, the tab is the Card and its lines as below.
+A line KIFF marks `folded` (its own stop beside a limit of its person's) leaves the band and the lists and stands, word for word,
+under Details at the foot, closed until opened (`CardInForce.details`), unless every line is folded, as on the card before the yes.
+A first read that fails, KIFF down or no network, is said in the shared words, "couldn't load from KIFF" with Try again, above
+the Cards this phone keeps (`CardInForce.failed`, `CardInForceUnread`): never the Cards alone, as if KIFF had nothing to say.
+From 640 dp the band and the list stand side by side. Where KIFF has no such answer (one from before or none for this person,
+404 or 403, no Card, a line this build doesn't know), and for a revoked taf, the tab is the Card and its lines as below.
 
 **A Card in force in KIFF's own words** (tafs cloud's `CardView.lines`, from KIFF's mandates read): the Card tab draws the
 front Card's limits from KIFF's lines when it sends them, as its owner signed it: what it opens and its purchase rule
@@ -1919,8 +1929,13 @@ When KIFF serves a draft with `category_lines` (design/card-lines.md; kiff/cloud
 `lines` is no longer read, as KIFF no longer sends it), every place that shows
 the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
 Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
-KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't
-know keeps its line with no label, never a guessed one. Each line's words (and its door) lose their direction characters as
+KIFF's words. **It's the owner's shorter card** (`DraftLine.layout`, as the iPhone's `layout()`): on top, each line KIFF doesn't
+mark `folded`, and a line that buys term by term (its `terms`, read only where their words joined with " · " are the line's),
+its folded terms left out; under Details, on the same card before the yes and closed until opened, every folded line and term
+word for word, then the names of the categories drawn on top, once each and none of what it can't do (`card.category.<id>`,
+`CardLineWords`). Only `fills_in` folds among a line's terms: a figure, a total, a way to pay, the shops, the address, whom
+the order names and what asks stay on top whatever KIFF marks. Were every line folded, none is; a line whose every term folds
+is drawn whole. A mark or terms of another shape are none, and the line stays on top whole. Nothing signed is left out. Each line's words (and its door) lose their direction characters as
 they're read (`KiffMapping.visible`, as every signing screen reads KIFF's lines), so a served line can't reorder an amount or a
 payee. The lines are read all or nothing (`DraftLines`): a line in a group this build doesn't know, with no words (or none
 left once direction characters are out), or not an object, and the draft is drawn from its Cards as before, never with a line
@@ -2738,7 +2753,9 @@ how many are open and how many are ready to draw (a frame was made for them, not
   "Asked from a computer signed in to your account, and not paired with this phone." with "{computer} · signed in since
   {time}", KIFF's own record (`AskFrom`). Under Decline, **This wasn't me** is the signed decline with `{"reason":"not_me"}`;
   KIFF's `signed_out` is said as "Declined, and that computer is signed out.", else "Declined, but that computer is still
-  signed in. Sign it out in Devices." It's never offered, nor sent, for a computer this phone paired (`AppModel.declineAsk`).
+  signed in. Sign it out in Devices.", on a line of its own (`AppModel.askOutcome`, `ASK_OUTCOME`), never as a failure: the
+  first in the soft colour, the second in amber, since it still needs its person in Devices. The next answer to an ask takes it
+  away. It's never offered, nor sent, for a computer this phone paired (`AppModel.declineAsk`).
   Tests: `AsksModelTest` (the read says who asks; This wasn't me signed, signed out or not; never for a paired computer; a
   plain Decline sends no reason).
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose

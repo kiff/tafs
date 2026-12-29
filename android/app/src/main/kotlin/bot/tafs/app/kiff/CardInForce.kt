@@ -21,6 +21,13 @@ data class CardInForce(
   val left: List<Left> = emptyList(),
   /** Why there are no lines, in KIFF's words: drawn alone. */
   val unread: String? = null,
+  /**
+   * The lines KIFF folds, word for word, drawn under Details at the tab's foot and nowhere else ([of]): KIFF's own stop beside a
+   * limit of its person's, as on the card before the yes. None where every line is folded: then none is.
+   */
+  val details: List<String> = emptyList(),
+  /** This phone couldn't read KIFF's answer, and has none from before to draw: the tab says so, with Try again. */
+  val failed: Boolean = false,
 ) {
   data class Group(val id: String, val heading: String, val lines: List<Line>)
 
@@ -40,15 +47,21 @@ data class CardInForce(
     fun of(answer: JsonObject): CardInForce? {
       words(answer["unread_words"])?.takeIf { answer["unread"] != null }?.let { return CardInForce(unread = it) }
       val lines = (answer["category_lines"] as? JsonArray)?.takeIf { it.isNotEmpty() } ?: return null
-      val read = lines.map { e ->
+      val all = lines.map { e ->
         val o = e as? JsonObject ?: return null
         val group = text(o["group"])?.takeIf { it in DraftLine.GROUPS } ?: return null
         val heading = words(o["group_words"]) ?: DraftLine.heading(group) ?: return null
         val said = words(o["words"]) ?: return null
-        Triple(group, heading, Line(said, term = text(o["category"]) == "limit"))
+        // Anything but true keeps a line where it stands.
+        val folded = (o["folded"] as? JsonPrimitive)?.let { !it.isString && it.content == "true" } == true
+        Triple(group, heading, Line(said, term = text(o["category"]) == "limit")) to folded
       }
+      // As the card before the yes (DraftLine.layout): what KIFF folds goes under Details, unless every line is folded.
+      val folds = all.any { !it.second }
+      val read = all.filter { !folds || !it.second }.map { it.first }
       return CardInForce(
         groups = DraftLine.GROUPS.mapNotNull { g -> read.filter { it.first == g }.takeIf { it.isNotEmpty() }?.let { of -> Group(g, of.first().second, of.map { it.third }) } },
+        details = if (folds) all.filter { it.second }.map { it.first.third.words } else emptyList(),
         asksNone = words(answer["asks_none"]),
         onlyReads = words(answer["only_reads"]),
         left = (answer["limits"] as? JsonArray).orEmpty().mapNotNull { left(it) },

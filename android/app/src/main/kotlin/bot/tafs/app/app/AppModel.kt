@@ -1411,6 +1411,10 @@ class AppModel(
   private val _briefRead = MutableStateFlow(false)
   val briefRead: StateFlow<Boolean> = _briefRead
 
+  /** Needs you's one order as Home last sent it (`needs_you_order`, [bot.tafs.app.kiff.NeedsYouRef]); apart from [AppState]. */
+  private val _needsYouOrder = MutableStateFlow<List<bot.tafs.app.kiff.NeedsYouRef>>(emptyList())
+  val needsYouOrder: StateFlow<List<bot.tafs.app.kiff.NeedsYouRef>> = _needsYouOrder
+
   /** Questions that ran out (Home's `ran_out`, `can=ran_out`), drawn in each taf's chat and counted nowhere; apart from [AppState]. */
   private val _ranOut = MutableStateFlow<List<bot.tafs.app.kiff.RanOut>>(emptyList())
   val ranOut: StateFlow<List<bot.tafs.app.kiff.RanOut>> = _ranOut
@@ -1759,6 +1763,13 @@ class AppModel(
   /** Why the last answer to an ask didn't go through, in the app's words; null when it did. */
   private val _askError = MutableStateFlow<String?>(null)
   val askError: StateFlow<String?> = _askError
+
+  /**
+   * What "This wasn't me" did, in KIFF's word ([AskOutcome]): apart from [askError], since the decline went through. Null once
+   * another answer to an ask begins.
+   */
+  private val _askOutcome = MutableStateFlow<AskOutcome?>(null)
+  val askOutcome: StateFlow<AskOutcome?> = _askOutcome
 
   /**
    * The last read of this phone's asks failed, so Needs you can't say nothing was asked: it says the read failed, with Try again.
@@ -2205,6 +2216,8 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _briefRead.value = false
+    _askOutcome.value = null
+    _needsYouOrder.value = emptyList()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -2531,6 +2544,8 @@ class AppModel(
     // KIFF unread: what was shown stays, never "nothing ran out".
     if (!read.home.ranOutUnread) _ranOut.value = read.home.ranOut.orEmpty()
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
+    // Needs you's one order, tafs cloud's: the rows are drawn in it, and none where it sent none.
+    _needsYouOrder.value = read.home.needsYouOrder
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -2952,6 +2967,8 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _briefRead.value = false
+    _askOutcome.value = null
+    _needsYouOrder.value = emptyList()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -3673,7 +3690,9 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      _cardsInForce.value[tafId]?.copy(left = emptyList())
+      // What was read before stays, its use unknown; with nothing read before, the tab says it couldn't read it, never the
+      // Cards drawn as if KIFF had nothing to say.
+      if (tafId in _cardsInForce.value) _cardsInForce.value[tafId]?.copy(left = emptyList()) else bot.tafs.app.kiff.CardInForce(failed = true)
     }
     if (generation == shownGeneration()) _cardsInForce.update { it + (tafId to read) }
   }
@@ -6637,6 +6656,7 @@ class AppModel(
         return false
       }
       _askError.value = null
+      _askOutcome.value = null
       val done = if (_state.value.coachCloudId != null) giveCoachTools(asked = ask)
         else _state.value.coachStart?.let { startCoachTogether(it, asked = ask) } ?: false
       if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
@@ -6648,6 +6668,7 @@ class AppModel(
     val path = java.net.URI(ask.url).rawPath
     val body = ask.body.toByteArray()
     _askError.value = null
+    _askOutcome.value = null
     try {
       kiff.tenant = tenant
       when (act) {
@@ -6698,6 +6719,7 @@ class AppModel(
     val drawn = (_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Grant)?.grant ?: return false
     if (drawn.id != act.grant) return false
     _askError.value = null
+    _askOutcome.value = null
     // The ask's own key for what the connection would say on a card: read back here, then dropped.
     val key = "ask:" + ask.id
     val done = when (val c = connect(key, act.grant, drawn.digest, ask = ask)) {
@@ -6721,6 +6743,7 @@ class AppModel(
     if ((_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Held)?.exception != act.exception) return false
     val call = _state.value.heldAskable(act.exception, clock()) ?: return false
     _askError.value = null
+    _askOutcome.value = null
     val before = _state.value.lastError
     val done = answer(call, Answer.ApproveOnce, ask = ask.id)
     if (!done) _askError.value = _state.value.lastError?.takeIf { it != before } ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
@@ -6734,6 +6757,7 @@ class AppModel(
     // "This wasn't me" only where KIFF said a computer no phone paired asks: never on any other ask.
     if (notMe && ask.unpaired == null) return false
     _askError.value = null
+    _askOutcome.value = null
     var signedOut = false
     try {
       kiff.tenant = tenant
@@ -6753,7 +6777,8 @@ class AppModel(
     }
     answeredAsk(ask.id)
     // What "This wasn't me" did, in KIFF's word: signed out, or still signed in (then Devices is the way).
-    if (notMe) _askError.value = if (signedOut) Words.Approval.Unpaired.declined else Words.Approval.Unpaired.declinedStillSignedIn
+    if (notMe) _askOutcome.value = if (signedOut) AskOutcome(Words.Approval.Unpaired.declined, stillIn = false)
+      else AskOutcome(Words.Approval.Unpaired.declinedStillSignedIn, stillIn = true)
     loadAsks()
     return true
   }
@@ -14469,3 +14494,9 @@ internal fun AppState.moveBox(old: String, new: String): AppState {
   s.chatUnsent[old]?.let { rows -> s = s.copy(chatUnsent = s.chatUnsent - old + (new to s.chatUnsent[new].orEmpty() + rows)) }
   return s
 }
+
+/**
+ * What "This wasn't me" did: declined, and the computer signed out ([stillIn] false), or declined with the computer still signed
+ * in, which its person ends in Devices ([stillIn] true). KIFF's `signed_out` says which; the app adds nothing to it.
+ */
+data class AskOutcome(val words: String, val stillIn: Boolean)

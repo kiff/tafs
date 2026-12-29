@@ -369,7 +369,9 @@ class AsksModelTest {
     val sent = transport.requestsTo("POST /v1/me/asks/ask_1/decline").single()
     assertEquals("not_me", KiffClient.json.parseToJsonElement(String(sent.body!!)).let { (it as kotlinx.serialization.json.JsonObject)["reason"]!!.toString().trim('"') })
     assertTrue(sent.headers["KIFF-Device-Signature"]!!.startsWith("t="))
-    assertEquals(Words.Approval.Unpaired.declined, m.askError.value)
+    // Said apart from a failure: the decline went through, and the computer is out.
+    assertEquals(bot.tafs.app.app.AskOutcome(Words.Approval.Unpaired.declined, stillIn = false), m.askOutcome.value)
+    assertEquals(null, m.askError.value)
   }
 
   @Test fun thisWasntMeThatLeftTheComputerInSaysSo() = runTest {
@@ -380,7 +382,22 @@ class AsksModelTest {
     m.loadAsks()
     transport.answer(asksRead, 200, """{"asks":[]}""")
     assertTrue(m.declineAsk(m.asks.value.single(), Words.Approval.Unpaired.notMe, notMe = true))
-    assertEquals(Words.Approval.Unpaired.declinedStillSignedIn, m.askError.value)
+    assertEquals(bot.tafs.app.app.AskOutcome(Words.Approval.Unpaired.declinedStillSignedIn, stillIn = true), m.askOutcome.value)
+    assertEquals(null, m.askError.value)
+  }
+
+  /** The outcome goes once another answer to an ask begins: it never stands beside a later one. */
+  @Test fun thisWasntMesOutcomeGoesWithTheNextAnswer() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    transport.answer(asksRead, 200, unpairedJson(room))
+    transport.answer("POST /v1/me/asks/ask_1/decline", 200, """{"status":"declined","signed_out":true}""")
+    m.loadAsks()
+    val read = m.asks.value.single()
+    assertTrue(m.declineAsk(read, Words.Approval.Unpaired.notMe, notMe = true))
+    assertTrue(m.askOutcome.value != null)
+    m.declineAsk(read, Words.Coach.Approval.decline)
+    assertEquals(null, m.askOutcome.value)
   }
 
   /** A computer this phone paired: "This wasn't me" is never sent for it, and nothing is declined. */

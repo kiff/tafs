@@ -55,6 +55,9 @@ internal const val CARD_BAND = "card-band"
 internal const val CARD_METER = "card-meter"
 internal const val CARD_FOOT = "card-foot"
 internal const val CARD_MORE = "card-more"
+internal const val CARD_DETAILS = "card-details"
+internal const val CARD_DETAILS_LINES = "card-details-lines"
+internal const val CARD_UNREAD = "card-unread"
 
 /** What goes ahead shows this many lines, and folds the rest behind "N more". */
 private const val AHEAD_SHOWN = 4
@@ -191,5 +194,29 @@ private fun Foot(taf: Taf, state: AppState, card: CardInForce) {
     card.lines("cant").forEach { Text(it.words, style = scaled(12, color = Theme.soft)) }
     if (accounts.isNotEmpty()) Text(accounts.joinToString(" · "), style = scaled(12, color = Theme.soft))
     Text((listOf(Words.Card.issuedByNamed(state.issuer(taf))) + ends).joinToString(" · "), style = scaled(12, color = Theme.soft))
+    // What KIFF folds, word for word, under Details, as on the card before the yes: closed until opened.
+    if (card.details.isNotEmpty()) {
+      var open by rememberSaveable(taf.id) { mutableStateOf(false) }
+      Text(
+        if (open) Words.Coach.detailsOpen else Words.Coach.detailsClosed,
+        style = scaled(12, FontWeight.SemiBold, Theme.soft),
+        modifier = Modifier.heightIn(min = 44.dp).testTag(CARD_DETAILS).tapping { open = !open }.padding(vertical = 10.dp),
+      )
+      if (open) Column(Modifier.testTag(CARD_DETAILS_LINES), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        card.details.forEach { Text(it, style = scaled(12, color = Theme.soft)) }
+      }
+    }
+  }
+}
+
+/**
+ * KIFF's answer for the Card tab couldn't be read, and none was read before: said in the shared words, with Try again, above the
+ * Cards this phone keeps, so the tab never reads as KIFF having nothing to say.
+ */
+@Composable
+internal fun CardInForceUnread(onRetry: () -> Unit) {
+  Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag(CARD_UNREAD), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(Words.Home.couldntLoadFromKiff, style = scaled(14, FontWeight.SemiBold, Theme.ink))
+    OutlineButton(Words.Common.tryAgain, onRetry, Modifier.fillMaxWidth())
   }
 }
