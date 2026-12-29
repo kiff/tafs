@@ -1,0 +1,1 @@
+- **A call its connection stopped says what was stopped in Portuguese, Korean and Romanian too:** the call, not the connection itself.

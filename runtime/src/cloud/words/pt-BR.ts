@@ -493,7 +493,7 @@ export const ptBR: Partial<Words> = {
   next_ask_message: (taf, what, said) => `${taf ? `Altera ${taf}: ` : ""}${what} falhou.${said ? ` O app disse: «${said}»` : ""}`,
   refused_conn: (why) => `A conexão recusou: ${why}. Nada foi enviado.`,
   refused_conn_none: "A conexão recusou antes do envio. Nada foi enviado.",
-  stopped_conn: "A conexão parou no meio do caminho: as etapas anteriores foram feitas, e nada depois.",
+  stopped_conn: "A conexão interrompeu a chamada no meio do caminho: as etapas anteriores foram feitas, e nada depois.",
   rw_halted: "o taf ou sua conta está bloqueado",
   rw_not_granted: "a conexão não inclui esta ação",
   rw_record_unavailable: "não foi possível salvar o registro da chamada",
