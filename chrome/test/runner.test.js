@@ -4,7 +4,7 @@ import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { NAMED_ONLY_LABELS_URLS } from "../src/sites.js";
-import { Runner, ownerInputMessage, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, TYPED_SLOTS, TYPED_MOST, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
+import { Runner, typedFree, ownerInputMessage, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, TYPED_SLOTS, TYPED_MOST, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains, ADDRESS_URLS } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u, fromB64u, signingBytes } from "../src/crypto.js";
 import { SEAL, aadFor, keptSealKey } from "../src/seal.js";
@@ -6078,6 +6078,30 @@ test("the person's own submit held under the fence is answered only once the fen
 // What a fill types leaves its tab only for the site it was typed on, or a site a step's form names (docs/chrome.md, "What a fill
 // typed"): one rule per value, set before the value is typed, that blocks any request of the tab whose address carries it, as typed
 // or encoded once or twice. A fence set up again keeps it, and a rule Chrome won't take refuses the fill, which types nothing.
+test("what's typed is held when it's a person's detail: by the field, in a form or in none, or by a form whose mark says its site alone", () => {
+  const free = (field) => typedFree({ fields: [{ ref: "f1", label: "x", ...field }] }, { kind: "fill", ref: "f1" });
+  assert.equal(free({ kind: "email", personal: true }), false, "an email field in no form");
+  assert.equal(free({ kind: "text", form: { host: "https://shop.example", holds: ["address", "other"] } }), false, "an unmarked line of a checkout");
+  assert.equal(free({ kind: "text", form: { host: "https://shop.example" } }), false, "a form whose mark says its site alone, no kinds read");
+  assert.equal(free({ kind: "text", form: { host: "" } }), false, "a form whose site can't be read");
+  assert.equal(free({ kind: "password" }), false, "a password");
+  assert.equal(free({ kind: "search" }), true, "a search box");
+  assert.equal(free({ kind: "text", form: { method: "get", action: "https://shop.example/search" } }), true, "a field of a form the mark says ahead");
+  assert.equal(typedFree({ fields: [] }, { kind: "fill", ref: "f1" }), false, "a field the read doesn't have");
+});
+
+test("a tab that holds as many typed values as it may refuses a fill of a new one through the step, and nothing is typed", async () => {
+  const c = fakeChrome({ page: { read_id: "rd_x", url: "https://shop.example/", title: "t", text: "", fields: [{ ref: "f1", label: "Street", kind: "text", form: { host: "https://shop.example", holds: ["address"] } }], controls: [{ ref: "c1", label: "Save" }], links: [] } });
+  const r = runner(c);
+  const first = await r.handle(step());
+  const run = r.runs.get("run_1");
+  for (let i = 0; i < TYPED_MOST; i++) assert.equal(await r.typedOn(run, run.tab, "held value " + i, "shop.example"), true, String(i));
+  const before = c.calls.length;
+  const refused = await r.handle(step({ id: "op2", op: "act", read_id: first.page.read_id, act: { kind: "fill", ref: "f1", value: "12 Rue des Lilas" } }));
+  assert.equal(refused.error && refused.error.code, "browser_unavailable", JSON.stringify(refused));
+  assert.ok(!c.calls.slice(before).some((x) => x[0] === "page" && x[1] === "act start"), "nothing reached the page");
+});
+
 test("what a fill types leaves its tab only for its site, or a site a step's form names: a rule for each value, before it's typed", async () => {
   // A checkout's line that the mark can't place, in a form that holds a person's details: held, as a placed one is.
   const c = fakeChrome({ page: { read_id: "rd_x", url: "https://shop.example/", title: "t", text: "", fields: [{ ref: "f1", label: "Address line", kind: "text", form: { host: "https://shop.example", holds: ["address", "other"] } }, { ref: "f2", label: "Search", kind: "search" }], controls: [{ ref: "c1", label: "Save" }], links: [] } });

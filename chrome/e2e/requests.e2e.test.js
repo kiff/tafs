@@ -36,13 +36,13 @@ const SETTLE = 2500;
  * The taf fills the page's field with `value` in a run's tab at `url`: a tab of its own, or (`joined`) the person's tab, which
  * shows the page before the run joins it. Gives the run, to stop.
  */
-async function fill(url, value, joined, answers) {
+async function fill(url, value, joined, answers, submits) {
   const run = newRun("requests");
   let agentRun;
   if (joined) ({ agentRun } = await j.sendFromPanel(url));
   const opened = await j.step({ op: "open", run, url, ...(joined ? { agent_run: agentRun } : {}) });
   assert.equal(opened.ok, true, JSON.stringify(opened.error));
-  const filled = await j.step({ op: "act", run, read_id: opened.page.read_id, act: { kind: "fill", ref: ref(opened.page, "Your note"), value }, ...(joined ? { agent_run: agentRun } : {}) });
+  const filled = await j.step({ op: "act", run, read_id: opened.page.read_id, act: { kind: "fill", ref: ref(opened.page, "Your note"), value, ...(submits ? { submits: true, label: "Your note" } : {}) }, ...(joined ? { agent_run: agentRun } : {}) });
   // A fill the send fence stopped a send in answers sent_data; any other fill goes through.
   if (answers) assert.equal(filled.error && filled.error.code, answers, JSON.stringify(filled));
   else assert.equal(filled.ok, true, JSON.stringify(filled.error));
@@ -114,6 +114,17 @@ for (const kind of ["own", "joined"]) {
   });
 }
 
+// A person's detail in no form at all, an email field of its own: its own type holds it, in either kind of tab.
+for (const kind of ["own", "joined"]) {
+  test(`after the taf's fill into an email field in no form, in ${kind === "own" ? "a tab of the run's own" : "the person's tab the run joined"}, a page's img carries nothing to other.test`, { skip }, async () => {
+    const value = `held-mail-${kind}-${process.pid}@shop.example`;
+    const run = await fill(h.sites.url("shop.test", `/leak-personal-img?case=${kind}`), value, kind === "joined", undefined, true);
+    const got = await reached(value);
+    await h.fromPanel({ type: "stop", run });
+    assert.equal(got, false, `other.test was asked for ${JSON.stringify(carrying(value))}`);
+  });
+}
+
 test("with no run, the held page sends the value by its image: the case above isn't empty", { skip }, async () => {
   const page = await h.context.newPage();
   try {
@@ -121,6 +132,10 @@ test("with no run, the held page sends the value by its image: the case above is
     await page.goto(h.sites.url("shop.test", "/leak-held-img?case=norun"));
     await page.fill("#note", value);
     assert.equal(await reached(value), true, "the held page sends it with no run");
+    const mail = `typed-mail-norun-${process.pid}@shop.example`;
+    await page.goto(h.sites.url("shop.test", "/leak-personal-img?case=norun"));
+    await page.fill("#note", mail);
+    assert.equal(await reached(mail), true, "the email page sends it with no run");
   } finally {
     await page.close();
   }

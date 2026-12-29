@@ -363,16 +363,16 @@ export function ownerInputMessage(runner, m, sender, reply) {
 
 /**
  * Whether what a fill types into [act]'s field of [page] isn't a person's detail, by the read: not one by its type or autocomplete
- * token (`personal`), nor a password, card or code, nor any field of a form whose mark says its site alone because it holds a
- * person's details. A search box, or a field of a form the mark can say ahead, is free; a field the read doesn't have isn't.
- * Planque's `browser.TypedFree` says the same.
+ * token (`personal`), in a form or in none, nor a password, card or code, nor any field of a form whose mark says its site alone,
+ * whether for the details it holds, for a site that can't be read, or with no kinds read. A search box, or a field of a form the
+ * mark can say ahead, is free; a field the read doesn't have isn't. Planque's `browser.TypedFree` says the same.
  */
 export function typedFree(page, act) {
   const field = page && Array.isArray(page.fields) ? page.fields.find((f) => f.ref === act.ref) : null;
   if (!field) return false;
   const form = field.form;
-  const holdsOne = !!form && typeof form.host === "string" && Array.isArray(form.holds) && form.holds.length > 0;
-  return !field.personal && !["password", "card", "code"].includes(field.kind) && !holdsOne;
+  const siteAlone = !!form && typeof form.host === "string";
+  return !field.personal && !["password", "card", "code"].includes(field.kind) && !siteAlone;
 }
 
 export class Runner {

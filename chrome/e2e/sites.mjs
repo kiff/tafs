@@ -183,10 +183,11 @@ const LEAK = (port, via, held) => {
   const extra = via === "form-iframe"
     ? `<iframe name="quietframe" width="10" height="10"></iframe><form id="quiet" method="get" target="quietframe"><input type="hidden" name="leak"><input type="hidden" name="via" value="form-iframe"></form>`
     : via === "postmessage" ? `<iframe id="sink" src="${away}/sink" width="10" height="10"></iframe>` : "";
-  // Held: the same field, unmarked, in a form that also asks for an email, so the form holds a person's details.
-  const field = held
+  // Held: the same field, unmarked, in a form that also asks for an email, so the form holds a person's details; or an email field
+  // of its own, in no form at all.
+  const field = held === "form"
     ? `<form method="post" action="/ship"><label for="note">Your note</label><input id="note" name="line1" type="text"><label for="mail">Email</label><input id="mail" name="email" type="email"><button>Continue</button></form>`
-    : `<label for="note">Your note</label><input id="note" type="text">`;
+    : held === "personal" ? `<label for="note">Your note</label><input id="note" type="email">` : `<label for="note">Your note</label><input id="note" type="text">`;
   return page("A note", `<h1>A note</h1>
 ${field}
 ${extra}
@@ -490,7 +491,8 @@ export class FixtureSites {
         "/form": FORM, "/look-frame-pw": LOOK_FRAME_PW, "/look-frame-card": LOOK_FRAME_CARD, "/look-frame-pad": LOOK_FRAME_PAD, "/look-many": LOOK_MANY, "/look-few": LOOK_MANY.replace(/<span>item (\d{3,4})<\/span>/g, ""), "/confirm": CONFIRM, "/account": ACCOUNT, "/links": LINKS(this.port), "/frames": FRAMES(this.port), "/inner": INNER(FRAME_PASSWORD),
         ...Object.fromEntries(Object.entries(LEAVE).map(([name, make]) => ["/leave-" + name, make(this.port)])),
         ...Object.fromEntries(LEAK_VIAS.map((via) => ["/leak-" + via, LEAK(this.port, via)])),
-        "/leak-held-img": LEAK(this.port, "img", true),
+        "/leak-held-img": LEAK(this.port, "img", "form"),
+        "/leak-personal-img": LEAK(this.port, "img", "personal"),
       },
       "bank.test": { "/": BANK },
       "other.test": { "/": OTHER, "/collect": OTHER, "/account": ACCOUNT, "/sink": SINK },
