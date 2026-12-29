@@ -1,0 +1,1 @@
+- **A connection that didn't go through no longer stands beside the one that did:** once a later card in the chat asks for the same app, the failed one says a newer card replaced it, so the panel shows one Google Calendar, connected, not two (tafs cloud; each app draws it from the card's `ended`) ([docs/chat.md](../docs/chat.md)).

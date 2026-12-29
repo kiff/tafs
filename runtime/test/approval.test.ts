@@ -4196,6 +4196,36 @@ describe("each waiting approval card says what its fingerprint signs", () => {
       expect((await cardOf(w2)).ended).toEqual({ at: AT, words: en.approval_gone });
     });
 
+    // A yes that failed, then a new card for the same app that connected: the failed one stood as "Not connected" for good,
+    // beside the one that worked ("why it shows 2 calendars, one connected and the other not").
+    it("marks a card whose yes failed as replaced once a later card asks for the same app, and keeps its answer; alone, or before another app's, it stays", async () => {
+      const answer = (w: Awaited<ReturnType<typeof world>>) => {
+        const list = w.agents.events.get(w.stored.session)!;
+        list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered",
+          body: { id: "a1", type: "approval", answer: "failed: Not connected: the sign-in wasn't finished on this device" } } as never);
+      };
+      // Another app's card after it: it stays as it was answered.
+      const other = services();
+      other.grants = [over(), { ...grant({ status: "connected", vendor: "Gmail" }), id: "g_2" }] as unknown as typeof other.grants;
+      const w0 = await world(other);
+      answer(w0);
+      w0.agents.show(w0.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      expect(await cardOf(w0)).not.toHaveProperty("ended");
+      // The same app's card after it, connected: the failed one says that card took its place, its answer kept, nothing to sign.
+      const s = services();
+      s.grants = [over(), { ...grant({ status: "connected", vendor: "Stripe" }), id: "g_2" }] as unknown as typeof s.grants;
+      const w = await world(s);
+      answer(w);
+      expect(await cardOf(w)).not.toHaveProperty("ended");
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      const card = await cardOf(w);
+      expect(card.ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect(card).not.toHaveProperty("signs");
+      const chat = (await w.call("GET", CHAT)).body.components as Array<{ component: { id: string }; answer?: { answer?: string } }>;
+      expect(chat.find((c) => c.component.id === "a1")!.answer?.answer).toMatch(/^failed: /);
+      expect(await cardOf(w, "s2")).not.toHaveProperty("ended");
+    });
+
     it("says it on each kind of card, in the shape that every app reads", async () => {
       const s = services();
       const of = (id: string, vendor: string, more = {}) => ({ ...grant({ status: "failed", vendor }, { server: `mcp.${vendor.toLowerCase()}.example` }), events: over().events, id, ...more });

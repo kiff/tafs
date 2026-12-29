@@ -6450,9 +6450,11 @@ async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: Thre
 }
 
 /**
- * The chat's unanswered cards whose request for a connection ended (request-ended.ts), read with the person's own session, so
- * a computer that can't approve hears it as a phone does. Only a card that may have ended is read: one that another request
- * follows, or one that waited a day. One that wasn't read stays as it was. An ended one is kept, and not read again.
+ * The chat's cards whose request for a connection ended (request-ended.ts), read with the person's own session, so a computer
+ * that can't approve hears it as a phone does. An unanswered card is read where it may have ended: one that another request
+ * follows, or one that waited a day. An answered one, a yes that failed among them, only where a later card asks for the
+ * same app, and it's marked only once that one has taken its place: so a connection that didn't go through stands nowhere
+ * beside the one that did. One that wasn't read stays as it was. An ended one is kept, and not read again.
  */
 async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps): Promise<Map<ThreadComponent, EndedRequest>> {
   const out = new Map<ThreadComponent, EndedRequest>(), base = deps.planqueBase;
@@ -6462,8 +6464,10 @@ async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: Thr
     const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
     return (card?.type === "approval" || card?.type === "sign_in") && typeof card.grant === "string" && card.grant ? [{ c, grant: card.grant }] : [];
   });
-  const mayHave = asks.filter(({ c, grant }, i) => !c.answer &&
-    (asks.slice(i + 1).some((l) => l.grant !== grant) || now.getTime() - Date.parse(c.at) >= MAY_HAVE_ENDED_MS)).slice(-OWN_GRANTS_MAX);
+  const mayHave = asks.filter(({ c, grant }, i) => {
+    const followed = asks.slice(i + 1).some((l) => l.grant !== grant);
+    return c.answer ? followed : followed || now.getTime() - Date.parse(c.at) >= MAY_HAVE_ENDED_MS;
+  }).slice(-OWN_GRANTS_MAX);
   const reads = new Map<string, Promise<ApprovalGrant | undefined>>();
   const read = (id: string) => reads.get(id) ?? reads.set(id, within(readGrant(base, me.tenantID, bearer(event), id, deps.fetch ?? fetch), SIGNS_READ_MS).catch(() => undefined)).get(id)!;
   await Promise.all(mayHave.map(async ({ c, grant }) => {
@@ -6477,6 +6481,8 @@ async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: Thr
       .filter((id) => id !== grant && !ended.looked.includes(id)).slice(-3);
     const newer = (await Promise.all(later.map(read))).filter((g) => g !== undefined);
     const e = newer.length ? besideLater(ended, newer) : ended;
+    // An answered card stands as it was, but where a later card for the same app took its place.
+    if (c.answer && e.why !== "replaced") return;
     out.set(c, e);
     if (!kept || newer.length) await deps.coach?.put(key, e, new Date(now.getTime() + ENDED_KEPT_MS)).catch(() => undefined);
   }));
@@ -6524,8 +6530,9 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   const ended = endedRequests(event, me, components, deps);
   const { drafts, makes, waits } = await wholeCards(event, me, taf, components, deps);
   for (const [c, e] of await ended) {
-    if (c.answer) continue;
     const card = c.component as Record<string, unknown>, view = endedView(e, cardLang(event, c.session));
+    // An answered one keeps its answer, and says only that a later card took its place: there's nothing of it to sign.
+    if (c.answer) { c.component = { ...card, ended: view }; continue; }
     // `signs` says it to the apps already out: nothing to sign, and why, where they said the request couldn't be read.
     c.component = { ...card, ended: view, ...(card.type === "approval" ? { signs: { card: false, takes: "none", words: view.words } } : {}) };
   }
