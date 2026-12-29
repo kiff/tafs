@@ -1314,7 +1314,10 @@ final class KIFFClient {
             /// false when no Card total kept the call: the tool did nothing (planque's `effect:none`) and the total
             /// counts what's carried out, so the draw was given back. Absent from an older KIFF: today's lines.
             var counted: Bool? = nil
-            enum CodingKeys: String, CodingKey { case status, message, code, counted, refusedBy = "refused_by" }
+            /// "connection" for a call its connection stopped part of the way: what came before ran, and nothing after it. Never
+            /// beside `refused_by`, which says that nothing was sent; it gives a Card nothing back.
+            var stoppedBy: String? = nil
+            enum CodingKeys: String, CodingKey { case status, message, code, counted, refusedBy = "refused_by", stoppedBy = "stopped_by" }
         }
         let proposalID: String
         let actionName: String
