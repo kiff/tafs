@@ -384,6 +384,7 @@ export const ko: Words = {
   work_provider_refused: "제공업체가 받지 않았습니다",
   work_skipped_busy: (t: When) => `${bare(t)} 실행 건너뜀: 이전 실행이 아직 작업 중이었습니다`,
   work_skipped_late: (t: When) => `${bare(t)} 실행 건너뜀: 실행하기에 너무 늦게 도착했습니다`,
+  work_skipped_not_begun: (t: When) => `${bare(t)} 실행 건너뜀: tafs가 제시간에 시작하지 못했고, 그 뒤에는 너무 늦었습니다`,
   work_skipped_too_large: (t: When) => `${bare(t)} 실행 건너뜀: 한 번 실행하기에 작업이 너무 컸습니다`,
   work_skipped_credits: (t: When) => `${bare(t)} 실행 건너뜀: 내 계정의 tafs가 크레딧을 기다리는 중입니다`,
   work_skipped_sign_in: (t: When) => `${bare(t)} 실행 보류: 사이트에 저장된 로그인이 작동하지 않습니다`,

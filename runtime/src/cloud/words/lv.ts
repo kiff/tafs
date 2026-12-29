@@ -379,6 +379,7 @@ export const lv: Words = {
   work_provider_refused: "sniedzējs to nepieņēma",
   work_skipped_busy: (t: When) => `Izlaista izpilde ${at(t)}: iepriekšējā vēl darbojās`,
   work_skipped_late: (t: When) => `Izlaista izpilde ${at(t)}: tā ienāca par vēlu, lai tiktu izpildīta`,
+  work_skipped_not_begun: (t: When) => `Izlaista izpilde ${at(t)}: tafs to nevarēja sākt laikā, un vēlāk jau bija par vēlu`,
   work_skipped_too_large: (t: When) => `Izlaista izpilde ${at(t)}: tās darbs bija par lielu vienai izpildei`,
   work_skipped_credits: (t: When) => `Izlaista izpilde ${at(t)}: tava konta taf gaida kredītus`,
   work_skipped_sign_in: (t: When) => `Aizturēta izpilde ${at(t)}: saglabātā pierakstīšanās vietnē pārstāja darboties`,
