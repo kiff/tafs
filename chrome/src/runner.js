@@ -726,11 +726,15 @@ export class Runner {
     return rules;
   }
 
-  /** Keeps [value] as typed in [tabId] on [host], and holds it there (`typedRules`): false where Chrome won't take its rule. */
+  /**
+   * Keeps [value] as typed in [tabId] on [host], and holds it there (`typedRules`): false where Chrome won't take its rule, and
+   * where the page's host can't be read, which leaves nowhere to hold it to.
+   */
   async typedOn(run, tabId, value, host) {
     const typed = String(value || "").trim();
     const v = typed.toLowerCase();
-    if ([...v].length < TYPED_LEAST || !host) return true;
+    if ([...v].length < TYPED_LEAST) return true;
+    if (!host) return false;
     if (!run.typed) run.typed = new Map();
     const kept = run.typed.get(tabId) || [];
     const was = kept.find((t) => t.value === v);
@@ -2527,7 +2531,10 @@ export class Runner {
       if (fence) await fence.settled();
       if (heldForm && fence && (fence.off || fence.sent)) return { error: { code: "form_mismatch" } };
       if (fence && fence.sent) return { error: { code: "sent_data" } };
-      if (run.stepError) return { error: { code: run.stepError } };
+      // The page after a submit was stopped (a redirect carrying what was typed, to another site), where the form's own request
+      // went (`hold.held`): the step isn't one that ran nothing. With no mark, the stopped page may be the form's own post, which
+      // never went, so it's refused as before.
+      if (run.stepError) return { error: { code: hold && hold.held ? "sent_page_stopped" : run.stepError } };
       // The person moved their tab in the act's wait (their Back, say): it's theirs again, and nothing of it is read.
       if (run.taken.size) return { error: { code: "given_back" } };
     } finally {
