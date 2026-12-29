@@ -2,7 +2,6 @@
   "about": "What a language in languages.json's all, and not yet shipped, lacks of English's keys, by name: the strings tests hold it to exactly these, so a new key is written in it or named here, and one written comes out. A shipped language lacks none.",
   "el": [
     "approval.ask_another_phone",
-    "approval.no_phone_told",
     "approval.phone_added",
     "connect.v2.chrome_card_line",
     "connect.v2.go_on",

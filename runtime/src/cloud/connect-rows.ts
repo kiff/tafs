@@ -52,12 +52,12 @@ const byTaf = (a: { taf: ConnectionTaf }, b: { taf: ConnectionTaf }) => a.taf.na
 
 /**
  * The cloud browser's sites, each once, with the tafs that open it. A taf keeps a sign-in of its own at a site, so its
- * health is said for each taf, and only where a check said something: a site nobody could check says nothing. Sites and
+ * health is said for each taf, and only where planque saw something: a site where nobody signed in says nothing. Sites and
  * tafs that need this person come first, then by name: one that somebody else manages keeps its health and asks them nothing. A taf this person can't see isn't named, nor a site only it opens.
  */
 export function cloudSites(
   grants: ReadonlyArray<Pick<GrantView, "id" | "provider" | "status" | "request">>,
-  health: ReadonlyMap<string, ReadonlyMap<string, Health>>,
+  health: ReadonlyMap<string, ReadonlyMap<string, Health | null>>,
   tafOf: (agent: string) => ConnectionTaf | undefined,
   manages: (taf: ConnectionTaf) => boolean,
   lang: Lang = "en",

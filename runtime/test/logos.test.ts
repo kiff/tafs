@@ -1,11 +1,13 @@
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { deflateSync, inflateSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { setFlagsFromString } from "node:v8";
 import type dns from "node:dns";
 import { beforeEach, describe, expect, it } from "vitest";
-import { fetchable, fetchSource, forgetRecorded, LOGO_PX, logoFor, logoKey, firstPageKey, logoPath, nameFirstPageLogos, nameLogos, NAMED_MAX, NEW_A_DAY, pngOK, publicAddress, publicLookup, render, type Source, unsafeSVG, withoutPublicDoctype } from "../src/cloud/logos.js";
+import { drawingLibrary, fetchable, fetchSource, forgetRecorded, LOGO_PX, logoFor, logoKey, firstPageKey, logoPath, nameFirstPageLogos, nameLogos, NAMED_MAX, NEW_A_DAY, pngOK, publicAddress, publicLookup, reencode, render, type Source, unsafeSVG, withoutPublicDoctype } from "../src/cloud/logos.js";
 import { memoryCoach } from "./fakes.js";
 import { isAccountItem } from "../src/cloud/account.js";
 
@@ -184,6 +186,34 @@ describe("logos", () => {
     expect(img.at(0, 0)[3]).toBe(0); // a rounded corner
     expect(img.at(LOGO_PX / 2, 2)).toEqual([255, 255, 255, 255]); // the tile, around the logo
     expect(img.at(LOGO_PX / 2, LOGO_PX / 2)).toEqual([0, 0, 0, 255]); // the logo, in the middle
+  });
+
+  it("draws the same pictures as when each drawing compiled its own library", async () => {
+    // Taken from the code before that. A new version of the library may draw otherwise: look at both, then change these.
+    const sum = (png: Uint8Array) => createHash("sha256").update(png).digest("hex").slice(0, 16);
+    const shaded = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32"><defs><linearGradient id="g"><stop offset="0" stop-color="#e91e63"/><stop offset="1" stop-color="#1b2a4a"/></linearGradient></defs><path d="M2 4 C 20 40 44 -8 62 28 Z" fill="url(#g)" opacity=".6"/><circle cx="32" cy="16" r="9" stroke="#0a0" stroke-width="1.5" fill="none"/></svg>`;
+    const raster = rawPNG(24, 12, [200, 30, 90, 180]);
+    expect([sum(await render(STRIPE)), sum(await render(shaded)), sum(await render({ png: raster })), sum(await reencode(raster, "image/png", { w: 48, h: 24 }))]).toEqual(["c03b42dadfac88d6", "58a0c26ee8a69dcd", "c6a65e17c0f1f8a9", "2f3a95af355bcef3"]);
+  });
+
+  it("keeps the drawing library on V8's quick compiler, and leaves the second one to every other library", async () => {
+    const drawing = await drawingLibrary();
+    expect(await drawingLibrary()).toBe(drawing); // compiled once
+    // V8 says itself which of its two compilers made a function: Liftoff is the quick one.
+    setFlagsFromString("--allow-natives-syntax");
+    const quick = new Function("f", "return %IsLiftoffFunction(f)") as (f: unknown) => boolean;
+    const nothing = Object.fromEntries(WebAssembly.Module.imports(drawing).map((i) => [i.name, () => 0]));
+    const modules = new Set(WebAssembly.Module.imports(drawing).map((i) => i.module));
+    const own = new WebAssembly.Instance(drawing, Object.fromEntries([...modules].map((m) => [m, nothing]))).exports.__wbindgen_add_to_stack_pointer as (n: number) => number;
+    // (func (export "f") (param i32) (result i32) local.get 0, i32.const 1, i32.add), compiled after it.
+    const other = new WebAssembly.Instance(await WebAssembly.compile(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 6, 1, 96, 1, 127, 1, 127, 3, 2, 1, 0, 7, 5, 1, 1, 102, 0, 0, 10, 9, 1, 7, 0, 32, 0, 65, 1, 106, 11]))).exports.f as (n: number) => number;
+    own(0); other(0);
+    expect([quick(own), quick(other)]).toEqual([true, true]);
+    for (let turn = 0; turn < 100 && quick(other); turn++) {
+      for (let i = 0; i < 300_000; i++) { own(0); other(0); }
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    expect([quick(own), quick(other)]).toEqual([true, false]);
   });
 
   it("stops a drawing that takes too long", async () => {

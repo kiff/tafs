@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">Çok fazla denemeden sonra kilitlendi: %1$s. Bu %2$s cihazını kilitleyin, parolasıyla açın, sonra tekrar kontrol edin.</string>
     <string name="approval_locked_unlock_device">Çok fazla denemeden sonra kilitlendi: %1$s. Bu cihazı parolasıyla açın, sonra tekrar deneyin.</string>
     <string name="approval_new_fingerprint">Daha sonra başka bir parmak izi eklerseniz, bu telefonda onaylama, tekrar onaylayana kadar durur.</string>
+    <string name="approval_no_alert_open_there">Telefonunuza uyarı gelmedi. Yanıtlamak için orada tafs\'ı açın.</string>
     <string name="approval_no_app_text">Bağlı bir uygulama ve Card yok; bu yüzden hiçbir uygulamada işlem yapamaz ve para hareket ettiremez. Kurmak için onaylayın.</string>
     <string name="approval_no_app_title">Uygulamasız bir taf kur</string>
     <string name="approval_no_fingerprint">Bu telefondan onaylamak için telefona bir parmak izi ekleyin. Reddetmek yine çalışır.</string>
     <string name="approval_no_key">İmzalamak için anahtar yok</string>
-    <string name="approval_no_phone_told">Bu istekten hiçbir telefona haber verilmedi.</string>
+    <string name="approval_no_phone_told">Telefonunuza bu istek için uyarı gelmedi.</string>
     <string name="approval_not_confirmed">Onaylanmadı</string>
     <string name="approval_not_recognized">Tekrar deneyin veya parmak izleriniz değiştiyse tekrar oturum açın.</string>
     <string name="approval_not_recognized_biometry">Tekrar deneyin veya şu değiştiyse tekrar oturum açın: %1$s.</string>

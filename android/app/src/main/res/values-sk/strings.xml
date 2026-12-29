@@ -154,11 +154,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s je po príliš mnohých pokusoch zamknuté. Zamknite tento %2$s, odomknite ho kódom a skontrolujte to znova.</string>
     <string name="approval_locked_unlock_device">%1$s je po príliš mnohých pokusoch zamknuté. Odomknite toto zariadenie kódom a skúste to znova.</string>
     <string name="approval_new_fingerprint">Ak neskôr pridáte ďalší odtlačok prsta, schvaľovanie v tomto telefóne prestane fungovať, kým ho znova neschválite.</string>
+    <string name="approval_no_alert_open_there">Váš telefón nedostal žiadne upozornenie. Otvorte tam tafs a odpovedzte.</string>
     <string name="approval_no_app_text">Nie je pripojená žiadna aplikácia a nemá Card, takže nemôže konať v žiadnej aplikácii ani hýbať peniazmi. Schváľte a nastavíte ho.</string>
     <string name="approval_no_app_title">Nastaviť taf bez aplikácie</string>
     <string name="approval_no_fingerprint">Ak chcete z tohto telefónu schvaľovať, pridajte doň odtlačok prsta. Odmietať sa dá aj tak.</string>
     <string name="approval_no_key">Nie je čím podpísať</string>
-    <string name="approval_no_phone_told">O tejto žiadosti nebol informovaný žiadny telefón.</string>
+    <string name="approval_no_phone_told">Váš telefón o tejto žiadosti nedostal žiadne upozornenie.</string>
     <string name="approval_not_confirmed">Nepotvrdené</string>
     <string name="approval_not_recognized">Skúste to znova, alebo sa znova prihláste, ak sa vaše odtlačky prstov zmenili.</string>
     <string name="approval_not_recognized_biometry">Skúste to znova, alebo sa znova prihláste, ak sa %1$s zmenilo.</string>

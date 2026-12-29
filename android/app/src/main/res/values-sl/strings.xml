@@ -154,11 +154,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s je po preveč poskusih zaklenjeno. Zaklenite ta %2$s, ga odklenite z geslom in preverite znova.</string>
     <string name="approval_locked_unlock_device">%1$s je po preveč poskusih zaklenjeno. Odklenite to napravo z geslom in poskusite znova.</string>
     <string name="approval_new_fingerprint">Če pozneje dodate še en prstni odtis, se odobravanje v tem telefonu ustavi, dokler ga znova ne odobrite.</string>
+    <string name="approval_no_alert_open_there">Vaš telefon ni prejel opozorila. Tam odprite tafs, da odgovorite.</string>
     <string name="approval_no_app_text">Nobena aplikacija ni povezana in nima Card, zato ne more delovati v nobeni aplikaciji niti premikati denarja. Odobrite, da ga nastavite.</string>
     <string name="approval_no_app_title">Nastavi taf brez aplikacije</string>
     <string name="approval_no_fingerprint">Za odobravanje s tega telefona vanj dodajte prstni odtis. Zavračanje še vedno deluje.</string>
     <string name="approval_no_key">Ni ključa za podpis</string>
-    <string name="approval_no_phone_told">O tej prošnji ni bil obveščen noben telefon.</string>
+    <string name="approval_no_phone_told">Vaš telefon o tej prošnji ni prejel opozorila.</string>
     <string name="approval_not_confirmed">Ni potrjeno</string>
     <string name="approval_not_recognized">Poskusite znova ali se znova prijavite, če so se vaši prstni odtisi spremenili.</string>
     <string name="approval_not_recognized_biometry">Poskusite znova ali se znova prijavite, če se je %1$s spremenilo.</string>

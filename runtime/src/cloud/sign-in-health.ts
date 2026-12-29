@@ -2,14 +2,17 @@ import { type Lang, wordsIn } from "./words/index.js";
 import type { Fetch } from "./kiff.js";
 
 /**
- * Sign-in health (docs/api.md, "Sign-in health"): planque's check of a hosted-browser connection's saved sign-in on a
- * site (kiff/planque#514), as tafs cloud words it. The apps draw it; they work out nothing themselves.
+ * Sign-in health (docs/api.md, "Sign-in health"): what planque saw of a hosted-browser connection's saved sign-in on a
+ * site, as tafs cloud words it. The apps draw it; they work out nothing themselves.
  */
 export type Verdict = "signed_in" | "signed_out" | "unknown";
 export type HealthState = "signed_in" | "needs_you_soon" | "stopped" | "unknown";
 
-/** One site's answer from planque's `GET`/`POST …/grants/{id}/health`. */
-export interface SiteVerdict { site: string; verdict: Verdict; checked_at?: string; expires_at?: string; why?: string }
+/**
+ * One site's answer from planque's `GET …/grants/{id}/health`. `checked_at` is when the verdict was seen, which can be
+ * weeks ago: when the person signed in. `kept: false` says that nobody signed in there.
+ */
+export interface SiteVerdict { site: string; verdict: Verdict; kept?: boolean; checked_at?: string; expires_at?: string }
 
 export interface Health { state: HealthState; checked_at?: string; needs_you_by?: string; words: { line: string; why?: string } }
 
@@ -26,20 +29,21 @@ export function healthOf(v: SiteVerdict, now: Date, timeZone: string, lang: Lang
   const time = (d: Date) => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).format(d);
   const day = (d: Date) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone }).format(d);
   const weekday = (d: Date) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone }).format(d);
-  // The whole date in the account's zone, so a check near midnight on 31 Dec isn't "today" a year on.
+  // The whole date in the account's zone, so a sign-in near midnight on 31 Dec isn't "today" a year on.
   const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(d);
   const sameDay = (a: Date, b: Date) => ymd(a) === ymd(b);
   if (v.verdict === "signed_out" && checked) {
     return { state: "stopped", checked_at: checked.toISOString(), needs_you_by: checked.toISOString(),
-      words: { line: w.browse_health_stopped(time(checked)), why: w.browse_health_why_stopped(time(checked)) } };
+      words: { line: sameDay(checked, now) ? w.browse_health_stopped(time(checked)) : w.browse_health_stopped_on(day(checked)) } };
   }
   if (v.verdict === "signed_in" && checked) {
-    if (expires && expires.getTime() - checked.getTime() <= SOON_MS) {
+    // An end that has passed says nothing of when: what the browser keeps with no end of its own may still hold there.
+    if (expires && expires > now && expires.getTime() - now.getTime() <= SOON_MS) {
       return { state: "needs_you_soon", checked_at: checked.toISOString(), needs_you_by: expires.toISOString(),
-        words: { line: w.browse_health_soon(weekday(expires)), why: w.browse_health_why_soon(time(checked), day(expires)) } };
+        words: { line: w.browse_health_soon(weekday(expires)), why: w.browse_health_why_soon(day(expires)) } };
     }
     return { state: "signed_in", checked_at: checked.toISOString(),
-      words: { line: sameDay(checked, now) ? w.browse_health_signed_in_today(time(checked)) : w.browse_health_signed_in_on(day(checked)) } };
+      words: { line: w.browse_health_signed_in(sameDay(checked, now) ? time(checked) : day(checked)) } };
   }
   return { state: "unknown", ...(checked ? { checked_at: checked.toISOString() } : {}), words: { line: w.browse_health_unknown } };
 }
@@ -61,9 +65,9 @@ export class HealthError extends Error {
 }
 
 /**
- * What planque keeps of a hosted-browser connection's sign-in checks (`GET …/grants/{id}/health`), read with the person's
- * own KIFF session, which runs no check (kiff/planque#515). Each site's verdict and dates only; anything else planque sends
- * is dropped. Throws when planque can't answer, so a caller shows no health rather than a guess.
+ * What planque saw of a hosted-browser connection's sign-ins (`GET …/grants/{id}/health`), read with the person's own
+ * KIFF session. Each site's verdict, dates and whether anybody signed in; anything else planque sends is dropped. Throws
+ * when planque can't answer, so a caller shows no health rather than a guess.
  */
 export async function readHealth(fetchFn: Fetch, base: string, tenant: string, bearer: string, grant: string): Promise<SiteVerdict[]> {
   const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants/${encodeURIComponent(grant)}/health`, {
@@ -78,6 +82,6 @@ export async function readHealth(fetchFn: Fetch, base: string, tenant: string, b
     const site = typeof s?.site === "string" ? s.site.trim().toLowerCase() : "";
     if (!site || site.length > 253 || !verdicts.has(s.verdict as Verdict)) return [];
     const checked = str(s.checked_at), expires = str(s.expires_at);
-    return [{ site, verdict: s.verdict as Verdict, ...(checked ? { checked_at: checked } : {}), ...(expires ? { expires_at: expires } : {}) }];
+    return [{ site, verdict: s.verdict as Verdict, ...(typeof s.kept === "boolean" ? { kept: s.kept } : {}), ...(checked ? { checked_at: checked } : {}), ...(expires ? { expires_at: expires } : {}) }];
   });
 }

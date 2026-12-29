@@ -591,42 +591,43 @@ away, gets `cloud`. A taf that needs the sign-ins already in the owner's Chrome,
 
 ### Sign-in health (`cloud` only)
 
-A `chrome` connection keeps no sign-in at tafs, so it has no health. A `cloud` connection's health per site comes from
-planque's check (planque#514). planque opens one reviewed fixed page with the saved sign-in, runs none of its script, and
-makes no click and no write. Only the verdict is kept.
+A `chrome` connection keeps no sign-in at tafs, so it has no health. A `cloud` connection's health per site comes from what
+planque saw while somebody was there (kiff/planque's `docs/connections.md`): the person signed in, the site set an end to that
+sign-in, or it sent a taf back to its sign-in page. No page is opened to find out, and there's no list of sites: it holds
+for every site.
 
 - **Who asks, and when:** kiff/agents' scheduler, before each firing of a schedule that names the connection (`sign_in
-  {grant}`, kiff/agents#712), with the taf's own KIFF key (`POST /v1/accounts/{tenant}/grants/{id}/health`). tafs cloud
-  keeps `sign_in` on each of a scheduled taf's schedules in step with its one connected `cloud` connection, whenever it
-  reads planque's grants with the phone's proof (the taf's setup, Connect apps). Two such connections, or none, name none.
-  - planque checks a site at most once a day, whatever the verdict, and not again within 6 hours of an `unknown`. A new
-    saved sign-in for that site makes it due again at once (planque#514: a verdict remembers which sign-in it read). A
-    call that isn't due answers what's kept, so most firings cost no check.
-  - tafs cloud itself only reads what's kept (`GET …/health`, the person's own session), which runs nothing. No check
-    runs in a sweep of every connection, or for a taf with no schedule.
+  {grant}`, kiff/agents#712), with the taf's own KIFF key (`POST /v1/accounts/{tenant}/grants/{id}/health`). planque
+  answers what it holds, holds a run for a stopped sign-in for a day at most, and only where its person is told
+  ("portal.example signed Rae out · sign in again", the alert of a connection signed out). tafs cloud keeps `sign_in` on
+  each of a scheduled taf's schedules in step with its one connected `cloud` connection, whenever it reads planque's grants
+  with the phone's proof (the taf's setup, Connect apps). Two such connections, or none, name none.
+  - tafs cloud itself only reads (`GET …/health`, the person's own session).
 - **Where it's read:**
   - Connect apps' read has `saved_sign_ins: [{grant, site, used_by: [taf names], used_by_words, health, sign_in}]`, one per
-    `cloud` connection and site, beside `ways`. `sign_in` is the `site_sign_in` action. `used_by_words` is the tafs joined in
+    `cloud` connection and site where somebody signed in (planque's `kept: false` is a site where nobody did, and has no
+    row), beside `ways`. `sign_in` is the `site_sign_in` action. `used_by_words` is the tafs joined in
     tafs cloud's words ("used by Month end and Payroll"), for the line beside the health; none when no taf uses it.
   - **By site, for the cloud browser's page:** `cloud_sites: [{site, tafs: [{id, name, grant, health?}], tafs_words, needs?:
     {n, words}}]`, each site once, with the tafs that open it (`tafs_words`: "Rae and Office pens"). Each taf keeps a sign-in
-    of its own at a site, so its `health` and its `grant` are its own. `health` is there only where a check said something:
-    never "Not checked". Sites and tafs that need their person come first, then by name. A taf the reader can't see isn't
+    of its own at a site, so its `health` and its `grant` are its own. `health` is there only where planque saw something:
+    never "Not known yet", and none where nobody signed in. Sites and tafs that need their person come first, then by name. A taf the reader can't see isn't
     named, nor a site that only it opens. `cloud_sign_in: {title, words}` is the `site_sign_in` action, once for the page.
     `saved_sign_ins` stays for the apps already out.
-  - The taf's setup has the same `health` on each site of a `cloud` connection: `connections[].sites[]: {site, health}`.
-- **What each site carries:** `health: {state, checked_at?, needs_you_by?, words: {line, why}}`. tafs cloud decides `state` from planque's answer:
+  - The taf's setup has the same `health` on each site of a `cloud` connection: `connections[].sites[]: {site, health}`,
+    and none on a site where nobody signed in.
+- **What each site carries:** `health: {state, checked_at?, needs_you_by?, words: {line, why?}}`. `checked_at` is
+  when it was seen: when the person signed in, or when that ended. tafs cloud decides `state` from planque's answer:
 
   | `state` | When | `needs_you_by` | `words.line` |
   |---|---|---|---|
-  | `signed_in` | `signed_in`, and `expires_at` absent or more than 3 days after `checked_at` | none | "Signed in · checked today 07:00" |
-  | `needs_you_soon` | `signed_in`, and `expires_at` within 3 days of `checked_at` | `expires_at` | "Needs you by Tue 2 Dec" |
-  | `stopped` | `signed_out` | `checked_at` | "Stopped working at 07:55" |
-  | `unknown` | `unknown`, or no check yet | none | "Not checked" |
+  | `signed_in` | `signed_in`, and `expires_at` absent, passed or more than 3 days off | none | "Signed in · 07:00", or its day: "Signed in · 27 Nov" |
+  | `needs_you_soon` | `signed_in`, and `expires_at` ahead, within 3 days | `expires_at` | "Needs you by Tue 2 Dec" |
+  | `stopped` | `signed_out` | `checked_at` | "Stopped working at 07:55", or its day |
+  | `unknown` | `unknown`: planque can't tell | none | "Not known yet" |
 
-  - **`words.why`** answers Why?. For `needs_you_soon`: "At 07:00, tafs opened one page of the site with your saved
-    sign-in, without clicking anything. The site set your saved sign-in to end on 2 Dec." For `stopped`: "At 07:55, tafs
-    opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again."
+  - **`words.why`** answers Why?, for `needs_you_soon` alone: "The site set your saved sign-in to end on 2 Dec." A `stopped`
+    one has none: that it ended was seen, and not why.
   - Days and times are in the account's zone.
   - `unknown` shows no warning, holds no run and never counts in Needs you.
 - **The one action** is **Sign in again**: planque's live view for that grant and site (`site_sign_in`, as today). The
@@ -679,15 +680,17 @@ makes no click and no write. Only the verdict is kept.
   names. It counts once in `needs_you.count`. `eyebrow` is the line above the title ("Sign-in · needs you soon"), and
   `why_title` the label of the control that shows `why` ("Why?"), sent with `why`.
   - **Later** is a request: `POST /v1/needs-you/sign-in/{grant}/{site}/later` (the person's session). It hides the item for
-    everyone on the account until planque's next check of that site, and `count` follows on every device. Every taf that
-    uses the connection is checked first: a person who doesn't manage one of them gets a 403, and no taf is changed.
+    everyone on the account until the day before the sign-in ends, when it's said once more. Pressed then, it hides it until
+    the end. `count` follows on every device.
+    Every taf that uses the connection is checked first: a person who doesn't manage one of them gets a 403, and no taf is
+    changed.
 - **A `stopped` sign-in holds a scheduled run before it starts, and it never runs and fails:**
   - kiff/agents starts no run for that firing and keeps it as `held_sign_in`, with `grant` and `site`. It's not counted as
     failing. A check that fails (planque down, a timeout) runs the firing as before: an outage never holds every taf.
-  - Home adds the item `{kind: "sign_in_stopped", grant, site, run_at, taf, words: {eyebrow, title, line, sign_in, skip, why, why_title}}`, with the
+  - Home adds the item `{kind: "sign_in_stopped", grant, site, run_at, taf, words: {eyebrow, title, line, sign_in, skip}}`, with the
     line "{taf}'s {time} run waits for you. It won't run with a broken sign-in, and it's skipped only if you skip it."
-  - **Sign in again:** the owner signs in in planque's live view, which makes the site due again at once. The next firing
-    is checked afresh and runs, and the item goes once a later run starts. To run it sooner, the taf's own Run works as
+  - **Sign in again:** the owner signs in in planque's live view, and planque says so from then on. The next firing
+    runs, and the item goes once a later run starts. To run it sooner, the taf's own Run works as
     always.
   - **Skip this run** (`POST /v1/tafs/{id}/held-sign-in/skip`, the person's session): that held run's item goes. A later
     firing held again shows again.
@@ -696,9 +699,8 @@ makes no click and no write. Only the verdict is kept.
 - **Where a held run shows:** kiff/agents' scheduler makes the check before each firing of a schedule that names the
   connection (`sign_in {grant}`, kiff/agents#712), so tafs cloud sees only the firings it held. Each one is on the taf's
   work page with the other runs that didn't start (`skipped[]`, `why: "sign_in"`): "Held the 07:00 run: its saved sign-in
-  at a site stopped working". It isn't counted as failing. The Record stays KIFF's calls alone, and a check is no call.
-  The privacy text says when it runs: before each scheduled run of a taf in the hosted browser, at most once a day per
-  site at planque.
+  at a site stopped working". It isn't counted as failing. The Record stays KIFF's calls alone, and asking planque is no call.
+  The privacy text says what's kept: whether the person was still signed in, and when that ends.
 
 ### Needs you: a refusal
 

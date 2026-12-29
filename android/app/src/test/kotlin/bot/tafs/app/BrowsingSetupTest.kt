@@ -38,7 +38,7 @@ class BrowsingSetupTest {
   private val setup = """{"connections":[{"id":"g_7","name":"Browser","status":"connected","way":"cloud",
     "way_words":{"title":"Cloud browser","line":"Works while your computer is off."},
     "sites":[{"site":"supplier-portal.example","health":{"state":"needs_you_soon","needs_you_by":"2026-12-02T09:12:00Z",
-      "words":{"line":"Needs you by Tue 2 Dec","why":"At 07:00, tafs opened one page of the site with your saved sign-in."}}},
+      "words":{"line":"Needs you by Tue 2 Dec","why":"The site set your saved sign-in to end on 2 Dec."}}},
       {"site":"books.example","health":{"state":"signed_in","words":{"line":"Signed in · checked today 07:00"}}},
       {"site":"blank.example","health":{"state":"unknown","words":{"line":""}}},{"site":""},{"bad":true}]},
     {"id":"g_8","name":"My Chrome","status":"connected","way":"chrome","way_words":{"title":"Chrome extension","line":"Works in your Chrome."},
@@ -143,7 +143,7 @@ class BrowsingSetupTest {
     val sites = KiffClient.json.decodeFromString<TafSetup>(setup).connections[0].sites
     compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { sites.take(2).forEach { ConnectedSiteRow("g_7", it) } } } }
     compose.onNodeWithText("Needs you by Tue 2 Dec").assertIsDisplayed()
-    compose.onNodeWithText("At 07:00, tafs opened one page of the site with your saved sign-in.").assertIsDisplayed()
+    compose.onNodeWithText("The site set your saved sign-in to end on 2 Dec.").assertIsDisplayed()
     compose.onNodeWithText("Signed in · checked today 07:00").assertIsDisplayed()
     compose.onNodeWithTag("connection-site-g_7-books.example").assertExists()
   }

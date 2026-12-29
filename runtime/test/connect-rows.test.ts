@@ -65,6 +65,12 @@ describe("the cloud browser's sites", () => {
     expect(got[0]!.tafs_words).toBe("Rae, Bills, and Office pens");
   });
 
+  it("lists a site where nobody signed in with its taf, and says nothing of a sign-in there", () => {
+    const [site] = cloudSites([grant("g1", "a1", ["shop.example"])], new Map([["g1", new Map([["shop.example", null]])]]), tafOf, all);
+    expect(site!.tafs.map((t) => [t.name, "health" in t])).toEqual([["Rae", false]]);
+    expect(site).not.toHaveProperty("needs");
+  });
+
   it("leaves out the person's own Chrome, what isn't connected, and a site that only a taf they can't see opens", () => {
     expect(cloudSites([
       grant("g1", "a1", ["mine.example"], { driver: "extension" }), { ...grant("g2", "a1", ["old.example"]), status: "disconnected" }, grant("g3", "hidden", ["secret.example"]),

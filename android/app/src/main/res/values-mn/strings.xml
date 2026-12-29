@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s хэт олон оролдлогын дараа түгжигдсэн. Энэ %2$s-ийг түгжээд, нууц кодоор нь тайлж, дараа нь дахин шалгана уу.</string>
     <string name="approval_locked_unlock_device">%1$s хэт олон оролдлогын дараа түгжигдсэн. Энэ төхөөрөмжийн түгжээг нууц кодоор нь тайлаад дахин оролдоно уу.</string>
     <string name="approval_new_fingerprint">Хэрэв дараа нь өөр хурууны хээ нэмбэл та дахин зөвшөөрөх хүртэл энэ утсан дээр зөвшөөрөх боломжгүй болно.</string>
+    <string name="approval_no_alert_open_there">Таны утсанд мэдэгдэл ирээгүй. Хариулахын тулд тэнд tafs-ийг нээнэ үү.</string>
     <string name="approval_no_app_text">Ямар ч апп холбогдоогүй бөгөөд Card байхгүй тул аль ч апп дээр үйлдэл хийх, мөнгө шилжүүлэх боломжгүй. Тохируулахын тулд зөвшөөрнө үү.</string>
     <string name="approval_no_app_title">Аппгүй taf тохируулах</string>
     <string name="approval_no_fingerprint">Энэ утсаар зөвшөөрөхийн тулд хурууны хээ нэмнэ үү. Татгалзах нь одоо ч ажиллана.</string>
     <string name="approval_no_key">Гарын үсэг зурах түлхүүр алга</string>
-    <string name="approval_no_phone_told">Энэ хүсэлтийн талаар ямар ч утсанд мэдэгдээгүй.</string>
+    <string name="approval_no_phone_told">Таны утсанд энэ хүсэлтийн мэдэгдэл ирээгүй.</string>
     <string name="approval_not_confirmed">Баталгаажаагүй</string>
     <string name="approval_not_recognized">Дахин оролдоно уу, эсвэл хурууны хээ тань өөрчлөгдсөн бол дахин нэвтэрнэ үү.</string>
     <string name="approval_not_recognized_biometry">Дахин оролдоно уу, эсвэл таны %1$s өөрчлөгдсөн бол дахин нэвтэрнэ үү.</string>
