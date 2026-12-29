@@ -27,7 +27,7 @@ describe("a read of planque has a bound", () => {
     expect(seen[0]!.signal).toBeDefined();
   });
 
-  it("leaves every other server's call as it was, and a caller's own signal as it set it", async () => {
+  it("leaves a write to planque, every other server's call and a caller's own signal as they were", async () => {
     const seen: Array<{ url: string; signal?: AbortSignal | null }> = [];
     const ok = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
       seen.push({ url: String(input), signal: init?.signal });
@@ -38,7 +38,11 @@ describe("a read of planque has a bound", () => {
     await net("https://api.kiff.test.example/v1/me/mandates");
     await net(`${PLANQUE}.other.example/v1/x`);
     await net(`${PLANQUE}/v1/x`, { signal: own });
-    expect(seen.map((s) => s.signal)).toEqual([undefined, undefined, own]);
+    // A write waits as it did: cut, it may still be done at planque while its person is told it wasn't.
+    await net(`${PLANQUE}/v1/accounts/t_one/grants/g_1/approve`, { method: "POST" });
+    await net(`${PLANQUE}/v1/accounts/t_one/grants/g_1`, { method: "delete" });
+    await net(`${PLANQUE}/v1/accounts/t_one/grants`, { method: "GET" });
+    expect(seen.map((s) => s.signal)).toEqual([undefined, undefined, own, undefined, undefined, expect.any(AbortSignal)]);
   });
 
   it("is the given fetch itself where there's no planque", () => {
