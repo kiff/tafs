@@ -9,7 +9,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -9364,6 +9364,30 @@ describe("a draft KIFF made from the rules", () => {
     const kept = async (of: string) => (await w.coach.get(`t_acme#${of}#${w.stored.session}`) as { lang?: string } | undefined)?.lang;
     expect(await kept("chat-lang")).toBe(told);
     expect(await kept("notice-lang")).toBe(["nl", "pt", "en", "zh-Hant", "es"].find((l) => l === coach));
+  });
+
+  // A chat that stands open gets its card as it comes, before any read of the chat: a card of a Portuguese chat was finished so,
+  // and KIFF's lines on it were in English (29 Dec).
+  it.each([["nl", undefined, "nl"], [undefined, "pt", "pt"], [undefined, undefined, undefined]])("tells KIFF the language of a chat that stands open as its card comes: one that told %s, where Coach's notice says %s, is %s", async (told, coach, want) => {
+    const { s, w } = await opened({ missing: ["suggested"] }, coach === undefined ? {} : { lang: coach });
+    const asked: Completing[] = [];
+    s.complete = (id, body) => {
+      asked.push(body);
+      const { missing: _was, ...whole } = s.drafts[id] as Record<string, unknown>;
+      s.drafts[id] = { ...whole, version: "v4" } as never;
+      return new Response(JSON.stringify({ id, ...s.drafts[id] }), { status: 200 });
+    };
+    if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+    const card = { type: "approval", id: "a2", grant: "g_1", draft: "drf_1" };
+    w.agents.resumed.push({ event: "run", data: { id: w.stored.id, session: w.stored.session } }, { event: "event", data: { kind: "component", body: card } });
+    const r = await handleStream({
+      rawPath: `/v1/tafs/${COACH}/runs/${w.stored.id}/stream`, requestContext: { http: { method: "GET" } },
+      headers: { authorization: "Bearer ana", "planque-device-signature": PROOF, "accept-language": "en" },
+    }, w.deps());
+    let out = "";
+    for await (const part of r.body as AsyncIterable<string | Uint8Array>) out += typeof part === "string" ? part : Buffer.from(part).toString("utf8");
+    expect(out).toContain('"draft_version":"v4"');
+    expect(asked.map((b) => ["chat_lang" in b, b.chat_lang])).toEqual([[want !== undefined, want]]);
   });
 
   it.each([["nl", undefined, "nl"], [undefined, "nl", "nl"], [undefined, undefined, undefined], ["tl", undefined, undefined]])("says on its card the language of a chat that told %s, where Coach's notice says %s: %s", async (told, coach, want) => {

@@ -15838,6 +15838,11 @@ function chatReadFor(me: KIFFIdentity, chat: Taf, event: HTTPEvent, deps: Deps):
     starting: (taf) => startingOf(bearer(event), me, taf, deps, langOf(event)),
     whole: async (session, run, component) => {
       const one = [{ at: nowOf(deps).toISOString(), session, run, seq: 0, component }] as ThreadComponent[];
+      // Its chat's language, as the chat's own read has it: whichever comes first finishes the draft, and KIFF is told it then. Read
+      // anew for each card, since a stream goes on while Coach writes the notice that says it.
+      const now = await deps.agents.session(me.tenantID, session, ownerKey(me)).catch(() => undefined);
+      cardLangs.get(event)?.delete(session);
+      await readCardLangs(event, me, [session], deps, noticeLangs([now]));
       await wholeCards(event, me, chat, one, deps, false);
       return one[0] && !one[0].answer ? one[0].component : undefined;
     },

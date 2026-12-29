@@ -2,3 +2,4 @@
 - **"Approved by somebody else on the team" in Brazilian Portuguese** says it as Brazil does (tafs cloud, no app update).
 - **An app's own approval can be read in its chat's language:** its card says which that is, for the apps' next versions ([docs/languages.md](../docs/languages.md)).
 - **A change's card is in its chat's language too:** KIFF's own lines on it followed the account's (tafs cloud, no app update).
+- **A new taf's card is in its chat's language in a chat that stands open:** a card that came while the chat was on screen had KIFF's own lines in the account's language (tafs cloud, no app update).
