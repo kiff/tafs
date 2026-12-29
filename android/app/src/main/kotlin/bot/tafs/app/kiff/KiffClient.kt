@@ -504,7 +504,7 @@ class KiffClient(
    * The asks waiting on this phone, each with the computer's name: KIFF lists only this phone's, and none for a phone that
    * approves nothing. What the phone draws of one is [Asks.act]'s, never the ask's own words.
    */
-  suspend fun asksForMe(): List<Ask> = call<AsksAnswer>("GET", "/v1/me/asks?for=me").asks
+  suspend fun asksForMe(): List<Ask> = call<AsksAnswer>("GET", "/v1/me/asks?for=me&says=who_asks").asks
 
   /**
    * KIFF's lines for a Card as [body] would issue it, issuing nothing (`POST /v1/me/mandates/preview`): a computer's ask for a
@@ -513,9 +513,14 @@ class KiffClient(
   suspend fun previewCard(body: ByteArray): List<String> =
     json.decodeFromString<CardPreview>(String(sendJson("POST", "/v1/me/mandates/preview", null, inWindow = false, raw = body))).lines
 
-  /** Declines [id]: the phone's answer, signed with its approval key behind the fingerprint (KIFF refuses it otherwise). */
-  suspend fun declineAsk(id: String) {
-    send("POST", Asks.declinePath(id), mapOf<String, String>())
+  /**
+   * Declines [id]: the phone's answer, signed with its approval key behind the fingerprint (KIFF refuses it otherwise). With
+   * [notMe], "This wasn't me" (`{"reason":"not_me"}`): a computer no phone paired is removed too. Whether KIFF said its sessions
+   * ended (`signed_out`).
+   */
+  suspend fun declineAsk(id: String, notMe: Boolean = false): Boolean {
+    val answer = send("POST", Asks.declinePath(id), if (notMe) mapOf("reason" to "not_me") else mapOf())
+    return runCatching { json.decodeFromString<AskDeclined>(String(answer)).signedOut }.getOrDefault(false)
   }
 
   /**

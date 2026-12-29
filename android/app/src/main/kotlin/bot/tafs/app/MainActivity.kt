@@ -1278,6 +1278,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           state, asks, model::askAct, askFrame = { askFrames[it.id] }, askUnchecked = { it.id in askUnchecked }, askError = askError,
           // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
           onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
+          // "This wasn't me" on an ask from a computer no phone paired: the decline that signs it out, signed too.
+          onNotMe = if (state.mode == Mode.kiff) ({ ask -> scope.launch { model.declineAsk(ask, Words.Approval.Unpaired.notMe, notMe = true) } }) else null,
           // A read of the asks that failed is said, with Try again: never drawn as nothing asked.
           asksUnread = asksUnread, onRetryAsks = { scope.launch { model.loadAsks() } },
         ) { first -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }, first = first) {

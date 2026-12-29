@@ -1,3 +1,4 @@
 - On Android, a Coach card for a taf made on another device, or just made by a yes, reads the list of tafs again and is drawn whole, in place of staying at "Reading what Coach drafted…"; and a card whose taf's settings couldn't be read says so, with Try again.
 - On Android, a version you said no to says so in Versions, and offers no Try it or Install this version any more.
 - On Android, a question that ran out stays a week in its taf's chat: what it was, that nothing was done, when it was asked and when it ran out, with Do it now and Leave it.
+- On Android, a computer signed in to your account that no phone let in can ask this phone, which says so, with the computer's name and since when; This wasn't me declines it and signs that computer out.

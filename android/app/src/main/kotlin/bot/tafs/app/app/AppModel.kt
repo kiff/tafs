@@ -6373,7 +6373,7 @@ class AppModel(
   }
 
   /**
-   * Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was and says
+   * Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me&says=who_asks`). One that won't load leaves the list as it was and says
    * so ([asksUnread]), never as nothing asked; the log keeps the read's outcome, its status and never its content.
    */
   /**
@@ -6714,16 +6714,19 @@ class AppModel(
   }
 
   /** Declines [ask] (KIFF's `POST /v1/me/asks/{id}/decline`), signed by the approval key behind a fingerprint named [reason]. */
-  suspend fun declineAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
+  suspend fun declineAsk(ask: bot.tafs.app.kiff.Ask, reason: String, notMe: Boolean = false): Boolean {
     val tenant = kiffTenant ?: return false
+    // "This wasn't me" only where KIFF said a computer no phone paired asks: never on any other ask.
+    if (notMe && ask.unpaired == null) return false
     _askError.value = null
+    var signedOut = false
     try {
       kiff.tenant = tenant
       // The fingerprint's own sheet says what Decline does, and to which computer: it approves nothing.
       approvalReason = bot.tafs.app.views.askComputer(ask).takeIf { it.isNotBlank() }?.let(Words.Approval::askDeclineSheet) ?: reason
       val signer = signer
       kiff.setupSigner = { signer.signConfirmed(it) }
-      try { kiff.declineAsk(ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
+      try { signedOut = kiff.declineAsk(ask.id, notMe) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
     } catch (e: CancellationException) {
       throw e
     } catch (e: SignerException) {
@@ -6734,6 +6737,8 @@ class AppModel(
       return false
     }
     answeredAsk(ask.id)
+    // What "This wasn't me" did, in KIFF's word: signed out, or still signed in (then Devices is the way).
+    if (notMe) _askError.value = if (signedOut) Words.Approval.Unpaired.declined else Words.Approval.Unpaired.declinedStillSignedIn
     loadAsks()
     return true
   }

@@ -344,6 +344,67 @@ class AsksModelTest {
     assertTrue(m.asks.value.isEmpty())
   }
 
+  /** The phone says who asks, so a computer no phone paired may ask it (KIFF's `says=who_asks`). */
+  @Test fun theAsksAreReadSayingWhoAsks() = runTest {
+    val m = model()
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    m.loadAsks()
+    assertTrue(transport.requestsTo(asksRead).last().url.endsWith("/v1/me/asks?for=me&says=who_asks"))
+  }
+
+  private fun unpairedJson(room: Ask, since: String = "2026-12-28T09:00:00Z") =
+    asksJson(room).replace(""""body_sha256":""", """"unpaired":{"since":"$since"},"body_sha256":""")
+
+  /** "This wasn't me": the decline with `not_me`, signed; KIFF's `signed_out` said as such, or that the computer is still in. */
+  @Test fun thisWasntMeDeclinesSignedAndSaysTheComputerIsSignedOut() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    transport.answer(asksRead, 200, unpairedJson(room))
+    transport.answer("POST /v1/me/asks/ask_1/decline", 200, """{"status":"declined","signed_out":true}""")
+    m.loadAsks()
+    val read = m.asks.value.single()
+    assertEquals(Instant.parse("2026-12-28T09:00:00Z"), read.unpaired?.sinceAt)
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    assertTrue(m.declineAsk(read, Words.Approval.Unpaired.notMe, notMe = true))
+    val sent = transport.requestsTo("POST /v1/me/asks/ask_1/decline").single()
+    assertEquals("not_me", KiffClient.json.parseToJsonElement(String(sent.body!!)).let { (it as kotlinx.serialization.json.JsonObject)["reason"]!!.toString().trim('"') })
+    assertTrue(sent.headers["KIFF-Device-Signature"]!!.startsWith("t="))
+    assertEquals(Words.Approval.Unpaired.declined, m.askError.value)
+  }
+
+  @Test fun thisWasntMeThatLeftTheComputerInSaysSo() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    transport.answer(asksRead, 200, unpairedJson(room))
+    transport.answer("POST /v1/me/asks/ask_1/decline", 200, """{"status":"declined"}""")
+    m.loadAsks()
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    assertTrue(m.declineAsk(m.asks.value.single(), Words.Approval.Unpaired.notMe, notMe = true))
+    assertEquals(Words.Approval.Unpaired.declinedStillSignedIn, m.askError.value)
+  }
+
+  /** A computer this phone paired: "This wasn't me" is never sent for it, and nothing is declined. */
+  @Test fun thisWasntMeIsNeverSentForAPairedComputer() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    transport.answer(asksRead, 200, asksJson(room))
+    m.loadAsks()
+    assertFalse(m.declineAsk(m.asks.value.single(), Words.Approval.Unpaired.notMe, notMe = true))
+    assertTrue(transport.requestsTo("POST /v1/me/asks/ask_1/decline").isEmpty())
+  }
+
+  /** A plain Decline sends no reason, as before. */
+  @Test fun aPlainDeclineSendsNoReason() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    transport.answer(asksRead, 200, unpairedJson(room))
+    transport.answer("POST /v1/me/asks/ask_1/decline", 200, """{"status":"declined"}""")
+    m.loadAsks()
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    assertTrue(m.declineAsk(m.asks.value.single(), Words.Coach.Approval.decline))
+    assertEquals("{}", String(transport.requestsTo("POST /v1/me/asks/ask_1/decline").single().body!!))
+  }
+
   @Test fun eachActIsTitledInTheWordsThePhoneAlreadyShows() {
     val names = mapOf("tf_1" to "Inbox")
     assertEquals(Words.Version.newCard, askTitle(AskAct.NewCard, names::get))
