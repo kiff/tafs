@@ -2027,6 +2027,23 @@ taf has it. The app decides nothing about it.
   line drawn beside a question; a sign-out, or an account switch, that keeps the last account's rows; the taf id dropped from the row filter; a choice
   sent without its chat; `ask_owner` left out of the kinds the thread keeps; an `openChat` that leaves the section kept.
 
+## A question that ran out
+
+As drawn in `design/a-question-that-ran-out-mockup` (the owner's yes of 29 December). Home is asked with `can=ran_out`
+(`HOME_CAN`), and its `ran_out` list ([api.md](api.md#ran-out)) is kept apart from AppState (`AppModel.ranOut`), set with each
+Home read and emptied on a sign-out or an account switch. With `ran_out_unread` what was shown stays. Each row is read on its own
+(`EachRanOut`): one with no id, taf, title or either time is left out, never the rest, and one per hold.
+
+- **Where it's drawn:** in its taf's chat only (`RanOutCard`, `views/TafChatView.kt`), never in Needs you, and counted nowhere:
+  "Not answered in time", its title with KIFF's amount, the taf's words for what it was for, "Nothing was paid." for a call that
+  moved money or else "Nothing was done.", when it was asked and when it ran out.
+- **Do it now** (`…/holds/{hold}/again`) has the taf start again with that one piece of work and ask anew, and the chat is read
+  again; **Leave it** (`…/leave`). Neither is signed and neither answers the old question. Either takes it away; so does
+  `ran_out_over`. Any other refusal is said on its card, in tafs cloud's words.
+- **Tests:** `RanOutTest` (tafs cloud's `contracts/home-ran-out.json` read whole; a row that isn't whole left out alone; the
+  card's lines and both buttons; Leave it's route; `ran_out_over` and another refusal; unread keeps what was shown) and
+  `RefreshTest` (Home asks with `ran_out`).
+
 ## A newer version
 
 When Play's track has a newer tafs, Home says so in one line under the account's name, with one button

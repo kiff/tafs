@@ -1403,6 +1403,43 @@ class AppModel(
   private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
   val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
 
+  /** Questions that ran out (Home's `ran_out`, `can=ran_out`), drawn in each taf's chat and counted nowhere; apart from [AppState]. */
+  private val _ranOut = MutableStateFlow<List<bot.tafs.app.kiff.RanOut>>(emptyList())
+  val ranOut: StateFlow<List<bot.tafs.app.kiff.RanOut>> = _ranOut
+
+  /** Why Do it now or Leave it didn't go, by the hold's id: said on its card. */
+  private val _ranOutErrors = MutableStateFlow<Map<String, String>>(emptyMap())
+  val ranOutErrors: StateFlow<Map<String, String>> = _ranOutErrors
+
+  /**
+   * Do it now ([now]) or Leave it, on a question that ran out (docs/api.md › A question that ran out). Neither answers the old
+   * question and neither is signed: Do it now has the taf start again and ask anew. Either ends it for the whole account, so it
+   * leaves the chat; one tafs cloud says is over already (`ran_out_over`) leaves it too. Anything else is said on its card.
+   */
+  suspend fun pressRanOut(item: bot.tafs.app.kiff.RanOut, now: Boolean): Boolean {
+    if (_state.value.mode != Mode.kiff) return false
+    val generation = accountGeneration
+    _ranOutErrors.update { it - item.id }
+    val ok = try {
+      cloud.ranOutPress(item, now)
+      true
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: bot.tafs.app.kiff.CloudError) {
+      if (generation != accountGeneration) return false
+      if (e.code == "ran_out_over") { _ranOut.update { list -> list.filterNot { it.id == item.id } }; return false }
+      _ranOutErrors.update { it + (item.id to (e.words ?: ErrorWords.of(e))) }
+      false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) _ranOutErrors.update { it + (item.id to ErrorWords.of(e)) }
+      false
+    }
+    if (!ok || generation != accountGeneration) return false
+    _ranOut.update { list -> list.filterNot { it.id == item.id } }
+    if (now) _state.value.tafs.firstOrNull { it.cloudId == item.taf?.id }?.let { attempt { loadChat(it.id) } }
+    return true
+  }
+
   /** Needs you's connections to sign in again (`reconnects`, Home with `can=reconnect`), apart from [AppState] as [phoneLines]. */
   private val _reconnects = MutableStateFlow<List<bot.tafs.app.kiff.HomeReconnect>>(emptyList())
   val reconnects: StateFlow<List<bot.tafs.app.kiff.HomeReconnect>> = _reconnects
@@ -2160,6 +2197,8 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _reconnects.value = emptyList()
+    _ranOut.value = emptyList()
+    _ranOutErrors.value = emptyMap()
     _asks.value = emptyList()
     _asksUnread.value = false
     _askUnchecked.value = emptySet()
@@ -2475,6 +2514,8 @@ class AppModel(
     _refusals.value = read.home.refusals.orEmpty()
     _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }.distinctBy { it.key }
     _reconnects.value = read.home.reconnects.orEmpty().filter { it.drawable }.distinctBy { it.id }
+    // KIFF unread: what was shown stays, never "nothing ran out".
+    if (!read.home.ranOutUnread) _ranOut.value = read.home.ranOut.orEmpty()
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
@@ -2897,6 +2938,8 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _reconnects.value = emptyList()
+    _ranOut.value = emptyList()
+    _ranOutErrors.value = emptyMap()
     _asks.value = emptyList()
     _asksUnread.value = false
     _askUnchecked.value = emptySet()

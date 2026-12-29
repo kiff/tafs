@@ -173,6 +173,11 @@ class TafActions(
   val routeTaken: () -> Unit = {},
   /** The taf's page has left: a request for it that nothing took is dropped. */
   val routeLeft: (String) -> Unit = {},
+  /** Questions that ran out ([AppModel.ranOut]): each drawn in its taf's chat. */
+  val ranOut: kotlinx.coroutines.flow.StateFlow<List<bot.tafs.app.kiff.RanOut>>? = null,
+  val ranOutErrors: kotlinx.coroutines.flow.StateFlow<Map<String, String>>? = null,
+  /** Do it now (true) or Leave it on one ([AppModel.pressRanOut]). */
+  val pressRanOut: suspend (bot.tafs.app.kiff.RanOut, Boolean) -> Boolean = { _, _ -> false },
 )
 
 @Composable

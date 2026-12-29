@@ -347,6 +347,44 @@ data class HomeReconnect(
     id.isNotBlank() && !taf?.id.isNullOrBlank() && words.title.isNotBlank() && words.line.isNotBlank() && words.signIn.isNotBlank()
 }
 
+/**
+ * A question that ran out (docs/api.md › A question that ran out, Home with `can=ran_out`): a call KIFF held whose person didn't
+ * answer in time, so KIFF closed it and nothing was done. It stays a week in its taf's chat, with Do it now and Leave it, and counts
+ * in no number. Facts and times only, and KIFF's and the taf's own words: [title], [amount], [about]. [nothing] is `paid` for a call
+ * that moves money, else `done`.
+ */
+@Serializable
+data class RanOut(
+  val id: String = "",
+  val taf: YourTurnTaf? = null,
+  val title: String = "",
+  val amount: String? = null,
+  val about: String? = null,
+  val asked: String = "",
+  @SerialName("ran_out") val ranOut: String = "",
+  val nothing: String = "",
+) {
+  val askedAt: java.time.Instant? get() = runCatching { java.time.Instant.parse(asked) }.getOrNull()
+  val ranOutAt: java.time.Instant? get() = runCatching { java.time.Instant.parse(ranOut) }.getOrNull()
+
+  /** It moved money: "Nothing was paid."; anything else, "Nothing was done.". */
+  val money: Boolean get() = nothing == "paid"
+
+  /** Drawn only when it's whole: its id, its taf, its title and both times. */
+  val drawable: Boolean get() = id.isNotBlank() && !taf?.id.isNullOrBlank() && title.isNotBlank() && askedAt != null && ranOutAt != null
+
+  /** Do it now's or Leave it's route, by the taf's and the hold's ids. */
+  fun path(now: Boolean): String = "/v1/tafs/${escapedPart(taf?.id.orEmpty())}/holds/${escapedPart(id)}/" + if (now) "again" else "leave"
+}
+
+private fun escapedPart(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+
+/** Home's `ran_out`, each read on its own: one that isn't whole is left out, never the rest; one per hold. */
+internal object EachRanOut : EachReadable<RanOut>(RanOut.serializer()) {
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): List<RanOut> =
+    super.deserialize(decoder).filter { it.drawable }.distinctBy { it.id }
+}
+
 @Serializable
 data class HomeReconnectWords(val title: String = "", val line: String = "", @SerialName("sign_in") val signIn: String = "")
 
@@ -511,6 +549,10 @@ data class Home(
   @SerialName("phone_lines") val phoneLines: List<HomePhoneLine>? = null,
   /** Connections that need signing in again (`can=reconnect`): Needs you's rows for the brief's `connection` decisions. */
   val reconnects: List<HomeReconnect>? = null,
+  /** Questions that ran out in the last week (`can=ran_out`): each in its taf's chat, counted nowhere. */
+  @SerialName("ran_out") @Serializable(with = EachRanOut::class) val ranOut: List<RanOut>? = null,
+  /** KIFF couldn't be read for [ranOut]: what was shown stays. */
+  @SerialName("ran_out_unread") val ranOutUnread: Boolean = false,
   /** Coach's chats waiting on this person for an answer or approval, oldest first (docs/api.md › Coach waiting): Needs you draws them. */
   @SerialName("coach_waiting") val coachWaiting: List<CoachWaiting>? = null,
   /** "Set all aside", when two or more Coach chats wait: drawn only when sent. */
