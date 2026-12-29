@@ -3,6 +3,7 @@ import XCTest
 
 /// Needs you's one order (`needs_you_order` on Home, docs/api.md), as the Mac's, Windows' and Android's: each part read on its own,
 /// and the page's cards put in it, nothing dropped and nothing twice.
+@MainActor
 final class NeedsYouOrderTests: XCTestCase {
     private func home(_ more: String) throws -> TafsCloud.Home {
         try KIFFClient.decoder.decode(TafsCloud.Home.self, from: Data((#"{"tafs":[],"others":[],"removing":[]"# + more + "}").utf8))
