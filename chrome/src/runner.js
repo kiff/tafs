@@ -2531,9 +2531,10 @@ export class Runner {
       if (fence) await fence.settled();
       if (heldForm && fence && (fence.off || fence.sent)) return { error: { code: "form_mismatch" } };
       if (fence && fence.sent) return { error: { code: "sent_data" } };
-      // The page after a submit was stopped (a redirect carrying what was typed, to another site): the form went all the same, by
-      // its mark's own request (`hold.held`), or by a submit with no mark, so the step isn't one that ran nothing.
-      if (run.stepError) return { error: { code: (hold ? hold.held : submitting(page, step.act)) ? "sent_page_stopped" : run.stepError } };
+      // The page after a submit was stopped (a redirect carrying what was typed, to another site), where the form's own request
+      // went (`hold.held`): the step isn't one that ran nothing. With no mark, the stopped page may be the form's own post, which
+      // never went, so it's refused as before.
+      if (run.stepError) return { error: { code: hold && hold.held ? "sent_page_stopped" : run.stepError } };
       // The person moved their tab in the act's wait (their Back, say): it's theirs again, and nothing of it is read.
       if (run.taken.size) return { error: { code: "given_back" } };
     } finally {

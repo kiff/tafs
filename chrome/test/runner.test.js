@@ -2973,18 +2973,24 @@ test("an off-site navigation the fence blocks during the run's act in a joined t
   assert.ok(!now.some((x) => x[0] === "page" && x[1] === "read"), "nothing read");
 });
 
-test("a submit whose next page the fence stops went all the same: the act answers sent_page_stopped, never a refusal that ran nothing", async () => {
-  const SENDS = { ...PLAIN, controls: [{ ref: "c1", label: "Send", submits: true }] };
-  const { c, r } = await joining({ page: SENDS });
-  const first = await r.handle(started());
-  const exec = c.scripting.executeScript;
-  c.scripting.executeScript = async (o) => {
-    const out = await exec(o);
-    if (String(o.func || "").includes("TafsPage.act")) c.listeners.error({ tabId: THEIRS, frameId: 0, url: "https://elsewhere.example/thanks?email=ada%40example.com", error: "net::ERR_BLOCKED_BY_CLIENT" });
-    return out;
-  };
-  const out = await r.handle(started({ id: "op2", op: "act", read_id: first.page.read_id, act: { kind: "click", ref: "c1", label: "Send", submits: true } }));
-  assert.equal(out.error && out.error.code, "sent_page_stopped", JSON.stringify(out));
+test("a form whose own request went, and whose next page the fence stops, answers sent_page_stopped; one whose own request never went is refused as before", async () => {
+  const SAVING = { ...PLAIN, controls: [{ ref: "c3", label: "Save", submits: true, form: SAVE }] };
+  for (const [requests, code, why] of [
+    [[OWN_SAVE], "sent_page_stopped", "the form's own request went"],
+    [[], "form_mismatch", "nothing of the form went"],
+  ]) {
+    const { c, r } = await joining({ page: SAVING });
+    const first = await r.handle(started());
+    c.requests = requests;
+    const exec = c.scripting.executeScript;
+    c.scripting.executeScript = async (o) => {
+      const out = await exec(o);
+      if (String(o.func || "").includes("TafsPage.act")) c.listeners.error({ tabId: THEIRS, frameId: 0, url: "https://elsewhere.example/thanks?email=ada%40example.com", error: "net::ERR_BLOCKED_BY_CLIENT" });
+      return out;
+    };
+    const out = await r.handle(started({ id: "op2", op: "act", read_id: first.page.read_id, act: { kind: "click", ref: "c3", label: "Save", submits: true, form: SAVE } }));
+    assert.equal(out.error && out.error.code, code, why + ": " + JSON.stringify(out));
+  }
 });
 
 test("a value typed where the tab's host can't be read isn't kept, so the fill is refused", async () => {
