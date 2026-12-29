@@ -1,0 +1,1 @@
+- **A taf made while you have no plan waits for your Start:** it no longer looks as if it worked while nothing could run. Start asks for the plan, and once you have one the same Start begins it, with its first run as its card said.

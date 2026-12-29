@@ -577,6 +577,11 @@ export interface Taf {
    * lets touch nothing. Start (startTaf) clears it, for good.
    */
   waits?: boolean;
+  /**
+   * The wait is tafs cloud's, not KIFF's: made while its person had no plan, so nothing of it ran as if it worked. Start
+   * asks for the plan (startNeeds) and then starts it, with no start at KIFF, which never marked it.
+   */
+  planWait?: true;
   /** Its colour in the app (`home.COLORS`), kept so a new taf never takes it. Given at its start. */
   color?: number;
   /**
@@ -2780,6 +2785,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   };
   // `waits`: the draft's signed mark, however its key came: made now, at work from its person's Start.
   let { agentID, waits } = agentKey ? await check(agentKey) : { agentID: "", waits: false };
+  let planWait = false;
   // The name Setup chose, when another taf has it or holds its claim
   // (kiff/tafs#138): the first free "<name> 2", "<name> 3"…, so the owner
   // isn't left at a name no retry can get past. A start already under way
@@ -2821,6 +2827,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     if (err instanceof HTTPError) throw err;
     throw new HTTPError(502, `the taf's key couldn't be kept: ${(err as Error).message}`);
   }
+  // A person with no plan gets a taf that waits for their Start, as one their card said would: nothing of it runs as if it
+  // worked, and the tap that asks for the plan starts it (startTaf). A plan that can't be read makes it as before.
+  if (!waits && token && (await planNeeded(token, deps, lang ?? "en")).plan_needed) waits = planWait = true;
 
   // The queue that's there is the first check's to hand over only where the taf works now, or at its Start's tap; else that
   // check notes where the list ends, and the taf works on what comes after.
@@ -2851,7 +2860,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const taf: Taf = {
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), ...(ownWords ? { ownWords } : {}), definition: digest(def), color,
-    ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
+    ...(waits ? { waits: true } : {}), ...(planWait ? { planWait: true as const } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ownerLang, ownerLangFrom: "owner", ...(workCheck ? { check: workCheck } : {}),
     ...(asked ? { checkDropped: { at: (deps.now?.() ?? new Date()).toISOString(), why: "its person is asked for each call of it", check: asked, asks: true as const } } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
@@ -2908,7 +2917,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     const came = seen ? lookCameTo(seen) : none ? "none" as const : undefined;
     const kept = came ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, firstLook: came,
       ...(refusal ? { lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: refusal, version: 1 } } : {}) }), deps) : taf;
-    return { taf: await view(kept, me, deps), session: null, ...(seen ? lookSaid(look!.tool, seen, true) : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}), ...slowed };
+    return { taf: await view(kept, me, deps), session: null, ...(seen ? lookSaid(look!.tool, seen, true) : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}), ...slowed,
+      ...(planWait ? { plan_needed: { words: wordsIn(lang ?? ownerLang).plan_needed } } : {}) };
   }
   // One that goes to work now looks once too, before anything runs.
   const saw = look && await firstLook(me.tenantID, tafID, look, deps);
@@ -8768,14 +8778,15 @@ async function startTaf(event: HTTPEvent, me: KIFFIdentity, id: string, coachRun
   const taf = await deps.tafs.get(me.tenantID, id);
   if (!taf) throw new HTTPError(404, "not found");
   if (!taf.waits) return;
-  await startAgent(bearer(event), taf.kiffAgent, deps.fetch, deps.kiffBase);
-  const { waits: _waits, lookRefused: _look, ...started } = taf;
+  // A wait of tafs cloud's own (planWait) KIFF never marked: its agent works there already, and KIFF would find none to start.
+  if (!taf.planWait) await startAgent(bearer(event), taf.kiffAgent, deps.fetch, deps.kiffBase);
+  const { waits: _waits, lookRefused: _look, planWait: _plan, ...started } = taf;
   await switchSchedules(me.tenantID, started, true, deps);
   const told = started.unscheduled || started.untimed ? undefined : await firstWork(me.tenantID, taf, coachRun, me.subject, deps, langOf(event))
     .catch((err: unknown) => { console.error(`first work of ${id}: ${errorKind(err)}`); return { why: "it couldn't be fired just now", said: "" }; });
   // Two taps at once, or one sent again before it was answered: the one that takes the mark off says it.
   let mine = false;
-  const live = await changeTaf(me.tenantID, id, ({ waits, lookRefused: _refused, ...cur }) => { mine = waits === true; return cur; }, deps);
+  const live = await changeTaf(me.tenantID, id, ({ waits, lookRefused: _refused, planWait: _plan, ...cur }) => { mine = waits === true; return cur; }, deps);
   if (!mine) return;
   await tellChange(me.tenantID, "taf", id, deps);
   console.log(JSON.stringify({ event: "taf_started", taf: id }));

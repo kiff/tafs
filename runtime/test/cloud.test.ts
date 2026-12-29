@@ -17595,6 +17595,7 @@ describe("the first run", () => {
         put.push(zone);
         return new Response(JSON.stringify({ time_zone: zone }), { status: 200 });
       }
+      if (opts.balanceKind === "unread" && path === "/v1/me/usage/credits") return new Response("{}", { status: 503 });
       if (opts.balanceKind && path === "/v1/me/usage/credits") {
         const period = { start: "2026-11-01T00:00:00Z", end: "2026-12-01T00:00:00Z" };
         return new Response(JSON.stringify({ period, current: true, credits: 0, runs: 0, balance: { kind: opts.balanceKind, state: "waiting", meter_pct: null, included: 0, used: 0, left: null, packs_left: 0, over: 0, beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 0, period, can_raise: false, raise_to_cents: 0 } }), { status: 200 });
@@ -17653,7 +17654,8 @@ describe("the first run", () => {
     expect((await k.send("GET", "/v1/setup", { "X-Time-Zone": "Europe/Paris" })).body.time_zone).toBe("Europe/Paris");
   });
 
-  it("makes a taf with no plan and says it starts once there's one, running nothing meanwhile", async () => {
+  // It waits for its person's Start, as one their card said would, and isn't made as if it worked.
+  it("makes a taf with no plan that waits for its person's Start, its timetable off, and says it starts once there's one", async () => {
     const w = world();
     const k = withKIFF(w, { balanceKind: "none" });
     const r = await k.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
@@ -17662,11 +17664,19 @@ describe("the first run", () => {
     expect(r.body.session).toBeNull();
     expect(r.body.plan_needed).toEqual({ words: "Choose a plan to start it." });
     expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true, planWait: true });
+    expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
     // With a plan: no such words, and its first run starts as ever.
     const paid = withKIFF(world(), { balanceKind: "solo" });
     const p = await paid.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
     expect(p.body).not.toHaveProperty("plan_needed");
     expect(p.body.session).toMatch(/^sess/);
+    // A plan that can't be read makes it as before: nothing waits on a read that failed.
+    const unread = world();
+    const u = withKIFF(unread, { balanceKind: "unread" });
+    const made = await u.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
+    expect(made.status).toBe(200);
+    expect(unread.tafs.held.get(`t_acme#${NEW}`)).not.toHaveProperty("waits");
   });
 });
 
@@ -21158,12 +21168,12 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   const HELD = { id: "card_bo", subject: "bo-x", active: true, on_exceed: "hold", valid_until: "2027-12-31T00:00:00Z", scopes: [] };
 
   /** Bo, made and waiting for its Start, and Coach's Start card for it in Ana's chat. */
-  async function waiting(opts: { starts?: string; balance?: string; kiffStart?: number; planUnread?: boolean } = {}) {
+  async function waiting(opts: { starts?: string; balance?: string; kiffStart?: number; planUnread?: boolean; planWait?: boolean } = {}) {
     const w = world();
     const BO = NEW;
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
     await w.agents.api.putAgent("t_acme", COACH, {} as never);
-    w.tafs.held.set(`t_acme#${BO}`, { id: BO, name: "Bo", job: "custom", kiffAgent: "bo-x", nameClaim: "b", created: "2026-10-29T09:00:00Z", waits: true, kickoff: "Answer the new leads." } as never);
+    w.tafs.held.set(`t_acme#${BO}`, { id: BO, name: "Bo", job: "custom", kiffAgent: "bo-x", nameClaim: "b", created: "2026-10-29T09:00:00Z", waits: true, ...(opts.planWait ? { planWait: true } : {}), kickoff: "Answer the new leads." } as never);
     await w.agents.api.putAgent("t_acme", BO, {} as never);
     await w.agents.api.createSchedule("t_acme", { id: BO, agent: BO, cron: "0 9 * * *", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false });
     w.account.mandates = [HELD as never];
@@ -21207,6 +21217,27 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       options: [{ value: expect.stringMatching(/^start:[0-9a-f]{64}$/), label: "Start" }, { value: "later", label: "Not now" }] });
     expect((await t.read({ "Accept-Language": "fr" })).component.options.map((o: { value: string }) => o.value)).toEqual(card.component.options.map((o: { value: string }) => o.value));
     contract("start-card", "GET /v1/tafs/{id}/conversation: Coach's Start card, a confirm any app draws. The value of its first option is sent back as it is.", card.component);
+  });
+
+  // A taf made while its person had no plan waits for their Start, and the tap that asks for the plan
+  // starts it once they have one. KIFF never marked it, so nothing is asked of KIFF's own Start.
+  it("starts a taf that waited for a plan only once there's one, and asks nothing of KIFF's own Start", async () => {
+    const opts = { planWait: true, balance: "none" };
+    const t = await waiting(opts);
+    const value = await t.start();
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "no_plan", "Choose a plan to start it."]);
+    t.nothing();
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).toMatchObject({ planWait: true });
+    // The plan taken, the same Start goes.
+    opts.balance = "solo";
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.started).toEqual([]);
+    const live = t.w.tafs.held.get(`t_acme#${t.BO}`)!;
+    expect(live).not.toHaveProperty("waits");
+    expect(live).not.toHaveProperty("planWait");
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${t.BO}`]);
   });
 
   it("starts the taf: KIFF takes it from the person's own session, its schedule goes on, its first run is fired, and Coach hears how it ended", async () => {
