@@ -11319,6 +11319,27 @@ describe("Coach's result, handed over by tafs cloud", () => {
     return { w, run: run.id, note, answer, deps, approvalBeside };
   }
 
+  // Coach's hand-over has no session: a plan kept from the account's last balance read that says none makes the taf wait for
+  // its person's Start, with nothing fired, before the engine is ever asked.
+  it("makes Coach's taf wait for its person's Start where the account's kept plan says it has none", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
+    const stored = w.agents.runs.find((r) => r.id === run.id)!;
+    w.agents.show(stored, RESULT);
+    Object.assign(stored, { status: "PAUSED", requirements: [{ call_id: "s1", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    await deps.coach.put("t_acme#plan", { kind: "none", included: 0, limit_cents: 0, at: w.now.toISOString() }, new Date(w.now.getTime() + 3600_000));
+    await signedAt(deps.coach, w, "drf_s1", RESULT.taf);
+    await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ name: "Refunds", waits: true, planWait: true });
+    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    expect([...w.agents.schedules.values()].filter((x) => x.agent === NEW).every((x) => x.enabled === false)).toBe(true);
+  });
+
   // The first run's item 7 (#860): the hand-over card reads this answer, so a taf made with no plan says so.
   it("says on the hand-over card that a taf made with no plan starts once there's one", async () => {
     const w = world();
@@ -11337,8 +11358,13 @@ describe("Coach's result, handed over by tafs cloud", () => {
       headers: { Authorization: "Bearer ana", "Accept-Language": lang } }, deps)).body) as { components: Array<{ component: { id: string }; answer?: { outcome?: unknown } }> };
     await read("en");
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ name: "Refunds" });
-    // kiff/agents takes a result's answer with its known fields only (#860): the answer stays {taf_id}.
-    expect(stored.requirements![0]!.result).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
+    // Coach's hand-over has no session to read the plan with: the engine's no_plan at its first run makes it wait for its
+    // person's Start from there, its timetable off, as one made with no plan does.
+    expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true, planWait: true });
+    expect([...w.agents.schedules.values()].filter((x) => x.agent === NEW).every((x) => x.enabled === false)).toBe(true);
+    // kiff/agents takes a result's answer with its known fields only (#860): {taf_id}, and that it waits for its person's
+    // Start, so Coach offers the Start card.
+    expect(stored.requirements![0]!.result).toEqual({ answer: { taf_id: NEW, waits_for_start: true }, answered_by: "tafs cloud" });
     // The card's answer, as the apps read it, says so, in the reader's language.
     expect((await read("en")).components.find((c) => c.component.id === "done")?.answer?.outcome).toEqual({ taf_id: NEW, plan_needed: { words: "Choose a plan to start it." } });
     expect((await read("fr")).components.find((c) => c.component.id === "done")?.answer?.outcome).toEqual({ taf_id: NEW, plan_needed: { words: "Choisissez un forfait pour le lancer." } });
@@ -17671,12 +17697,20 @@ describe("the first run", () => {
     const p = await paid.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
     expect(p.body).not.toHaveProperty("plan_needed");
     expect(p.body.session).toMatch(/^sess/);
-    // A plan that can't be read makes it as before: nothing waits on a read that failed.
+    // A plan that can't be read isn't taken for none, since a new taf's yes is its start: it goes to work, and it's the engine's
+    // own no_plan at its first run that makes it wait (the next case).
     const unread = world();
     const u = withKIFF(unread, { balanceKind: "unread" });
     const made = await u.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
     expect(made.status).toBe(200);
     expect(unread.tafs.held.get(`t_acme#${NEW}`)).not.toHaveProperty("waits");
+    // Unread, and the engine has no plan for it: its first run is refused, and from there it waits, its timetable off.
+    const refused = world();
+    refused.agents.fail.set("trigger", new AgentsError(409, "the account has no plan", undefined, "no_plan"));
+    const r2 = await withKIFF(refused, { balanceKind: "unread" }).send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
+    expect(r2.body).toMatchObject({ session: null, plan_needed: { words: "Choose a plan to start it." } });
+    expect(refused.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true, planWait: true });
+    expect(refused.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
   });
 });
 

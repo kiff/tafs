@@ -2828,8 +2828,12 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     throw new HTTPError(502, `the taf's key couldn't be kept: ${(err as Error).message}`);
   }
   // A person with no plan gets a taf that waits for their Start, as one their card said would: nothing of it runs as if it
-  // worked, and the tap that asks for the plan starts it (startTaf). A plan that can't be read makes it as before.
-  if (!waits && token && (await planNeeded(token, deps, lang ?? "en")).plan_needed) waits = planWait = true;
+  // worked, and the tap that asks for the plan starts it (startTaf). It's read with their session, or on Coach's hand-over,
+  // which has none, from the plan kept from the account's last balance read. A plan that can't be read isn't taken for none,
+  // since a new taf's yes is its start: the engine's own no_plan at its first firing makes it wait then (below).
+  const noPlan = !waits && (token ? await planNeeded(token, deps, lang ?? "en").then((p) => !!p.plan_needed)
+    : await keptPlan(me.tenantID, deps).then((p) => p?.kind === "none"));
+  if (noPlan) waits = planWait = true;
 
   // The queue that's there is the first check's to hand over only where the taf works now, or at its Start's tap; else that
   // check notes where the list ends, and the taf works on what comes after.
@@ -2918,7 +2922,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     const kept = came ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, firstLook: came,
       ...(refusal ? { lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: refusal, version: 1 } } : {}) }), deps) : taf;
     return { taf: await view(kept, me, deps), session: null, ...(seen ? lookSaid(look!.tool, seen, true) : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}), ...slowed,
-      ...(planWait ? { plan_needed: { words: wordsIn(lang ?? ownerLang).plan_needed } } : {}) };
+      ...(noPlan ? { plan_needed: { words: wordsIn(lang ?? ownerLang).plan_needed } } : {}) };
   }
   // One that goes to work now looks once too, before anything runs.
   const saw = look && await firstLook(me.tenantID, tafID, look, deps);
@@ -2941,6 +2945,13 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     return { taf, said: { session: null, reason: "it couldn't be fired just now" } };
   });
   const { session, ...why } = first.said, failed = why.outcome === "failed_check";
+  // The engine refused its first run for want of a plan: it waits for its person's Start from here, its timetable off, as one
+  // made with no plan does, so nothing of it runs as if it worked.
+  if (why.plan_needed && !first.taf.waits) {
+    const waited = await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, waits: true, planWait: true as const }), deps);
+    await switchSchedules(me.tenantID, waited, false, deps);
+    return { taf: await view(waited, me, deps), session: null, ...why, ...seen, ...slowed };
+  }
   if (failed && came !== "failed") await keepFirstLook(me.tenantID, tafID, "failed", deps);
   // A check that only noted where the list ends has nothing to say, unless it couldn't read.
   return { taf: await view(first.taf, me, deps), session, ...(worksNow || failed || why.plan_needed ? why : {}), ...seen, ...slowed,
