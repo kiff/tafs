@@ -8,6 +8,8 @@ import { type Lang, wordsIn } from "./words/index.js";
  * tafs cloud words them; the apps draw them and work out nothing.
  */
 export interface SignInItem {
+  /** Its own id, one for each kind, taf, grant and site: what Needs you's one order names it by (needs-you-order.ts). */
+  id: string;
   kind: "sign_in_soon" | "sign_in_stopped";
   grant: string;
   site: string;
@@ -16,6 +18,9 @@ export interface SignInItem {
   run_at?: string;
   words: { eyebrow: string; title: string; line: string; sign_in: string; later?: string; skip?: string; why?: string; why_title?: string };
 }
+
+/** A sign-in item's own id: its kind, taf, grant and site, so two tafs held on one site are two. */
+const signInID = (kind: SignInItem["kind"], taf: string, grant: string, site: string) => `${kind}:${taf}:${grant}:${site}`;
 
 interface TafLike { id: string; name: string; signInLater?: Record<string, string>; signInSkipped?: string }
 
@@ -54,7 +59,7 @@ export function signInItems(input: {
     const verdict = input.health.get(held.grant)?.find((v) => v.site === held.site);
     const health = verdict ? healthOf(verdict, input.now, input.timeZone, lang) : undefined;
     const why = health?.state === "stopped" ? health.words.why : undefined;
-    out.push({ kind: "sign_in_stopped", grant: held.grant, site: held.site, taf: { id: t.id, name: t.name }, run_at: held.due,
+    out.push({ id: signInID("sign_in_stopped", t.id, held.grant, held.site), kind: "sign_in_stopped", grant: held.grant, site: held.site, taf: { id: t.id, name: t.name }, run_at: held.due,
       words: { eyebrow: w.browse_sign_in_eyebrow_stopped, title: w.browse_sign_in_title(held.site), line: w.browse_sign_in_held(t.name, time(held.due)), sign_in: w.browse_sign_in_again, skip: w.browse_sign_in_skip,
         ...(why ? { why, why_title: w.browse_why_title } : {}) } });
   });
@@ -69,7 +74,7 @@ export function signInItems(input: {
       if (h.state !== "needs_you_soon") continue;
       seen.add(key);
       if (h.checked_at && t.signInLater?.[key] === h.checked_at) continue;
-      out.push({ kind: "sign_in_soon", grant, site: v.site, taf: { id: t.id, name: t.name }, needs_you_by: h.needs_you_by,
+      out.push({ id: signInID("sign_in_soon", t.id, grant, v.site), kind: "sign_in_soon", grant, site: v.site, taf: { id: t.id, name: t.name }, needs_you_by: h.needs_you_by,
         words: { eyebrow: w.browse_sign_in_eyebrow_soon, title: w.browse_sign_in_title(v.site), line: h.words.line, sign_in: w.browse_sign_in_again, later: w.brief_later,
           ...(h.words.why ? { why: h.words.why, why_title: w.browse_why_title } : {}) } });
     }

@@ -16778,6 +16778,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   })();
   // Needs you's one order (needs-you-order.ts), for every app to draw and none to sort: each part by its list and id, newest
   // first, only when every part was read, so no app is given an order that's short.
+  const replyAt = new Map(heldReplies.map((h) => [h.reply.run, h.at]));
   const needsYouOrdered = needsYou ? needsYouOrder([
     ...kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").map((h) => ({ list: "kiff_held", id: h.id ?? "", since: h.created_at })),
     ...unitExceptions.map((u) => ({ list: "card_unit_exceptions", id: u.id, since: kiff.held.find((h) => h.id === u.id)?.created_at })),
@@ -16787,8 +16788,14 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     ...coachWaiting.map((x) => ({ list: "coach_waiting", id: x.session, since: x.since })),
     ...refusals.map((x) => ({ list: "refusals", id: x.id, since: x.since })),
     ...repliesWaiting.map((x) => ({ list: "replies_waiting", id: x.run, since: x.since })),
-    ...heldReplies.map((x) => ({ list: "held_replies", id: x.ref, since: x.at })),
-    ...signIns.map((x) => ({ list: "sign_ins", id: x.grant })),
+    // A door's held replies, by the row each taf's door light draws for them: its `reply_run`, the newest's run (with "and
+    // earlier" where one row stands for several), at the newest's time.
+    ...tafs.flatMap((_, i) => (lights[i] ?? []).flatMap((l) => {
+      const run = (l as { reply_run?: unknown }).reply_run;
+      return typeof run === "string" && run ? [{ list: "doors", id: run, since: replyAt.get(run.split("~")[0]!) }] : [];
+    })),
+    // A stopped sign-in waits since the run it held; one due soon hasn't begun to wait.
+    ...signIns.map((x) => ({ list: "sign_ins", id: x.id, ...(x.kind === "sign_in_stopped" && x.run_at ? { since: x.run_at } : {}) })),
     ...reconnects.map((x) => ({ list: "reconnects", id: x.id })),
     // A phone line to claim has no id of its own: one waits for each taf, named by its taf.
     ...phoneLines.map((x) => ({ list: "phone_lines", id: x.taf.id })),

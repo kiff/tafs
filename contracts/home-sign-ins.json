@@ -62,6 +62,7 @@
     },
     "sign_ins": [
       {
+        "id": "sign_in_stopped:taf-aaaa0000000000000000:grt_cloud:shop.example",
         "kind": "sign_in_stopped",
         "grant": "grt_cloud",
         "site": "shop.example",
@@ -81,6 +82,7 @@
         }
       },
       {
+        "id": "sign_in_soon:taf-aaaa0000000000000000:grt_cloud:portal.example",
         "kind": "sign_in_soon",
         "grant": "grt_cloud",
         "site": "portal.example",
@@ -107,7 +109,11 @@
     "needs_you_order": [
       {
         "list": "sign_ins",
-        "id": "grt_cloud"
+        "id": "sign_in_stopped:taf-aaaa0000000000000000:grt_cloud:shop.example"
+      },
+      {
+        "list": "sign_ins",
+        "id": "sign_in_soon:taf-aaaa0000000000000000:grt_cloud:portal.example"
       }
     ]
   }
