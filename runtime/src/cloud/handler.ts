@@ -9337,10 +9337,11 @@ async function tellCoach(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: { s
  * keys. A tap the phone then refuses (a step that isn't its card's mark) is read from this line, not inferred. A tap that
  * fails before a decision logs its error's code (outcome `error`).
  */
-export function approvalAskLine(component: string, kind: "approval" | "sign_in", ask: { grant: string; draft?: string; shown_draft?: string },
+export function approvalAskLine(tenant: string, component: string, kind: "approval" | "sign_in", ask: { grant: string; draft?: string; shown_draft?: string },
   decision: { outcome: string; code?: string; ask?: { step: string } }): string {
+  // The account it's on, so a refusal's kind (its code: rules_missing, rules_figures, …) is read for one account from the log alone.
   return JSON.stringify({
-    event: "approval_ask", component, kind, grant: ask.grant, card_draft: Boolean(ask.draft), shown_draft: ask.shown_draft ?? null,
+    event: "approval_ask", tenant, component, kind, grant: ask.grant, card_draft: Boolean(ask.draft), shown_draft: ask.shown_draft ?? null,
     outcome: decision.outcome, code: decision.code ?? null, step: decision.ask?.step ?? null,
   });
 }
@@ -9374,15 +9375,15 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   if (approval?.changed && await changedSince(event, me, approval.changed.card, approval.changed.since, deps)) throw changedAlready(event);
   if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}), ...(approval.works ? { works: approval.works } : {}), ...(approval.first_run_undrawn ? { first_run_undrawn: true } : {}) };
   const coded = await decideCoded(ask, { ...withRules({ ...ctx, session: card.session, ...(approval?.whole ? { whole: true as const } : {}) }, me, card.session, deps), lang: (await cardLangsIn(event, me, [card.session], deps))(card.session) }).catch((err) => {
-    console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
+    console.log(approvalAskLine(me.tenantID, component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
   });
   // Shown again since: what's left to sign is asked by the newer card. A yes that was given already is said as it is.
   if (approval?.again && (coded.outcome === "sign" || (coded.outcome === "read_again" && coded.code === PHONE_ONLY))) {
-    console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: "card_replaced" }));
+    console.log(approvalAskLine(me.tenantID, component, kind, ask, { outcome: "error", code: "card_replaced" }));
     throw changedAlready(event);
   }
-  console.log(approvalAskLine(component, kind, ask, coded));
+  console.log(approvalAskLine(me.tenantID, component, kind, ask, coded));
   // The reason code is the log's, but for the one an app acts on (withoutCode).
   const decision = withoutCode(coded);
   if (coded.outcome === "answered" && coded.connection) await keepApprovedConnection(event, me, coded.connection, deps);

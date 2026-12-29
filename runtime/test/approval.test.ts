@@ -4490,7 +4490,7 @@ describe("the app that waits is named so it differs from this one (other_app_fir
       expect(first.body).toMatchObject({ outcome: "answered" });
       expect(first.body).not.toHaveProperty("code");
       const asks = () => lines.filter((l) => l.includes('"event":"approval_ask"')).map((l) => JSON.parse(l));
-      expect(asks().at(-1)).toEqual({ event: "approval_ask", component: "a1", kind: "approval", grant: "g_1", card_draft: true, shown_draft: "v3",
+      expect(asks().at(-1)).toEqual({ event: "approval_ask", tenant: "t_acme", component: "a1", kind: "approval", grant: "g_1", card_draft: true, shown_draft: "v3",
         outcome: "answered", code: "other_app_first", step: null });
       // A card the phone drew before its connection changed: read again, said in the log as connection_digest.
       const s2 = services();

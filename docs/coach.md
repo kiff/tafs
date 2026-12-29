@@ -766,6 +766,8 @@ things (`runtime/src/cloud/approval.ts`):
   `setup_digest`, `other_connection`, `other_draft`, `rules_unserved` (the newest rules were last served in other words, or never),
   `rules_newer_approval` or `rules_shown_after` (rules came after the tapped card), `check_signs`, `cards_unchecked`.
   What a chat's read served is kept once for each notice, its last words, so rules shown twice under one id stand.
+  Every tap leaves that one line, with its account (`tenant`), its outcome and its code, and no tool name or word of the chat:
+  an answer's code says its kind too (`rules_missing`, `rules_figures`, …), so why Coach asked somebody something is read from the log.
 - **sign**: one message for the device's key, under Face ID or the fingerprint, with the
   prompt's words, and the call it goes into exactly as the phone must make it: planque's
   approve with the body tafs cloud built (the digest, and `kiff_profile` for a connection with
