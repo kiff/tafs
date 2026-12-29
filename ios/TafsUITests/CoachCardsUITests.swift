@@ -46,4 +46,22 @@ final class CoachCardsUITests: TafsUITestCase {
         XCTAssertTrue(reach(title, in: app), "the title on screen")
         shot("the card with Approve, headed by KIFF's title with the job", app)
     }
+
+    /// A change's card drawn while its version waits has its own Decline; once the dial reads that version live, as a yes on
+    /// another device makes it, the card says it's on and offers nothing to answer.
+    @MainActor
+    func testAChangesCardSaidYesToElsewhereSaysItsOnHere() {
+        let app = coach()
+        let decline = app.buttons["knob.decline"]
+        let waiting = decline.waitForExistence(timeout: 30)
+        if !waiting { print("COACH-CARDS SCREEN:\n" + app.debugDescription) }
+        XCTAssertTrue(waiting, "the change's card waits, with its own Decline")
+        XCTAssertTrue(reach(decline, in: app), "the waiting card on screen")
+        shot("a change's card, waiting", app)
+
+        let on = app.staticTexts["It's on."]
+        XCTAssertTrue(on.waitForExistence(timeout: 20), "the version went live elsewhere: the card says it's on")
+        XCTAssertFalse(app.buttons["knob.decline"].exists, "nothing left to answer on it")
+        shot("the same card, once the yes came from another device", app)
+    }
 }
