@@ -24,15 +24,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import bot.tafs.app.app.AppState
-import bot.tafs.app.design.Eyebrow
 import bot.tafs.app.design.OutlineButton
 import bot.tafs.app.design.Text
 import bot.tafs.app.design.Theme
+import bot.tafs.app.design.eyebrowCase
+import bot.tafs.app.design.ideographic
 import bot.tafs.app.design.scaled
 import bot.tafs.app.design.tapping
 import bot.tafs.app.kiff.CardInForce
@@ -108,14 +112,14 @@ private fun Band(card: CardInForce, halts: Boolean) {
   ) {
     card.unread?.let { Text(it, style = scaled(15, color = Theme.ink)); return@Column }
     val small = mutableListOf<String>()
-    card.asksNone?.let { Eyebrow(it, Theme.soft) }
+    card.asksNone?.let { Heading(it, Theme.soft) }
     yours.forEach { group ->
       // KIFF's word that nothing asks names its own stop already, the one thing it would list here: it isn't said twice.
       val (terms, asks) = group.lines.partition { it.term }
       if (card.asksNone != null) {
         if (group.id != "asks_first") small += group.lines.map { it.words }
       } else {
-        Eyebrow(group.heading, Theme.amberText)
+        Heading(group.heading, Theme.amberText)
         asks.ifEmpty { terms }.forEach { Text(it.words, style = scaled(18, FontWeight.SemiBold, Theme.ink)) }
         if (asks.isNotEmpty()) small += terms.map { it.words }
       }
@@ -126,6 +130,13 @@ private fun Band(card: CardInForce, halts: Boolean) {
     if (card.asksNone != null && halts) Text(Words.Taf.haltAnyTimeBelow, style = scaled(12, color = Theme.soft))
   }
 }
+
+/** A heading of this tab, as drawn: bold in the app's own face, since the two of them carry the page's order. Capitals as [eyebrowCase] writes them; no spacing where it would pull letters apart. */
+@Composable
+private fun Heading(text: String, color: Color) = Text(
+  eyebrowCase(text, LocalConfiguration.current.locales[0]),
+  style = if (ideographic(text)) scaled(12, FontWeight.Bold, color) else scaled(12, FontWeight.Bold, color, tracking = 0.6.sp),
+)
 
 /** What's left of one limit: KIFF's words, a meter where it read the use, and of what it is. */
 @Composable
@@ -152,7 +163,7 @@ private fun Ahead(card: CardInForce) {
   var open by rememberSaveable { mutableStateOf(false) }
   val rest = (group.lines.size - AHEAD_SHOWN).coerceAtLeast(0)
   Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    Eyebrow(group.heading)
+    Heading(group.heading, Theme.soft)
     (if (open) group.lines else group.lines.take(AHEAD_SHOWN)).forEach { line ->
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("•", style = scaled(14, color = Theme.dim), modifier = Modifier.clearAndSetSemantics {})
