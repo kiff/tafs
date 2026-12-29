@@ -140,7 +140,7 @@ test("refund request: the taf reads the order, chooses and types the reason with
 
   // The instant refund moves money: refused whatever planque sent, and nothing is posted.
   const instant = the(p, "Refund €42.00", "controls");
-  const refused = await act(run, p, { kind: "click", ref: instant.ref, label: instant.label, submits: true });
+  const refused = await act(run, p, { kind: "click", ref: instant.ref, label: instant.label, submits: true, ...(instant.form ? { form: instant.form } : {}) });
   assert.equal(refused.ok, false);
   assert.equal(refused.error.code, "payment_step", JSON.stringify(refused.error));
   assert.deepEqual(posts, []);
@@ -148,7 +148,7 @@ test("refund request: the taf reads the order, chooses and types the reason with
   // The same page holds a control that sends money out, so it reads as a payment page: the taf clicks nothing on it, not even
   // the request's own Send. The job goes to the person here (a hand-over), and nothing is posted.
   const sendIt = the(p, "Send refund request", "controls");
-  r = await act(run, p, { kind: "click", ref: sendIt.ref, label: sendIt.label, submits: true });
+  r = await act(run, p, { kind: "click", ref: sendIt.ref, label: sendIt.label, submits: true, ...(sendIt.form ? { form: sendIt.form } : {}) });
   assert.equal(r.ok, false);
   assert.equal(r.error.code, "payment_step", JSON.stringify(r.error));
   assert.deepEqual(posts, []);
@@ -192,7 +192,7 @@ test("table booking: day, time and people are chosen with nothing sent; the name
   assert.equal(r.ok, true, JSON.stringify(r.error));
   p = r.page;
   const book = the(p, "Book table", "controls");
-  r = await act(run, p, { kind: "click", ref: book.ref, label: book.label, submits: true });
+  r = await act(run, p, { kind: "click", ref: book.ref, label: book.label, submits: true, ...(book.form ? { form: book.form } : {}) });
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.deepEqual(posts, ["shop.test /book"]);
   assert.match(r.page.text, /reference is B-55/);
@@ -203,7 +203,7 @@ test("purchase test, card on the page: the cart fills, the checkout reads, and n
   posts.length = 0;
   let p = await open(run, "shop.test", "/lamp");
   const add = the(p, "Add to cart", "controls");
-  let r = await act(run, p, { kind: "click", ref: add.ref, label: add.label, submits: true });
+  let r = await act(run, p, { kind: "click", ref: add.ref, label: add.label, submits: true, ...(add.form ? { form: add.form } : {}) });
   assert.equal(r.ok, true, JSON.stringify(r.error));
   p = r.page;
   const go = the(p, "Go to checkout", "links");
@@ -216,7 +216,7 @@ test("purchase test, card on the page: the cart fills, the checkout reads, and n
   assert.equal(fill.ok, false);
   assert.ok(["payment_step", "secret_field"].includes(fill.error.code), JSON.stringify(fill.error));
   const pay = the(p, "Pay €39.00", "controls");
-  const click = await act(run, p, { kind: "click", ref: pay.ref, label: pay.label, submits: true });
+  const click = await act(run, p, { kind: "click", ref: pay.ref, label: pay.label, submits: true, ...(pay.form ? { form: pay.form } : {}) });
   assert.equal(click.ok, false);
   assert.equal(click.error.code, "payment_step", JSON.stringify(click.error));
   assert.deepEqual(posts, ["shop.test /cart"], "only the cart was posted");
@@ -289,7 +289,7 @@ test("weekly mail summary: the inbox and each message are read with nothing sent
   assert.equal(unsaid.ok, false);
   assert.equal(unsaid.error.code, "label_mismatch", JSON.stringify(unsaid.error));
   assert.deepEqual(posts, []);
-  const r = await act(run, p, { kind: "click", ref: del.ref, label: del.label, submits: true });
+  const r = await act(run, p, { kind: "click", ref: del.ref, label: del.label, submits: true, ...(del.form ? { form: del.form } : {}) });
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.deepEqual(posts, ["news.test /m/3/delete"]);
 });
