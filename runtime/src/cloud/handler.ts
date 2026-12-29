@@ -26,7 +26,7 @@ import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.j
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { changedMark, markChanged } from "./changed.js";
-import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_PASSED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { definitionOf, jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
@@ -2006,7 +2006,7 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   // A member's request for a pack or a raise, a vendor signing a connection out, a credits warning, a refund
   // notice and a computer's ask are the phones' alone: no run waits on them.
   if (str(parsed.outcome) === PACK_REQUESTED || str(parsed.outcome) === CONNECTION_SIGNED_OUT || str(parsed.outcome) === CREDITS_WARNING ||
-    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING || str(parsed.outcome) === ASK_ENDED) {
+    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING || str(parsed.outcome) === ASK_ENDED || str(parsed.outcome) === ASK_PASSED) {
     return receiveAlert(signature, raw, {
       push: deps.push,
       apns: deps.apns,
@@ -3656,22 +3656,25 @@ async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner
   return {};
 }
 
-/** The language each chat's cards are worded in on this request, once read (readCardLangs). */
-const cardLangs = new WeakMap<HTTPEvent, Map<string, Lang>>();
+/** The language each chat told for its cards on this request, once read (readCardLangs); undefined where it told none that tafs has whole. */
+const cardLangs = new WeakMap<HTTPEvent, Map<string, Lang | undefined>>();
 
 /**
  * Reads what these chats' cards are worded in: one card, one language, the one its chat is in (docs/languages.md). A language
  * that isn't told for sure, or that tafs cloud hasn't all its words in, leaves the app's.
  */
 async function readCardLangs(event: HTTPEvent, me: KIFFIdentity, sessions: string[], deps: Deps): Promise<void> {
-  const app = langOf(event), read = cardLangs.get(event) ?? new Map<string, Lang>();
+  const app = langOf(event), read = cardLangs.get(event) ?? new Map<string, Lang | undefined>();
   cardLangs.set(event, read);
   await Promise.all([...new Set(sessions)].filter((id) => id && !read.has(id)).map(async (id) => {
     const kept = await deps.coach?.get(chatLangKey(me.tenantID, id)).catch(() => undefined) as { lang?: unknown } | undefined;
     // The app's own, where it's that language as a country or a script writes it: a chat tells neither.
-    read.set(id, toldCodeOf(app) === kept?.lang ? app : [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].find((l) => l === kept?.lang) ?? app);
+    read.set(id, toldCodeOf(app) === kept?.lang ? app : [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].find((l) => l === kept?.lang));
   }));
 }
+
+/** What the chat told of a card's language, for KIFF, whose own lines on it go by it as well: nothing where it isn't sure. */
+const toldCardLang = (event: HTTPEvent, session: string): Lang | undefined => cardLangs.get(event)?.get(session);
 
 /** What a card of this chat is worded in, as readCardLangs read it: the app's, where nothing was. */
 const cardLang = (event: HTTPEvent, session: string): Lang => cardLangs.get(event)?.get(session) ?? langOf(event);
@@ -6741,7 +6744,7 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     const draft = read?.draft;
     if (!draft || !cards || !draftUnfinished(draft)) return draft && { draft };
     if (!keysToo) return { draft, said: notTheirsToApprove(cardLang(event, c.session)) };
-    const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session) };
+    const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session), chatLang: toldCardLang(event, c.session) };
     const done = await within(draftWhole(draft, id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
     drafts.set(id, { draft: done.draft });
     return done;

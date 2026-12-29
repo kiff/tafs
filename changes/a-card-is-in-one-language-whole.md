@@ -1,0 +1,2 @@
+- **A new taf's card is in one language, whole** (tafs cloud, no app update): what a taf may do and what it can't are in the language you write in too, on whichever device you read it. Those lines followed the device ([docs/languages.md](../docs/languages.md)).
+- **Your other phones hear of a request that a computer sent to one of them** (tafs cloud, no app update): which computer, which phone and the day that phone was added, so nobody picks a phone unseen. It begins once a computer can pick another phone ([docs/api.md](../docs/api.md)).

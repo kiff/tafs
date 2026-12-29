@@ -664,6 +664,7 @@ export const lv: Words = {
   push_held_title: "taf gaida tevi",
   push_held_body: (action: string) => `${action} gaida tavu atbildi. Nekas netiek nosūtīts, kamēr neapstiprini.`,
   push_ask_body: "Tavs dators lūdz tavu apstiprinājumu. Atver tafs, lai redzētu, par ko tas ir.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Pieprasījums no ${computer} tika nosūtīts uz ${phone} (pievienots: ${day}). Tas tika izvēlēts tajā datorā. Ja tas nebiji tu, atver tafs un izraksti šo datoru.`,
   push_a_call: "Izsaukums",
   push_signed_out: (who: string, taf: string) => `${who} izrakstīja taf ${taf} · pierakstīties no jauna`,
   push_a_provider: "Pakalpojuma sniedzējs",

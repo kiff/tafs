@@ -664,6 +664,7 @@ export const et: Words = {
   push_held_title: "Taf vajab sind",
   push_held_body: (action: string) => `${action} ootab sinu vastust. Midagi ei saadeta enne, kui kinnitad.`,
   push_ask_body: "Sinu arvuti küsib sinu kinnitust. Ava tafs, et näha, millega on tegu.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Päring arvutist ${computer} saadeti seadmesse ${phone} (lisatud: ${day}). See valiti selles arvutis. Kui see polnud sina, ava tafs ja logi see arvuti välja.`,
   push_a_call: "Kutse",
   push_signed_out: (who: string, taf: string) => `${who} logis tafi ${taf} välja · logi uuesti sisse`,
   push_a_provider: "Teenusepakkuja",

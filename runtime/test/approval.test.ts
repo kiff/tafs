@@ -56,7 +56,7 @@ function grantV2(over: Record<string, unknown> = {}) {
 }
 
 /** What a draft of rules is completed with. */
-interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number; words?: string; for?: { tool: string } }>; deliver_to?: unknown }
+interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number; words?: string; for?: { tool: string } }>; deliver_to?: unknown; chat_lang?: string }
 
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
@@ -9327,6 +9327,21 @@ describe("a draft KIFF made from the rules", () => {
     const odd = await (await opened({}, { rules: [...RULES, { tool: "x", each_call: "runs", for: "ever" }] })).tap();
     expect(odd).toMatchObject({ outcome: "answered" });
     expect(odd.answer).toContain("can't read whole");
+  });
+
+  // KIFF's own lines on a card go by its chat's language as ours do, told before the card is drawn and only where it's sure.
+  it.each([["nl", "nl"], ["pt", "pt-BR"], ["zh", undefined], [undefined, undefined]])("tells KIFF the language of its chat with a draft it finishes: a chat that told %s is %s", async (told, want) => {
+    const { s, w } = await opened({ missing: ["suggested"] });
+    const asked: Completing[] = [];
+    s.complete = (id, body) => {
+      asked.push(body);
+      const { missing: _was, ...whole } = s.drafts[id] as Record<string, unknown>;
+      s.drafts[id] = { ...whole, version: "v4" } as never;
+      return new Response(JSON.stringify({ id, ...s.drafts[id] }), { status: 200 });
+    };
+    if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "pt-BR" });
+    expect(asked.map((b) => ["chat_lang" in b, b.chat_lang])).toEqual([[want !== undefined, want]]);
   });
 
   it("signs nothing still missing what only its person's session can say", async () => {
