@@ -171,6 +171,7 @@ export const ur: Partial<Words> = {
   push_held_title: "ایک taf آپ کا منتظر ہے",
   push_held_body: (action) => `${action} آپ کے جواب کا منتظر ہے۔ آپ کی منظوری تک کچھ نہیں بھیجا جاتا۔`,
   push_ask_body: "آپ کا کمپیوٹر آپ کی منظوری مانگ رہا ہے۔ دیکھنے کے لیے tafs کھولیں۔",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer} سے ایک درخواست ${phone} کو بھیجی گئی، جو ${day} کو شامل کیا گیا تھا۔ اسے اسی کمپیوٹر پر چنا گیا تھا۔ اگر یہ آپ نہیں تھے تو tafs کھولیں اور اس کمپیوٹر کو سائن آؤٹ کریں۔`,
   push_a_call: "ایک کال",
   push_signed_out: (who, taf) => `${who} نے ${taf} کو سائن آؤٹ کیا · دوبارہ سائن ان کریں`,
   push_a_provider: "ایک فراہم کنندہ",

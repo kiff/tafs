@@ -664,6 +664,7 @@ export const zhHant: Words = {
   push_held_title: "有個 taf 需要您",
   push_held_body: (action: string) => `${action} 在等您回覆。在您核准之前不會傳送任何內容。`,
   push_ask_body: "您的電腦正在請求您的核准。開啟 tafs 查看內容。",
+  push_ask_passed: (computer: string, phone: string, day: string) => `來自 ${computer} 的請求已傳送到 ${phone}（於 ${day} 新增）。這是在那台電腦上選的。如果不是你，請開啟 tafs，並將那台電腦登出。`,
   push_a_call: "一次呼叫",
   push_signed_out: (who: string, taf: string) => `${who} 已將 ${taf} 登出 · 請重新登入`,
   push_a_provider: "一個提供者",

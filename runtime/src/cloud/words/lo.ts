@@ -36,6 +36,7 @@ export const lo: Partial<Words> = {
   ai_consent_paused_not_given: "ຢຸດຊົ່ວຄາວແລ້ວ: ການອະນຸຍາດໃຫ້ໃຊ້ AI ສຳລັບການແລ່ນຂອງ taf ນີ້ຖືກຖອນແລ້ວ. ມັນຈະສືບຕໍ່ ເມື່ອໄດ້ຮັບອະນຸຍາດອີກຄັ້ງ ຫຼື ຜູ້ທີ່ຈັດການ taf ຮັບຜິດຊອບມັນ.",
   ai_consent_paused_left: "ຢຸດຊົ່ວຄາວແລ້ວ: ຄົນທີ່ການແລ່ນຂອງມັນໃຊ້ຄວາມຍິນຍອມ AI ຂອງເຂົາ ບໍ່ຢູ່ໃນບັນຊີແລ້ວ. ມັນຈະສືບຕໍ່ ເມື່ອຜູ້ທີ່ຈັດການ taf ຮັບຜິດຊອບມັນ.",
   push_ask_body: "ຄອມພິວເຕີຂອງທ່ານຂໍການອະນຸມັດຈາກທ່ານ. ເປີດ tafs ເພື່ອເບິ່ງ.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `ຄຳຂໍຈາກ ${computer} ຖືກສົ່ງໄປຫາ ${phone} ທີ່ເພີ່ມເມື່ອ ${day}. ມັນຖືກເລືອກຢູ່ໃນຄອມພິວເຕີນັ້ນ. ຖ້າບໍ່ແມ່ນທ່ານ, ໃຫ້ເປີດ tafs ແລ້ວອອກຈາກລະບົບຄອມພິວເຕີນັ້ນ.`,
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "ບໍ່ມີແອັບໃດເຊື່ອມຕໍ່ ແລະມັນບໍ່ມີ Card, ສະນັ້ນມັນບໍ່ສາມາດເຮັດຫຍັງໃນແອັບໃດ ຫຼືຍ້າຍເງິນໄດ້. ອະນຸມັດເພື່ອຕັ້ງຄ່າມັນ.",
   refusal_making_paused: (time: string) => `ມື້ນີ້ Coach ໄດ້ສ້າງຫຼາຍແລ້ວ ສະນັ້ນການສ້າງ tafs ເພີ່ມຈະຢຸດຊົ່ວຄາວຈົນຮອດ ${time}. ທຸກຢ່າງທີ່ສ້າງມາແລ້ວຍັງຖືກເກັບໄວ້.`,

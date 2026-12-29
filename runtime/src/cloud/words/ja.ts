@@ -672,6 +672,7 @@ export const ja: Words = {
   push_held_title: "tafが要確認",
   push_held_body: (action: string) => `${action}があなたの回答を待っています。承認するまで何も送信されません。`,
   push_ask_body: "コンピュータが承認を求めています。tafs を開いて内容を確認してください。",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer}からのリクエストが${phone}（${day}に追加）に送られました。その電話はそのコンピューターで選ばれました。心当たりがなければ、tafsを開いてそのコンピューターをサインアウトしてください。`,
   push_a_call: "呼び出し",
   push_signed_out: (who: string, taf: string) => `${who}が${taf}をサインアウトしました・もう一度サインインしてください`,
   push_a_provider: "提供元",

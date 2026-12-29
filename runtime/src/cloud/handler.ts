@@ -26,7 +26,7 @@ import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.j
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { changedMark, markChanged } from "./changed.js";
-import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_PASSED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { definitionOf, jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
@@ -1547,7 +1547,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       if (seen.runs) {
         // Only the turns of the runs that worked here: the message that started each, its steps and its answer.
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
-        const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs, bearer(event), drawsChangeCard(event), (ids) => cardLangsIn(event, me, ids, deps));
+        const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs, bearer(event), drawsChangeCard(event), (ids, wrote) => cardLangsIn(event, me, ids, deps, wrote));
         const waits = await markSigns(event, me, taf, components, deps, messages);
         await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
@@ -1869,7 +1869,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const work = openWork(event, me, taf, deps);
     const handled = managing.then((m) => chatHandling(event, taf, m, work)).catch(() => ({}));
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
-    const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids) => cardLangsIn(event, me, ids, deps));
+    const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids, wrote) => cardLangsIn(event, me, ids, deps, wrote));
     await handOverShown(me.tenantID, taf, components, deps);
     const waits = await markSigns(event, me, taf, components, deps, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
@@ -2006,7 +2006,7 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   // A member's request for a pack or a raise, a vendor signing a connection out, a credits warning, a refund
   // notice and a computer's ask are the phones' alone: no run waits on them.
   if (str(parsed.outcome) === PACK_REQUESTED || str(parsed.outcome) === CONNECTION_SIGNED_OUT || str(parsed.outcome) === CREDITS_WARNING ||
-    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING || str(parsed.outcome) === ASK_ENDED) {
+    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING || str(parsed.outcome) === ASK_ENDED || str(parsed.outcome) === ASK_PASSED) {
     return receiveAlert(signature, raw, {
       push: deps.push,
       apns: deps.apns,
@@ -3666,29 +3666,52 @@ async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner
   return {};
 }
 
-/** The language each chat's cards are worded in on this request, once read (readCardLangs). */
-const cardLangs = new WeakMap<HTTPEvent, Map<string, Lang>>();
+/** The language of each chat's cards on this request, once read (readCardLangs); undefined where nobody said one that tafs has whole. */
+const cardLangs = new WeakMap<HTTPEvent, Map<string, Lang | undefined>>();
 
 /**
- * Reads what these chats' cards are worded in: one card, one language, the one its chat is in (docs/languages.md). A language
- * that isn't told for sure, or that tafs cloud hasn't all its words in, leaves the app's.
+ * Reads what these chats' cards are worded in: one card, one language, the one its chat is in (docs/languages.md). That's what
+ * the person's own words told, else the one Coach says that it wrote its rules notice in (`wrote`, noticeLangs), which is kept
+ * beside it for the reads that have no notice at hand. One that nobody said, or that tafs cloud hasn't all its words in,
+ * leaves the app's.
  */
-async function readCardLangs(event: HTTPEvent, me: KIFFIdentity, sessions: string[], deps: Deps): Promise<void> {
-  const app = langOf(event), read = cardLangs.get(event) ?? new Map<string, Lang>();
+async function readCardLangs(event: HTTPEvent, me: KIFFIdentity, sessions: string[], deps: Deps, wrote?: ReadonlyMap<string, Lang>): Promise<void> {
+  const app = langOf(event), read = cardLangs.get(event) ?? new Map<string, Lang | undefined>();
   cardLangs.set(event, read);
   await Promise.all([...new Set(sessions)].filter((id) => id && !read.has(id)).map(async (id) => {
-    const kept = await deps.coach?.get(chatLangKey(me.tenantID, id)).catch(() => undefined) as { lang?: unknown } | undefined;
-    // The app's own, where it's that language as a country or a script writes it: a chat tells neither.
-    read.set(id, toldCodeOf(app) === kept?.lang ? app : [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].find((l) => l === kept?.lang) ?? app);
+    let unread = false;
+    const kept = await deps.coach?.get(chatLangKey(me.tenantID, id)).catch(() => { unread = true; }) as { lang?: unknown; coach?: unknown } | undefined;
+    const coach = wrote?.get(id) ?? saidLang(kept?.coach), told = typeof kept?.lang === "string" ? kept.lang : coach && toldCodeOf(coach);
+    // The app's own, where it's that language as a country or a script writes it, then Coach's: a person's words tell neither.
+    const said = [app, coach].filter((l) => l && toldCodeOf(l) === told).concat([told as Lang | undefined, coach]);
+    read.set(id, said.find((l) => [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].some((w) => w === l)));
+    if (!deps.coach || unread || !coach || kept?.coach === coach) return;
+    const now = nowOf(deps);
+    await deps.coach.put(chatLangKey(me.tenantID, id), { ...kept, coach, at: now.toISOString() }, new Date(now.getTime() + CHAT_LANG_KEPT_MS))
+      .catch((err) => console.error(`card language kept: ${errorKind(err)}`));
   }));
 }
+
+/** The language each chat's newest rules notice says that Coach wrote it in, where it says one of tafs'. */
+function noticeLangs(chats: ReadonlyArray<{ session: { id: string }; events: ReadonlyArray<{ kind: string; body: unknown }> } | undefined>): Map<string, Lang> {
+  const out = new Map<string, Lang>();
+  for (const chat of chats) for (const e of chat?.events ?? []) {
+    const b = e.kind === "component" ? e.body as { type?: unknown; rules?: unknown; lang?: unknown } | undefined : undefined;
+    const lang = b?.type === "notice" && Array.isArray(b.rules) ? saidLang(b.lang) : undefined;
+    if (lang) out.set(chat!.session.id, lang);
+  }
+  return out;
+}
+
+/** What's known of a card's language, for KIFF, whose own lines on it go by it as well: nothing where nobody said it. */
+const toldCardLang = (event: HTTPEvent, session: string): Lang | undefined => cardLangs.get(event)?.get(session);
 
 /** What a card of this chat is worded in, as readCardLangs read it: the app's, where nothing was. */
 const cardLang = (event: HTTPEvent, session: string): Lang => cardLangs.get(event)?.get(session) ?? langOf(event);
 
 /** What the cards of these chats are worded in, read at once. */
-async function cardLangsIn(event: HTTPEvent, me: KIFFIdentity, sessions: string[], deps: Deps): Promise<(session: string) => Lang> {
-  await readCardLangs(event, me, sessions, deps);
+async function cardLangsIn(event: HTTPEvent, me: KIFFIdentity, sessions: string[], deps: Deps, wrote?: ReadonlyMap<string, Lang>): Promise<(session: string) => Lang> {
+  await readCardLangs(event, me, sessions, deps, wrote);
   return (session) => cardLang(event, session);
 }
 
@@ -5219,7 +5242,7 @@ function openCardRuns(read: ReadonlyArray<{ events: ReadonlyArray<{ kind: string
 type Drawn = ReadonlyMap<string, SessionEvent | undefined>;
 
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string, changeCard = false,
-  cardLangsOf?: (sessions: string[]) => Promise<(session: string) => Lang>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
+  cardLangsOf?: (sessions: string[], wrote: ReadonlyMap<string, Lang>) => Promise<(session: string) => Lang>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
   /** Each rules notice as this read last serves it, by its chat and id: kept once each, before the read answers (noteServed). */
   const servedNotes = new Map<string, { session: string; notice: unknown }>();
   // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
@@ -5278,7 +5301,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     const id = e.kind === "component" ? startsIn(taf, e.body) : undefined;
     if (id) starts.set(id, starts.get(id) === true || !answeredCard(read, e.run, (e.body as { id?: unknown }).id));
   }
-  const cardLangHere = await cardLangsOf?.(picked.map((s) => s.id)) ?? (() => lang);
+  const cardLangHere = await cardLangsOf?.(picked.map((s) => s.id), noticeLangs(read)) ?? (() => lang);
   const starting = new Map(await Promise.all([...starts].map(async ([id, open]) =>
     [id, await startingOf(open ? token : undefined, me, id, deps, lang).catch(() => undefined)] as const)));
   for (const r of read) {
@@ -6751,7 +6774,7 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     const draft = read?.draft;
     if (!draft || !cards || !draftUnfinished(draft)) return draft && { draft };
     if (!keysToo) return { draft, said: notTheirsToApprove(cardLang(event, c.session)) };
-    const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session) };
+    const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session), chatLang: toldCardLang(event, c.session) };
     const done = await within(draftWhole(draft, id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
     drafts.set(id, { draft: done.draft });
     return done;
@@ -9590,7 +9613,7 @@ function agreeChecks(card: { type?: string }, answer: unknown): void {
  */
 async function chatThread(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, deps: Deps) {
   const [only, titles] = await Promise.all([ownChat(me, taf, session, deps), titlesOf(event, me, taf, deps)]);
-  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids) => cardLangsIn(event, me, ids, deps));
+  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids, wrote) => cardLangsIn(event, me, ids, deps, wrote));
   await handOverShown(me.tenantID, taf, read.components, deps);
   const waits = await markSigns(event, me, taf, read.components, deps, read.messages);
   return { ...read, waits };
@@ -10880,7 +10903,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const open = await openTrialOf(me, taf, deps);
     if (!open.session) return { messages: [], components: [], working: false, steering: [] };
     const [only, titles] = await Promise.all([ownChat(me, taf, open.session, deps, "trial"), titlesOf(event, me, taf, deps)]);
-    const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids) => cardLangsIn(event, me, ids, deps));
+    const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids, wrote) => cardLangsIn(event, me, ids, deps, wrote));
     const latest = await latestRun(me, taf, sessions, drawn, deps, langOf(event));
     return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}) };
   }
