@@ -1,0 +1,1 @@
+- **A mail you send your own taf is run and answered:** proven yours, it ran as you in your chat and was refused for want of an app's yes; it now runs as the door's, on the taf's own Card, and its answer comes back to your address by email.
