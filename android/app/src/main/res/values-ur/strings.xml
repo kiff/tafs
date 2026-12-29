@@ -3198,7 +3198,7 @@
     <string name="taf_halt_title">Halt</string>
     <string name="taf_halt_title_all">سب کو Halt کریں</string>
     <string name="taf_halt_who_holds">halt کون رکھتا ہے</string>
-    <string name="taf_halt_any_time_below">آپ اسے نیچے کسی بھی وقت روک سکتے ہیں۔</string>
+    <string name="taf_halt_any_time_below">اسے نیچے کسی بھی وقت Halt کیا جا سکتا ہے۔</string>
     <string name="taf_its_work">اس کا کام</string>
     <string name="taf_job_label">%1$s کا کام</string>
     <string name="taf_keys_kept_sealed">کوئی taf اس کی کلیدیں نہیں دیکھتا</string>
