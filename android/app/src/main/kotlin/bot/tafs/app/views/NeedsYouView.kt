@@ -94,16 +94,19 @@ internal const val NEEDS_YOU_UNREAD = "needs-you-unread"
 internal class NeedsYouRow(val key: String, val refs: List<NeedsYouRef>, val draw: @Composable () -> Unit)
 
 /**
- * [rows] in tafs cloud's one order ([NeedsYouRef]): each row where the first part that names it stands, and the rows it doesn't
- * name after them, as they came. The app sorts nothing of its own; with no order, the rows as they came.
+ * [rows] in tafs cloud's one order ([NeedsYouRef]): each row where the first part that names it stands. A row with a name the
+ * order doesn't hold came after Home was read, so it's the newest and stands first, as Windows draws it; a row with no name in
+ * any order (a knock) stands after the rest. Each keeps the order it came in among its own. With no order, the rows as they came.
  */
 internal fun <T> inNeedsYouOrder(rows: List<T>, order: List<NeedsYouRef>, refs: (T) -> List<NeedsYouRef>): List<T> {
   if (order.isEmpty()) return rows
   val at = HashMap<NeedsYouRef, Int>()
   order.forEachIndexed { i, r -> at.putIfAbsent(r, i) }
-  return rows.withIndex()
-    .sortedWith(compareBy<IndexedValue<T>>({ refs(it.value).mapNotNull(at::get).minOrNull() ?: Int.MAX_VALUE }, { it.index }))
-    .map { it.value }
+  fun place(row: T): Int {
+    val named = refs(row)
+    return named.mapNotNull(at::get).minOrNull() ?: if (named.isEmpty()) Int.MAX_VALUE else -1
+  }
+  return rows.withIndex().sortedWith(compareBy<IndexedValue<T>>({ place(it.value) }, { it.index })).map { it.value }
 }
 
 /** Whether Needs you's lists were read: each way the read can end has its own words, as on iPhone and iPad (`ListRead`). */
