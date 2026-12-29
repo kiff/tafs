@@ -17,7 +17,7 @@ import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, madeAnswer, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, upgradeAskedBy, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -12008,6 +12008,13 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(answer3()?.answer).toMatchObject({ failed: expect.stringContaining("never a starter job") });
     expect(w3.tafs.held.has(`t_acme#${NEW}`)).toBe(false);
     expect(w3.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([]);
+  });
+
+  // A refusal's reason is written for Coach: on the card its person reads only that it didn't go through.
+  it("never shows a made taf's refusal reason to its person, and keeps it for Coach", () => {
+    const why = "the draft names a tool no grant has; draft it again from the connection's list";
+    expect(madeAnswer({ failed: why }, "en")).toEqual({ answer: `failed: ${why}`, words: "Approve · it didn't go through" });
+    expect(madeAnswer({ taf_id: "taf_1" }, "en")).toMatchObject({ answer: "approved", outcome: { taf_id: "taf_1" } });
   });
 
   it("makes an improvement's version for the taf it improves, once, and answers with it; nothing goes live", async () => {

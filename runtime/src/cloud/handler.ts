@@ -7697,12 +7697,13 @@ async function connectedElsewhere(event: HTTPEvent, me: KIFFIdentity, taf: Taf, 
 }
 
 /** The answer of an approval that holds its taf whole, once its yes was carried out: approved, or asked for again. Its `outcome` goes to the card of what was made (drawMade). */
-function madeAnswer(answer: unknown, lang: Lang): Partial<CardAnswer> | undefined {
+export function madeAnswer(answer: unknown, lang: Lang): Partial<CardAnswer> | undefined {
   const o = answer as { taf_id?: unknown; failed?: unknown; by_colleague?: unknown } | null | undefined, w = wordsIn(lang);
   if (typeof o?.taf_id === "string") return { answer: "approved", words: o.by_colleague === true ? w.approval_answer_approved_by_colleague : w.approval_answer_approved, outcome: { taf_id: o.taf_id } };
   if (typeof o?.failed !== "string") return undefined;
-  // What's written for Coach is never its person's to read: it shows another approval.
-  return o.failed.startsWith(APPROVAL_FIXES) ? { answer: "asked again", words: w.approval_answer_failed() } : { answer: `failed: ${o.failed}`, words: w.approval_answer_failed(o.failed) };
+  // What's written for Coach is never its person's to read: one Coach fixes shows another approval, and any other says only
+  // that it didn't go through, its reason kept in the answer for Coach.
+  return o.failed.startsWith(APPROVAL_FIXES) ? { answer: "asked again", words: w.approval_answer_failed() } : { answer: `failed: ${o.failed}`, words: w.approval_answer_failed() };
 }
 
 /** An `answered` event's body as the app shows it. */

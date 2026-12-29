@@ -1,1 +1,2 @@
 - **Needs you comes in one order for every app:** Home now says each waiting part's place, newest first by when it began to wait, so the apps draw them in that order and none sorts them its own way (tafs cloud; each app takes it in its next version) ([docs/api.md](../docs/api.md)).
+- **A refused approval no longer shows Coach's reason to its person:** the card says only that it didn't go through, and the reason stays in the answer for Coach (tafs cloud, no app update).
