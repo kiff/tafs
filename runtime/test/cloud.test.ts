@@ -3716,6 +3716,7 @@ describe("Connect apps' contracts", () => {
     const coach = memoryCoach(() => w.now);
     w.tafs.held.set(`t_acme#${NEW}`, { id: NEW, name: "Chargebacks", job: "refunds", kiffAgent: "chargebacks", nameClaim: "c", created: "2026-10-14T09:00:00Z" });
     const ok = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
+    let agentsDown = false;
     const NOTION = { entry: "notion@1", vendor: "Notion", title: "Notion: pages and databases", how: "oauth", state: "available" };
     const first = { entries: [
       { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g-stripe", icon: "https://logos.example.com/stripe.png" },
@@ -3760,9 +3761,11 @@ describe("Connect apps' contracts", () => {
             { id: "g-old-sheets", status: "connected", tools: ["sheets.append"], request: { agent: "old-refunds" } },
             // Chargebacks' own Stripe connection: listed under Stripe, for that taf, with who keeps its sign-in.
             { id: "g-stripe", entry: "stripe@3", status: "connected", status_words: "Connected", custody: "planque", account_name: "Acme Ltd", since: "2026-11-20", tools: ["stripe.refund"], request: { agent: "chargebacks" } },
+            // Asked in a Coach chat for a taf that was never made: no taf of the account keeps its agent.
+            { id: "g-coach-stripe", entry: "stripe@3", status: "pending", status_words: "Waiting for your approval", since: "2026-11-21", used_by: "Deposit links", request: { agent: "deposit-links-q7k2m9x1" } },
           ] });
           if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
-          if (url.endsWith("/v1/me/agents")) return ok({ agents: [{ id: "old-refunds", recorded: true, archived_at: "2026-11-07T20:00:00Z", sources: ["record"] }] });
+          if (url.endsWith("/v1/me/agents")) return agentsDown ? new Response("{}", { status: 503 }) : ok({ agents: [{ id: "old-refunds", recorded: true, archived_at: "2026-11-07T20:00:00Z", sources: ["record"] }] });
           if (url.endsWith("/v1/me/mandates")) return ok({ mandates: [{ id: "m1", subject: "chargebacks", active: true, grants: [{ action: "stripe.refund" }] }] });
           return depsOf(w).fetch!(url, init);
         }) as Deps["fetch"] });
@@ -3818,6 +3821,15 @@ describe("Connect apps' contracts", () => {
     expect(removed.apps.find((a) => a.name === "Stripe")!.connections).toEqual([{ grant: "g-stripe", taf: { id: NEW, name: "Chargebacks" }, account: "Acme Ltd",
       route: { entry: "stripe@3", how: "oauth", holder: "tafs", holder_words: "tafs keeps it encrypted" }, health: { status: "connected", words: "Connected" }, since: "2026-11-20" }]);
     expect(removed.apps.find((a) => a.name === "Gmail")!.connections).toEqual([]);
+    // One that no taf of the account keeps, a removed one's apart: under the app, by planque's name for it, never a taf's.
+    expect(removed.apps.find((a) => a.name === "Stripe")!.others).toEqual([{ grant: "g-coach-stripe", used_by: "Deposit links",
+      health: { status: "pending", words: "Waiting for your approval" }, since: "2026-11-21" }]);
+    expect(removed.apps.find((a) => a.name === "Gmail")).not.toHaveProperty("others");
+    // With the removed tafs unread, a removed taf's connection can't be told from nobody's: none is said to be nobody's.
+    agentsDown = true;
+    const unread = await get("", "proof-1");
+    expect(unread.apps.some((a) => "others" in a)).toBe(false);
+    agentsDown = false;
     // Without it, nothing is said of connections, never an empty list.
     expect(page.apps.some((a) => "connections" in a)).toBe(false);
     // With the proof, the grants are read: no Chrome is paired, and the way says so.

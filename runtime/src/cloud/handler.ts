@@ -140,7 +140,7 @@ import { fileReport, reportInput, reportKey, type ReportsDeps } from "./reports.
 import { activityPage, ActivityError, representationTag, nextForCalled, type NextStep } from "./activity.js";
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
 import { JOB_INSTRUCTIONS_MAX, sitesMismatch } from "./instruction-sites.js";
-import { cloudSites, needingFirst, unfinishedOf } from "./connect-rows.js";
+import { cloudSites, needingFirst, otherConnections, unfinishedOf } from "./connect-rows.js";
 import { besideLater, ENDED_KEPT_MS, endedKey, type EndedRequest, endedView, MAY_HAVE_ENDED_MS, requestEnded } from "./request-ended.js";
 import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { knownPurpose, tafPurpose } from "./taf-purpose.js";
@@ -22071,10 +22071,20 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       // Only who manages a taf can sign in for it: nobody is told that somebody else's needs them.
       const manages = (taf: ConnectionTaf) => needs?.tafs.find((t) => t.id === taf.id)?.manage === true;
       // Those that need their person first, how many they are for the row, and the requests nobody finished (connect-rows.ts).
+      // An agent any taf of the account keeps, this person's to see or not, being set up or removed: its connections are
+      // named by their taf, or stand in removed_tafs, and never among `others`. Unknown when the tafs or the removed ones
+      // couldn't be read: then no `others` is said, rather than a taf's connections said to be nobody's.
+      const allTafs = await tafList().catch(() => undefined);
+      const known = allTafs && !removed.unread ? (() => {
+        const agents = new Set([...allTafs.flatMap((t) => (t.kiffAgent ? [t.kiffAgent] : [])), ...removed.removed.map((r) => r.agent)]);
+        // A taf's trial acts as "<agent>~trial" (kiff/tafs#247): its own.
+        return (agent: string) => { const own = agent.replace(/~trial$/, ""); return agents.has(own) || [...agents].some((k) => otherForm(own, k)); };
+      })() : undefined;
       const connectionRows = (app: Parameters<typeof appConnections>[0], grants: GrantView[], taf: (agent: string) => ConnectionTaf | undefined) => {
         const unfinished = unfinishedOf(app, grants, taf);
+        const others = known ? otherConnections(app, grants, known) : [];
         return { ...needingFirst(appConnections(app, grants, taf).map((c) => ({ ...c, route: { ...c.route, ...holderWords(c.route.holder) } })), manages, langOf(event)),
-          ...(unfinished.length ? { unfinished } : {}) };
+          ...(unfinished.length ? { unfinished } : {}), ...(others.length ? { others } : {}) };
       };
       const apps = oneRowPerApp(signedOutEntries(page.apps, needs?.grants, tafOf, (agent) => { const taf = tafOf?.(agent); return taf !== undefined && manages(taf); })).map(({ icon, proved: _proof, ...app }) => ({
         ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app),
