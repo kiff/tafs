@@ -143,6 +143,8 @@ fun ComputerAsks(
   askUnchecked: (bot.tafs.app.kiff.Ask) -> Boolean = { false },
   /** Why the last answer to an ask didn't go through, or null. */
   askError: String? = null,
+  /** What "This wasn't me" did (AppModel.askOutcome), in a line of its own: never drawn as a failure. */
+  askOutcome: bot.tafs.app.app.AskOutcome? = null,
   /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: nothing is drawn. */
   onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)?,
   /** "This wasn't me" on a computer's ask that no phone paired: declines it and signs that computer out. */
@@ -156,9 +158,15 @@ fun ComputerAsks(
   val asked = if (onAsk == null) emptyList() else asks
   val unread = asksUnread && onAsk != null
   val gone = askError != null && asked.isEmpty() && onAsk != null
-  if (asked.isEmpty() && !unread && !gone) return content(null)
+  val outcome = askOutcome.takeIf { onAsk != null }
+  if (asked.isEmpty() && !unread && !gone && outcome == null) return content(null)
   content {
     Column(Modifier.testTag(COMPUTER_ASKS).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      // Declined, and the computer signed out, said in the soft colour; still signed in, in amber, as it still needs its person
+      // in Devices. Neither is a failure: the decline went through.
+      outcome?.let { o ->
+        Text(o.words, style = scaled(13, color = if (o.stillIn) Theme.amberText else Theme.soft), modifier = Modifier.testTag(ASK_OUTCOME))
+      }
       if (askError != null && asked.isNotEmpty()) Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error"))
       asked.forEach { ask ->
         androidx.compose.runtime.key("ask-" + ask.id) {
@@ -1185,6 +1193,8 @@ const val ASK_CARD_NEXT = "ask-card-next-"
 const val ASK_REFUSED = "ask-refused-"
 
 /** The tag on why the last yes to an ask didn't go through, once that ask has left the list. */
+/** The line that says what "This wasn't me" did. */
+const val ASK_OUTCOME = "ask-outcome"
 const val ASK_ERROR_GONE = "ask-error-gone"
 
 /** The tag on an ask's line that its digest couldn't be checked here, with the ask's id after it. */

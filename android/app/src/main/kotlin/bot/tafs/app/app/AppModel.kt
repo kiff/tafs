@@ -1765,6 +1765,13 @@ class AppModel(
   val askError: StateFlow<String?> = _askError
 
   /**
+   * What "This wasn't me" did, in KIFF's word ([AskOutcome]): apart from [askError], since the decline went through. Null once
+   * another answer to an ask begins.
+   */
+  private val _askOutcome = MutableStateFlow<AskOutcome?>(null)
+  val askOutcome: StateFlow<AskOutcome?> = _askOutcome
+
+  /**
    * The last read of this phone's asks failed, so Needs you can't say nothing was asked: it says the read failed, with Try again.
    * An empty list is drawn as empty only once it was read.
    */
@@ -2209,6 +2216,7 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _briefRead.value = false
+    _askOutcome.value = null
     _needsYouOrder.value = emptyList()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
@@ -2959,6 +2967,7 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _briefRead.value = false
+    _askOutcome.value = null
     _needsYouOrder.value = emptyList()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
@@ -6645,6 +6654,7 @@ class AppModel(
         return false
       }
       _askError.value = null
+      _askOutcome.value = null
       val done = if (_state.value.coachCloudId != null) giveCoachTools(asked = ask)
         else _state.value.coachStart?.let { startCoachTogether(it, asked = ask) } ?: false
       if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
@@ -6656,6 +6666,7 @@ class AppModel(
     val path = java.net.URI(ask.url).rawPath
     val body = ask.body.toByteArray()
     _askError.value = null
+    _askOutcome.value = null
     try {
       kiff.tenant = tenant
       when (act) {
@@ -6706,6 +6717,7 @@ class AppModel(
     val drawn = (_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Grant)?.grant ?: return false
     if (drawn.id != act.grant) return false
     _askError.value = null
+    _askOutcome.value = null
     // The ask's own key for what the connection would say on a card: read back here, then dropped.
     val key = "ask:" + ask.id
     val done = when (val c = connect(key, act.grant, drawn.digest, ask = ask)) {
@@ -6729,6 +6741,7 @@ class AppModel(
     if ((_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Held)?.exception != act.exception) return false
     val call = _state.value.heldAskable(act.exception, clock()) ?: return false
     _askError.value = null
+    _askOutcome.value = null
     val before = _state.value.lastError
     val done = answer(call, Answer.ApproveOnce, ask = ask.id)
     if (!done) _askError.value = _state.value.lastError?.takeIf { it != before } ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
@@ -6742,6 +6755,7 @@ class AppModel(
     // "This wasn't me" only where KIFF said a computer no phone paired asks: never on any other ask.
     if (notMe && ask.unpaired == null) return false
     _askError.value = null
+    _askOutcome.value = null
     var signedOut = false
     try {
       kiff.tenant = tenant
@@ -6761,7 +6775,8 @@ class AppModel(
     }
     answeredAsk(ask.id)
     // What "This wasn't me" did, in KIFF's word: signed out, or still signed in (then Devices is the way).
-    if (notMe) _askError.value = if (signedOut) Words.Approval.Unpaired.declined else Words.Approval.Unpaired.declinedStillSignedIn
+    if (notMe) _askOutcome.value = if (signedOut) AskOutcome(Words.Approval.Unpaired.declined, stillIn = false)
+      else AskOutcome(Words.Approval.Unpaired.declinedStillSignedIn, stillIn = true)
     loadAsks()
     return true
   }
@@ -14477,3 +14492,9 @@ internal fun AppState.moveBox(old: String, new: String): AppState {
   s.chatUnsent[old]?.let { rows -> s = s.copy(chatUnsent = s.chatUnsent - old + (new to s.chatUnsent[new].orEmpty() + rows)) }
   return s
 }
+
+/**
+ * What "This wasn't me" did: declined, and the computer signed out ([stillIn] false), or declined with the computer still signed
+ * in, which its person ends in Devices ([stillIn] true). KIFF's `signed_out` says which; the app adds nothing to it.
+ */
+data class AskOutcome(val words: String, val stillIn: Boolean)
