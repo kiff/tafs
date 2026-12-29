@@ -13,7 +13,7 @@ import { triggerWords, wakeOf } from "../src/cloud/triggers.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { type CardRule, type RuleLimit, rulesDigest } from "../src/cloud/agreed-rules.js";
-import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents.js";
+import { AgentsError, type Looked, type Requirement, type SessionEvent } from "../src/cloud/agents.js";
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
@@ -1998,13 +1998,14 @@ describe("tafs cloud", () => {
     const healthAsked: Array<{ url: string; auth: string }> = [];
     let healthStatus = 200;
     const browser = (id: string, extra: Record<string, unknown> = {}) => ({ id, status: "connected", provider: "browser", vendor: "Browser", used_by: ["Rae"],
-      request: { agent: "rae", browser: { sites: ["portal.example", "shop.example"], ...extra }, tools: [{ tool: "browse_open", title: "Open a page" }] } });
+      request: { agent: "rae", browser: { sites: ["portal.example", "shop.example", "news.example"], ...extra }, tools: [{ tool: "browse_open", title: "Open a page" }] } });
     const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/health")) {
         healthAsked.push({ url, auth: String((init?.headers as Record<string, string>)?.authorization ?? "") });
         return new Response(JSON.stringify({ grant: "grt_cloud", sites: [
           { site: "portal.example", verdict: "signed_in", checked_at: "2026-11-28T06:00:00Z", expires_at: "2026-11-30T06:00:00Z" },
           { site: "shop.example", verdict: "signed_out", checked_at: "2026-11-28T06:55:00Z", page: "never kept" },
+          { site: "news.example", verdict: "unknown", kept: false },
         ] }), { status: healthStatus });
       }
       // An account that keeps sign-ins in the hosted browser is one it's offered to: planque lists it.
@@ -2017,7 +2018,7 @@ describe("tafs cloud", () => {
       headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps)).body);
     const setup = await get(`/v1/tafs/${RAE}/setup`) as { connections: Array<{ id: string; sites?: Array<{ site: string; health?: { state: string; needs_you_by?: string; words: { line: string } } }> }> };
     const cloud = setup.connections.find((c) => c.id === "grt_cloud")!;
-    expect(cloud.sites?.map((x) => [x.site, x.health?.state])).toEqual([["portal.example", "needs_you_soon"], ["shop.example", "stopped"]]);
+    expect(cloud.sites?.map((x) => [x.site, x.health?.state])).toEqual([["portal.example", "needs_you_soon"], ["shop.example", "stopped"], ["news.example", undefined]]);
     expect(cloud.sites?.[0].health?.needs_you_by).toBe("2026-11-30T06:00:00.000Z");
     // The owner's Chrome keeps no sign-in at tafs: no health, and planque isn't asked for it.
     expect(setup.connections.find((c) => c.id === "grt_chrome")!.sites?.every((x) => x.health === undefined)).toBe(true);
@@ -2029,6 +2030,7 @@ describe("tafs cloud", () => {
     // Its schedule now names the connection, so kiff/agents checks the sign-in before a firing starts a run.
     expect(w.agents.schedules.get(`t_acme|${RAE}`)?.sign_in).toEqual({ grant: "grt_cloud" });
     const apps = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ grant: string; site: string; used_by: string[]; health?: { state: string }; sign_in: { title: string } }> };
+    // Nobody signed in at news.example, so nothing there says "Sign in again".
     expect(apps.saved_sign_ins?.map((r) => [r.grant, r.site, r.used_by, r.health?.state])).toEqual([
       ["grt_cloud", "portal.example", ["Rae"], "needs_you_soon"], ["grt_cloud", "shop.example", ["Rae"], "stopped"]]);
     expect(apps.saved_sign_ins?.[0].sign_in.title).toBeTruthy();
@@ -2037,13 +2039,16 @@ describe("tafs cloud", () => {
     // The same page grouped by site, for the apps that draw it: each site once, the one that needs its person first.
     const grouped = apps as unknown as { cloud_sites?: Array<{ site: string; tafs: Array<{ name: string; grant: string }>; needs?: { words: string } }>; cloud_sign_in?: { title: string } };
     expect(grouped.cloud_sites?.map((r) => [r.site, r.tafs.map((t) => [t.name, t.grant]), r.needs?.words])).toEqual([
-      ["portal.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"], ["shop.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"]]);
+      ["portal.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"], ["shop.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"],
+      // A site that Rae opens and nobody signed in to is listed too, with nothing said of a sign-in.
+      ["news.example", [["Rae", "grt_cloud"]], undefined]]);
+    expect(grouped.cloud_sites?.[2].tafs[0]).not.toHaveProperty("health");
     expect(grouped.cloud_sign_in?.title).toBeTruthy();
     contract("connect-apps-saved-sign-ins", "GET /v1/connect/apps for someone who manages the account's Cards, with saved_sign_ins: one row per site a tafs browser connection keeps a sign-in for, with the tafs that use it and its health (one needs the owner soon, one stopped).", apps);
     // planque can't say: the rows stay, with no health rather than a guess.
     healthStatus = 503;
     const unread = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ health?: unknown }> };
-    expect(unread.saved_sign_ins?.length).toBe(2);
+    expect(unread.saved_sign_ins?.length).toBe(3);
     expect(unread.saved_sign_ins?.every((r) => r.health === undefined)).toBe(true);
     expect((await get(`/v1/tafs/${RAE}/setup`) as typeof setup).connections.find((c) => c.id === "grt_cloud")!.sites?.every((x) => x.health === undefined)).toBe(true);
   });
@@ -2448,15 +2453,15 @@ describe("tafs cloud", () => {
     expect([wordsOf(0).eyebrow, wordsOf(1).eyebrow]).toEqual(["Sign-in · stopped working", "Sign-in · needs you soon"]);
     expect(wordsOf(1).why).toBeTruthy();
     expect(wordsOf(1).why_title).toBe("Why?");
-    // The stopped item says how tafs knows too, from planque's last check of that site: Why? beside Skip.
-    expect(wordsOf(0).why).toBe("At 05:59, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again.");
-    expect(wordsOf(0).why_title).toBe("Why?");
-    contract("home-sign-ins", "GET /v1/home for someone who manages the tafs, with sign_ins: a run a stopped sign-in holds (Skip this run, and Why?) and a sign-in that needs the owner soon (Later, and Why?), each in tafs cloud's words.", before);
+    // The stopped item says that the run waits; nobody saw why the site ended the sign-in.
+    expect(wordsOf(0)).not.toHaveProperty("why");
+    expect(wordsOf(0)).not.toHaveProperty("why_title");
+    contract("home-sign-ins", "GET /v1/home for someone who manages the tafs, with sign_ins: a run a stopped sign-in holds (Skip this run) and a sign-in that needs the owner soon (Later, and Why?), each in tafs cloud's words.", before);
     const count = before.needs_you!.count;
-    // Later: hidden until planque's next check of that site.
+    // Later: hidden until the day before it ends.
     const later = await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later");
     expect(later.statusCode).toBe(200);
-    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until planque's next check of that site.", JSON.parse(later.body));
+    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until the day before the sign-in ends, or, pressed on that day, until it ends.", JSON.parse(later.body));
     // Skip this run: that held run's item goes.
     const skipped = await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`);
     expect(skipped.statusCode).toBe(200);
@@ -2465,6 +2470,17 @@ describe("tafs cloud", () => {
     expect(after.sign_ins).toBeUndefined();
     expect(after.needs_you!.count).toBe(count - 2);
     expect((await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`)).statusCode).toBe(409);
+    // The day before the sign-in ends it's said once more; Later then puts it off to its end, and what has ended isn't "soon".
+    const soon = async (at: string) => { w.now = new Date(at); return (await home()).sign_ins?.map((i) => i.site); };
+    expect(await soon("2026-11-29T05:59:00Z")).toBeUndefined();
+    expect(await soon("2026-11-29T06:00:00Z")).toEqual(["portal.example"]);
+    expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);
+    expect(await soon("2026-11-30T05:59:00Z")).toBeUndefined();
+    expect(await soon("2026-11-30T06:01:00Z")).toBeUndefined();
+    const kept = w.tafs.held.get(`t_acme#${RAE}`)!.signInLater;
+    // A press that comes after the end is answered, and puts nothing off.
+    expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.signInLater).toEqual(kept);
     // A later firing held again shows again.
     w.agents.firings.set(`t_acme|${RAE}`, [{ due: "2026-11-29T06:00:00.000Z", at: "2026-11-29T06:00:01.000Z", outcome: "held_sign_in", grant: "grt_cloud", site: "shop.example" }]);
     expect((await home()).sign_ins?.map((i) => i.kind)).toEqual(["sign_in_stopped"]);
@@ -2524,7 +2540,7 @@ describe("tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${BOOKS}`)?.signInLater).toBeUndefined();
     w.account.access = { rae: { use: true, oversee: true, manage: true }, books: { use: true, oversee: true, manage: true } };
     expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).status).toBe(200);
-    for (const id of [RAE, BOOKS]) expect(w.tafs.held.get(`t_acme#${id}`)?.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-28T06:00:00.000Z" });
+    for (const id of [RAE, BOOKS]) expect(w.tafs.held.get(`t_acme#${id}`)?.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-29T06:00:00.000Z" });
   });
 
   it("keeps a re-point's draft that lands while Later or Skip writes the taf", async () => {
@@ -2546,7 +2562,7 @@ describe("tafs cloud", () => {
     expect((await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`)).status).toBe(200);
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     expect(rae.draftBy).toEqual({ "2": "drf_2", "3": "drf_3" });
-    expect(rae.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-28T06:00:00.000Z" });
+    expect(rae.signInLater).toEqual({ "grt_cloud|portal.example": "2026-11-29T06:00:00.000Z" });
     expect(rae.signInSkipped).toBe("2026-11-28T06:00:00.000Z");
   });
 
@@ -3060,6 +3076,12 @@ describe("countedLine", () => {
     expect(countedLine({})).toBeUndefined();
     // Only whole counts above 0, whatever a reply holds.
     expect(countedLine({ tally: { a: { sent: -3, refused: Number.NaN, held: 1.7 } } })).toBe("From the Record — waiting for you: 1");
+    // What a run waits for isn't in its count: a call KIFF holds is said to wait, until it's answered. A card's question and
+    // an app's event are no call that waits for a yes.
+    const q = (over: Partial<Requirement>): Requirement => ({ call_id: "c1_end", tool: "gmail_send", input: {}, operation: "op", expires: "2026-12-29T00:00:00Z", ...over });
+    expect(countedLine({ requirements: [q({ exception: "exc_1" })] })).toBe("From the Record — waiting for you: 1");
+    expect(countedLine({ tally: { sheet_add: { sent: 1 } }, requirements: [q({ exception: "exc_1" })] })).toBe("From the Record — done: 1 · waiting for you: 1");
+    expect(countedLine({ requirements: [q({ exception: "exc_1", answered: "2026-12-28T10:00:00Z", answer: "approved" }), q({ kind: "card" }), q({ kind: "event" })] })).toBeUndefined();
   });
 });
 
@@ -11528,6 +11550,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(unmade.w.agents.looks.made).toHaveLength(2);
     expect(unmade.answer.check).toMatch(/couldn't be made: KIFF makes this one only once it's started\..*never that it's ready/);
     expect(unmade.kept).not.toHaveProperty("lookRefused");
+
+    // Its connection's own no is never told as the app's: the app was perhaps never asked.
+    const kept = await made([{ looked: false, reason: "read_not_made", connection: "waits_for_approval" }]);
+    expect(kept.w.agents.looks.made).toHaveLength(1);
+    expect(kept.answer.check).toMatch(/^its first look, cal__list, couldn't be made: its app's connection answered in the app's place \(waits_for_approval\), so the app itself said nothing, and refused nothing\. Say it hasn't been tried on its app yet/);
+    expect(kept.kept).not.toHaveProperty("lookRefused");
 
     // Seconds after the yes that named the tool, a name nobody has yet is waited for as well, and said as not there so far at the last.
     const noTool = () => new AgentsError(409, "the look asks for cal__list, which none of the agent's connections has now", undefined, "no_tool");

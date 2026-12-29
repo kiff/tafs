@@ -42,11 +42,13 @@ test("Your step reads whole, its link only https with its host apart; the answer
 
 import { readFileSync } from "node:fs";
 
-test("sign-ins read as their contract writes them: Skip for one stopped, Later for one soon, Why? in tafs cloud's words", () => {
+test("sign-ins read as their contract writes them: Skip for one stopped, Later for one soon with Why? in tafs cloud's words", () => {
   const home = JSON.parse(readFileSync(new URL("../../contracts/home-sign-ins.json", import.meta.url), "utf8")).answer;
   const [stopped, soon] = needsParts(home).signIns;
-  assert.deepEqual([stopped.kind, stopped.words.answer, stopped.words.whyTitle], ["sign_in_stopped", "Skip this run", "Why?"]);
+  // Why a site ended a sign-in isn't seen, so one that stopped has no Why? to press.
+  assert.deepEqual([stopped.kind, stopped.words.answer, stopped.words.whyTitle, stopped.words.why], ["sign_in_stopped", "Skip this run", undefined, undefined]);
   assert.deepEqual([soon.kind, soon.words.answer, soon.site], ["sign_in_soon", "Later", "portal.example"]);
-  assert.match(soon.words.why, /^At 06:00/);
+  assert.equal(soon.words.whyTitle, "Why?");
+  assert.match(soon.words.why, /^The site set your saved sign-in to end on /);
   assert.deepEqual(needsParts({ sign_ins: [{ kind: "sign_in_soon", grant: "g", site: "s", taf: { id: "t", name: "n" }, words: { title: "x" } }] }).signIns, []);
 });

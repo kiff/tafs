@@ -8,9 +8,11 @@
 import { createHash } from "node:crypto";
 import dns from "node:dns";
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import https from "node:https";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
+import { setFlagsFromString } from "node:v8";
 import { Worker } from "node:worker_threads";
 import type { CoachStore } from "./coach.js";
 import { errorKind } from "./logsafe.js";
@@ -252,18 +254,40 @@ function rendererFiles(): { worker: URL; wasm: string } {
   return { worker, wasm };
 }
 
+let library: Promise<WebAssembly.Module> | undefined;
+
 /**
- * Draws a logo, an SVG or a PNG already checked, as a LOGO_PX square PNG: the logo centred on a light rounded
- * tile, the same on light and dark screens and in both apps. In a worker thread, stopped after RENDER_MS. The
- * worker loads no font and no file, and refuses an SVG that names an image to load.
+ * The drawing library, compiled once for a copy of tafs cloud and handed to each drawing's worker, which each compiled it
+ * anew before. V8's quick compiler alone does it: the second one, which makes code faster while it runs, took a quarter of
+ * the memory that a hundred drawings need at their highest, and saves nothing on a drawing of a tenth of a second.
+ *
+ * The switch counts for whatever is compiled while it's on, and a library keeps what it was compiled under. Turning it off
+ * isn't enough to have others made faster again, Node's own reader of `fetch`'s answers among them: dynamic tiering was
+ * turned off with it, and is turned on by name. A V8 that doesn't know a switch writes "unrecognized flag" to the log and
+ * goes on, and the test that asks V8 which compiler made each one is red. A library that couldn't be compiled is tried
+ * again at the next drawing.
  */
-export function render(input: string | { png: Uint8Array }, opts: { ms?: number; worker?: URL } = {}): Promise<Uint8Array> {
+export function drawingLibrary(wasm = rendererFiles().wasm): Promise<WebAssembly.Module> {
+  library ??= (async () => {
+    const bytes = await readFile(wasm);
+    setFlagsFromString("--liftoff-only");
+    try {
+      return await WebAssembly.compile(bytes);
+    } finally {
+      setFlagsFromString("--no-liftoff-only");
+      setFlagsFromString("--wasm-dynamic-tiering");
+    }
+  })().catch((err: unknown) => { library = undefined; throw err; });
+  return library;
+}
+
+/** One drawing, in a worker thread of its own (logo-worker.mjs), stopped after `ms`. */
+async function drawInWorker(data: Record<string, unknown>, heapMB: number, opts: { ms?: number; worker?: URL }): Promise<Uint8Array> {
   const files = rendererFiles();
-  const ms = opts.ms ?? RENDER_MS;
-  const source = typeof input === "string" ? { svg: input } : { png: input.png };
+  const module = await drawingLibrary(files.wasm);
   return new Promise((resolve, reject) => {
-    const worker = new Worker(opts.worker ?? files.worker, { workerData: { ...source, px: LOGO_PX, wasm: files.wasm }, resourceLimits: { maxOldGenerationSizeMb: 64 } });
-    const timer = setTimeout(() => { void worker.terminate(); reject(new Error("the drawing took too long")); }, ms);
+    const worker = new Worker(opts.worker ?? files.worker, { workerData: { ...data, module }, resourceLimits: { maxOldGenerationSizeMb: heapMB } });
+    const timer = setTimeout(() => { void worker.terminate(); reject(new Error("the drawing took too long")); }, opts.ms ?? RENDER_MS);
     worker.once("message", (m: { png?: Uint8Array; error?: string }) => {
       clearTimeout(timer);
       void worker.terminate();
@@ -276,23 +300,20 @@ export function render(input: string | { png: Uint8Array }, opts: { ms?: number;
 }
 
 /**
+ * Draws a logo, an SVG or a PNG already checked, as a LOGO_PX square PNG: the logo centred on a light rounded
+ * tile, the same on light and dark screens and in both apps. The worker loads no font and no file, and refuses
+ * an SVG that names an image to load.
+ */
+export function render(input: string | { png: Uint8Array }, opts: { ms?: number; worker?: URL } = {}): Promise<Uint8Array> {
+  return drawInWorker({ ...(typeof input === "string" ? { svg: input } : { png: input.png }), px: LOGO_PX }, 64, opts);
+}
+
+/**
  * A brand kit's logo drawn again as a PNG of `w` × `h` (brand.ts): the upload, a PNG or a JPEG already sized, in the
- * same worker as the app logos, stopped after RENDER_MS. What comes back holds only pixels.
+ * same worker as the app logos. What comes back holds only pixels.
  */
 export function reencode(raster: Uint8Array, mime: "image/png" | "image/jpeg", size: { w: number; h: number }, opts: { ms?: number; worker?: URL } = {}): Promise<Uint8Array> {
-  const files = rendererFiles();
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(opts.worker ?? files.worker, { workerData: { raster, mime, w: size.w, h: size.h, wasm: files.wasm }, resourceLimits: { maxOldGenerationSizeMb: 128 } });
-    const timer = setTimeout(() => { void worker.terminate(); reject(new Error("the drawing took too long")); }, opts.ms ?? RENDER_MS);
-    worker.once("message", (m: { png?: Uint8Array; error?: string }) => {
-      clearTimeout(timer);
-      void worker.terminate();
-      if (m.png) resolve(new Uint8Array(m.png));
-      else reject(new Error(m.error ?? "the drawing failed"));
-    });
-    worker.once("error", (err) => { clearTimeout(timer); reject(err); });
-    worker.once("exit", (code) => { clearTimeout(timer); if (code !== 0) reject(new Error(`the drawing stopped (${code})`)); });
-  });
+  return drawInWorker({ raster, mime, w: size.w, h: size.h }, 128, opts);
 }
 
 /**
