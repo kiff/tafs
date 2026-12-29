@@ -9276,13 +9276,13 @@ describe("a draft KIFF made from the rules", () => {
   const card = (id: string, action: string, on_exceed: string, more: object) => ({ id, subject: "refunds-x", on_exceed, grants: [{ action }], aggregates: [], ...more });
   const CARDS = [card("reads", "list_charges_k3", "owner", {}), card("each", "refund_charge_k3", "owner", { grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }] }),
     card("day", "refund_charge_k3", "refuse", { grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20000, window: "calendar_day" }] })];
-  const opened = async (draft: Record<string, unknown> = {}, shown: { rules?: unknown[]; said?: string; deliver_to?: unknown } = {}) => {
+  const opened = async (draft: Record<string, unknown> = {}, shown: { rules?: unknown[]; said?: string; deliver_to?: unknown; lang?: unknown } = {}) => {
     const s = services();
     s.grants = [grant({ status: "connected", title: "Stripe" }, { tools: [{ tool: "refund_charge", name: "refund_charge_k3" }, { tool: "list_charges", name: "list_charges_k3", read_only: true }] })];
     s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "list_charges_k3", class: "read", read_only: true }];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: CARDS, rules: [refund, read], rules_digest: rulesDigest([refund, read]), holds: HOLDS, ...draft } as never;
     const w = await world(s, { draft: "drf_1" }, { rules: false, asShown: true, said: shown.said ?? SAID });
-    w.agents.show(w.stored, { type: "notice", id: "rules-a", tone: "info", text: "Refunds customers who ask.", rules: shown.rules ?? RULES, ...(shown.deliver_to === undefined ? {} : { deliver_to: shown.deliver_to }) });
+    w.agents.show(w.stored, { type: "notice", id: "rules-a", tone: "info", text: "Refunds customers who ask.", rules: shown.rules ?? RULES, ...(shown.lang === undefined ? {} : { lang: shown.lang }), ...(shown.deliver_to === undefined ? {} : { deliver_to: shown.deliver_to }) });
     w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_1" });
     const tap = async (version = "v3") => (await w.call("POST", `/v1/tafs/${COACH}/components/a2/approval`, { grant: "g_1", draft: "drf_1", shown_draft: version })).body;
     return { s, w, tap };
@@ -9344,8 +9344,12 @@ describe("a draft KIFF made from the rules", () => {
   });
 
   // KIFF's own lines on a card go by its chat's language as ours do, told before the card is drawn and only where it's sure.
-  it.each([["nl", "nl"], ["pt", "pt-BR"], ["zh", undefined], [undefined, undefined]])("tells KIFF the language of its chat with a draft it finishes: a chat that told %s is %s", async (told, want) => {
-    const { s, w } = await opened({ missing: ["suggested"] });
+  it.each([
+    ["nl", undefined, "nl"], ["pt", undefined, "pt-BR"], ["zh", undefined, undefined], [undefined, undefined, undefined],
+    // A short sentence tells none, and Coach says what it answered in. What the person's own words told stands over that.
+    [undefined, "nl", "nl"], [undefined, "pt", "pt-BR"], ["nl", "en", "nl"], ["zh", "zh-Hant", "zh-Hant"], ["tl", "es", "es"], [undefined, "xx", undefined], [undefined, 7, undefined],
+  ])("tells KIFF the language of its chat with a draft it finishes: a chat that told %s, where Coach's notice says %s, is %s", async (told, coach, want) => {
+    const { s, w } = await opened({ missing: ["suggested"] }, coach === undefined ? {} : { lang: coach });
     const asked: Completing[] = [];
     s.complete = (id, body) => {
       asked.push(body);
@@ -9356,6 +9360,28 @@ describe("a draft KIFF made from the rules", () => {
     if (told) await w.coach.put(`t_acme#chat-lang#${w.stored.session}`, { lang: told, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
     await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "pt-BR" });
     expect(asked.map((b) => ["chat_lang" in b, b.chat_lang])).toEqual([[want !== undefined, want]]);
+    // Kept beside what the person's words told, and never as their own: the next message is still read for itself.
+    const kept = await w.coach.get(`t_acme#chat-lang#${w.stored.session}`) as { lang?: string; coach?: string } | undefined;
+    expect(kept?.lang).toBe(told);
+    expect(kept?.coach).toBe(["nl", "pt", "en", "zh-Hant", "es"].find((l) => l === coach));
+  });
+
+  it("words the yes as its card was, where Coach's notice alone said the language", async () => {
+    const { w, tap } = await opened({ category_lines: undefined }, { lang: "nl" });
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "en" });
+    const r = await tap("v2");
+    expect(r.note).toBe(wordsIn("nl").approval_out_of_date);
+  });
+
+  it("writes nothing over a chat's language that couldn't be read", async () => {
+    const { w } = await opened({}, { lang: "en" });
+    const place = `t_acme#chat-lang#${w.stored.session}`, get = w.coach.get.bind(w.coach);
+    await w.coach.put(place, { lang: "nl", at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+    w.coach.get = async (key: string) => { if (key === place) throw new Error("throttled"); return get(key); };
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+    w.coach.get = get;
+    expect(await get(place)).toMatchObject({ lang: "nl" });
+    expect(await get(place)).not.toHaveProperty("coach");
   });
 
   it("signs nothing still missing what only its person's session can say", async () => {
