@@ -310,10 +310,14 @@ const UNUSED_OFFERED = new Set(["listed", "connected"]);
  * 2026-11-27): vendor_sign_in, …; listed", so a new conversation offers that sign-in by its vendor instead of asking
  * for a new one. Never one under a live taf's agent or the other form of its name, one that
  * isn't signed in, or one with no day it was asked.
+ *
+ * What's signed out comes first, so an account with many never loses it: Coach sent a person to a taf whose app was signed
+ * out, and didn't say so (29 Dec). Past MAX_CONNECTIONS the rest are counted, never dropped without a word.
  */
 export function connectionLines(conns: AccountConnection[], tafs: Map<string, string>, live?: Set<string>, w: Words = en): string[] {
   const out: string[] = [];
-  for (const c of conns) {
+  const last = (c: AccountConnection) => (c.status === "needs_reconnect" ? 0 : 1);
+  for (const c of [...conns].sort((a, b) => last(a) - last(b))) {
     const unused = live !== undefined && !live.has(c.agent) && ![...live].some((k) => otherForm(c.agent, k))
       && UNUSED_OFFERED.has(c.status) && c.since !== undefined;
     const taf = unused ? `no taf yet (asked ${c.since})` : tafs.get(c.agent);
@@ -334,9 +338,9 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     // The account it's signed in to, as planque names it (data): two sign-ins to one app read apart by it.
     const account = c.account ? `; account: ${c.account}` : "";
     out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${account}${sites}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
-    if (out.length === MAX_CONNECTIONS) break;
   }
-  return out;
+  const more = out.length - MAX_CONNECTIONS;
+  return more > 0 ? [...out.slice(0, MAX_CONNECTIONS), `- ${more} more ${more === 1 ? "connection" : "connections"}, not listed here.`] : out;
 }
 
 /** At most this many of a connection's sites stand on its line, the rest counted. */

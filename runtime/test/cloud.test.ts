@@ -1523,6 +1523,19 @@ describe("tafs cloud", () => {
 
     const withCoach = (w: World) => w.tafs.held.set("t_acme#taf-22222222222222222222", { id: "taf-22222222222222222222", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
 
+    // Coach reads its tafs with no person's session, so what a Home reads of their apps is kept for it.
+    it("keeps which apps are signed out for Coach, and leaves what's kept where planque can't be read", async () => {
+      const coach = memoryCoach(() => world().now), kept = async () => (await coach.get("t_acme#signed-out") as { agents?: unknown } | undefined)?.agents;
+      const planque = (status: string) => (url: string) => url.endsWith("/connections")
+        ? new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "Stripe", kind: "vendor_sign_in", status }] }), { status: 200 }) : undefined;
+      await homeOf({ planque: planque("needs_reconnect"), deps: () => ({ coach }) });
+      expect(await kept()).toEqual({ rae: ["Stripe"] });
+      await homeOf({ planque: (url) => url.endsWith("/connections") ? down() : undefined, deps: () => ({ coach }) });
+      expect(await kept()).toEqual({ rae: ["Stripe"] });
+      await homeOf({ planque: planque("connected"), deps: () => ({ coach }) });
+      expect(await kept()).toEqual({});
+    });
+
     it("names nothing, and counts, when all of it was read", async () => {
       const { home, log } = await homeOf({ api: withCoach }, "can=reconnect,ran_out,phone_line");
       expect([home.unread, home.needs_you?.count, log]).toEqual([undefined, 0, []]);

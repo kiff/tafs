@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_JOB, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsPlan, coachToolsStep, GO_ON, keys as coachKeys, listed, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
+import { keepSignedOut, SIGNED_OUT_KEPT_MS } from "../src/cloud/signed-out.js";
 import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
@@ -219,6 +220,22 @@ describe("labels and the business description", () => {
     expect((await readLabels(w.coach, T)).labels.map((l) => l.name)).toEqual(["Geld"]);
     const state = await w.tool("tafs_state", {});
     expect(state.json.tafs.find((t: { id: string }) => t.id === RAE).labels).toEqual([{ id: kept.labels[0]!.id, name: "Geld" }]);
+  });
+
+  // Coach sent a person to a taf whose app was signed out, and said how much it could still do that day (29 Dec).
+  it("says of each taf which of its apps is signed out, as last read, and nothing of a taf whose apps aren't or once that's a day old", async () => {
+    const w = world(), kiffAgent = (await w.tafs.get(T, RAE))!.kiffAgent;
+    const row = async () => { const { json } = await w.tool("tafs_state", {}); return { said: json.tafs.find((t: { id: string }) => t.id === RAE).signed_out, about: json.signed_out_data }; };
+    expect(await row()).toEqual({ said: undefined, about: undefined });
+    const now = w.deps.now!();
+    const conn = (status: string, vendor = "Stripe") => ({ agent: kiffAgent, vendor, kind: "vendor_sign_in" as const, status });
+    await keepSignedOut(w.coach, T, [conn("needs_reconnect"), conn("needs_reconnect"), conn("connected", "Gmail"), { ...conn("needs_reconnect"), agent: "elsewhere" }], now);
+    expect(await row()).toEqual({ said: ["Stripe"], about: expect.stringContaining("it can do nothing there until its person signs in again") });
+    // Signed in again, at the next read; and one nobody has read for a day says nothing.
+    await keepSignedOut(w.coach, T, [conn("connected")], now);
+    expect(await row()).toEqual({ said: undefined, about: undefined });
+    await keepSignedOut(w.coach, T, [conn("needs_reconnect")], new Date(now.getTime() - SIGNED_OUT_KEPT_MS));
+    expect(await row()).toEqual({ said: undefined, about: undefined });
   });
 
   it("refuses a Card, tool or dial field, a 4th label on a taf, a 13th on the account and another account's taf, and changes nothing else of the taf", async () => {

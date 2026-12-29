@@ -1043,6 +1043,8 @@ bytes, whatever the account has, and says what it left out:
 - Each taf has the versions a change needs: the live one and the one before it, the newest, the one that waits for its yes,
   the one being tried and the last one declined. `versions_made` says how many there are where some are left out. It
   names five open runs at most, and leaves a held call's long arguments to `taf_run`.
+- Each taf's `signed_out` names its apps that are signed out, as the account's connections said it when a person's own
+  session last read them (a Home, a chat's start, a connection approved), a day at most (`signed-out.ts`).
 - `tafs_state {taf}` reads one taf by its id or its name, with its older versions too, the newest first to stay.
 - A name that no taf has, letter for letter, is refused with the nearest names among the tafs this person may see, and their
   ids. It's a fact for Coach, never a pick.
