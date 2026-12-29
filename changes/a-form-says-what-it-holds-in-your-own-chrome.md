@@ -1,0 +1,1 @@
+- **In your own Chrome, what your taf types into a form goes only to the site it was typed on** (Chrome extension): a page's script can't send it elsewhere by an image, a fetch or a beacon, and a form that asks for your details says which kinds it holds (a name, an address, an email…), so a step on it says the same, or it's refused ([docs/chrome.md](../docs/chrome.md)).

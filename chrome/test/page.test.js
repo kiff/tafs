@@ -116,7 +116,7 @@ test("a mail page read for Coach keeps passwords, codes and typed values out, as
   const all = JSON.stringify(read);
   for (const secret of ["hunter22", "hunter33", "hunter44", "hunter55", "987654", "482913", "secret-token"]) assert.ok(!all.includes(secret), secret);
   const byLabel = Object.fromEntries(read.fields.map(({ sends, ...f }) => [f.label, f])); // eslint-disable-line no-unused-vars
-  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://mail.google.com" } });
+  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://mail.google.com", holds: ["email", "password", "code"] } });
   assert.equal(byLabel.Code.value, undefined, "a one-time code field is never read");
   await page.close();
 });
@@ -259,8 +259,8 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.match(read.text, /api_key=\[masked\]/);
   const byLabel = Object.fromEntries(read.fields.map(({ sends, ...f }) => [f.label, f])); // eslint-disable-line no-unused-vars
   // An email field holds the person's own details: a fill into it counts as submitting (guard.js `submitting`).
-  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true, form: { host: "https://shop.example" } });
-  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://shop.example" } });
+  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true, form: { host: "https://shop.example", holds: ["email", "password", "code"] } });
+  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://shop.example", holds: ["email", "password", "code"] } });
   assert.equal(byLabel.Code.kind, "code");
   assert.equal(byLabel.Code.value, undefined, "a one-time code is never read");
   assert.ok(!JSON.stringify(read).includes("hunter22"));
@@ -1081,7 +1081,7 @@ test("a GET says the urlencoded query it sends whatever its enctype, with its na
   assert.deepEqual(mark("E"), SITE, "an accept-charset");
   assert.deepEqual(mark("F"), { method: "get", action: "https://shop.example/f", enctype: U, fields: { q: 1 } }, "an enctype the browser doesn't know is urlencoded");
   assert.deepEqual(mark("C"), SITE, "a text/plain POST");
-  assert.deepEqual(mark("G"), SITE, "a POST holding a password and a file");
+  assert.deepEqual(mark("G"), { ...SITE, holds: ["password", "file"] }, "a POST holding a password and a file says so");
   assert.deepEqual(mark("H"), SITE, "the submitter's formmethod and formenctype");
   assert.deepEqual(mark("Turned"), SITE, "Enter in its field sends as its default button");
   assert.deepEqual(mark("Outside"), SITE, "a button outside its form, by form=");

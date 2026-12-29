@@ -1353,6 +1353,26 @@ fields of an open shadow root and of a frame of the page's own site. So a mail w
 - What a page's own script adds as the form goes can't be read before the press. Nor can an editor in a frame of another site, in
   a closed shadow root, or drawn as a picture: what's written there isn't in it. The send fence holds where it may go.
 
+
+## What a fill typed
+
+The send fence holds every request but a GET or HEAD, and a GET can carry a value too: an image's address, a fetch, a beacon, a
+redirect. So what a run's fills type leaves the tab only for the site it was typed on, or for the site a step's form names
+(`{host, holds}`, the next section's mark). Before a fill types, its value is kept with the tab's host, and one rule for each
+value (`Runner.typedOn`, `typedRules`, the newest eight a tab) blocks any request of the tab, of any kind, whose address carries
+it, as typed or encoded once or twice, case aside, to any other host. A subdomain of the host counts as the host, as a rule's
+domain does. A fence set up again keeps the rules, and they go with the tab's fence. A rule Chrome won't take refuses the fill
+(`browser_unavailable`), which types nothing. Planque's hosted browser holds the same (`internal/browserworker/typed.go`).
+
+**The limit:** a value a script encodes otherwise, or sends a part of, isn't seen. A value of fewer than three characters isn't
+held, since it stands in too many an address by chance.
+
+**A form's mark says the kinds it holds.** A form that says its site alone because of what's in it says each kind of a person's
+detail it has a field for (`holds`: name, address, email, phone, password, card, code, file, other), by each field's input type
+and autocomplete token and never a word on it, `other` for a field it can't place (page.js `holdsOf`). A step that sends such a
+form names that mark whole, on the page's own site too, or it's refused `form_mismatch` (guard.js `formOff`); one that claims
+kinds the mark doesn't give is refused the same way.
+
 ## Masking
 
 What a read sends never carries:

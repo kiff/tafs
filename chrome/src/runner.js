@@ -54,12 +54,20 @@ function doneKey(run) {
   return run.grant ? "grant:" + run.grant : "name:" + (run.taf || "taf");
 }
 
+/** How many values a tab's fills typed are held to where each was typed (`typedOn`): the newest, past it. */
+export const TYPED_MOST = 8;
+/** The most characters of a typed value a rule looks for: a longer one is found by its start. */
+const TYPED_PATTERN_MAX = 200;
+/** The fewest characters a typed value is held with: one shorter stands in too many an address by chance. */
+const TYPED_LEAST = 3;
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
 // The last NAMED_ONLY_LABELS_URLS.length ids are a full-scope run's only (`fence`): the labels that name a health or government site.
-export const FENCE_RULES = 17 + ADDRESS_URLS.length + SENSITIVE_LABELS_URLS.length + NAMED_ONLY_LABELS_URLS.length;
+export const FENCE_RULES = 17 + ADDRESS_URLS.length + SENSITIVE_LABELS_URLS.length + NAMED_ONLY_LABELS_URLS.length + TYPED_MOST;
 /** The ids, from a tab's first, of the rules that block an address or a local name's pages and frames (`fence`, every scope). */
 const ADDRESS_RULES = ADDRESS_URLS.map((_, i) => 17 + SENSITIVE_LABELS_URLS.length + i);
 const NAMED_LABEL_RULES = NAMED_ONLY_LABELS_URLS.map((_, i) => 17 + ADDRESS_URLS.length + SENSITIVE_LABELS_URLS.length + i);
+/** The ids, from a tab's first, of the rules that hold what the tab's fills typed to where each was typed (`typedOn`): the last. */
+const TYPED_RULES = Array.from({ length: TYPED_MOST }, (_, i) => FENCE_RULES - TYPED_MOST + i);
 
 /**
  * Every request type a tab makes, named, for a rule that must match them all. Named, never `excludedResourceTypes: []`:
@@ -661,7 +669,63 @@ export class Runner {
       action: { type: "modifyHeaders", requestHeaders: this.tabHeaders(gpc) },
       condition: { tabIds: [tabId], resourceTypes: REQUEST_TYPES },
     });
+    rules.push(...this.typedRules(run, tabId, ids));
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
+  }
+
+  /**
+   * What a run's fills typed in a tab leaves it only for where it was typed, or for the site a step's form names (docs/chrome.md,
+   * "What a fill typed"). The send fence holds every request but a GET or HEAD; a GET can carry a value too, in an image's address,
+   * a fetch, a beacon or a redirect. So each value a fill types is kept with the tab's host before it's typed, and a rule per value
+   * blocks any request of the tab whose address carries it, as typed or encoded once or twice, case aside, to any other host. A
+   * subdomain of the host counts as the host, as a rule's domain does. The limit: a value a script encodes otherwise, or sends a
+   * part of, isn't seen here.
+   */
+  typedRules(run, tabId, ids) {
+    const kept = (run.typed && run.typed.get(tabId)) || [];
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return kept.slice(-TYPED_MOST).map((t, i) => {
+      const v = t.value.slice(0, TYPED_PATTERN_MAX);
+      const forms = [...new Set([v, v.replace(/ /g, "+"), encodeURIComponent(v), encodeURIComponent(encodeURIComponent(v))].map((x) => x.toLowerCase()))];
+      return {
+        id: ids[TYPED_RULES[i]], priority: 40, action: { type: "block" },
+        condition: { tabIds: [tabId], resourceTypes: REQUEST_TYPES, isUrlFilterCaseSensitive: false, regexFilter: "(" + forms.map(esc).join("|") + ")", excludedRequestDomains: [...t.hosts] },
+      };
+    });
+  }
+
+  /** Keeps [value] as typed in [tabId] on [host], and holds it there (`typedRules`): false where Chrome won't take its rule. */
+  async typedOn(run, tabId, value, host) {
+    const v = String(value || "").trim().toLowerCase();
+    if ([...v].length < TYPED_LEAST || !host) return true;
+    if (!run.typed) run.typed = new Map();
+    const kept = run.typed.get(tabId) || [];
+    const was = kept.find((t) => t.value === v);
+    if (was) was.hosts.add(host);
+    else kept.push({ value: v, hosts: new Set([host]) });
+    run.typed.set(tabId, kept.slice(-TYPED_MOST));
+    return this.typedHeld(run, tabId);
+  }
+
+  /** Lets what [tabId]'s fills typed go to [host] too: a step named a form that sends there. */
+  async typedSendsTo(run, tabId, host) {
+    const kept = (run.typed && run.typed.get(tabId)) || [];
+    if (!host || !kept.length) return true;
+    for (const t of kept) t.hosts.add(host);
+    return this.typedHeld(run, tabId);
+  }
+
+  async typedHeld(run, tabId) {
+    const dnr = this.chrome.declarativeNetRequest;
+    if (!dnr) return false;
+    const ids = await this.ruleIds(tabId);
+    const rules = this.typedRules(run, tabId, ids);
+    try {
+      await dnr.updateSessionRules({ removeRuleIds: TYPED_RULES.map((i) => ids[i]), addRules: rules });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -2402,6 +2466,10 @@ export class Runner {
       // before it fires, so Chrome never puts its "blocked" page in place of theirs. A tab of the run's own is left to the fence,
       // which sends it to its blank page.
       const opts = run.joined.has(tabId) ? { fence: fenceOf(run) } : null;
+      // What a fill types is held to the tab's site before it's typed: a page can send it as each key goes in (`typedRules`). A
+      // rule Chrome won't take refuses the step, which never types unheld.
+      if (step.act.kind === "fill" && !(await this.typedOn(run, tabId, step.act.value, hostOf(before && before.url)))) return { error: { code: "browser_unavailable" } };
+      if (step.act.form && typeof step.act.form.host === "string" && !(await this.typedSendsTo(run, tabId, hostOf(step.act.form.host)))) return { error: { code: "browser_unavailable" } };
       const done = await this.inTab(tabId, (a, id, o) => globalThis.TafsPage.act(a, id, o), [step.act, step.read_id, opts]);
       if (done && (done.code === "site_not_listed" || done.code === "site_blocked") && done.url) this.record(run, { op: "navigate", url: done.url, error: done.code });
       if (!done || !done.ok) return { error: refusalOf(done && done.code, done) };

@@ -218,7 +218,11 @@ function sameWords(a, b) {
 function sameForm(read, step) {
   if (!read || !step || typeof step !== "object" || Array.isArray(step)) return false;
   const keys = Object.keys(step).sort().join();
-  if (keys === "host") return !!read.host && read.host === step.host;
+  if (keys === "host") return !!read.host && read.host === step.host && !read.holds;
+  if (keys === "holds,host") {
+    const holds = Array.isArray(step.holds) && Array.isArray(read.holds) ? step.holds : null;
+    return !!read.host && read.host === step.host && !!holds && holds.length === read.holds.length && holds.every((h, i) => h === read.holds[i]);
+  }
   const search = keys === "action,enctype,fields,method,search";
   if (keys !== "action,method" && keys !== "action,enctype,fields,method" && !search) return false;
   if (search && (step.search !== true || read.search !== true)) return false;
@@ -235,6 +239,10 @@ function sameForm(read, step) {
  * `formSends`), and the page checks it again at the submit itself.
  */
 function formOff(act, item, sends) {
+  // What a form holds of a person is read where it's named: a step that sends one names its mark, to the page's own site too.
+  if (act.form === undefined && sends && item && item.form && item.form.host && Array.isArray(item.form.holds) && item.form.holds.length) {
+    return { code: "form_mismatch", why: act.ref + " sends a form that holds " + item.form.holds.join(", ") + ": say form: " + JSON.stringify(item.form) + " in the step" };
+  }
   if (act.form === undefined) return null;
   const off = (why) => ({ code: "form_mismatch", why });
   if (!sends) return off(act.ref + " sends no form here: form goes with the act that submits one");
