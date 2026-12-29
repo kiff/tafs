@@ -589,6 +589,9 @@ final class AppModel: ObservableObject {
     var loadingList: Bool { mode == .kiff && !listLoaded }
     /// KIFF couldn't be read and no list was shown yet: "Couldn't load", never "No tafs yet".
     @Published private(set) var listUnread = false
+    /// Home's read, for Needs you's parts it lists (steps, sign-ins, replies, Coach's waiting chats): "Nothing is waiting"
+    /// only once it's read too, and before that not yet, or couldn't load.
+    var homeRead: ListRead { mode != .kiff || listLoaded ? .read : (listUnread ? .unread : .reading) }
 
     /// Called whenever the held calls change, so the lock screen can follow.
     var onHeldChanged: (@MainActor ([HeldCall], [Taf], [UUID: String]) -> Void)?

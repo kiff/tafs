@@ -133,7 +133,7 @@ struct NeedsYouView: View {
                 // held calls are read, whatever else is listed above.
                 if model.heldRead != .read {
                     NotRead(list: model.heldRead)
-                } else if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.ranOut.isEmpty && !model.ranOutUnread && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                } else if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.ranOut.isEmpty && !model.ranOutUnread && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty && model.homeRead == .read {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
@@ -141,6 +141,9 @@ struct NeedsYouView: View {
                         Text(Words.NeedsYou.emptyHint)
                             .scaledFont(14).foregroundColor(Theme.soft)
                     }
+                } else if model.homeRead != .read && model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.ranOut.isEmpty && !model.ranOutUnread && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                    // Home's parts (steps, sign-ins, replies) aren't read yet: not yet, or couldn't load, never "nothing".
+                    NotRead(list: model.homeRead)
                 } else {
                     ForEach(model.held) { call in HeldCallCard(call: call).id(call.id) }
                 }
