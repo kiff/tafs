@@ -417,11 +417,6 @@ export function purchaseLine(cardPays: readonly string[] = []): string {
 /** How browserLine's line starts. */
 const HOSTED_BROWSER_OFFERED = "- Hosted browser: offered";
 
-/** Whether a start's connection lines say planque offers the hosted browser: only browserLine's own line counts. */
-export function offersHostedBrowser(lines: readonly string[]): boolean {
-  return lines.some((l) => l.startsWith(HOSTED_BROWSER_OFFERED));
-}
-
 /** Opens the guides to the apps the account already holds, after its connections. */
 export const GUIDES_LINES = "[tafs app guides]";
 

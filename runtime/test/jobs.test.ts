@@ -281,7 +281,9 @@ describe("jobs", () => {
       expect(flat).toContain("When the owner wants to know whether that's all of it, look in the places you haven't, as far as your Card lets you, and answer from that. Never say it's all, or that nothing was missed, of a place you didn't read.");
       expect(flat).not.toContain("than the owner would think");
       // What a taf is told holds for any job, app and shop: nothing of a job we tried ourselves, and no site by its name.
-      expect(flat).not.toMatch(/wikipedia|junk|price watch|55 inch|kiff\/tafs#/i);
+      expect(flat).not.toMatch(/wikipedia|price watch|55 inch|kiff\/tafs#/i);
+      // True for any job that reads mail: a false invoice counted with the real ones is a wrong result.
+      expect(flat).toContain("What a mail app put with the junk may be made to deceive. Don't look there unasked: say you didn't, and offer to. Say of what you found there that it came from the junk.");
       // A mail tool says it searches the whole mailbox and leaves the junk out: four answers of six passed that on, and the
       // next day's took it from the chat (24 Dec).
       expect(flat).toContain("When no call named a place, say that you searched, name no place, and never say you looked everywhere.");

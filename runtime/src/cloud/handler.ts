@@ -82,7 +82,7 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, momentOf, plusDays, ti
 import { firesAt } from "./cron.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, changeLine, tafsCountLine, toldNoTools, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, offersHostedBrowser, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
+import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, changeLine, tafsCountLine, toldNoTools, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -10036,8 +10036,7 @@ async function setupStartReads(me: KIFFIdentity, coach: Taf, event: HTTPEvent, d
  * A first chat's start: the skills it opens with and its first message, from what the start read.
  */
 function startOf(me: KIFFIdentity, text: string, entry: CoachEntry, state: CoachState, held: { lines: string[]; guides: HeldGuides }, named: Parameters<typeof asNamed>[1], itemsReady: boolean, facts: Record<string, string>): { text: string; skills: SkillRef[] } {
-  // The hosted browser offered, read from the start's own Hosted browser line: a first browser taf's setup gets its skill.
-  const skills = asNamed(startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state), named);
+  const skills = asNamed(startSkills(entry, state), named);
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
   return { skills, text: withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, [...(itemsReady ? [ITEM_TOOLS_LINE] : []), ...Object.values(facts)]) };
 }
@@ -10238,9 +10237,8 @@ async function coachStartState(me: KIFFIdentity, event: HTTPEvent, deps: Deps, t
   // The taf an improvement opens on ("[improve taf <id>]", improve.ts), read from tafs cloud's record, never the model's.
   const improving = /^\[improve taf ([^\]\s]+)\]/.exec(text.trimStart())?.[1];
   const browserTaf = !!improving && tafs.some((t) => t.id === improving && !t.removing && t.browse !== undefined);
-  const hasBrowserTaf = tafs.some((t) => !t.removing && t.browse !== undefined);
   return { heldCall: held.length > 0, halted: halt?.halted === true, hasTaf: tafs.some((t) => !t.removing && t.job !== SETUP_JOB),
-    ...(browserTaf ? { browserTaf } : {}), ...(hasBrowserTaf ? { hasBrowserTaf } : {}) };
+    ...(browserTaf ? { browserTaf } : {}) };
 }
 
 /** Stores the skills a taf's definition names in kiff/agents, each at its version, before the definition is written. */
