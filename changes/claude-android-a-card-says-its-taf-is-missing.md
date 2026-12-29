@@ -1,0 +1,1 @@
+- **A Coach card for a taf your phone can't find says so.** On Android, a card naming a taf that the list still didn't hold once it was read again for it used to read "Reading what Coach drafted…" for good. Now it says "This taf is gone." when the list was read, or why the list couldn't be read, each with Try again. ([docs/coach.md](../docs/coach.md))
