@@ -1486,6 +1486,24 @@ describe("tafs cloud", () => {
     expect(home.body.tafs[0].state).not.toBe("waiting");
   });
 
+  // Needs you in one simple order, the newest at the top, on every app alike.
+  it("says Needs you's one order with Home, newest first across its lists, and says none while a part is unread", async () => {
+    const w = world();
+    w.account.held = [
+      { id: "h_old", subject: "rae", kind: "hold", created_at: "2026-10-28T08:00:00Z" },
+      { id: "exc-1", kind: "card_unit", subject: "rae", action: "answer_case", status: "held", count: 1, created_at: "2026-10-28T12:00:00Z",
+        last_at: "2026-10-28T12:00:00Z", breaches: [{ outcome: "amount_unit_mismatch", unit: "USD", card_unit: "EUR" }] },
+      { id: "h_new", subject: "rae", kind: "hold", created_at: "2026-10-28T10:00:00Z" },
+    ];
+    const home = (await call(w, "GET", "/v1/home", { token: "ana" })).body;
+    expect(home.needs_you_order).toEqual([{ list: "card_unit_exceptions", id: "exc-1" }, { list: "kiff_held", id: "h_new" }, { list: "kiff_held", id: "h_old" }]);
+    // A part that couldn't be read: no count, and no order an app could draw short.
+    w.account.unsure = "down";
+    const unread = (await call(w, "GET", "/v1/home", { token: "ana" })).body;
+    expect(unread.needs_you).toBeUndefined();
+    expect(unread.needs_you_order).toBeUndefined();
+  });
+
   it("counts what Needs you lists for Home, and leaves the count out when KIFF's \"Did this happen?\" can't be read", async () => {
     const w = world();
     w.account.held = [{ subject: "rae", kind: "hold" }, { subject: "rae" }];

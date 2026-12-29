@@ -103,6 +103,12 @@
     "needs_you": {
       "count": 2,
       "words": "2 need you."
-    }
+    },
+    "needs_you_order": [
+      {
+        "list": "sign_ins",
+        "id": "grt_cloud"
+      }
+    ]
   }
 }

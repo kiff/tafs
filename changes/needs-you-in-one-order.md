@@ -1,0 +1,1 @@
+- **Needs you comes in one order for every app:** Home now says each waiting part's place, newest first by when it began to wait, so the apps draw them in that order and none sorts them its own way (tafs cloud; each app takes it in its next version) ([docs/api.md](../docs/api.md)).

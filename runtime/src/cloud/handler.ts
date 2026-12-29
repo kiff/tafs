@@ -48,6 +48,7 @@ import { accountHands, handsOf, heldSendsOf } from "./hands.js";
 import { stillOpen } from "./still-open.js";
 import { BUSY_RETRY_AFTER_S, rateRefused } from "./busy.js";
 import { newestFirst } from "./newest-first.js";
+import { needsYouOrder } from "./needs-you-order.js";
 import { COACH_WAITING_KEPT_MS, coachCounted, coachWaitingClear, coachWaitingOf, coachWaitingOlder, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
@@ -16774,6 +16775,23 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const w = wordsIn(lang);
     return { count, words: count === 0 ? w.home_needs_you_none : w.home_needs_you(count, plural(lang, count)) };
   })();
+  // Needs you's one order (needs-you-order.ts), for every app to draw and none to sort: each part by its list and id, newest
+  // first, only when every part was read, so no app is given an order that's short.
+  const needsYouOrdered = needsYou ? needsYouOrder([
+    ...kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").map((h) => ({ list: "kiff_held", id: h.id ?? "", since: h.created_at })),
+    ...unitExceptions.map((u) => ({ list: "card_unit_exceptions", id: u.id, since: kiff.held.find((h) => h.id === u.id)?.created_at })),
+    ...yourSteps.map((x) => ({ list: "your_steps", id: x.handoff, since: x.since })),
+    ...yourTurns.map((x) => ({ list: "your_turns", id: x.hand, since: x.since })),
+    ...heldSends.map((x) => ({ list: "held_sends", id: x.hand, since: x.since })),
+    ...coachWaiting.map((x) => ({ list: "coach_waiting", id: x.session, since: x.since })),
+    ...refusals.map((x) => ({ list: "refusals", id: x.id, since: x.since })),
+    ...repliesWaiting.map((x) => ({ list: "replies_waiting", id: x.run, since: x.since })),
+    ...heldReplies.map((x) => ({ list: "held_replies", id: x.ref, since: x.at })),
+    ...signIns.map((x) => ({ list: "sign_ins", id: x.grant })),
+    ...reconnects.map((x) => ({ list: "reconnects", id: x.id })),
+    // A phone line to claim has no id of its own: one waits for each taf, named by its taf.
+    ...phoneLines.map((x) => ({ list: "phone_lines", id: x.taf.id })),
+  ]) : undefined;
   // Which tafs matter now (docs/api.md, Home): something of theirs in Needs you, or a run or change in the last 24 hours. Worked
   // out here from what Home already read, so the iPad's sidebar and every other app show the same tafs.
   const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns, ...refusals, ...repliesWaiting].map((s) => s.taf.id));
@@ -16799,7 +16817,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     ...(unread.size ? { unread: [...unread.keys()].sort() } : {}),
     // The older word for "ran_out" among them: the iPhone's, Linux's and Windows' apps that people have read it.
     ...(ranOut === undefined ? { ran_out_unread: true } : ranOut.length ? { ran_out: ranOut } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(coachWaitingOlderLine ? { coach_waiting_older: coachWaitingOlderLine } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(coachWaitingOlderLine ? { coach_waiting_older: coachWaitingOlderLine } : {}), ...(needsYou ? { needs_you: needsYou } : {}), ...(needsYouOrdered ? { needs_you_order: needsYouOrdered } : {}) };
 }
 
 /**
