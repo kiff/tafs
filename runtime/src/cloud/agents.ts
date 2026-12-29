@@ -62,9 +62,10 @@ export interface Look { tool: string; arguments?: Record<string, unknown>; items
 /**
  * How a look went: the app answered; or not, with kiff/agents' reason, `refused` when the app's side answered with an error
  * and `vendor` which ("400 FAILED_PRECONDITION"). `check`: the app answered, and what its answer lacks for the taf's check, in
- * kiff/agents' own words. `checked: false`: the taf's tools couldn't be listed, so none was made.
+ * kiff/agents' own words. `connection`: the app's connection answered in the app's place, by its own code
+ * ("waits_for_approval"), so nothing is known of the app. `checked: false`: the taf's tools couldn't be listed, so none was made.
  */
-export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
+export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; connection?: string; checked?: false }
 
 export type ResultOutcome = { taf_id: string; check?: string; look?: string; first_run?: string; waits_for_start?: true; by_colleague?: true } | { version: number; hours?: string } | { failed: string; by_colleague?: true };
 
@@ -248,6 +249,7 @@ export interface Fired {
   /**
    * A `failed_check`'s cause, from kiff/agents: `reason`, why the read couldn't be used, and `vendor`, how the app answered a
    * read it refused, its HTTP status and canonical code only ("400 FAILED_PRECONDITION"), never its words.
+   * A `failed_unworked`'s `reason` is `key_refused` where KIFF no longer takes the taf's key: no run was made.
    */
   reason?: string;
   vendor?: string;

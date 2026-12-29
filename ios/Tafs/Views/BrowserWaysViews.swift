@@ -204,7 +204,7 @@ struct SavedSignInRow: View {
         .accessibilityIdentifier("connect.saved-sign-in")
     }
 
-    /// The health line, then who uses it ("Signed in · checked today 07:00 · used by Month end"), as one line; who uses it
+    /// The health line, then who uses it ("Signed in · used by Month end"), as one line; who uses it
     /// alone when there's no health. tafs cloud's words only: with neither, nothing.
     private var statusLine: String? {
         switch (sign.health?.words.line, sign.usedByWords) {

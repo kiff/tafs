@@ -1,8 +1,8 @@
 // Draws one logo (logos.ts › render): an SVG, already checked, or a PNG, already checked, as a PNG of `px` a
 // side, the logo centred on a light rounded tile, so it reads on light and dark screens alike. It runs in a
-// worker thread so a drawing that takes too long is stopped. It loads no font, no file and no image: an SVG
-// that names an image to load is refused. The tile's own image is the logo just drawn, given inline.
-import { readFileSync } from "node:fs";
+// worker thread so a drawing that takes too long is stopped, and is handed its library compiled. It loads no
+// font, no file and no image: an SVG that names an image to load is refused. The tile's own image is the logo
+// just drawn, given inline.
 import { parentPort, workerData } from "node:worker_threads";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 
@@ -16,7 +16,7 @@ function pngSize(bytes) {
 }
 
 try {
-  await initWasm(readFileSync(workerData.wasm));
+  await initWasm(workerData.module);
   const options = { font: { loadSystemFonts: false }, imageRendering: 0, shapeRendering: 2, textRendering: 1 };
   // A brand kit's logo (brand.ts): the uploaded PNG or JPEG drawn again, at its fitted size, on nothing, as a fresh
   // PNG. Only its pixels survive: no metadata, no chunk, nothing appended after the image.

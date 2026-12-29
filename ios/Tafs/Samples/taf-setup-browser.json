@@ -46,7 +46,7 @@
             "state": "needs_you_soon",
             "words": {
               "line": "Needs you by Tue 2 Dec",
-              "why": "At 07:00, tafs opened one page of the site with your saved sign-in, without clicking anything. The site set your saved sign-in to end on 2 Dec."
+              "why": "The site set your saved sign-in to end on 2 Dec."
             }
           }
         },
