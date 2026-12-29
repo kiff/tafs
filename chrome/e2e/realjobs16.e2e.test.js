@@ -131,7 +131,7 @@ test("a return with a photo field: the order number is typed, the file is never 
   const photo = (p.fields || []).find((e) => e.label === "Photo of the item");
   const s = the(p, "Send the return", "controls");
   r = await act(run, p, { kind: "click", ref: s.ref, label: s.label, submits: true, form: s.form });
-  assert.deepEqual(s.form, { host: new URL(h.sites.url("shop.test")).origin }, "the read says the site it goes to");
+  assert.deepEqual(s.form, { host: new URL(h.sites.url("shop.test")).origin, holds: ["file", "other"] }, "the read says the site it goes to, and the kinds it holds");
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.equal(photo, undefined, "the file field isn't one a step can name");
   assert.deepEqual(got("/return"), ["POST shop.test /return"], "the shop got the return, once");
