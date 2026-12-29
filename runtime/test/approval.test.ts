@@ -5963,6 +5963,9 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(drawn.answer?.state).toBe("answered");
     expect(drawn.component.signs?.card).not.toBe(true);
     expect(String(t.w.told()?.answer)).toContain("the rules the owner agreed say nothing of");
+    // It never reads as a figure to ask for: a plain write's rule needs none.
+    expect(String(t.w.told()?.answer)).toContain("Its rule needs no figure");
+    expect(String(t.w.told()?.answer)).not.toContain("past its limit was never agreed");
     expect(t.s.checks).toEqual([]);
   });
 

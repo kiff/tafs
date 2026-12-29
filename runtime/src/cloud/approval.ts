@@ -1860,7 +1860,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     return undefined;
   }
   if (off.kind === "missing") {
-    return { outcome: "answered", answer: `failed: the rules the owner agreed say nothing of "${off.tool}", a write the draft covers, so what happens past its limit was never agreed. Show the rules again with "${off.tool}" in them, then draft it again.`, note: W.rulesMissing(off.tool), code: "rules_missing" };
+    return { outcome: "answered", answer: `failed: the rules the owner agreed say nothing of "${off.tool}", a write the draft covers. Its rule needs no figure: with none it goes ahead, and KIFF asks past its own ceiling. Show the rules again with "${off.tool}" in them, a figure only where the owner gave one, then draft it again.`, note: W.rulesMissing(off.tool), code: "rules_missing" };
   }
   if (off.kind === "mixed") {
     return { outcome: "answered", answer: `failed: the rules the owner agreed ask past one of "${off.tool}"'s limits and refuse past another, and the draft puts both on one Card, which has one on_exceed. Draft it again with each on its own Card: on_exceed "owner" on the one whose limit asks, "refuse" on the one whose limit refuses.`, note: W.rulesOnExceed(ruleTitle(agreement.body, off.rule) ?? off.tool), code: "rules_on_exceed" };
