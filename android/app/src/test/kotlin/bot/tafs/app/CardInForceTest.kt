@@ -1,6 +1,10 @@
 package bot.tafs.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -16,6 +20,7 @@ import bot.tafs.app.app.AppState
 import bot.tafs.app.app.Mode
 import bot.tafs.app.design.LocalBiometry
 import bot.tafs.app.design.TafsTheme
+import bot.tafs.app.design.Theme
 import bot.tafs.app.kiff.Access
 import bot.tafs.app.kiff.Account
 import bot.tafs.app.kiff.CardInForce
@@ -231,8 +236,8 @@ class CardInForceTabTest {
     page.show(compose, CardAnswers.reads)
     shown(CardAnswers.ONLY_READS).assertExists()
     shown("NOTHING ASKS YOU FIRST, UNLESS IT RUNS FAR MORE THAN USUAL IN A DAY.").assertExists()
-    // KIFF's own stop stands under it, and isn't headed as something that asks.
-    shown("If it ever runs far more than usual in a day, KIFF asks you first.").assertExists()
+    // That sentence names KIFF's own stop: its line isn't said again under it, nor headed as something that asks.
+    shown("If it ever runs far more than usual in a day, KIFF asks you first.").assertDoesNotExist()
     shown("ASKS YOU FIRST").assertDoesNotExist()
     shown(Words.Taf.haltAnyTimeBelow).assertExists()
     assertTrue("KIFF's own ceiling is in no meter", compose.onAllNodesWithTag(CARD_METER, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
@@ -320,7 +325,9 @@ internal class CardPage {
     compose.setContent {
       TafsTheme {
         CompositionLocalProvider(LocalBiometry provides "your fingerprint", LocalImproveInCoach provides { improved += it }, LocalCardsInForce provides inForce) {
-          TafDetailView("refunds-1", state, actions, onBack = {}, onHalt = {}, onUsage = {}, onVersions = {}, showBack = true)
+          Box(Modifier.fillMaxSize().background(Theme.background)) {
+            TafDetailView("refunds-1", state, actions, onBack = {}, onHalt = {}, onUsage = {}, onVersions = {}, showBack = true)
+          }
         }
       }
     }

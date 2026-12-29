@@ -110,10 +110,10 @@ private fun Band(card: CardInForce, halts: Boolean) {
     val small = mutableListOf<String>()
     card.asksNone?.let { Eyebrow(it, Theme.soft) }
     yours.forEach { group ->
-      // Under KIFF's word that nothing asks, what stands here is its own stop and the wait that comes with it: small, beside it.
+      // KIFF's word that nothing asks names its own stop already, the one thing it would list here: it isn't said twice.
       val (terms, asks) = group.lines.partition { it.term }
       if (card.asksNone != null) {
-        small += group.lines.map { it.words }
+        if (group.id != "asks_first") small += group.lines.map { it.words }
       } else {
         Eyebrow(group.heading, Theme.amberText)
         asks.ifEmpty { terms }.forEach { Text(it.words, style = scaled(18, FontWeight.SemiBold, Theme.ink)) }
