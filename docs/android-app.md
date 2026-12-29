@@ -1516,6 +1516,9 @@ before its confirmation (`trial-check-moved`). The install carries `{tool, grant
 `/trial/install`, and tafs cloud moves the check only to that read. The app keeps the first answer for that version, because
 its own Install asks for the switch again. It forgets it on Cancel, on Go back, and once the version is live. Any other shape
 reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
+**A version its person said no to** (`GET …/versions` marks it `declined: true`, with `declined_words`) is listed with
+those words in place of **Try it** and **Install this version** (`version-declined-N`); from a tafs cloud that sends the mark
+and no words it says "Declined". Before, it kept both buttons, and the no was said only when one was pressed (Android 1.111.0).
 **The trial's install dialog draws the Card its yes signs:** it reads the
 trial's draft from KIFF as it opens (`trialDraft`) and draws its lines under "Its Card", and its Install button stands only
 once they're drawn ("This trial's Card couldn't be read." in its place otherwise). The install signs that version alone: a draft
