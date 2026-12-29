@@ -94,7 +94,7 @@ struct ComputerAskCard: View {
                     // A computer this phone never let in: said so, by its name and since when it's signed in.
                     Text(Words.Approval.Unpaired.asked).scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
                         .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("ask.unpaired." + ask.id)
-                    Text(ask.signedInSince.map { Words.Approval.Unpaired.computer(computer: ask.from, when: $0) } ?? ask.from)
+                    Text(ask.signedInSince.map { Words.Approval.Unpaired.computer(computer: ask.from, when: $0.shown(date: .abbreviated, time: .shortened)) } ?? ask.from)
                         .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(Words.Approval.askedFromDevice(device: ask.from)).scaledFont(14).foregroundColor(Theme.soft)

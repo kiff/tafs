@@ -52,12 +52,12 @@ struct Ask: Decodable, Equatable, Identifiable {
     static let unpairedNoTime = "-"
     /// Whether a computer this phone never let in asks.
     var unpaired: Bool { !unpairedSince.isEmpty }
-    /// When it signed in, in the account's zone; nil when KIFF's time couldn't be read.
-    var signedInSince: String? {
+    /// When it signed in; nil when KIFF's time couldn't be read. Drawn in the account's zone by its card (`Date.shown`, which
+    /// the notification extension, that builds this file too, doesn't have).
+    var signedInSince: Date? {
         let precise = ISO8601DateFormatter()
         precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        guard let date = precise.date(from: unpairedSince) ?? ISO8601DateFormatter().date(from: unpairedSince) else { return nil }
-        return date.shown(date: .abbreviated, time: .shortened)
+        return precise.date(from: unpairedSince) ?? ISO8601DateFormatter().date(from: unpairedSince)
     }
 
     /// The computer it comes from, as the person named it, else KIFF's id for it: the only words of the computer's drawn.
