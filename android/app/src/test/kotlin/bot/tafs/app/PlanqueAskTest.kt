@@ -15,6 +15,8 @@ import bot.tafs.app.model.Words
 import java.security.MessageDigest
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
@@ -378,5 +380,34 @@ class PlanqueAskTest {
     assertNull(m.askFrames.value["ask_1"])
     assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
     assertTrue(transport.requestsTo("POST /v1/accounts/t_02/grants/g1/approve").isEmpty())
+  }
+
+  /**
+   * planque's shared asks (`vectors/fresh-moves.json`, `asks`), read byte for byte: whether this phone takes each body as a
+   * computer's ask, and whether it draws it, where its own hash of the list it reads (`lists`, a case by its name) is the body's.
+   * Fails when a body planque never asks is taken (no list's hash, an approve with one, keys out of order, a hash in upper case),
+   * or when the phone's hash of a shared list moves from planque's.
+   */
+  @Test fun eachSharedAskIsTakenAndDrawnAsPlanquesFileSays() {
+    val file = KiffClient.json.parseToJsonElement(java.io.File("../../vectors/fresh-moves.json").readText()).jsonObject
+    val cases = file.getValue("cases").jsonArray.associate { c ->
+      c.jsonObject.getValue("name").jsonPrimitive.content to c.jsonObject.getValue("moves").jsonArray.map { m ->
+        bot.tafs.app.kiff.FreshMove(m.jsonObject.getValue("id").jsonPrimitive.content, m.jsonObject.getValue("taf").jsonPrimitive.content)
+      }
+    }
+    val asks = file.getValue("asks").jsonArray
+    assertTrue("the file has its asks", asks.size >= 7)
+    for (a in asks.map { it.jsonObject }) {
+      val name = a.getValue("name").jsonPrimitive.content
+      val body = a.getValue("body").jsonPrimitive.content
+      val url = "https://planque.kiff.dev" + a.getValue("path").jsonPrimitive.content
+      val act = Asks.act(ask(body, url), "https://api.kiff.dev", "https://tafs.example", planque = "https://planque.kiff.dev")
+      val askable = a.getValue("askable").jsonPrimitive.content.toBoolean()
+      assertEquals("$name: taken as an ask", askable, act is AskAct.PlanqueGrant)
+      val listed = a["lists"]?.jsonPrimitive?.contentOrNull?.let { cases.getValue(it) }
+      val theirs = KiffClient.json.parseToJsonElement(body).jsonObject["with_sha256"]?.jsonPrimitive?.content
+      val drawn = askable && listed != null && bot.tafs.app.kiff.FreshMoves.sha256(listed) == theirs
+      assertEquals("$name: drawn", a.getValue("drawn").jsonPrimitive.content.toBoolean(), drawn)
+    }
   }
 }
