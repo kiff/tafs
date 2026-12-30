@@ -1,0 +1,6 @@
+Novidades:
+• Um cartão do Coach de um taf que não existe mais diz isso, com “Tentar novamente”.
+• Enquanto uma conversa carrega, o Coach avisa em vez de parecer uma nova.
+• Depois de entrar, as primeiras páginas mostram o que é um taf e como começa um chat com o Coach.
+• Abrir o que uma página queria enviar pede sua digital como “Ver o que envia”.
+• Sem internet, um chat mostra “Sem internet. Você pode continuar escrevendo.”, e o que você enviar sai assim que ela voltar.
