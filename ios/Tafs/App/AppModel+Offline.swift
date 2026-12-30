@@ -14,8 +14,8 @@ struct WaitingMessage: Identifiable, Equatable {
 }
 
 extension AppModel {
-    /// Whether anything written with no internet still waits on this account, in a taf's chat or Coach's: signing out or
-    /// changing the language loses it, so each asks first.
+    /// Whether anything written with no internet still waits on this account, in a taf's chat or Coach's: signing out loses
+    /// it, so it asks first. A language change keeps it, so it asks nothing.
     var anyWaiting: Bool {
         waitingMessages.contains { $0.account == accountGeneration } || waitingCoach.contains { $0.account == accountGeneration }
     }
