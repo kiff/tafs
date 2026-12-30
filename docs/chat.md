@@ -598,7 +598,9 @@ screen. The line goes by itself once the internet is back, with nothing to press
 
 - **What's sent waits** in the chat it was written in, plainly not sent: its words with a
   dashed edge, "Waiting to send" and **Don't send**. It goes once, in the order it was
-  written, as soon as the device is back online. Don't send takes it out of the chat and
+  written, as soon as the device is back online, to the conversation it was written in, even
+  when another is open by then. One that finds no internet again before it's answered waits
+  on, under the same id; one refused is Not sent, with why. Don't send takes it out of the chat and
   puts its words back in the box, ahead of what's there now. With one waiting the line says
   that messages go by themselves when the internet is back.
 - **An approval never waits and never goes by itself.** Every approval is off, dimmed and

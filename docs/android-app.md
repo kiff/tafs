@@ -1824,8 +1824,12 @@ As `docs/chat.md` says ("No internet"), drawn on Android this way:
 - **A message sent with no internet** (`sendChat`) waits as an `AppModel.Waiting`, in memory, in
   the conversation it was written in, with the tray's files that went up already; one too long
   says so and comes back, as a send would. Back online, `sendWaiting` sends each once, in order,
-  under its own message id: one refused is a Not sent row as any is; one whose conversation isn't
-  the one open now, or whose Coach couldn't start, goes back to its own box. Don't send
+  under its own message id, to the conversation it was written in, on screen or not: one in a Coach
+  conversation that isn't the one open now goes to its own (`sendWaitingElsewhere`), into its
+  session, as the new conversation it was to start, or to the latest, and nothing of it shows in
+  the one open. One refused is a Not sent row in its own conversation, as any is. One the internet
+  dropped again before it was answered waits on, first, under the same id (`waitOn`). One whose
+  Coach couldn't start goes back to its own box. Don't send
   (`dontSend`) puts its words back in its box, ahead of what's there, and its files in the tray.
   Signing out, or another account, drops what waits (`NoInternetTest`).
 - **On screen** (`TafChatView`): `OfflineLine` above the box, and `WaitingWords` for each one that

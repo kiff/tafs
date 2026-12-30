@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import bot.tafs.app.app.AppModel
+import bot.tafs.app.app.COACH_CHAT
 import bot.tafs.app.kiff.InMemorySecretStore
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -125,6 +126,74 @@ class NoInternetTest {
     assertEquals(long, back)
     assertTrue(m.waiting.value.isEmpty())
     assertFalse(m.state.value.chatErrors[taf].isNullOrEmpty())
+  }
+
+  private fun body(key: String, i: Int) = bot.tafs.app.kiff.KiffClient.json.parseToJsonElement(String(transport.requestsTo(key)[i].body!!)).jsonObject
+
+  /**
+   * Written in one Coach conversation, and another is open when the internet is back: it goes to its own, as Windows does, and
+   * nothing of it shows in the one open (fails when it goes back to its box, or into the conversation on screen).
+   */
+  @Test fun aMessageWaitingInACoachConversationThatIsntOpenGoesToItsOwn() = runTest {
+    val coachSend = "POST /v1/tafs/setup_1/messages"
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["members.manage","cards.manage"]}""")
+    transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
+    transport.answer("GET /v1/me/access", 200, """{"agents":{}}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s1", 200, """{"messages":[]}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s2", 200, """{"messages":[]}""")
+    transport.answer(coachSend, 200, """{"session":"s1","new_session":false}""")
+    val m = model()
+    m.loadCoach()
+    settle()
+    m.openCoachChat("s1")
+    m.networkChanged(false)
+    m.sendChat("Only orders under 50", COACH_CHAT) {}
+    settle()
+    val written = m.waiting.value.single().key
+    m.openCoachChat("s2")
+    m.networkChanged(true)
+    settle()
+    assertEquals(1, transport.requestsTo(coachSend).size)
+    assertEquals("Only orders under 50", body(coachSend, 0).getValue("text").jsonPrimitive.content)
+    assertEquals("s1", body(coachSend, 0).getValue("session").jsonPrimitive.content)
+    assertTrue("nothing left waiting", m.waiting.value.isEmpty())
+    assertTrue("not back in its box", m.state.value.drafts[written].isNullOrEmpty())
+    assertTrue("nothing in the conversation open", m.state.value.chats[COACH_CHAT].orEmpty().none { it.text == "Only orders under 50" })
+    assertTrue("no Not sent anywhere", m.state.value.chatUnsent.values.flatten().isEmpty())
+  }
+
+  /**
+   * Back online, the send finds no internet again before it's answered: it isn't Not sent, it waits on under the same id, and
+   * goes under it once the internet is back (fails when it's left as Not sent, or given back to the box).
+   */
+  @Test fun aSendTheInternetDroppedAgainWaitsOnUnderItsOwnId() = runTest {
+    transport.drop(messages)
+    reads()
+    val m = model()
+    m.networkChanged(false)
+    m.sendChat("lost on the way", taf) {}
+    settle()
+    val id = m.waiting.value.single().messageId
+    transport.hold(messages)
+    m.networkChanged(true)
+    settle()
+    m.networkChanged(false)
+    transport.release(messages)
+    settle()
+    val w = m.waiting.value.single()
+    assertEquals(id, w.messageId)
+    assertEquals("lost on the way", w.text)
+    assertTrue("not Not sent", m.state.value.chatUnsent.values.flatten().isEmpty())
+    assertTrue("not back in the box", m.state.value.drafts[w.key].isNullOrEmpty())
+    m.networkChanged(true)
+    settle()
+    assertTrue(m.waiting.value.isEmpty())
+    assertEquals(listOf("lost on the way", "lost on the way"), sentTexts())
+    assertEquals(id, body(messages, 1).getValue("client_message_id").jsonPrimitive.content)
   }
 
   @Test fun onlineAMessageGoesAtOnceAndNeverWaits() = runTest {
