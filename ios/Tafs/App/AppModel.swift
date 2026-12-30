@@ -4246,8 +4246,11 @@ final class AppModel: ObservableObject {
         do {
             kiff.tenant = tenant
             let signedOut = try await kiff.declineAskNotMe(ask.id, signedBy: { try signer.signConfirmed($0) })
+            // Signed out meanwhile: the line is the last account's, and never shown on the next one.
+            guard gen == accountGeneration else { return false }
             notMeOutcome = signedOut ? Words.Approval.Unpaired.declined : Words.Approval.Unpaired.declinedStillSignedIn
         } catch {
+            guard gen == accountGeneration else { return false }
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
             if gen == accountGeneration { await loadAsks() }
             return false

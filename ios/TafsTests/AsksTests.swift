@@ -464,6 +464,31 @@ final class AsksModelTests: XCTestCase {
         XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/asks/a1/decline" })
     }
 
+    /// Signed out while "This wasn't me" was on its way: what came of it is the last account's, and the next one never shows it.
+    func testThisWasntMeAnsweredAfterASignOutSaysNothingOnTheNextAccount() async throws {
+        let model = await kiffModel()
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let base = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        let unpaired = String(base.dropLast()) + #","unpaired":{"since":"2026-12-29T09:59:48Z"}}"#
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(unpaired)]}"#)
+        await model.loadAsks()
+        StubProtocol.responses["POST /v1/me/asks/a1/decline"] = (200, #"{"id":"a1","status":"declined","signed_out":true}"#)
+        StubProtocol.holdOnce = "POST /v1/me/asks/a1/decline"
+        let ask = model.asks[0]
+        let declining = Task { await model.declineAskNotMe(ask, reason: "Decline") }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+        model.forgetSession()
+        StubProtocol.release.signal()
+        let done = await declining.value
+        XCTAssertFalse(done)
+        XCTAssertNil(model.notMeOutcome, "never the last account's line on the next")
+        XCTAssertNil(model.askError)
+    }
+
     /// A decline KIFF refuses, the ask having changed or ended meanwhile, is said, and the asks are read again: a row that's
     /// gone isn't left standing with nothing to answer.
     func testARefusedDeclineReadsTheAsksAgain() async throws {
