@@ -2009,4 +2009,47 @@ extension PlanqueTests {
             }
         }
     }
+
+    // MARK: A new sign-in's list
+
+    /// The hash a new sign-in's yes signs, by the shared cases (vectors/fresh-moves.json), as Android's `FreshMoves`.
+    func testAFreshSignInsHashIsTheSharedVectors() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let vector = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("vectors/fresh-moves.json"))) as? [String: Any])
+        let cases = try XCTUnwrap(vector["cases"] as? [[String: Any]])
+        XCTAssertFalse(cases.isEmpty)
+        for c in cases {
+            let moves = (c["moves"] as? [[String: String]] ?? []).map { FreshMove(id: $0["id"] ?? "", taf: $0["taf"] ?? "") }
+            XCTAssertEqual(FreshMoves.sha256(moves), c["sha256"] as? String, c["name"] as? String ?? "")
+        }
+    }
+
+    /// The grant read alone carries the list, outside what its digest covers; the yes over it sends this phone's own hash of
+    /// it, on `connect-fresh` alone, and none where no list was drawn.
+    func testAFreshYesSendsTheHashOfTheListItDrewOnConnectFreshAlone() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        let alone = "{" + #""fresh_moves":[{"id":"g_01","taf":"Refunds"},{"id":"g_02","taf":""}],"# + String(grantJSON().dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, alone)
+        let grant = try XCTUnwrap(try await planque.grantAlone("g_01"))
+        XCTAssertTrue(grant.digestMatches, "the list is outside what the digest covers")
+        let moves = try XCTUnwrap(grant.freshMoves)
+        XCTAssertEqual(moves, [FreshMove(id: "g_01", taf: "Refunds"), FreshMove(id: "g_02", taf: "")])
+        let hash = FreshMoves.sha256(moves)
+        let approved = #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1"}"#
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/connect-fresh"] = (200, approved)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, approved)
+        _ = try await planque.connectFresh(grant, withSHA256: hash)
+        XCTAssertEqual(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/connect-fresh").last)["with_sha256"] as? String, hash)
+        _ = try await planque.approve(grant)
+        XCTAssertNil(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").last)["with_sha256"], "never on an approve")
+        _ = try await planque.connectFresh(grant)
+        XCTAssertNil(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/connect-fresh").last)["with_sha256"], "none where no list was drawn")
+        // A grant read alone with no list says nothing of the others.
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, grantJSON())
+        let plain = try XCTUnwrap(try await planque.grantAlone("g_01"))
+        XCTAssertNil(plain.freshMoves)
+    }
 }

@@ -9451,7 +9451,15 @@ final class AppModel: ObservableObject {
     /// the sheet says it's out of date over the new one (`connect`'s check, as a card's). KIFF's words for its profile are
     /// signed into the approval: read here if the sheet hadn't yet. True once planque says connected; else the sheet says why
     /// (`lastError`).
-    func reconnect(_ grantID: String, shown: String, fresh: Bool = false) async -> Bool {
+    /// The connections a new sign-in of `grantID` brings back, read alone from planque for its sheet to draw before the yes,
+    /// this one first. Nil when it couldn't be read: then the sheet offers no yes, since nothing says which come back.
+    func freshMoves(of grantID: String) async -> [FreshMove]? {
+        guard mode == .kiff, let read = try? await planque.grantAlone(grantID) else { return nil }
+        // A planque that serves no list says nothing of the others: none drawn, and no hash signed, as on Android.
+        return read.freshMoves ?? []
+    }
+
+    func reconnect(_ grantID: String, shown: String, fresh: Bool = false, freshMoves: [FreshMove]? = nil) async -> Bool {
         lastError = nil
         reconnectErrors[grantID] = nil
         if let grant = grants.first(where: { $0.id == grantID }), grant.profile != nil, shownWords(for: grant) == nil {
@@ -9461,7 +9469,7 @@ final class AppModel: ObservableObject {
                 return false
             }
         }
-        let done = await connect(grantID: grantID, shown: shown, again: true, fresh: fresh)
+        let done = await connect(grantID: grantID, shown: shown, again: true, fresh: fresh, freshMoves: freshMoves)
         if done?.connected == true { return true }
         if lastError == nil { lastError = quietStop ?? Words.Connect.nothingSignedIn }
         return false
@@ -9669,7 +9677,7 @@ final class AppModel: ObservableObject {
     /// `ask`: a computer asked this phone for this approve. It then goes as the ask's own bytes, naming the ask, signed with
     /// the approval key and never in a window, and only while this phone's own approve body is the ask's, byte for byte.
     func connect(grantID: String, shown: String?, draftID: String? = nil, shownDraft: String? = nil, again: Bool = false,
-                 fresh: Bool = false, ask: Ask? = nil) async -> PlanqueClient.Grant? {
+                 fresh: Bool = false, freshMoves: [FreshMove]? = nil, ask: Ask? = nil) async -> PlanqueClient.Grant? {
         guard sessionHasKey, let tenant = kiffTenant else {
             lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)")
             return nil
@@ -9854,7 +9862,10 @@ final class AppModel: ObservableObject {
             // A connection planque can't sign in again on its old account starts a new sign-in instead (`connect-fresh`),
             // which brings back every connection signed out on it: never a reconnect it would refuse first.
             let approved = try await inWindow { () async throws -> PlanqueClient.Approved in
-                if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words) }
+                // A new sign-in signs the hash of the list its sheet drew (`freshMoves`), never planque's own.
+                if fresh || grant.reconnectsFresh {
+                    return try await planque.connectFresh(grant, words: words, withSHA256: freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) })
+                }
                 if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words) }
                 return try await planque.approve(grant, words: words)
             }

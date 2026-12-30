@@ -272,7 +272,10 @@ final class PlanqueClient {
         var setupReadsAsk: SetupReadsAsk? = nil
         /// The re-ask to approve: on a connected grant, with a digest to sign. Nothing else is one.
         var reask: SetupReadsAsk? { connected ? setupReadsAsk.flatMap { $0.digest.isEmpty ? nil : $0 } : nil }
-        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", chromeScope = "chrome_scope", chromeScopeOffered = "chrome_scope_offered", chromeNamed = "chrome_named", pickedList = "picked", picking, setupReadsAsk = "setup_reads_ask" }
+        /// The connections a new sign-in (`connect-fresh`) brings back, in planque's order, this one first: served only on the
+        /// grant read alone (`grantAlone`) by its person's own session. Drawn before the yes, and its hash signed (`FreshMoves`).
+        var freshMoves: [FreshMove]? = nil
+        enum CodingKeys: String, CodingKey { case freshMoves = "fresh_moves", id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", chromeScope = "chrome_scope", chromeScopeOffered = "chrome_scope_offered", chromeNamed = "chrome_named", pickedList = "picked", picking, setupReadsAsk = "setup_reads_ask" }
 
         /// A re-ask of Setup's reads, read leniently, never failing the grant: one with no digest is no re-ask (`reask`).
         struct SetupReadsAsk: Decodable, Equatable {
@@ -572,7 +575,11 @@ final class PlanqueClient {
         var chromeSitesSig: String? = nil
         /// "full" when the owner approves the full scope: `chromeSitesSig` is then the v2 signature over the named sites.
         var chromeScope: String? = nil
-        enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile", chromeSitesSig = "chrome_sites_sig", chromeScope = "chrome_scope" }
+        /// A new sign-in's yes only: the hash of the connections it brings back as this phone drew them (`FreshMoves.sha256`),
+        /// never planque's own. planque refuses it on any other approve, and one over a list that moved (`fresh_list_changed`).
+        var withSHA256: String? = nil
+        enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile", chromeSitesSig = "chrome_sites_sig", chromeScope = "chrome_scope",
+                                                  withSHA256 = "with_sha256" }
     }
 
     /// The body that approves `grant` as shown. Refused when the digest isn't the hash of the
@@ -719,8 +726,27 @@ final class PlanqueClient {
     /// A new sign-in for a signed-out connection planque can't sign in again on its old account (`reconnect: fresh`):
     /// the first step in place of approve, with the same body, signer and answer. Its confirm brings back every
     /// connection signed out on that account (`grants`).
-    func connectFresh(_ grant: Grant, words: ProfileWords? = nil) async throws -> Approved {
-        try await send("POST", "grants/\(escaped(grant.id))/connect-fresh", body: try Self.approveBody(grant, words: words))
+    func connectFresh(_ grant: Grant, words: ProfileWords? = nil, withSHA256: String? = nil) async throws -> Approved {
+        try await send("POST", "grants/\(escaped(grant.id))/connect-fresh", body: try Self.freshBody(grant, words: words, withSHA256: withSHA256))
+    }
+
+    /// A new sign-in's approve body: the approve body, with the hash of the list this phone drew.
+    static func freshBody(_ grant: Grant, words: ProfileWords?, withSHA256: String?) throws -> ApproveBody {
+        var body = try approveBody(grant, words: words)
+        body.withSHA256 = withSHA256
+        return body
+    }
+
+    /// One grant read alone (`GET …/grants/{id}`), with this device's session: what the list doesn't carry, a new sign-in's
+    /// `fresh_moves` among it. Checked as one entry of the list is, its digest over the entry as sent. Nil when the answer
+    /// isn't that grant.
+    func grantAlone(_ id: String) async throws -> Grant? {
+        let one = try await raw("GET", "grants/\(escaped(id))", body: nil, signer: nil)
+        var wrapped = Data(#"{"grants":["#.utf8)
+        wrapped.append(one)
+        wrapped.append(Data("]}".utf8))
+        let read = try Self.readGrants(wrapped)
+        return read.count == 1 && read[0].id == id ? read[0] : nil
     }
 
     /// The approve of planque's re-ask of Setup's reads: its digest and, where the person said a tool only reads, the
@@ -1392,5 +1418,30 @@ extension PlanqueClient.Grant.Request {
         connector = try c.decodeIfPresent(Connector.self, forKey: .connector)
         kind = try c.decodeIfPresent(String.self, forKey: .kind)
         browser = try c.decodeIfPresent(Browser.self, forKey: .browser)
+    }
+}
+
+/// One connection a new sign-in brings back, as planque serves it (`fresh_moves`): its id, and its taf's name ("" for none).
+/// Read leniently: an entry with no id is no connection, and a list with one never fails its grant.
+struct FreshMove: Decodable, Equatable, Identifiable {
+    var id = ""
+    var taf = ""
+    enum CodingKeys: String, CodingKey { case id, taf }
+    init(id: String, taf: String) { self.id = id; self.taf = taf }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = ((try? c.decodeIfPresent(String.self, forKey: .id)) ?? nil) ?? ""
+        taf = ((try? c.decodeIfPresent(String.self, forKey: .taf)) ?? nil) ?? ""
+    }
+}
+
+/// The hash a new sign-in's yes signs (`with_sha256`) of the list the phone drew, as Android's `FreshMoves`: sha256, lowercase
+/// hex, of each connection's id, a tab, its taf's name and a line break, in the list's order, as UTF-8. planque works the same
+/// out of the list it would move and refuses a yes over another (`fresh_list_changed`); the shared cases are
+/// `vectors/fresh-moves.json`.
+enum FreshMoves {
+    static func sha256(_ moves: [FreshMove]) -> String {
+        let text = moves.map { $0.id + "\t" + $0.taf + "\n" }.joined()
+        return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
