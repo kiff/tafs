@@ -82,6 +82,10 @@ On Android, Coach opens from ✦ Coach on the home list, as a screen of its own
     Each row is still read whole ("Improve Refunds") and still starts that taf's own conversation. With none, there's no
     heading.
   - Then tafs cloud's recipes by category, and the box, as before.
+  - **Only for a chat that is empty, or new.** A conversation opened whose messages aren't read yet (`coachChat` set, not
+    `coachFresh`, and no read of it kept) shows "Loading…" (`coach-reading`), or the read's own error by the box, never the
+    starts: they would stand over the messages on their way, and what's typed would go into that conversation while the
+    page looks new (`coachChatUnread`). The tools card follows the same rule.
 - **Coach's news** of the tasks it handed tafs shows under the thread, with "While you
   were away" together (`CoachLines`).
 

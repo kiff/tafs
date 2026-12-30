@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">Eylemleri bu taf için çalışmayı bırakır.</string>
     <string name="connect_disconnect_button">Erişimi kaldır</string>
     <string name="connect_disconnecting">Erişim kaldırılıyor…</string>
+    <string name="connect_fresh_brings_back">Bu oturum açma şunları da yeniden bağlar:</string>
+    <string name="connect_fresh_no_taf">Hiçbir taf\'ın kullanmadığı bir bağlantı</string>
+    <string name="connect_fresh_not_compared">Önceki hesabın aynısına giriş yapın: tafs aynı hesap olduğunu doğrulayamaz.</string>
     <string name="connect_from_removed">Kaldırılan tafs\'lardan</string>
     <string name="connect_give_key_on_sheet">Anahtarı güvenli bir sayfada ver</string>
     <string name="connect_give_key_with">Anahtarı şununla ver: %1$s</string>

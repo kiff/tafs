@@ -147,7 +147,7 @@ fun CoachScreen(
             // words from tafs cloud, the locked box alone, as before, so the app's one line isn't drawn twice.
             val toolsCard = !toolsOpen && !state.coachToolsAsked && !(lock != null && tools?.step == null)
             // Coach's empty conversation, where its starts show (TafChatView's own test).
-            val startsShown = state.chatItems(COACH_CHAT).isEmpty() && !state.thinking(COACH_CHAT)
+            val startsShown = state.chatItems(COACH_CHAT).isEmpty() && !state.thinking(COACH_CHAT) && !coachChatUnread(state)
             // Not started on this phone: the conversation shows anyway, with what the person brought (a job's words) in its box,
             // and the first Send starts Coach behind one fingerprint. What Coach is, and that it asks once, stay above it.
             if (state.coachCloudId == null) StartNote(state, chats, wide = width >= WIDE_COACH)

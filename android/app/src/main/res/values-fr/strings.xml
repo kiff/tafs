@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">Ses actions cessent de fonctionner pour ce taf.</string>
     <string name="connect_disconnect_button">Retirer l\'accès</string>
     <string name="connect_disconnecting">Retrait de l\'accès…</string>
+    <string name="connect_fresh_brings_back">Cette connexion reconnecte aussi :</string>
+    <string name="connect_fresh_no_taf">Une connexion qu\'aucun taf n\'utilise</string>
+    <string name="connect_fresh_not_compared">Connectez-vous au même compte qu\'avant : tafs ne peut pas vérifier que c\'est le même.</string>
     <string name="connect_from_removed">De tafs supprimés</string>
     <string name="connect_give_key_on_sheet">Donner la clé sur un écran sécurisé</string>
     <string name="connect_give_key_with">Donner la clé avec %1$s</string>

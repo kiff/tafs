@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">Неговите дејства престануваат да работат за овој taf.</string>
     <string name="connect_disconnect_button">Отстрани пристап</string>
     <string name="connect_disconnecting">Се отстранува пристапот…</string>
+    <string name="connect_fresh_brings_back">Оваа најава повторно поврзува и:</string>
+    <string name="connect_fresh_no_taf">Врска што не ја користи ниеден taf</string>
+    <string name="connect_fresh_not_compared">Најавете се на истата сметка како претходно: tafs не може да провери дали е истата.</string>
     <string name="connect_from_removed">Од отстранети tafови</string>
     <string name="connect_give_key_on_sheet">Дај го клучот на безбеден лист</string>
     <string name="connect_give_key_with">Дај го клучот со %1$s</string>

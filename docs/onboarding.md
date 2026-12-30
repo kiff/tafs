@@ -50,10 +50,16 @@ back (`AppSignIn.Failure.refused("unsupported_client")`). The sign-up's email co
    raised in the same step that shows Home (`AppModel.useSession`), before anything loads, so they never come up later
    over a Home already in use. How tafs works reopens the cards any time.
 
-   **Once per person, on Android.** "You're connected." and Let's go show only when tafs cloud's `GET /v1/me/welcome`
+   **Once per person, on Android, and drawn from the shared flow.** The pages after a sign-in are the flow's own
+   (contracts/flows/welcome.json, `when: signed_in`: "Hi, I'm a taf", then Coach's page with its example chat), in its order
+   and with its words by key: the app bundles the flow and writes no page of its own (`WelcomeFlow`, `WelcomePages`). One
+   table says each key (`FlowWords`), and a key the flow names that the table lacks fails `WelcomePagesTest`; a page with such
+   a key isn't drawn, and with no page left, or the flow unreadable, the one page from before ("You're connected." and Let's
+   go) stands in. Skip and the last page's button go where the flow says: to Coach's own box, a new empty conversation.
+   They show only when tafs cloud's `GET /v1/me/welcome`
    answers `show: true` ([api.md](api.md)). `useSession` starts that read the moment the session is taken, before the
    account's other reads, and the sheets share it (`AppModel.loadWelcome`), with a wait in the sheet until it decides. Let's
-   go closes the sheet at once and sends `POST /v1/me/welcome` with `{}`, as the shared flow says every app does
+   go (or Skip, or the last page's button) closes the sheet at once and sends `POST /v1/me/welcome` with `{}`, as the shared flow says every app does
    (`AppModel.welcomeSeen`, contracts/flows/welcome.json `lets_go`, checked by `WelcomeOnceTest`); if tafs cloud couldn't keep it, it
    shows once more at the next sign-in. `show: false`, no `welcome` (an older tafs cloud), an error, or no answer within
    1.5 seconds (`WELCOME_WAIT_MS`, a deadline that holds even while a blocking network read hasn't returned): the sheet

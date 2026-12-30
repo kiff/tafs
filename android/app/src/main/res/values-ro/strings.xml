@@ -1377,6 +1377,9 @@
     <string name="connect_disconnect_body">Acțiunile sale nu mai funcționează pentru acest taf.</string>
     <string name="connect_disconnect_button">Eliminați accesul</string>
     <string name="connect_disconnecting">Se elimină accesul…</string>
+    <string name="connect_fresh_brings_back">Această conectare reconectează și:</string>
+    <string name="connect_fresh_no_taf">O conexiune pe care n-o folosește niciun taf</string>
+    <string name="connect_fresh_not_compared">Conectează-te la același cont ca înainte: tafs nu poate verifica dacă e același.</string>
     <string name="connect_from_removed">De la tafuri eliminate</string>
     <string name="connect_give_key_on_sheet">Dați cheia într-o fereastră securizată</string>
     <string name="connect_give_key_with">Dați cheia cu %1$s</string>
