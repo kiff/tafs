@@ -87,7 +87,7 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, momentOf, plusDays, ti
 import { firesAt } from "./cron.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, changeLine, tafsCountLine, toldNoTools, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
+import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, heldApps, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, changeLine, tafsCountLine, toldNoTools, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -10147,7 +10147,7 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
 async function setupStartReads(me: KIFFIdentity, coach: Taf, event: HTTPEvent, deps: Deps, text: string, entry: ReturnType<typeof entryOf>) {
   const tafs = chatTafs(me, event, deps);
   const [state, held, itemsReady, facts] = await Promise.all([coachStartState(me, event, deps, text),
-    entry === "door" ? { lines: [] as string[], guides: { guides: [], left: [] } as HeldGuides } : startConnections(me, event, deps, tafs),
+    entry === "door" ? { lines: [] as string[], guides: { guides: [], left: [] } as HeldGuides } : startConnections(me, event, deps, tafs, coach.freshCoach === true),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
     itemsReadyFor(event, deps).catch(() => false),
     chatFacts(me, coach, event, deps, tafs)]);
@@ -10378,7 +10378,7 @@ async function liveChatOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<strin
  * may see as home lists them, read with their own session. Best effort: what can't be read is left out, and
  * Coach reads planque's grants itself.
  */
-async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, account: Promise<ChatTafs>): Promise<{ lines: string[]; guides: HeldGuides }> {
+async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, account: Promise<ChatTafs>, fresh = false): Promise<{ lines: string[]; guides: HeldGuides }> {
   const none: HeldGuides = { guides: [], left: [] };
   if (!deps.planqueBase) return { lines: [], guides: none };
   try {
@@ -10388,8 +10388,9 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, 
     const tafs = new Map(seen.map((t) => [t.kiffAgent, t.name]));
     // Each taf's live browser sites, for the versions this conversation may make (live-sites.ts).
     await Promise.all([keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps)), keepSignedOut(deps.coach, me.tenantID, conns, nowOf(deps))]);
-    // The guides of the apps those tafs hold, the most used first: Coach has read them before it offers a job with one.
-    const guides = await heldGuides(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, conns, tafs).catch(() => none);
+    // The guides of the apps those tafs hold, the most used first: Coach has read them before it offers a job with one. The fresh
+    // Coach starts with their names alone, and reads the one a job needs when it needs it.
+    const guides = fresh ? heldApps(conns, tafs) : await heldGuides(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, conns, tafs).catch(() => none);
     // The owner's own Chrome, only while planque offers a taf in one: Coach offers it only then. planque's hosted browser
     // likewise, with whether it pays, so Coach's rules for a browser that can't pay carry no payment line (kiff/tafs#2238).
     // A signed-in connection no taf uses (an earlier conversation's, whose taf was never made) is offered too, by its vendor.

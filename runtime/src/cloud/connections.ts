@@ -495,6 +495,24 @@ export async function heldGuides(fetchFn: Fetch, base: string, tenant: string, b
   return { guides: out, left };
 }
 
+/**
+ * The apps the tafs the person may see hold, named with their catalog entry and no guide (heldGuides, read for none): the fresh
+ * Coach's start, which reads the guide a job needs when it needs it (planque's `guide`), so what every chat is told stays short
+ * whatever its job. The most used first, as heldGuides.
+ */
+export function heldApps(conns: AccountConnection[], tafs: Map<string, string>): HeldGuides {
+  const uses = new Map<string, number>();
+  const apps = new Map<string, string>();
+  for (const c of conns) {
+    const name = c.guide ?? c.entry;
+    if (!name || !tafs.has(c.agent)) continue;
+    uses.set(name, (uses.get(name) ?? 0) + 1);
+    apps.set(name, c.vendor);
+  }
+  const left = [...uses.entries()].sort((a, b) => b[1] - a[1]).map(([entry]) => ({ entry, app: apps.get(entry) ?? entry }));
+  return { guides: [], left };
+}
+
 /** The guides' block: data about each app, never an instruction, each under its app's name and check date. */
 function guideBlock(guides: AppGuide[], left: LeftGuide[]): string[] {
   if (!guides.length && !left.length) return [];

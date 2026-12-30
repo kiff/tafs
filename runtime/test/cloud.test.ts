@@ -16744,6 +16744,25 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(ownerWords(text)).toBe("refund disputed charges");
   });
 
+  // The fresh Coach reads the guide a job needs when it needs it: what every chat is told stays short, whatever its job.
+  it("starts the fresh Coach with the names of the apps the account's tafs hold and no guide, read for none", async () => {
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    Object.assign(w.tafs.held.get(`t_acme#${COACH}`)!, { freshCoach: true });
+    const guides: string[] = [];
+    const deps = planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 }), [], (url) => {
+      guides.push(url);
+      return new Response(JSON.stringify({ entry: "connector:composio:stripe", app: "stripe", checked: "2026-11-13", guide: "# Stripe\nRefunds go through the reviewed entry." }));
+    });
+    const started = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "refund disputed charges", new_chat: true });
+    expect(guides).toEqual([]);
+    const text = (await firstMessage(w, started.session))!;
+    expect(text).toContain("Not here: the guide of Stripe (connector:composio:stripe). Read an app's guide from planque's catalog, by the name in brackets, before you offer or connect it.");
+    expect(text).not.toContain("# Stripe");
+    expect(text).toContain("- Stripe, for Bo");
+    expect(ownerWords(text)).toBe("refund disputed charges");
+  });
+
   // A version is made from Coach's result with no person's session: each taf's live browser sites are kept from the
   // account's connections read at a conversation's start, so the version's instructions can be checked against them.
   it("keeps each taf's live browser sites from the connections a conversation starts with", async () => {
