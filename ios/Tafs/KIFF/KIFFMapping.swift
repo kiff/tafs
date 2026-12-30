@@ -462,7 +462,8 @@ extension KIFFMapping {
         }()
         return sorted.flatMap { key -> [String] in
             let k = key.lowercased()
-            guard key != drawn, !kiffOwnArguments.contains(k), let value = arguments[key] else { return [] }
+            let named = Set((e.parameterUnits ?? [:]).keys.map { $0.lowercased() }).union((e.parameters ?? [:]).keys.map { $0.lowercased() })
+            guard key != drawn, !named.contains(k), !kiffOwnArguments.contains(k), let value = arguments[key] else { return [] }
             if case .text(let t) = value, t.isEmpty { return [] }
             return argumentLines(visible(key), value, depth: 0)
         }
