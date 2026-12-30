@@ -4234,7 +4234,7 @@ final class AppModel: ObservableObject {
     /// named `reason`, as a decline is. KIFF then signs that computer out, and says whether it did; the outcome is said once
     /// the ask has left the list.
     func declineAskNotMe(_ ask: Ask, reason: String) async -> Bool {
-        guard ask.unpaired, mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
+        guard mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
         askError = nil
         notMeOutcome = nil
         let gen = accountGeneration
@@ -4246,8 +4246,6 @@ final class AppModel: ObservableObject {
         do {
             kiff.tenant = tenant
             let signedOut = try await kiff.declineAskNotMe(ask.id, signedBy: { try signer.signConfirmed($0) })
-            // Signed out meanwhile: the line is the last account's, and never shown on the next one.
-            guard gen == accountGeneration else { return false }
             notMeOutcome = signedOut ? Words.Approval.Unpaired.declined : Words.Approval.Unpaired.declinedStillSignedIn
         } catch {
             guard gen == accountGeneration else { return false }

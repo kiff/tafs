@@ -1797,7 +1797,6 @@ final class KIFFClient {
         var versionInstallable: Bool {
             guard cards != nil else { return false }
             if versionSheetUsesKIFFLines { return true }
-            guard (retires ?? []).isEmpty else { return false }
             return !lines.isEmpty
         }
         /// A Card the owner reads isn't in KIFF's words: one of its Cards opens a category KIFF didn't word
