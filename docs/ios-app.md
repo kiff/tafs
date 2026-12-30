@@ -700,6 +700,9 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     code point order at every level, an empty string below the top as `""`, and a line break or control character
     as a space, so a held browser call's `steps` are what the owner reads before approving. Every app writes the
     same lines, from `contracts/held-arguments.json` (`ContractTests`).
+  - The one argument left out is the one the amount line draws above (`KIFFMapping.amountKey`), and only while it carries
+    exactly the figure drawn: a percent or a month count KIFF also lists as a parameter, such as a coupon's, is written,
+    and so is an `Amount` beside an `amount`, or an amount of another value, since that's what goes to the vendor.
   - The arguments are read from KIFF's own bytes (`HeldArgumentsReader`, the Mac's reader), never through `Double`:
     a number is written from the text sent, every digit kept, with no exponent and no trailing zero after the point
     (`plainLiteral`). One whose plain form would pass 100 written digits is written as sent (`1e400`), so a taf's
