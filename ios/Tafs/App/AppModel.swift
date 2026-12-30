@@ -9054,7 +9054,7 @@ final class AppModel: ObservableObject {
 
     /// `-sampleCoachCards`: Coach's chat over the sample, with what the sample has no server for. A card with Approve for
     /// Support replies, whose KIFF draft is headed by KIFF's own title with the taf's job quoted in it (`card_title`); and a
-    /// change's card for version 8 of its dial, drawn while 7 is live, which a few seconds later reads version 8 live, as a yes
+    /// change's card for version 8 of its dial, drawn while 7 is live, which some 25 seconds later reads version 8 live, as a yes
     /// on another device makes it: the card then says it's live, with no yes of its own. Words of the sample's own.
     private func loadSampleCoachCards() {
         guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
@@ -9065,7 +9065,9 @@ final class AppModel: ObservableObject {
         func json(_ object: Any) -> Data { (try? JSONSerialization.data(withJSONObject: object)) ?? Data() }
         let message: [String: Any] = ["at": "2026-12-29T08:59:00.000Z", "from": "owner", "kind": "message",
                                       "text": Words.Sample.Chat.question, "session": "s1"]
-        let card: [String: Any] = ["type": "approval", "id": "sample-card", "grant": "g_sample", "draft": "d_sample"]
+        // The sample's own connection for Support replies (`grants.json`), so the card reads its grant as planque lists it.
+        if let sample = SampleScreens.grants { grants = sample }
+        let card: [String: Any] = ["type": "approval", "id": "sample-card", "grant": "g_sample_gmail_support", "draft": "d_sample"]
         let dial: [String: Any] = ["type": "knob", "id": "sample-dial-v8", "taf_id": cloudID, "version": 8]
         let components: [Any] = [
             ["at": "2026-12-29T09:00:00.000Z", "session": "s1", "run": "r1", "seq": 2, "component": card] as [String: Any],
@@ -9079,7 +9081,8 @@ final class AppModel: ObservableObject {
         let waiting: [String: Any] = ["version": 7, "draft": ["version": 8, "wakes": ["09:00"], "what": [Any](), "results": [Any]()] as [String: Any]]
         knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(waiting))
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 6_000_000_000)
+            // Long enough for Coach to open over the sample and the waiting card to be seen first, on a slow runner too.
+            try? await Task.sleep(nanoseconds: 25_000_000_000)
             self?.knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(["version": 8, "wakes": [Any]()] as [String: Any]))
         }
     }

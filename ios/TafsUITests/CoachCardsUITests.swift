@@ -60,7 +60,7 @@ final class CoachCardsUITests: TafsUITestCase {
         shot("a change's card, waiting", app)
 
         let on = app.staticTexts["It's on."]
-        XCTAssertTrue(on.waitForExistence(timeout: 20), "the version went live elsewhere: the card says it's on")
+        XCTAssertTrue(on.waitForExistence(timeout: 45), "the version went live elsewhere: the card says it's on")
         XCTAssertFalse(app.buttons["knob.decline"].exists, "nothing left to answer on it")
         shot("the same card, once the yes came from another device", app)
     }
