@@ -3792,6 +3792,9 @@ final class AppModel: ObservableObject {
         case lines([String])
         /// A connection's approve (3.1): the grant as this phone's own read of planque has it, never the computer's copy.
         case grant(PlanqueClient.Grant)
+        /// A new sign-in a computer asks for (3.1): the grant and the list of connections it brings back, both as this phone's
+        /// own read of planque has them, never the computer's copy; drawn only when this phone's hash of that list is the ask's.
+        case fresh(PlanqueClient.Grant, [FreshMove])
     }
 
     /// The asks waiting on this phone, and each one's frame by its id; none for an ask with no frame.
@@ -3931,6 +3934,30 @@ final class AppModel: ObservableObject {
                 return .grant(grant)
             case .newCard, .extraRoom, .trialInstall:
                 return nil
+            case .planqueFresh(let tenant, let id):
+                // This phone's own read of the grant alone, on its own account: its digest, its approve body byte for byte the
+                // ask's, and the list it brings back, whose hash this phone works out itself and holds to the ask's. Anything
+                // else is Decline only. KIFF closes the ask only on the approval key's signature.
+                guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
+                planque.tenant = tenant
+                let signer = self.signer
+                let read: PlanqueClient.Grant?
+                do {
+                    read = try await planque.grantAlone(id, signedBy: { try signer.signConfirmed($0) })
+                } catch PlanqueClient.PlanqueError.server(let status, _, _) where status == 404 {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                guard let framed = Self.freshAskFrame(read, ask: ask, tenant: tenant, own: kiffTenant) else {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                let grant = framed.0, moves = framed.1
+                if grant.profile != nil {
+                    await loadProfileWords(for: grant)
+                    guard shownWords(for: grant) != nil else { return nil }
+                }
+                return .fresh(grant, moves)
             }
         } catch {
             return nil
@@ -3945,6 +3972,16 @@ final class AppModel: ObservableObject {
     static func askedGrant(_ read: PlanqueClient.Grant?, digest: String) -> PlanqueClient.Grant? {
         guard let read, read.digestMatches, read.digest == digest else { return nil }
         return read
+    }
+
+    /// A computer's new sign-in, drawn only as this phone reads it: its own account's grant, one planque signs in again fresh,
+    /// its digest checked, the approve body the ask carries byte for byte this phone's own, and the list of what it brings
+    /// back non-empty with this phone's own hash of it the ask's (`FreshMoves.sha256`, as planque works it out). Nil otherwise.
+    static func freshAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> (PlanqueClient.Grant, [FreshMove])? {
+        guard let grant, let own, tenant == own, grant.reconnectsFresh, grant.digestMatches,
+              let parts = Asks.freshParts(ask.body), (try? PlanqueClient.askedApproveBody(grant)) == parts.approve,
+              let moves = grant.freshMoves, !moves.isEmpty, FreshMoves.sha256(moves) == parts.with else { return nil }
+        return (grant, moves)
     }
 
     static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
@@ -4150,6 +4187,15 @@ final class AppModel: ObservableObject {
             return done
         }
         if case .coachTools? = askAct(ask) { return await approveCoachToolsAsk(ask, reason: reason) }
+        if case .planqueFresh(_, let id)? = askAct(ask) {
+            // A new sign-in, as this phone's own sheet signs one: over the list it drew, never planque's hash or the computer's.
+            guard case .fresh(let drawn, let moves)? = askFrames[ask.id], drawn.id == id else { return false }
+            askError = nil
+            let connected = await connect(grantID: id, shown: drawn.digest, again: true, fresh: true, freshMoves: moves, ask: ask)
+            if connected == nil, let why = lastError { askError = why }
+            await loadAsks()
+            return connected != nil
+        }
         if case .planqueGrant(_, let id)? = askAct(ask) {
             // Through the connection's own approval, as this phone's own card would approve it: its Face ID, its vendor
             // sign-in, here. The grant's digest is the one drawn.
@@ -9856,8 +9902,9 @@ final class AppModel: ObservableObject {
         // A new sign-in brings back the account's other connections: it goes only over a list read for this yes and drawn
         // (`freshMoves`), whichever way it came in. One never read sends nothing; what was shown is out of date, and a sheet
         // then reads the list and draws it. Read with none served, it goes on with no hash.
-        // A computer's ask is never a new sign-in this phone signs: its own words, before any other check.
-        if ask != nil, fresh || grant.reconnectsFresh {
+        // A computer's ask is a new sign-in this phone signs only over a list it drew for that ask (`.fresh`): with none, its
+        // own words, before any other check.
+        if ask != nil, fresh || grant.reconnectsFresh, freshMoves == nil {
             lastError = Words.Approval.askCantApproveHere
             return nil
         }

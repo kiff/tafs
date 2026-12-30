@@ -267,6 +267,31 @@ final class PlanqueTests: XCTestCase {
         XCTAssertNil(AppModel.grantAskFrame(nil, ask: mine, tenant: "t_01", own: "t_01"), "a grant this phone didn't read")
         XCTAssertNil(AppModel.grantAskFrame(unmatched, ask: mine, tenant: "t_01", own: "t_01"), "planque's digest doesn't match")
 
+        // A computer's new sign-in: drawn only for a grant planque signs in again fresh, its approve body this phone's own,
+        // and the list it brings back non-empty with this phone's own hash of it the ask's.
+        var fresh = grant
+        fresh.reconnect = "fresh"
+        fresh.freshMoves = [FreshMove(id: "g_01", taf: "Refunds"), FreshMove(id: "g_02", taf: "Invoices")]
+        let listHash = FreshMoves.sha256(fresh.freshMoves!)
+        func freshAsk(_ body: String) -> Ask {
+            Ask(id: "f", method: "POST", url: "https://planque.kiff.dev/v1/accounts/t_01/grants/g_01/connect-fresh", body: body,
+                bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
+        }
+        let asked = freshAsk(#"{"digest":"\#(Self.digest)","with_sha256":"\#(listHash)"}"#)
+        let framed = AppModel.freshAskFrame(fresh, ask: asked, tenant: "t_01", own: "t_01")
+        XCTAssertEqual(framed?.0.id, "g_01", "its own bytes and its own list: drawn")
+        XCTAssertEqual(framed?.1.map(\.id), ["g_01", "g_02"])
+        XCTAssertNil(AppModel.freshAskFrame(fresh, ask: freshAsk(#"{"digest":"\#(Self.digest)","with_sha256":"\#(String(repeating: "f", count: 64))"}"#),
+                                            tenant: "t_01", own: "t_01"), "a list this phone didn't draw: Decline only")
+        XCTAssertNil(AppModel.freshAskFrame(grant, ask: asked, tenant: "t_01", own: "t_01"), "a grant planque signs in again on its account")
+        var none = fresh
+        none.freshMoves = []
+        XCTAssertNil(AppModel.freshAskFrame(none, ask: asked, tenant: "t_01", own: "t_01"), "no list read")
+        XCTAssertNil(AppModel.freshAskFrame(fresh, ask: asked, tenant: "t_02", own: "t_01"), "another account's grant")
+        var unmatchedFresh = fresh
+        unmatchedFresh.digestMatches = false
+        XCTAssertNil(AppModel.freshAskFrame(unmatchedFresh, ask: asked, tenant: "t_01", own: "t_01"), "planque's digest doesn't match")
+
         // The asked approve names the ask (`Kiff-Ask`) and sends exactly the JCS bytes the ask carries.
         StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1","expires_at":"2026-10-17T10:15:00.5Z"}"#)
         StubProtocol.sent = []
