@@ -2057,7 +2057,8 @@ extension PlanqueTests {
         planque.deviceID = "dev_phone01"
         let alone = "{" + #""fresh_moves":[{"id":"g_01","taf":"Refunds"},{"id":"g_02","taf":""}],"# + String(grantJSON().dropFirst())
         StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, alone)
-        let grant = try XCTUnwrap(try await planque.grantAlone("g_01"))
+        let read = try await planque.grantAlone("g_01")
+        let grant = try XCTUnwrap(read)
         XCTAssertTrue(grant.digestMatches, "the list is outside what the digest covers")
         let moves = try XCTUnwrap(grant.freshMoves)
         XCTAssertEqual(moves, [FreshMove(id: "g_01", taf: "Refunds"), FreshMove(id: "g_02", taf: "")])
@@ -2073,7 +2074,8 @@ extension PlanqueTests {
         XCTAssertNil(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/connect-fresh").last)["with_sha256"], "none where no list was drawn")
         // A grant read alone with no list says nothing of the others.
         StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, grantJSON())
-        let plain = try XCTUnwrap(try await planque.grantAlone("g_01"))
+        let readPlain = try await planque.grantAlone("g_01")
+        let plain = try XCTUnwrap(readPlain)
         XCTAssertNil(plain.freshMoves)
     }
 }
