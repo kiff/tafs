@@ -3944,20 +3944,27 @@ final class AppModel: ObservableObject {
             case .newCard, .extraRoom, .trialInstall:
                 return nil
             case .planqueFresh(let tenant, let id):
-                // This phone's own read of the grant alone, on its own account: its digest, its approve body byte for byte the
-                // ask's, and the list it brings back, whose hash this phone works out itself and holds to the ask's. Anything
-                // else is Decline only. KIFF closes the ask only on the approval key's signature.
+                // This phone's own reads, on its own account: the grant by the ask's own digest, as a connection's approve is
+                // read (planque answers in the words that digest is of, the computer's language when it reads planque in
+                // another), its approve body byte for byte the ask's; and, read alone, the list the new sign-in brings back,
+                // whose hash this phone works out itself and holds to the ask's. Anything else is Decline only. KIFF closes the
+                // ask only on the approval key's signature.
                 guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
+                guard let parts = Asks.freshParts(ask.body),
+                      let fields = (try? JSONSerialization.jsonObject(with: parts.approve)) as? [String: Any],
+                      let digest = fields["digest"] as? String, !digest.isEmpty else { return nil }
                 planque.tenant = tenant
                 let signer = self.signer
-                let read: PlanqueClient.Grant?
+                let read: PlanqueClient.Grant?, alone: PlanqueClient.Grant?
                 do {
-                    read = try await planque.grantAlone(id, signedBy: { try signer.signConfirmed($0) })
+                    read = try await planque.grant(id, digest: digest, signedBy: { try signer.signConfirmed($0) })
+                    alone = try await planque.grantAlone(id, signedBy: { try signer.signConfirmed($0) })
                 } catch PlanqueClient.PlanqueError.server(let status, _, _) where status == 404 {
                     unchecked.insert(ask.id)
                     return nil
                 }
-                guard let framed = Self.freshAskFrame(read, ask: ask, tenant: tenant, own: kiffTenant) else {
+                guard let checked = Self.askedGrant(read, digest: digest),
+                      let framed = Self.freshAskFrame(checked, moves: alone?.id == id ? alone?.freshMoves : nil, ask: ask, tenant: tenant, own: kiffTenant) else {
                     unchecked.insert(ask.id)
                     return nil
                 }
@@ -3983,13 +3990,14 @@ final class AppModel: ObservableObject {
         return read
     }
 
-    /// A computer's new sign-in, drawn only as this phone reads it: its own account's grant, one planque signs in again fresh,
-    /// its digest checked, the approve body the ask carries byte for byte this phone's own, and the list of what it brings
-    /// back non-empty with this phone's own hash of it the ask's (`FreshMoves.sha256`, as planque works it out). Nil otherwise.
-    static func freshAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> (PlanqueClient.Grant, [FreshMove])? {
+    /// A computer's new sign-in, drawn only as this phone reads it: its own account's grant, read by the ask's digest, one
+    /// planque signs in again fresh, its digest checked, the approve body the ask carries byte for byte this phone's own; and
+    /// the list of what it brings back (`moves`, from the grant read alone, the one read that carries it) non-empty, with this
+    /// phone's own hash of it the ask's (`FreshMoves.sha256`, as planque works it out). Nil otherwise.
+    static func freshAskFrame(_ grant: PlanqueClient.Grant?, moves: [FreshMove]?, ask: Ask, tenant: String, own: String?) -> (PlanqueClient.Grant, [FreshMove])? {
         guard let grant, let own, tenant == own, grant.reconnectsFresh, grant.digestMatches,
               let parts = Asks.freshParts(ask.body), (try? PlanqueClient.askedApproveBody(grant)) == parts.approve,
-              let moves = grant.freshMoves, !moves.isEmpty, FreshMoves.sha256(moves) == parts.with else { return nil }
+              let moves, !moves.isEmpty, FreshMoves.sha256(moves) == parts.with else { return nil }
         return (grant, moves)
     }
 

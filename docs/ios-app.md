@@ -1569,9 +1569,10 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
   (`connect(…, ask:)`), never planque's list, which is in the phone's language, so what's signed is what was drawn.
   A new sign-in of a connection that signed out (`…/grants/{id}/connect-fresh`, `AskAct.planqueFresh`) carries the same body
   with `with_sha256`, the hash of the list of connections it brings back as the computer drew it. The phone reads the grant
-  alone (`PlanqueClient.grantAlone`), and draws the ask only for a grant planque signs in again fresh, its approve body byte
-  for byte the ask's, and the list it brings back non-empty with this phone's own hash of it (`FreshMoves.sha256`) the
-  ask's (`AppModel.freshAskFrame`); the card lists what it brings back as the phone's own sheet does. Its Approve is the
+  by the ask's own digest, as a connection's approve is read, so in the computer's language, and the list alone from the
+  grant read alone (`PlanqueClient.grantAlone`), the one read that carries it. It draws the ask only for a grant planque
+  signs in again fresh, its approve body byte for byte the ask's, and the list non-empty with this phone's own hash of it
+  (`FreshMoves.sha256`) the ask's (`AppModel.freshAskFrame`); the card lists what it brings back as the phone's own sheet does. Its Approve is the
   phone's own new sign-in over that list (`connect(…, fresh: true, freshMoves:, ask:)`). Anything else is Decline only.
   "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the

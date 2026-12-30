@@ -278,19 +278,27 @@ final class PlanqueTests: XCTestCase {
                 bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
         }
         let asked = freshAsk(#"{"digest":"\#(Self.digest)","with_sha256":"\#(listHash)"}"#)
-        let framed = AppModel.freshAskFrame(fresh, ask: asked, tenant: "t_01", own: "t_01")
+        let framed = AppModel.freshAskFrame(fresh, moves: fresh.freshMoves, ask: asked, tenant: "t_01", own: "t_01")
         XCTAssertEqual(framed?.0.id, "g_01", "its own bytes and its own list: drawn")
         XCTAssertEqual(framed?.1.map(\.id), ["g_01", "g_02"])
-        XCTAssertNil(AppModel.freshAskFrame(fresh, ask: freshAsk(#"{"digest":"\#(Self.digest)","with_sha256":"\#(String(repeating: "f", count: 64))"}"#),
+        XCTAssertNil(AppModel.freshAskFrame(fresh, moves: fresh.freshMoves, ask: freshAsk(#"{"digest":"\#(Self.digest)","with_sha256":"\#(String(repeating: "f", count: 64))"}"#),
                                             tenant: "t_01", own: "t_01"), "a list this phone didn't draw: Decline only")
-        XCTAssertNil(AppModel.freshAskFrame(grant, ask: asked, tenant: "t_01", own: "t_01"), "a grant planque signs in again on its account")
+        XCTAssertNil(AppModel.freshAskFrame(grant, moves: fresh.freshMoves, ask: asked, tenant: "t_01", own: "t_01"), "a grant planque signs in again on its account")
         var none = fresh
         none.freshMoves = []
-        XCTAssertNil(AppModel.freshAskFrame(none, ask: asked, tenant: "t_01", own: "t_01"), "no list read")
-        XCTAssertNil(AppModel.freshAskFrame(fresh, ask: asked, tenant: "t_02", own: "t_01"), "another account's grant")
+        XCTAssertNil(AppModel.freshAskFrame(none, moves: none.freshMoves, ask: asked, tenant: "t_01", own: "t_01"), "no list read")
+        XCTAssertNil(AppModel.freshAskFrame(fresh, moves: nil, ask: asked, tenant: "t_01", own: "t_01"), "the grant read alone didn't answer")
+        // The grant is read by the ask's own digest, in the words that digest is of (the computer's language), as a
+        // connection's approve is; only the list comes from the grant read alone, the one read that carries it.
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        let frame = try XCTUnwrap(source.range(of: "case .planqueFresh(let tenant, let id):").map { String(source[$0.lowerBound...].prefix(2400)) })
+        XCTAssertTrue(frame.contains("read = try await planque.grant(id, digest: digest, signedBy:"), "read by the ask's digest")
+        XCTAssertTrue(frame.contains("Self.askedGrant(read, digest: digest)"), "its digest worked out again over the words that came")
+        XCTAssertNil(AppModel.freshAskFrame(fresh, moves: fresh.freshMoves, ask: asked, tenant: "t_02", own: "t_01"), "another account's grant")
         var unmatchedFresh = fresh
         unmatchedFresh.digestMatches = false
-        XCTAssertNil(AppModel.freshAskFrame(unmatchedFresh, ask: asked, tenant: "t_01", own: "t_01"), "planque's digest doesn't match")
+        XCTAssertNil(AppModel.freshAskFrame(unmatchedFresh, moves: fresh.freshMoves, ask: asked, tenant: "t_01", own: "t_01"), "planque's digest doesn't match")
 
         // The asked approve names the ask (`Kiff-Ask`) and sends exactly the JCS bytes the ask carries.
         StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1","expires_at":"2026-10-17T10:15:00.5Z"}"#)
