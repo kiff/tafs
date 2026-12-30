@@ -15,9 +15,14 @@
 #
 # A secret the function is to read from now on is named here first, since infra/aws.sh
 # grants nothing its boundary doesn't have. It's looked up before anything is written,
-# and only a secret that exists is taken.
+# and only a secret that exists is taken. The sealed claim's key, which infra/aws.sh
+# grants when SEALED_CLAIM_SECRET_ID is set, is kept by that same setting.
 #
-#   infra/github-infra.sh [SECRET ...]     a name in eu-west-1, or a whole ARN
+# Nothing a live boundary holds is taken away unless it's named in DROP: a statement by
+# its Sid, a secret the function reads by its name. A run that would take one away
+# otherwise changes nothing, and says what.
+#
+#   [DROP="NAME ..."] infra/github-infra.sh [SECRET ...]     a name in eu-west-1, or a whole ARN
 set -euo pipefail
 
 REGION=eu-west-1
@@ -47,7 +52,7 @@ secret_arn() {
     { echo "no secret $(sed 's/.*:secret://' <<<"$1") in ${region:-no region}: nothing was changed" >&2; return 1; }
 }
 READS=$(live_reads tafs-cloud-lambda tafs-cloud-access)
-for name in "$@"; do
+for name in ${SEALED_CLAIM_SECRET_ID:+"$SEALED_CLAIM_SECRET_ID"} "$@"; do
   found=$(secret_arn "$name")
   READS=$(jq -c --arg s "$found" '. + [$s] | unique' <<<"$READS")
 done
@@ -70,7 +75,28 @@ say_the_change() {
   local before after line
   before=$(reads_of <<<"$1") after=$(reads_of <<<"$2")
   while read -r line; do echo "  the function's boundary gains $line" >&2; done < <(comm -13 <(sort -u <<<"$before") <(sort -u <<<"$after") | sed '/^$/d')
-  while read -r line; do echo "  the function's boundary loses $line (name it to keep it)" >&2; done < <(comm -23 <(sort -u <<<"$before") <(sort -u <<<"$after") | sed '/^$/d')
+  while read -r line; do echo "  the function's boundary loses $line (DROP lets it go)" >&2; done < <(comm -23 <(sort -u <<<"$before") <(sort -u <<<"$after") | sed '/^$/d')
+}
+
+# A boundary as it stands, or nothing for one that doesn't exist yet. A read that fails any other way stops the run:
+# what wasn't read never counts as nothing to take away.
+live_boundary() {
+  local arn="arn:aws:iam::$ACCOUNT:policy/$1" v
+  if ! v=$(aws iam get-policy --policy-arn "$arn" --query Policy.DefaultVersionId 2>&1); then
+    case $v in *NoSuchEntity*) return 0 ;; esac
+    echo "couldn't read the boundary $1, so nothing was changed" >&2
+    return 1
+  fi
+  aws iam get-policy-version --policy-arn "$arn" --version-id "$v" --query PolicyVersion.Document --output json ||
+    { echo "couldn't read the boundary $1, so nothing was changed" >&2; return 1; }
+}
+# What a new boundary would take away from the live one: each statement it doesn't hold as it stands (by its Sid), and
+# each secret the function would no longer read (by its name).
+taken_away() {
+  [ -n "$1" ] || return 0
+  jq -r --argjson new "$2" '.Statement[] | select(.Sid != "TheSecretsItReadsToday") | . as $s
+    | select(any($new.Statement[]; del(.Sid) == ($s | del(.Sid))) | not) | ($s.Sid // ($s | del(.Sid) | tojson))' <<<"$1"
+  comm -23 <(reads_of <<<"$1" | sort -u) <(reads_of <<<"$2" | sort -u) | sed '/^$/d'
 }
 
 # Each boundary: made, or given a new default version when it differs (the oldest goes
@@ -124,6 +150,12 @@ for pair in tafs-cloud-lambda:tafs-lambda-boundary tafs-github-deploy:tafs-deplo
   missing=$(comm -23 <(sort -u <<<"$live") <(sort -u <<<"$covered"))
   if [ -n "$missing" ]; then
     echo "role $r uses actions ${pair#*:} wouldn't allow, so nothing was changed: $(tr '\n' ' ' <<<"$missing")" >&2
+    exit 1
+  fi
+  standing=$(live_boundary "${pair#*:}")
+  lost=$(taken_away "$standing" "$doc" | grep -vxF -f <(tr ', ' '\n\n' <<<"${DROP:-}" | sed '/^$/d') || true)
+  if [ -n "$lost" ]; then
+    echo "${pair#*:} would take away what it holds today, so nothing was changed: $(tr '\n' ' ' <<<"$lost")(name a secret to keep it, or put it in DROP to let it go)" >&2
     exit 1
   fi
 done

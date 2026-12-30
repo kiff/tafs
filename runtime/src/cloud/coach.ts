@@ -832,6 +832,8 @@ export const keys = {
    * by another chat of the person's, so a new chat starts without them.
    */
   chatNotes: (tenant: string, person: string, session: string) => `${tenant}#coach-chat-notes#${person}#${session}`,
+  /** When a chat began new: it takes only the person's lines written since, never those of the chats before it. */
+  chatBegan: (tenant: string, person: string, session: string) => `${tenant}#coach-chat-began#${person}#${session}`,
 };
 
 /** A task's ref: the account, so the note finds its record, and a value no one guesses. */
