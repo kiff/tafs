@@ -4208,7 +4208,7 @@ final class AppModel: ObservableObject {
             // A new sign-in, as this phone's own sheet signs one: over the list it drew, never planque's hash or the computer's.
             guard case .fresh(let drawn, let moves)? = askFrames[ask.id], drawn.id == id else { return false }
             askError = nil
-            let connected = await connect(grantID: id, shown: drawn.digest, again: true, fresh: true, freshMoves: moves, ask: ask)
+            let connected = await connect(grantID: id, shown: drawn.digest, fresh: true, freshMoves: moves, ask: ask)
             if connected == nil, let why = lastError { askError = why }
             await loadAsks()
             return connected != nil
@@ -10019,11 +10019,23 @@ final class AppModel: ObservableObject {
             termsChanged()
             return nil
         }
-        // Asked by a computer: only the approve this phone would send itself, byte for byte, with its approval key (KIFF closes
-        // the ask on no other). Anything else is never signed.
+        // Asked by a computer: only what this phone would send itself, byte for byte, with its approval key (KIFF closes the ask
+        // on no other). An approve: a request still pending, its body this phone's own. A new sign-in: a grant that waits on
+        // one, never again in place, its approve body this phone's own and its list's hash this phone's own over the list it
+        // drew for that ask (`freshMoves`), as Android's `askedOut`. Anything else is never signed.
         if let ask {
-            guard sessionHasApprovalKey, !fresh, !again, !grant.reconnectsFresh, grant.status == "pending",
-                  (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else {
+            let mine: Bool
+            if fresh || grant.reconnectsFresh {
+                if !again, grant.status == "needs_reconnect" || grant.reconnectsFresh, let moves = freshMoves, !moves.isEmpty,
+                   let parts = Asks.freshParts(ask.body) {
+                    mine = (try? PlanqueClient.askedApproveBody(grant)) == parts.approve && FreshMoves.sha256(moves) == parts.with
+                } else {
+                    mine = false
+                }
+            } else {
+                mine = !again && grant.status == "pending" && (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8)
+            }
+            guard sessionHasApprovalKey, mine else {
                 termsChanged()
                 return nil
             }
@@ -10097,8 +10109,11 @@ final class AppModel: ObservableObject {
             // which brings back every connection signed out on it: never a reconnect it would refuse first.
             // A new sign-in signs the hash of the list its sheet drew (`freshMoves`), never planque's own.
             let approved = try await inWindow { () async throws -> PlanqueClient.Approved in
-                if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }) }
-                if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words) }
+                let listed = freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }
+                // A computer's ask names itself, whichever it is, so KIFF closes it on this signature: a new sign-in with the
+                // hash of the list this phone drew, an approve without.
+                if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words, withSHA256: fresh || grant.reconnectsFresh ? listed : nil) }
+                if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: listed) }
                 return try await planque.approve(grant, words: words)
             }
             guard let signInURL = approved.signInURL else {
