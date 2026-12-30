@@ -912,6 +912,7 @@ export const lt: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Pakeisk ${taf}: ` : ""}${what} nepavyko.${said ? ` Programa pasakė: „${said}“` : ""}`,
   refused_conn: (why: string) => `Ryšys atsisakė: ${why}. Nieko neišsiųsta.`,
   refused_conn_none: "Ryšys atsisakė prieš siunčiant. Nieko neišsiųsta.",
+  stopped_conn: "Ryšys tai sustabdė pusiaukelėje: ankstesni žingsniai įvyko, o po jų nieko.",
   rw_halt_unknown: "nepavyko patikrinti, ar taf sustabdytas",
   rw_halted: "taf arba jo paskyra sustabdyta",
   rw_halted_before: "iškvietimas patvirtintas prieš paskutinį sustabdymą",

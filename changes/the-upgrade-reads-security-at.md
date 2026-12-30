@@ -1,0 +1,1 @@
+- **The Upgrade reads a Security read written "at" a head** as it reads one written "on" it, for the whole merged head alone.

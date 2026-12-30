@@ -11,6 +11,12 @@ test("a Security read of the merged head opens it, approved or written as a comm
   assert.equal(unread(pull(), [review(READER, `${ok}\n\nwhat was read`)]), undefined);
   assert.equal(unread(pull(), [review(READER, ok, "COMMENTED")]), undefined);
 });
+test("the read as the reader writes it on a review, \"at\" its whole head, opens it too, and the older head's doesn't", () => {
+  assert.equal(unread(pull(), [review(READER, `Security ✅ at ${HEAD}\n\nwhat was read`)]), undefined);
+  assert.match(unread(pull(), [review(READER, `Security ✅ at ${OLD}`)]), /no Security read/);
+  assert.match(unread(pull(), [review(READER, `Security ✅ at ${HEAD.slice(0, 12)}`)]), /no Security read/);
+  assert.match(unread(pull(), [review(READER, `Security ✅ at ${HEAD}`), { ...review(READER, "Security withdrawn at this head", "CHANGES_REQUESTED"), submitted_at: "2026-12-20T11:00:00Z" }]), /no Security read/);
+});
 test("no read, an older head's, another login's, a short head, or another kind of ✅ opens nothing", () => {
   for (const rs of [[], [review(READER, `Security ✅ on ${OLD}`)], [review("other", ok)], [review(READER, `Security ✅ on ${HEAD.slice(0, 7)}`)],
     [review(READER, `Words ✅ on ${HEAD}`)], [review(READER, `Read whole.\n${ok}`)], [review(READER, ok, "DISMISSED")]]) assert.match(unread(pull(), rs), /no Security read/);

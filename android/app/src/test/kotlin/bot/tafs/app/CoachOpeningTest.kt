@@ -90,6 +90,20 @@ class CoachOpeningTest {
     assertEquals(listOf("chargebacks-1"), improved)
   }
 
+  /**
+   * Coach's conversation opened before its messages are read: never its empty start page, which would stand over the messages on
+   * their way and take what's typed into that conversation, but "Loading…"; read and empty, or a new one, the start page.
+   */
+  @Test fun aConversationNotReadYetIsNeverDrawnAsAnEmptyOne() {
+    val opened = state.copy(coachChat = "sess_1", coachFresh = false)
+    assertTrue("opened, not read", bot.tafs.app.views.coachChatUnread(opened))
+    assertFalse("read, and empty", bot.tafs.app.views.coachChatUnread(opened.copy(chats = mapOf(bot.tafs.app.app.COACH_CHAT to emptyList()))))
+    assertFalse("a new one, started here", bot.tafs.app.views.coachChatUnread(opened.copy(coachFresh = true)))
+    assertFalse("none at all", bot.tafs.app.views.coachChatUnread(state))
+    val src = File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    assertTrue("the thread asks it before the start page", "if (items.isEmpty() && tafId == COACH_CHAT && !thinking && coachChatUnread(state))" in src)
+  }
+
   @Test fun withNothingToImproveThereIsNoHeading() {
     draw(state.copy(access = emptyMap()))
     compose.onAllNodesWithText(Words.Coach.improveATaf).assertCountEquals(0)
@@ -101,7 +115,7 @@ class CoachOpeningTest {
     // On top only once the conversation has begun; handed to Coach's starts while it's empty.
     assertTrue("if (toolsCard && !startsShown) CoachToolsCard(state)" in src)
     assertTrue("LocalCoachStartTools provides if (state.coachCloudId != null && !folded && !keyboard && toolsCard && startsShown)" in src)
-    assertTrue("val startsShown = state.chatItems(COACH_CHAT).isEmpty() && !state.thinking(COACH_CHAT)" in src)
+    assertTrue("val startsShown = state.chatItems(COACH_CHAT).isEmpty() && !state.thinking(COACH_CHAT) && !coachChatUnread(state)" in src)
     // The wash is Coach's alone.
     val coach = Regex("Theme\\.coachWash\\b")
     val uses = File("src/main/kotlin").walkTopDown().filter { it.isFile && it.extension == "kt" && it.name != "Theme.kt" }.filter { coach.containsMatchIn(it.readText()) }.map { it.name }.toList()

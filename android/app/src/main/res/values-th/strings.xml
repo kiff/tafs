@@ -1291,6 +1291,9 @@
     <string name="connect_disconnect_body">การกระทำของมันจะหยุดทำงานสำหรับ taf นี้</string>
     <string name="connect_disconnect_button">ถอนสิทธิ์เข้าถึง</string>
     <string name="connect_disconnecting">กำลังถอนสิทธิ์เข้าถึง…</string>
+    <string name="connect_fresh_brings_back">การลงชื่อเข้าใช้นี้จะเชื่อมต่อรายการเหล่านี้อีกครั้งด้วย:</string>
+    <string name="connect_fresh_no_taf">การเชื่อมต่อที่ไม่มี taf ใดใช้</string>
+    <string name="connect_fresh_not_compared">ลงชื่อเข้าใช้บัญชีเดียวกับก่อนหน้า: tafs ตรวจสอบไม่ได้ว่าเป็นบัญชีเดียวกัน</string>
     <string name="connect_from_removed">จาก taf ที่ถูกนำออก</string>
     <string name="connect_give_key_on_sheet">ให้กุญแจบนแผ่นที่ปลอดภัย</string>
     <string name="connect_give_key_with">ให้กุญแจด้วย %1$s</string>

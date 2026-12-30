@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">Seine Aktionen funktionieren für diesen taf nicht mehr.</string>
     <string name="connect_disconnect_button">Zugriff entfernen</string>
     <string name="connect_disconnecting">Zugriff wird entfernt…</string>
+    <string name="connect_fresh_brings_back">Diese Anmeldung verbindet auch diese wieder:</string>
+    <string name="connect_fresh_no_taf">Eine Verbindung, die kein taf nutzt</string>
+    <string name="connect_fresh_not_compared">Melde dich beim selben Konto an wie zuvor: tafs kann nicht prüfen, ob es dasselbe ist.</string>
     <string name="connect_from_removed">Von entfernten tafs</string>
     <string name="connect_give_key_on_sheet">Schlüssel in einer sicheren Ansicht geben</string>
     <string name="connect_give_key_with">Schlüssel mit %1$s geben</string>
