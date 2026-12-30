@@ -144,4 +144,41 @@ class FreshSignInTest {
     assertFalse(KiffClient.json.parseToJsonElement(String(sent.body!!)).jsonObject.containsKey("with_sha256"))
     assertNotNull(sent)
   }
+
+  /** Coach's own sign-in card ("Sign in again" on a signed-out connection), as tafs cloud serves it in Coach's chat. */
+  private fun coachSignInCard() = KiffClient.json.decodeFromString(
+    bot.tafs.app.kiff.SetupComponent.serializer(), """{"type":"sign_in","id":"si_1","grant":"g1","title":"Sign in again"}""",
+  )
+
+  /**
+   * Coach's sign-in card on a connection planque marks to sign in afresh goes by the list too: shown before the fingerprint, and
+   * the yes signs this phone's own hash of it. Fails when that card calls [AppModel.connect] directly, which signs no hash.
+   */
+  @Test fun coachsSignInCardShowsTheListBeforeTheFingerprintAndSignsItsHash() = runTest {
+    reads()
+    transport.answer(alone, 200, grant("needs_reconnect", ""","fresh_moves":$movesJson"""))
+    val m = model()
+    val going = launch { m.signInAgain(coachSignInCard()) }
+    val ask = sheetOf(m)
+    assertEquals(moves, ask.moves)
+    assertTrue("nothing sent before the yes", transport.requestsTo(connectFresh).isEmpty())
+    m.answerFreshAsk(true)
+    going.join()
+    val sent = transport.requestsTo(connectFresh).single()
+    val body = KiffClient.json.parseToJsonElement(String(sent.body!!)).jsonObject
+    assertEquals("the phone's own hash of the list it drew", FreshMoves.sha256(moves), body.getValue("with_sha256").jsonPrimitive.content)
+  }
+
+  /** Not now on that card's list sends nothing to planque. */
+  @Test fun coachsSignInCardsNotNowSendsNothing() = runTest {
+    reads()
+    transport.answer(alone, 200, grant("needs_reconnect", ""","fresh_moves":$movesJson"""))
+    val m = model()
+    val going = launch { m.signInAgain(coachSignInCard()) }
+    sheetOf(m)
+    m.answerFreshAsk(false)
+    going.join()
+    assertTrue(transport.requestsTo(connectFresh).isEmpty())
+    assertNull(m.freshAsk.value)
+  }
 }

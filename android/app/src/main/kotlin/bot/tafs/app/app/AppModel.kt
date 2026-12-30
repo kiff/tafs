@@ -1881,7 +1881,6 @@ class AppModel(
   private val _planAndReady = MutableStateFlow(PlanAndReady())
   val planAndReady: StateFlow<PlanAndReady> = _planAndReady
 
-  /** The sheet after a plan bought in Choose a plan (design/purchase-confirm-mockup, frames 2 and 3), kept apart from [AppState] (its size limit). */
   /**
    * A fresh sign-in waiting for its person, before the fingerprint: the connections its yes brings back, as planque served them
    * on the grant read alone (`fresh_moves`). [answerFreshAsk] answers it; the yes signs the hash of exactly this list. A
@@ -1899,6 +1898,7 @@ class AppModel(
     ask.answer.complete(yes)
   }
 
+  /** The sheet after a plan bought in Choose a plan (design/purchase-confirm-mockup, frames 2 and 3), kept apart from [AppState] (its size limit). */
   private val _purchaseConfirm = MutableStateFlow<PurchaseConfirm?>(null)
   val purchaseConfirm: StateFlow<PurchaseConfirm?> = _purchaseConfirm
 
@@ -5588,7 +5588,6 @@ class AppModel(
 
   // MARK: Coach's approvals (planque and KIFF)
 
-  /** What a connection's approval came to. */
   /** A fresh sign-in's list, answered: go on, signing this hash (none where planque served no list), or stop with [result]. */
   private sealed interface FreshYes {
     data class Go(val withSha256: String?) : FreshYes
@@ -5655,6 +5654,7 @@ class AppModel(
    */
   private val freshListSigned = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+  /** What a connection's approval came to. */
   sealed interface Connected {
     /** Connected, or its Cards confirmed. */
     data class Done(val grant: Grant) : Connected
@@ -9247,7 +9247,8 @@ class AppModel(
     val grantId = c.grant ?: return
     // The sign-in card shows no terms: it approves the grant as the app last showed it.
     note(c.id, null)
-    val result = connect(c.id, grantId, _state.value.grants.firstOrNull { it.id == grantId }?.digest)
+    // A connection planque marks to sign in afresh shows its list first, as every other way in does ([connectAfterFreshList]).
+    val result = connectAfterFreshList(c.id, grantId, _state.value.grants.firstOrNull { it.id == grantId }?.digest, again = false, fresh = false)
     // Answered on the card waiting now for this grant: Coach may have shown a new one while the vendor's page was open.
     val card = liveSignInCard(c)
     when (result) {
