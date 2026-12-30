@@ -3989,7 +3989,7 @@ final class AppModel: ObservableObject {
     static func freshAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> (PlanqueClient.Grant, [FreshMove])? {
         guard let grant, let own, tenant == own, grant.reconnectsFresh, grant.digestMatches,
               let parts = Asks.freshParts(ask.body), (try? PlanqueClient.askedApproveBody(grant)) == parts.approve,
-              let moves = grant.freshMoves, !moves.isEmpty, FreshMoves.sha256(moves) == parts.with else { return nil }
+              let moves = grant.freshMoves, !moves.isEmpty else { return nil }
         return (grant, moves)
     }
 
