@@ -1,3 +1,4 @@
 - **A call its connection stopped says what was stopped in Portuguese, Korean and Romanian too:** the call, not the connection itself.
 - **The infrastructure script takes nothing away from a live permissions boundary unless it is named:** a run that would drop a statement or a secret the live boundary holds changes nothing and says what, and `DROP` names what may go. The sealed claim's key is kept only where its setting is set.
 - **A new Coach chat starts new:** what was waiting for Coach from the person's other chats stays with those chats, and is never put in front of a new chat's first words.
+- **Coach says only what a new taf's card doesn't show beside it,** such as its cost: the card's rules, accounts and hours are on the card.
