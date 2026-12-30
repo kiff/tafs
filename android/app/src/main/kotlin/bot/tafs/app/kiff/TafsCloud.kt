@@ -197,7 +197,18 @@ class TafsCloud(
    * it per person, not per phone, so a later sign-in or a new device doesn't show it again. Null when the answer has no
    * `welcome` (an older tafs cloud): no sheet then.
    */
-  suspend fun welcome(): Boolean? = get<WelcomeAnswer>("/v1/me/welcome").welcome?.show
+  suspend fun welcome(): Boolean? = welcomeRead().welcome?.show
+
+  /** The person's first-screens record whole: the welcome, and whether they've read the page about the yes ([WelcomeAnswer.yesRead]). */
+  internal suspend fun welcomeRead(): WelcomeAnswer = get<WelcomeAnswer>("/v1/me/welcome")
+
+  /**
+   * They read the page about the yes and went on: kept by tafs cloud for this person, on every device (contracts/welcome.json,
+   * "they've read what their fingerprint says"). Not kept, the page shows again at their next fingerprint.
+   */
+  suspend fun yesSeen() {
+    send("POST", "/v1/me/welcome", """{"seen":"yes"}""".toByteArray())
+  }
 
   /**
    * The person's first Let's go, kept by tafs cloud for every device they sign in on: a 503 when it couldn't be kept. Sent with
@@ -1886,7 +1897,15 @@ internal fun csvName(disposition: String?): String =
 
 /** What `GET` and `POST /v1/me/welcome` answer: `show` is true only until the person's first Let's go. */
 @kotlinx.serialization.Serializable
-internal data class WelcomeAnswer(val welcome: WelcomeShow? = null)
+internal data class WelcomeAnswer(val welcome: WelcomeShow? = null, val yes: kotlinx.serialization.json.JsonElement? = null) {
+  /**
+   * Whether this person has read the page about the yes: only `yes.show` exactly `false` says so (contracts/flows/welcome.json,
+   * `yes`). Anything else, no `yes`, a `show` that isn't the boolean false, says nothing, and the page shows: a second reading
+   * costs nothing, and a fingerprint asked for with no word of what it does is what the page is there to end.
+   */
+  val yesRead: Boolean get() =
+    ((yes as? kotlinx.serialization.json.JsonObject)?.get("show") as? kotlinx.serialization.json.JsonPrimitive)?.let { !it.isString && it.content == "false" } == true
+}
 
 @kotlinx.serialization.Serializable
 internal data class WelcomeShow(val show: Boolean? = null)

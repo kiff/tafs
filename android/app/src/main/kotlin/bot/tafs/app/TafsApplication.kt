@@ -74,7 +74,8 @@ class TafsApplication : Application() {
   val signer: ApprovalSigning by lazy {
     // A debug build on a phone with no screen lock lets the demo through, as iOS's Simulator has no Face ID.
     val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-    DeviceSigner(KeystoreKeys(), authenticator, demoWithoutLock = debuggable)
+    // Every fingerprint passes the page about the yes first, until this person has read it (docs/onboarding.md).
+    DeviceSigner(KeystoreKeys(), bot.tafs.app.signing.FirstYesAuthenticator(authenticator) { { model.askFirstYes() } }, demoWithoutLock = debuggable)
   }
 
   /** The KIFF session, kept on this phone only. */

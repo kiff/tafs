@@ -504,6 +504,15 @@ fun RootView(model: AppModel) {
     if (flow != null) bot.tafs.app.views.WelcomePages(flow, onDone = done)
     else bot.tafs.app.views.InAppSignedIn(onGo = { done(false) })
   }
+  // The page about the yes, before a fingerprint this person hasn't read about (docs/onboarding.md), or opened by "Why?": the
+  // shared flow's page, in this phone's words. With no page this app can say, the fingerprint is asked as before.
+  val firstYes by model.firstYes.collectAsState()
+  firstYes?.let { ask ->
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val yesPage = remember(context) { bot.tafs.app.model.WelcomeFlow.read(context)?.firstYes?.takeIf(bot.tafs.app.model.FlowWords::canSay) }
+    if (yesPage != null) bot.tafs.app.views.FirstYesPage(yesPage, why = ask.why, onAnswer = model::answerFirstYes)
+    else LaunchedEffect(ask) { model.firstYesUnsaid() }
+  }
   // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
   // Dismissed any other way, it's Cancel, and the switch it began is dropped.
   val tapInstall by model.tapInstall.collectAsState()

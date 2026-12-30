@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -144,5 +145,74 @@ private fun WelcomePicture(page: WelcomeFlow.Page) {
     }
   } else {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { bot.tafs.app.design.Mascot(size = 120.dp) }
+  }
+}
+
+internal const val FIRST_YES_PAGE = "first-yes-page"
+internal const val FIRST_YES_GO = "first-yes-go"
+internal const val FIRST_YES_LEAVE = "first-yes-leave"
+
+/**
+ * "Your fingerprint is your yes" (contracts/flows/welcome.json, `first_yes`; docs/onboarding.md): before a fingerprint this person
+ * hasn't been told of, the shared flow's page in this phone's words. Continue goes on to the fingerprint, Not now goes back with
+ * nothing approved; closing it is Not now. Opened by "Why?" ([why]), it has Back alone: no way to approve, and nothing kept.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun FirstYesPage(page: WelcomeFlow.Page, why: Boolean, onAnswer: (go: Boolean) -> Unit) {
+  DriveSheet(
+    onDismissRequest = { onAnswer(false) },
+    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    containerColor = Theme.background,
+  ) {
+    Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp)) {
+      FirstYesContent(page, why, onAnswer)
+    }
+  }
+}
+
+/** The page about the yes, for a sheet of its own or a test. */
+@Composable
+internal fun FirstYesContent(page: WelcomeFlow.Page, why: Boolean, onAnswer: (go: Boolean) -> Unit) {
+  val here = page.on[WelcomeFlow.PHONE]
+  Column(Modifier.fillMaxWidth().testTag(FIRST_YES_PAGE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    // The way out at the top: Not now, or Back when it was only opened to read.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+      val leave = if (why) Words.Common.back else page.leave?.words?.let(FlowWords::say)
+      leave?.let { words ->
+        Text(
+          words, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+          modifier = Modifier.heightIn(min = 44.dp).tapping { onAnswer(false) }.padding(8.dp).testTag(FIRST_YES_LEAVE),
+        )
+      }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { FingerprintPicture() }
+    page.titleHere?.let(FlowWords::say)?.let { Text(it, style = scaled(28, FontWeight.Bold, Theme.ink, display = true), modifier = Modifier.semantics { heading() }) }
+    page.bodyHere.mapNotNull(FlowWords::say).forEach { Text(it, style = scaled(16, color = Theme.soft)) }
+    here?.note?.let { note ->
+      Panel(Modifier.fillMaxWidth()) {
+        note.title?.let(FlowWords::say)?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
+        note.body?.let(FlowWords::say)?.let { Text(it, style = scaled(15, color = Theme.soft)) }
+      }
+    }
+    // Its own words are the approval's, which comes next with its button: this one goes on to it.
+    if (!why) PrimaryButton(page.go?.words?.let(FlowWords::say) ?: Words.Common.`continue`, { onAnswer(true) }, Modifier.fillMaxWidth().testTag(FIRST_YES_GO))
+  }
+}
+
+/** The page's picture: a fingerprint, drawn as nested arcs in the brand's amber. A picture, not a control. */
+@Composable
+private fun FingerprintPicture() {
+  val color = Theme.amber
+  androidx.compose.foundation.Canvas(Modifier.padding(8.dp).size(96.dp)) {
+    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = size.minDimension / 22f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+    for (i in 0 until 5) {
+      val inset = size.minDimension * (0.06f + i * 0.09f)
+      drawArc(
+        color = color, startAngle = 200f - i * 6f, sweepAngle = 140f + i * 12f, useCenter = false,
+        topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+        size = androidx.compose.ui.geometry.Size(size.width - 2 * inset, size.height - 2 * inset), style = stroke,
+      )
+    }
   }
 }

@@ -143,6 +143,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -2248,6 +2249,7 @@ class AppModel(
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
+    forgetFirstYes()
     talksFirstServed = false; _coachTalksFirst.value = false
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
@@ -3001,6 +3003,7 @@ class AppModel(
     accountGeneration += 1
     coachToolsReadAgain = false
     _welcome.value = Welcome.Unread
+    forgetFirstYes()
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
@@ -5004,7 +5007,10 @@ class AppModel(
     if (_state.value.mode != Mode.kiff || _welcome.value != Welcome.Unread) return null
     welcomeDecision?.takeIf { it.isActive }?.let { return it }
     val generation = accountGeneration
-    val read = scope.async { attempt { cloud.welcome() } }
+    // The same answer says whether the page about the yes was read (yesRead): kept for this session's next fingerprint.
+    val read = scope.async {
+      attempt { cloud.welcomeRead() }?.also { if (it.yesRead && generation == accountGeneration) yesRead = true }?.welcome?.show
+    }
     return scope.launch {
       val show = kotlinx.coroutines.withTimeoutOrNull(WELCOME_WAIT_MS) { read.await() }
       if (read.isActive) read.cancel()
@@ -5023,6 +5029,68 @@ class AppModel(
     scope.launch {
       if (attempt { cloud.welcomeSeen() } == null) bot.tafs.app.drive.DriveDiagnostics.error("welcome: Let's go not kept by tafs cloud")
     }
+  }
+
+  /**
+   * The page about the yes, asked of the person (`first_yes`): up while [firstYes] holds one. [why] when "Why?" opened it, beside a
+   * fingerprint: then it only says, and nothing is approved or kept.
+   */
+  class FirstYesAsk internal constructor(val why: Boolean, internal val answer: CompletableDeferred<Boolean?>)
+
+  private val _firstYes = MutableStateFlow<FirstYesAsk?>(null)
+
+  /** The page about the yes while it's up. Beside [state]: AppState's constructor is at the JVM's limit. */
+  val firstYes: StateFlow<FirstYesAsk?> = _firstYes.asStateFlow()
+
+  /** tafs cloud said, whole, that this person read the page, or they read it here in this session: not asked again. */
+  @Volatile private var yesRead = false
+
+  /**
+   * Before a fingerprint, every one the phone asks (`FirstYesAuthenticator`): true at once when this person has read the page
+   * about the yes; else the page, and true once they go on from it, which tafs cloud keeps for every device. False when they
+   * leave it: nothing is approved, nothing kept, and nobody was asked for a fingerprint. A second ask while the page is up waits
+   * for its answer. Sample data asks nothing: no yes there is anybody's.
+   */
+  suspend fun askFirstYes(): Boolean {
+    if (_state.value.mode != Mode.kiff || yesRead) return true
+    val generation = accountGeneration
+    val up = _firstYes.value?.takeIf { !it.why }
+    val ask = up ?: FirstYesAsk(why = false, CompletableDeferred()).also { _firstYes.value = it }
+    // true: read, and on; null: no page this app could say, so on as before, with nothing kept; false: left.
+    val go = try { ask.answer.await() } finally { if (up == null) _firstYes.update { if (it === ask) null else it } }
+    if (go == false || generation != accountGeneration) return false
+    if (go == true && up == null) {
+      yesRead = true
+      scope.launch {
+        if (attempt { cloud.yesSeen() } == null) bot.tafs.app.drive.DriveDiagnostics.error("first yes: read not kept by tafs cloud")
+      }
+    }
+    return true
+  }
+
+  /** "Why?" beside a fingerprint: the page about the yes, to read, with nothing to approve and nothing kept. */
+  fun whyFirstYes() {
+    if (_firstYes.value == null) _firstYes.value = FirstYesAsk(why = true, CompletableDeferred())
+  }
+
+  /** The page's answer: [go] for its button, false for Not now or Back. Opened by "Why?", it only closes. */
+  fun answerFirstYes(go: Boolean) {
+    val ask = _firstYes.value ?: return
+    _firstYes.value = null
+    ask.answer.complete(go && !ask.why)
+  }
+
+  /** No page about the yes this app can say (its flow unreadable): the fingerprint is asked as before, and nothing is kept as read. */
+  fun firstYesUnsaid() {
+    val ask = _firstYes.value ?: return
+    _firstYes.value = null
+    ask.answer.complete(if (ask.why) false else null)
+  }
+
+  /** Another session: what this one read is asked again, and a page that's up goes with nothing approved. */
+  private fun forgetFirstYes() {
+    yesRead = false
+    _firstYes.getAndUpdate { null }?.answer?.complete(false)
   }
 
   /** The person allows AI use, for the version of the words on their screen. Words changed since come back to read again. */
