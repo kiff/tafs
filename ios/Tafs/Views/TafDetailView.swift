@@ -241,7 +241,8 @@ struct TafDetailView: View {
 
     /// Its versions are shown to whoever manages a taf tafs cloud runs.
     private func showsVersions(_ taf: Taf) -> Bool {
-        model.mode == .kiff && model.cloudTaf(for: taf.id) != nil && model.manages(taf.id)
+        // The film of a try's Install draws its way in over the sample, which has no tafs cloud.
+        (model.mode == .kiff && model.cloudTaf(for: taf.id) != nil || model.mode == .sample && Screenshots.trialInstall) && model.manages(taf.id)
     }
 
     /// The ways into its versions (kiff/tafs#173): the live one, which opens Versions, and an

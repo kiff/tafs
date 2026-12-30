@@ -5097,7 +5097,8 @@ final class AppModel: ObservableObject {
     /// Revoke and the doors' controls, each refused only once tapped).
     func manages(_ tafID: UUID) -> Bool {
         // Browser batch 2's screenshots over the sample show what someone who manages the taf sees.
-        if mode == .sample, Screenshots.browser { return true }
+        // So do the films of Coach's cards and of a try's Install: their yes and Decline are a manager's.
+        if mode == .sample, Screenshots.browser || Screenshots.coachCards || Screenshots.trialInstall { return true }
         return Self.manages(kiffAgent(for: tafID).flatMap { access[$0] })
     }
 
@@ -9076,7 +9077,9 @@ final class AppModel: ObservableObject {
         let thread: [String: Any] = ["messages": [message] as [Any], "components": components]
         if let read = try? TafsCloud.setupThread(decoding: json(thread)) { setupThread = read }
         let draft: [String: Any] = ["id": "d_sample", "agent_id": agent, "status": "draft", "version": "v1", "label": support.name,
-                                    "job": support.job, "card_title": "\(support.name): \u{201C}\(support.job)\u{201D}"]
+                                    "job": support.job, "card_title": "\(support.name): \u{201C}\(support.job)\u{201D}",
+                                    // The Card it signs, in the sample taf's own rules' words: the card draws its title over these.
+                                    "cards": [["title": support.name, "lines": support.card.rules.map { "\($0.label): \($0.summary)" }] as [String: Any]] as [Any]]
         setupDrafts["d_sample"] = try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(draft))
         let waiting: [String: Any] = ["version": 7, "draft": ["version": 8, "wakes": ["09:00"], "what": [Any](), "results": [Any]()] as [String: Any]]
         knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(waiting))
