@@ -21,7 +21,8 @@ final class TrialInstallUITests: TafsUITestCase {
         shot("a try, with its Install", app)
         install.tap()
 
-        let card = app.staticTexts["A new Card"]
+        // The Card's heading is an eyebrow, drawn in capitals: matched whatever its case.
+        let card = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "A new Card")).firstMatch
         let drawn = card.waitForExistence(timeout: 20)
         if !drawn { print("TRIAL-INSTALL SHEET:\n" + app.debugDescription) }
         XCTAssertTrue(drawn, "Install asks on a sheet that draws the Card its yes signs")
