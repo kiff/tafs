@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { TOOLS } from "../src/cloud/coach.js";
-import { FRESH_CORE_LINES, freshCore } from "../src/cloud/fresh-coach.js";
-import { SETUP_CORE } from "../src/cloud/setupdef.js";
+import { definitionOf, SETUP_JOB } from "../src/cloud/definition-of.js";
+import { FRESH_CORE_LINES, freshCore, freshSetupDefinition } from "../src/cloud/fresh-coach.js";
+import { SETUP_CORE, setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 import { FRESH_COACH_SKILLS } from "../src/fresh-coach-skills.js";
 // @ts-expect-error: a plain module, no types
@@ -56,5 +57,27 @@ describe("the fresh Coach's core", () => {
     expect(core.endsWith("- a-skill: when a thing happens\n- another: when another does")).toBe(true);
     for (const l of FRESH_CORE_LINES) expect(core).toContain(l.text);
     expect(freshCore([])).not.toContain("- ");
+  });
+});
+
+describe("the fresh Coach's definition", () => {
+  const ID = "taf-5e70000000000000000a";
+  test("is today's settings with its own core, skills, cards and tools", () => {
+    const today = setupDefinition(ID), fresh = freshSetupDefinition(ID);
+    expect(fresh.instructions).toBe(freshCore(FRESH_COACH_SKILLS));
+    expect(fresh.skills).toEqual(FRESH_COACH_SKILLS.map((s) => ({ name: s.name, version: s.version })));
+    expect(fresh.coach_types).toEqual(["questions", "notice", "approval", "result"]);
+    expect(fresh.deferred_tools).toEqual(["tafs_state", "taf_run"]);
+    expect(fresh.deferred_tools).not.toContain("taf_task");
+    const { instructions: _a, skills: _b, coach_types: _c, deferred_tools: _d, ...rest } = fresh;
+    const { instructions: _e, skills: _f, deferred_tools: _g, ...was } = today;
+    expect(rest).toEqual(was);
+  });
+
+  test("is built only for a Coach marked fresh: today's for every other, a new sign-up's included", () => {
+    const coach = { id: ID, name: "Setup", job: SETUP_JOB, kiffAgent: "a", nameClaim: "c", created: "2026-12-30T00:00:00Z" };
+    expect(definitionOf(coach)).toEqual(setupDefinition(ID));
+    expect(setupDefinition(ID).coach_types).toBeUndefined();
+    expect(definitionOf({ ...coach, freshCoach: true })).toEqual(freshSetupDefinition(ID));
   });
 });
