@@ -1,0 +1,2 @@
+- **Coach's list of chats holds every setup that Home says is waiting on you:** on a busy account, setups left for more than a day no longer go missing from the list.
+- **Coach answers "which of my tafs ran today?" in one read on any account:** each taf past the list's cut comes short with its last run.
