@@ -1040,7 +1040,7 @@ struct ConnectApprovalSheet: View {
         }
         .onAppear { if start.again, drawnDigest == nil { drawnDigest = grant.digest } }
         // Read again whenever it turns into a new sign-in, as one planque marks so after this sheet drew it.
-        .task(id: isFresh(grant)) {
+        .task {
             guard isFresh(grant), freshMoves == nil else { return }
             freshMoves = await model.freshMoves(of: start.grant)
             freshRead = true

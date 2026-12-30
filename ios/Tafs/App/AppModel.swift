@@ -9857,10 +9857,6 @@ final class AppModel: ObservableObject {
             lastError = Words.Approval.askCantApproveHere
             return nil
         }
-        if fresh || grant.reconnectsFresh, freshMoves == nil {
-            lastError = Words.Version.outOfDateCard
-            return nil
-        }
         if grant.connected, !again {
             // The second approval (kiff/agents#91): the vendor is connected, and the
             // taf's Cards over its tools wait as a draft. One Face ID confirms them.
@@ -10055,7 +10051,6 @@ final class AppModel: ObservableObject {
             lastError = Words.Connect.notConnected(why: "\(error.localizedDescription)")
             failureIsTheRequests = Self.refusesTheRequest(error)
             // planque refused a new sign-in over a list that moved since it was drawn: the sheet reads it again.
-            if case .server(_, "fresh_list_changed", _)? = error as? PlanqueClient.PlanqueError { freshListMoved.insert(grant.id) }
             await refreshConnections()
             return nil
         }
