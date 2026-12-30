@@ -447,7 +447,7 @@ final class TafsCloud {
                               nextRunWords: nextRunWords, lastChange: { if case .string(let s)? = lastChange { return Self.time(s) }; return nil }(),
                               labels: labels?.ids ?? [],
                               relevantNow: { if case .bool(let b)? = relevantNow { return b }; return nil }(),
-                              mayAsk: { if case .bool(true)? = mayAsk { return true }; return false }()) }
+                              mayAsk: { if case .bool(true)? = mayAsk { return true }; if case .string("true")? = mayAsk { return true }; return false }()) }
         }
 
         /// An ISO time as tafs cloud writes it, with or without fractions of a second; anything else is none.
