@@ -1766,7 +1766,7 @@ The other way round, Coach names the taf that does a job with an `ask_taf {taf_i
 tafs cloud lists it, and `text` the person's words. Coach starts no run of a taf's: the card's **Open in the taf's chat**
 opens that taf's own chat with the words in its box, ahead of anything typed there and never twice, and sends nothing. The
 person sends them there, and the taf works under its own Card, its steps and holds in its chat. The card shows the taf by
-the name the list gives it, never Coach's; a taf the person may not ask (Home's `may_ask`, KIFF's `use`) has no button; one their list
+the name the list gives it, never Coach's; a taf the person may not use (KIFF's `use`) has no button; one their list
 doesn't hold, once read, says "This taf is gone." A tap answers it, so Coach's run doesn't wait on it. **Android** draws it
 (`AskTafCard`, `AppModel.openTafChatWith`, `AskTafTest`); the engine's type and the fresh Coach's are to come, and the
 iPhone, iPad and computers follow.

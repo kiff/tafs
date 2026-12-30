@@ -4910,11 +4910,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Whether this person may send in the taf's chat: tafs cloud's one answer on Home (`may_ask`, KIFF's `use`, which a message
-    /// there is held to). An `ask_taf` card hands into its chat only then; this app works out no rule of its own, and where Home
-    /// doesn't say, nothing is offered.
+    /// Whether this person may send in the taf's chat: KIFF's `use` for it, the one tafs cloud holds a message to (`manage` alone is
+    /// refused there, as `oversee` is). An `ask_taf` card hands into its chat only then. Without KIFF's answer for it, nothing is offered.
     func uses(_ tafID: UUID) -> Bool {
-        cloudTaf(for: tafID)?.mayAsk == true
+        kiffAgent(for: tafID).flatMap({ access[$0] })?.use == true
     }
 
     /// The `ask_taf` cards already opened, by id: their words went into the box once, and a second tap only opens the chat.
@@ -5608,7 +5607,6 @@ final class AppModel: ObservableObject {
             guard gen == accountGeneration else { return }
             // Home's word on the sidebar stands until Home is read again: the taf's own record doesn't carry it.
             updated.relevantNow = c.relevantNow
-            updated.mayAsk = c.mayAsk
             cloudTafs[agent] = updated
             if let i = tafs.firstIndex(where: { $0.id == tafID }), tafs[i].state != .waiting, tafs[i].state != .revoked {
                 tafs[i].state = updated.paused ? .paused : .working
@@ -5639,7 +5637,6 @@ final class AppModel: ObservableObject {
             var updated = try await cloud.putResults(c.id, places: places)
             guard gen == accountGeneration else { return false }
             updated.relevantNow = c.relevantNow
-            updated.mayAsk = c.mayAsk
             cloudTafs[agent] = updated
             await loadKnob(tafID)
             return true
