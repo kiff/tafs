@@ -537,6 +537,12 @@ class CoachActions(
   val loadKnob: suspend (String) -> Unit = {},
   /** A card names a taf this phone's list doesn't hold, by its id: the list is read again for it ([AppModel.readTafsFor]). */
   val readTafsFor: suspend (String) -> Unit = {},
+  /**
+   * The tafs a card named that the list still didn't hold once looked for, by the card's taf id, with the line it says
+   * ([AppModel.tafsMissing]); Try again looks once more ([AppModel.readTafsAgain]).
+   */
+  val tafsMissing: kotlinx.coroutines.flow.StateFlow<Map<String, String>>? = null,
+  val readTafsAgain: suspend (String) -> Unit = {},
   /** Dials that couldn't be read, by taf id, with why ([AppModel.knobUnread]): said on the card, with Try again. */
   val knobUnread: kotlinx.coroutines.flow.StateFlow<Map<String, String>>? = null,
   val confirmKnob: suspend (String) -> Boolean = { false },
@@ -1361,6 +1367,7 @@ private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, 
   if (taf != null) LaunchedEffect(taf.id, c.version) { actions.loadKnob(taf.id) }
   else c.knobTaf?.let { id -> LaunchedEffect(id) { actions.readTafsFor(id) } }
   val unread = taf?.let { (actions.knobUnread?.collectAsState()?.value ?: emptyMap())[it.id] }
+  val missing = missingTaf(c, taf, actions)
   if (answered != null) {
     Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
     return
@@ -1370,6 +1377,7 @@ private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, 
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     when {
       taf != null && knob == null && unread != null -> KnobUnread(unread) { scope.launch { actions.loadKnob(taf.id) } }
+      taf == null && missing != null -> TafMissing(missing.second) { scope.launch { actions.readTafsAgain(missing.first) } }
       taf == null || knob == null -> Text(Words.Common.loading, style = scaled(14, color = Theme.soft))
       // Not the live dial's any more, no version to check it against, or no such stop on it: nothing to approve here.
       stop == null || c.version == null || knob.version != c.version -> Text(bot.tafs.app.model.KnobWords.REPLACED, style = scaled(14, color = Theme.soft))
@@ -1431,6 +1439,28 @@ private fun KnobUnread(why: String, tryAgain: () -> Unit) {
 /** The tag on a card's line that its taf's dial couldn't be read ([KnobUnread]). */
 internal const val KNOB_UNREAD = "knob-unread"
 
+/**
+ * A card's taf that the list still didn't hold once looked for: the card's taf id and the line it says ([AppModel.tafsMissing]),
+ * or null while it's still looked for or is listed.
+ */
+@Composable
+private fun missingTaf(c: SetupComponent, taf: bot.tafs.app.model.Taf?, actions: CoachActions): Pair<String, String>? {
+  val all = actions.tafsMissing?.collectAsState()?.value ?: emptyMap()
+  val id = c.knobTaf ?: return null
+  if (taf != null) return null
+  return all[id]?.let { id to it }
+}
+
+/** A card whose taf the list didn't hold once looked for: why, and Try again, which looks once more. */
+@Composable
+private fun TafMissing(line: String, tryAgain: () -> Unit) {
+  Text(line, style = scaled(14, color = Theme.no), modifier = Modifier.testTag(TAF_MISSING))
+  OutlineButton(Words.Common.tryAgain, tryAgain, Modifier.fillMaxWidth())
+}
+
+/** The tag on a card's line that its taf isn't on this phone's list ([TafMissing]). */
+internal const val TAF_MISSING = "taf-missing"
+
 @Composable
 private fun KnobDraftCard(c: SetupComponent, state: AppState, answered: String?, error: String?, actions: CoachActions) {
   val taf = c.knobTaf?.let { id -> state.tafs.firstOrNull { it.cloudId == id || it.id == id } }
@@ -1438,6 +1468,7 @@ private fun KnobDraftCard(c: SetupComponent, state: AppState, answered: String?,
   if (taf != null) LaunchedEffect(taf.id, c.version) { actions.loadKnob(taf.id) }
   else c.knobTaf?.let { id -> LaunchedEffect(id) { actions.readTafsFor(id) } }
   val unread = taf?.let { (actions.knobUnread?.collectAsState()?.value ?: emptyMap())[it.id] }
+  val missing = missingTaf(c, taf, actions)
   if (answered != null) {
     Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
     return
@@ -1447,6 +1478,7 @@ private fun KnobDraftCard(c: SetupComponent, state: AppState, answered: String?,
     Eyebrow(taf?.let { bot.tafs.app.model.KnobWords.draftTitle(it.name) } ?: bot.tafs.app.model.KnobWords.DRAFT, Theme.amberText)
     when {
       taf != null && state.knobs[taf.id] == null && unread != null -> KnobUnread(unread) { scope.launch { actions.loadKnob(taf.id) } }
+      taf == null && missing != null -> TafMissing(missing.second) { scope.launch { actions.readTafsAgain(missing.first) } }
       taf == null || state.knobs[taf.id] == null -> Text(bot.tafs.app.model.KnobWords.READING_DRAFT, style = scaled(14, color = Theme.soft))
       // This card's version is the live one now.
       c.version != null && state.knobs[taf.id]?.version == c.version && draft?.version != c.version -> Text(bot.tafs.app.model.KnobWords.LIVE, style = scaled(14, color = Theme.soft))

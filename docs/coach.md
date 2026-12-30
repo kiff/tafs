@@ -997,9 +997,13 @@ Setup, marked not live, where it can be made live too ([taf-screen.md](taf-scree
 Android: `KnobDraftCard`.
 
 A card of either kind that names a taf the phone's list doesn't hold (one made on another device, or by a yes,
-after the list was read) reads the list again, once for that taf; until then it reads "Reading what Coach drafted…". A taf
-whose dial can't be read is said on the card, with why and **Try again**, in place of "Reading…" for ever. On Android:
-`AppModel.readTafsFor`, `AppModel.knobUnread`.
+after the list was read) reads the list again for that taf: once, then up to three times more, three seconds apart, while
+the list is read and doesn't hold it yet (tafs cloud may answer before Home lists a taf). Until then it reads "Reading what
+Coach drafted…" (the event card, "Loading…"). A taf still missing after that is said on the card in place of "Reading…"
+for ever, with **Try again**, which looks once more: "This taf is gone." when the list was read and doesn't hold it, and
+"The settings couldn't be read" with the app's own why when the list couldn't be read. A taf whose dial can't be read is
+said on the card the same way. On Android: `AppModel.readTafsFor`, `AppModel.tafsMissing`, `AppModel.readTafsAgain`,
+`AppModel.knobUnread`.
 
 Once a version is live, Coach shows `{type: "app_event", taf_id, version, trigger}` for each app event
 it still waits on (the knob's `waits_on_owner`). The app draws that card from the live dial's stop

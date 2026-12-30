@@ -6902,7 +6902,10 @@ class AppModel(
    * now is the page's own. A step that no longer waits (410) leaves the list.
    */
   suspend fun openYourTurn(turn: bot.tafs.app.kiff.YourTurn) = answerTurn(turn) {
-    val view = deviceSigned(signer) { routineInWindow(turn.words.title.ifBlank { Words.Connect.signInAgain }) { planque.handView(turn.grant, turn.hand) } }
+    // A held send's Open only opens planque's page, where Send it is: its fingerprint says it shows what it sends, never the
+    // send's own title ("Send this to …?"), which reads as if the fingerprint sent it.
+    val reason = if (turn.kind == bot.tafs.app.kiff.YourTurn.SEND) Words.Protect.Ask.seeSent else turn.words.title.ifBlank { Words.Connect.signInAgain }
+    val view = deviceSigned(signer) { routineInWindow(reason) { planque.handView(turn.grant, turn.hand) } }
     if (!onPlanque(view.view)) {
       fail(Words.Connect.SignInView.wrongAddress)
       return@answerTurn
@@ -7294,15 +7297,57 @@ class AppModel(
   private val tafsLookedFor = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
   /**
+   * The taf ids a card named that the list still didn't hold once it was looked for, with the line the card says in place of
+   * "Reading…": the list couldn't be read (why), or it was read and the taf isn't on it. Try again looks once more
+   * ([readTafsAgain]). A StateFlow of its own, beside AppState.
+   */
+  private val _tafsMissing = MutableStateFlow<Map<String, String>>(emptyMap())
+  val tafsMissing: StateFlow<Map<String, String>> = _tafsMissing
+
+  /**
    * A card names [id], a taf this phone's list doesn't hold (made on another device, or by a yes, after the list was read):
-   * the list is read again, once for that id, so the card can read the taf's dial. One already held reads nothing.
+   * the list is read again for that id, so the card can read the taf's dial: once, then a few times a few seconds apart while
+   * it's read and the taf isn't on it yet (tafs cloud may answer before Home lists a taf, as for a taf set up here). One still
+   * missing after that is said on the card ([tafsMissing]), never "Reading…" for ever. One already held reads nothing.
    */
   suspend fun readTafsFor(id: String) {
     if (_state.value.mode != Mode.kiff) return
-    if (_state.value.tafs.any { it.cloudId == id || it.id == id }) return
+    if (listed(id)) return
     if (!tafsLookedFor.add(id)) return
-    refresh()
+    val generation = accountGeneration
+    try {
+      refresh()
+      var tries = 0
+      while (!listed(id) && _state.value.unreachable == null && tries < SET_UP_READS) {
+        delay(SET_UP_READ_MS)
+        if (generation != accountGeneration) return
+        refresh()
+        tries++
+      }
+    } catch (e: CancellationException) {
+      // The card went (scrolled away, the chat closed) before the look ended: looked for again when it's back.
+      tafsLookedFor.remove(id)
+      throw e
+    }
+    if (generation != accountGeneration) return
+    if (listed(id)) {
+      _tafsMissing.update { it - id }
+      return
+    }
+    // The list couldn't be read: why, as the app says it. Read, with the taf not on it: this taf isn't there.
+    val line = _state.value.unreachable?.let { Words.Knob.dialCouldNotRead(why = it) } ?: Words.Taf.gone
+    _tafsMissing.update { it + (id to line) }
   }
+
+  /** Try again on a card whose taf was missing ([tafsMissing]): the list is looked at for it once more. */
+  suspend fun readTafsAgain(id: String) {
+    tafsLookedFor.remove(id)
+    _tafsMissing.update { it - id }
+    readTafsFor(id)
+  }
+
+  /** Whether this phone's list holds the taf [id], by tafs cloud's id or its agent's. */
+  private fun listed(id: String) = _state.value.tafs.any { it.cloudId == id || it.id == id }
 
   /**
    * A taf's dial (`GET /v1/tafs/{id}/knob`), read quietly: with none, its Doors tab keeps the doors' own dial. While a change

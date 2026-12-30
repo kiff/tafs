@@ -474,7 +474,9 @@ now**. One that couldn't be shown has its line and **OK**.
 
 - **Open** is the same signed `…/hands/{hand}/view`. Its answer for a held send also names what it would send (`kind`, `digest`,
   `method`, `origin`, `to`, `path`, `fields`), and its view is planque's page: the held page, what its request would send, then
-  **Send it** and **Don't send**. Nothing is sent until the person presses Send it there.
+  **Send it** and **Don't send**. Nothing is sent until the person presses Send it there. So where Open asks for a fingerprint,
+  its sheet says what it does, "See what it sends", and never the send's own title, which would read as if that fingerprint
+  sent it (Android: `AppModel.openYourTurn`).
 - **Not now**, or a not-shown send's **OK**, is the same signed `…/decline`.
 - **Android** draws them in Needs you with Your turn (`AppModel.drawableHeldSend` folds each into `yourTurns`; `YourTurnPanel`
   draws its line, and a single OK for one that couldn't be shown). A held send is drawn only with its title, Open and Not now, and

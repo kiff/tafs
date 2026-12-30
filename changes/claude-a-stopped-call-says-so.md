@@ -1,0 +1,1 @@
+- **A call its connection stopped part of the way says so in Activity:** the steps before it ran and nothing after, never "the app refused it and gave no reason", with Ask Coach beside it.

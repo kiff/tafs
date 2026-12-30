@@ -939,6 +939,7 @@ export const ar: Partial<Words> = {
   next_ask_message: (taf, what, said) => `${taf ? `غيّر ${taf}: ` : ""}فشل ${what}.${said ? ` قال التطبيق: "${said}"` : ""}`,
   refused_conn: (why) => `رفضه الاتصال: ${why}. لم يُرسل أي شيء.`,
   refused_conn_none: "رفضه الاتصال قبل الإرسال. لم يُرسل أي شيء.",
+  stopped_conn: "أوقفه الاتصال في منتصف الطريق: نُفّذت الخطوات التي قبله، ولم يُنفّذ شيء بعده.",
   rw_halt_unknown: "تعذّر عليه التحقق مما إذا كان الـ taf موقوفًا",
   rw_halted: "الـ taf أو حسابه موقوف",
   rw_halted_before: "تمت الموافقة على الاستدعاء قبل آخر إيقاف",

@@ -918,6 +918,7 @@ export const es: Words = {
   next_ask_message: (taf, what, said) => `${taf ? `Cambia ${taf}: ` : ""}${what} falló.${said ? ` La app dijo: «${said}»` : ""}`,
   refused_conn: (why) => `La conexión lo rechazó: ${why}. No se envió nada.`,
   refused_conn_none: "La conexión lo rechazó antes de enviarlo. No se envió nada.",
+  stopped_conn: "La conexión lo detuvo a mitad de camino: los pasos anteriores se hicieron, y nada después.",
   rw_halt_unknown: "no pudo comprobar si el taf estaba bloqueado",
   rw_halted: "el taf o su cuenta está bloqueado",
   rw_halted_before: "la llamada se aprobó antes del último bloqueo",
