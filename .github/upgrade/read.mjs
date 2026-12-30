@@ -13,11 +13,12 @@ const live = (reviews) => reviews.filter((r) => r.state !== "DISMISSED" && r.sta
  */
 export function unread(pull, reviews) {
   const head = pull.head.sha;
-  const line = `Security ✅ on ${head}`;
+  // The reader writes "at" on a review of a pull request and "on" on a comment of its own: either names the head whole.
+  const lines = [`Security ✅ on ${head}`, `Security ✅ at ${head}`];
   let read = false;
   for (const r of live(reviews).filter((r) => r.user?.login === READER)) {
     const says = first(r.body);
-    if (says === line && r.state !== "CHANGES_REQUESTED") read = true;
+    if (lines.includes(says) && r.state !== "CHANGES_REQUESTED") read = true;
     // Later words of the same reader take it back: asked for changes, a "not yet" or a hold, or Security said of anything else.
     else if (r.state === "CHANGES_REQUESTED" || /\b(not yet|hold)\b/i.test(says) || /^Security\b/i.test(says)) read = false;
   }
