@@ -3,4 +3,4 @@ Neu:
 • Wenn du deinen ersten taf bestätigst, siehst du zuerst seine Card auf einer eigenen Seite.
 • Nennt Coach den taf für eine Aufgabe, öffnet seine Karte dessen Chat mit deinen Worten zum Senden.
 • Ein Schritt, der auf dein Ja wartet, zeigt jede Zahl, die er sendet, etwa Prozent oder Monate.
-• „Im Chat des taf öffnen“ erscheint nur bei einem taf, den du fragen darfst.
+• „Im Chat des tafs öffnen“ erscheint nur bei einem taf, den du fragen darfst.
