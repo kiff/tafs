@@ -620,8 +620,12 @@ object KiffMapping {
     val arguments = e.arguments ?: return emptyList()
     val sorted = arguments.keys.sortedWith(CODE_POINT_ORDER)
     // One argument is the amount line's: the one named as the drawn parameter, else the first that differs from it in case
-    // alone. Another that differs in case only (an `Amount` beside an `amount`) is a figure of its own, and written.
-    val drawn = amountKey(e)?.let { d -> sorted.firstOrNull { it == d } ?: sorted.firstOrNull { it.lowercase() == d.lowercase() } }
+    // alone, and only while it carries exactly the figure drawn, a whole number equal to it. One that carries another figure
+    // is what goes to the vendor, so it's written, by either name; another that differs in case only is written too.
+    val key = amountKey(e)
+    val figure = key?.let { e.parameters?.get(it) }
+    val named = key?.let { d -> sorted.firstOrNull { it == d } ?: sorted.firstOrNull { it.lowercase() == d.lowercase() } }
+    val drawn = named?.takeIf { figure != null && (arguments[it] as? JsonPrimitive)?.let { v -> !v.isString && v.content.toLongOrNull() == figure } == true }
     return sorted.flatMap { key ->
       val k = key.lowercase()
       // The gateway's own arguments: the operation's id, and the taf's words, which show under "The taf says".

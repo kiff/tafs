@@ -237,6 +237,11 @@ class MappingTest {
     assertEquals(listOf("Amount: 7"), details("""{"amount":500}""", """{"Amount":7,"amount":500}"""))
     // KIFF names the parameter in its own case and the call in another: that one is the line's, and nothing else is left out.
     assertEquals(listOf("tip: 3"), details("""{"amount":500}""", """{"AMOUNT":500,"tip":3}"""))
+    // An argument that carries another figure than the one drawn is what the vendor gets: it's written, by either name.
+    assertEquals(listOf("AMOUNT: 999", "tip: 3"), details("""{"amount":500}""", """{"AMOUNT":999,"tip":3}"""))
+    assertEquals(listOf("amount: 999"), details("""{"amount":500}""", """{"amount":999}"""))
+    // The same figure written as text, or with a fraction, isn't the whole number drawn: it's written, so nothing is lost.
+    assertEquals(listOf("amount: 500"), details("""{"amount":500}""", """{"amount":"500"}"""))
   }
 
   @Test fun anArgumentIsWrittenOutAsText() {
