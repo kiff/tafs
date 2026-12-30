@@ -204,9 +204,11 @@ final class LaunchListTests: XCTestCase {
             DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
         }
         XCTAssertTrue(model.loadingList)
+        XCTAssertEqual(model.homeRead, .reading, "Needs you's Home parts not read yet: never \"Nothing is waiting\"")
         StubProtocol.release.signal()
         await signingIn.value
         XCTAssertFalse(model.loadingList)
+        XCTAssertEqual(model.homeRead, .read)
     }
 
     /// The 870 test: the iPad opened Refunds, the first made, then jumped to Refunds 4, the one
@@ -239,10 +241,12 @@ final class LaunchListTests: XCTestCase {
         await model.useSession("kiff_dev_x", tenant: "tenant-a")
         XCTAssertTrue(model.listUnread)
         XCTAssertFalse(model.loadingList)
+        XCTAssertEqual(model.homeRead, .unread, "Home couldn't be read: Needs you says so, never \"nothing\"")
 
         serve()
         await model.refresh()
         XCTAssertFalse(model.listUnread)
+        XCTAssertEqual(model.homeRead, .read)
         XCTAssertFalse(model.tafs.isEmpty)
     }
 

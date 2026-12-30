@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">Veprimet e tij pushojnë së punuari për këtë taf.</string>
     <string name="connect_disconnect_button">Hiqni qasjen</string>
     <string name="connect_disconnecting">Po hiqet qasja…</string>
+    <string name="connect_fresh_brings_back">Kjo hyrje lidh sërish edhe këto:</string>
+    <string name="connect_fresh_no_taf">Një lidhje që nuk e përdor asnjë taf</string>
+    <string name="connect_fresh_not_compared">Hyni në të njëjtën llogari si më parë: tafs nuk mund të kontrollojë nëse është e njëjta.</string>
     <string name="connect_from_removed">Nga tafs-et e hequr</string>
     <string name="connect_give_key_on_sheet">Jepeni çelësin në një fletë të sigurt</string>
     <string name="connect_give_key_with">Jepeni çelësin me: %1$s</string>

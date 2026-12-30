@@ -2,7 +2,7 @@ import XCTest
 @testable import Tafs
 
 /// A question that ran out (docs/api.md "A question that ran out", contracts/home-ran-out.json): Home lists it with
-/// `can=ran_out`, Needs you draws it with Do it now and Leave it, and one tafs cloud says is over goes, in its words.
+/// `can=ran_out`, its taf's chat draws it with Do it now and Leave it, and one tafs cloud says is over goes, in its words.
 @MainActor
 final class RanOutTests: XCTestCase {
     override func tearDown() {
@@ -106,11 +106,21 @@ final class RanOutTests: XCTestCase {
         XCTAssertEqual(m.ranOut.map(\.id), ["exc_2"], "Leave it too")
     }
 
-    /// Needs you draws them, and never says nothing is waiting while one is listed or they couldn't be read.
-    func testNeedsYouDrawsThem() throws {
+    /// They stand in their taf's chat, at the time each ran out, and no longer in Needs you, which counts them nowhere; a list
+    /// tafs cloud couldn't read is said in the chat, never as none.
+    func testTheyStandInTheirTafsChatAndNotInNeedsYou() async throws {
+        let m = try await model(home: home(ranOut: #""ran_out":[\#(Self.row),\#(Self.row.replacingOccurrences(of: "exc_2", with: "exc_9").replacingOccurrences(of: "depl_1", with: "depl_other"))]"#))
+        let rae = try XCTUnwrap(m.tafs.first { $0.name == "Rae" })
+        let shown = m.chatItems(rae.id).compactMap { item -> String? in if case .ranOut(let r) = item { return r.id } else { return nil } }
+        XCTAssertEqual(shown, ["exc_2"], "its own alone: another taf's question isn't in Rae's chat")
+        XCTAssertEqual(m.chatItems(rae.id).first { $0.id == "o|exc_2" }?.at, try XCTUnwrap(m.ranOut.first { $0.id == "exc_2" }).ranOut)
+
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        let view = try String(contentsOf: root.appendingPathComponent("Tafs/Views/NeedsYouView.swift"), encoding: .utf8)
-        XCTAssertTrue(view.contains(#"ForEach(model.ranOut) { r in RanOutCard(item: r).id("ran-out|" + r.id) }"#))
-        XCTAssertTrue(view.contains("model.ranOut.isEmpty && !model.ranOutUnread"), "never \"Nothing is waiting\" while one does")
+        let needsYou = try String(contentsOf: root.appendingPathComponent("Tafs/Views/NeedsYouView.swift"), encoding: .utf8)
+        XCTAssertFalse(needsYou.contains("RanOutCard"), "not in Needs you")
+        XCTAssertFalse(needsYou.contains("model.ranOut"), "and counted nowhere there")
+        let chat = try String(contentsOf: root.appendingPathComponent("Tafs/Views/TafChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("                                case .ranOut(let r):\n                                    // A question that ran out, where it ran out: Do it now or Leave it (docs/api.md).\n                                    RanOutCard(item: r)"))
+        XCTAssertTrue(chat.contains(".accessibilityIdentifier(\"chat.ran-out-unread\")"), "a list it couldn't read is said, never none")
     }
 }

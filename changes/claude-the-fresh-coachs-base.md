@@ -1,0 +1,1 @@
+- **A fresh Coach, for the accounts an Upgrade marks:** its core written anew in seven lines, one page on setting up a taf, four card types and the two read tools of one Card; every other Coach, a new sign-up's included, is as it was.

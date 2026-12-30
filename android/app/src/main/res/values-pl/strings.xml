@@ -1423,6 +1423,9 @@
     <string name="connect_disconnect_body">Jej akcje przestaną działać dla tego tafa.</string>
     <string name="connect_disconnect_button">Usuń dostęp</string>
     <string name="connect_disconnecting">Usuwanie dostępu…</string>
+    <string name="connect_fresh_brings_back">To logowanie połączy ponownie także:</string>
+    <string name="connect_fresh_no_taf">Połączenie, którego nie używa żaden taf</string>
+    <string name="connect_fresh_not_compared">Zaloguj się na to samo konto co wcześniej: tafs nie może sprawdzić, czy to to samo.</string>
     <string name="connect_from_removed">Z usuniętych tafs</string>
     <string name="connect_give_key_on_sheet">Przekaż klucz na bezpiecznym ekranie</string>
     <string name="connect_give_key_with">Przekaż klucz przez %1$s</string>

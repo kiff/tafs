@@ -72,10 +72,14 @@ export function readSkills(root) {
   return out;
 }
 
-/** The two sets of skills: Coach's, and the ones a taf carries (named in its definition by tafs cloud, cloud/taf-skills.ts). */
+/**
+ * The sets of skills: Coach's, the ones a taf carries (named in its definition by tafs cloud, cloud/taf-skills.ts), and the
+ * fresh Coach's, which only a Coach marked fresh is given (cloud/fresh-coach.ts), so today's Coach is as it was.
+ */
 export const SETS = [
   { dir: "coach", out: "coach-skills.ts", name: "COACH_SKILLS", about: "Coach's skills: each a stored version in kiff/agents, loaded per conversation by tafs cloud (cloud/coach-skills.ts)." },
   { dir: "taf", out: "taf-skills.ts", name: "TAF_SKILLS", about: "The skills a taf carries: each a stored version in kiff/agents, named in a taf's definition by tafs cloud from its own record, never the model (cloud/taf-skills.ts)." },
+  { dir: "fresh-coach", out: "fresh-coach-skills.ts", name: "FRESH_COACH_SKILLS", about: "The fresh Coach's skills: each a stored version in kiff/agents, given only to a Coach marked fresh (cloud/fresh-coach.ts)." },
 ];
 
 export function render(skills, set = SETS[0]) {

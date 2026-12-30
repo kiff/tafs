@@ -56,6 +56,27 @@ export async function yesOf(store: CoachStore | undefined, tenant: string, subje
 /** Records that they've read it, as markWelcomeSeen does. */
 export const markYesSeen = (store: CoachStore, tenant: string, subject: string, now: Date): Promise<WelcomeView> => markSeen(store, yesKey(tenant, subject), now);
 
+/** Where it's kept that one person has given their first Card yes, as KIFF told tafs cloud of it (`/v1/me/kiff-yes`). */
+export const cardYesKey = (tenant: string, subject: string) => `${tenant}#card-yes#${subject}`;
+
+/** What the apps read of the page about a first Card (contracts/flows/welcome.json, `first_card`): its `tafs_approved` is 0 while `show`. */
+export interface FirstCardView { show: boolean; approved_at?: string }
+
+/**
+ * Whether to show this person the page about their first Card: until tafs cloud has heard of a Card yes of theirs, from
+ * KIFF's own word of it, whatever app it was given on, so no app counts it from its own list. A read that fails shows it,
+ * as the yes page does: a second reading costs nothing. A yes given before this mark was kept has none.
+ */
+export async function firstCardOf(store: CoachStore | undefined, tenant: string, subject: string): Promise<FirstCardView> {
+  const kept = await store?.get(cardYesKey(tenant, subject)).catch(() => undefined) as { at?: unknown } | undefined;
+  return typeof kept?.at === "string" ? { show: false, approved_at: kept.at } : { show: true };
+}
+
+/** Keeps a person's first Card yes, once: a later one keeps the first's time. */
+export async function markCardYes(store: CoachStore, tenant: string, subject: string, now: Date): Promise<void> {
+  await markSeen(store, cardYesKey(tenant, subject), now);
+}
+
 async function markSeen(store: CoachStore, key: string, now: Date): Promise<WelcomeView> {
   const kept = await store.get(key) as { at?: unknown } | undefined;
   if (typeof kept?.at === "string") return { show: false, seen_at: kept.at };

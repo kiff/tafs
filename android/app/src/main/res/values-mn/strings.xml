@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">Түүний үйлдлүүд энэ taf-д ажиллахаа болино.</string>
     <string name="connect_disconnect_button">Хандах эрхийг хасах</string>
     <string name="connect_disconnecting">Хандах эрхийг хасаж байна…</string>
+    <string name="connect_fresh_brings_back">Энэ нэвтрэлт эдгээрийг мөн дахин холбоно:</string>
+    <string name="connect_fresh_no_taf">Ямар ч taf ашигладаггүй холболт</string>
+    <string name="connect_fresh_not_compared">Өмнөхтэй ижил бүртгэлээр нэвтэрнэ үү: tafs үүнийг ижил эсэхийг шалгаж чадахгүй.</string>
     <string name="connect_from_removed">Хасагдсан taf-уудаас</string>
     <string name="connect_give_key_on_sheet">Түлхүүрийг аюулгүй хуудсан дээр өгөх</string>
     <string name="connect_give_key_with">Түлхүүрийг %1$s-ээр өгөх</string>

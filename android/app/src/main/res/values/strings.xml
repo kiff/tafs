@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">Its actions stop working for this taf.</string>
     <string name="connect_disconnect_button">Remove access</string>
     <string name="connect_disconnecting">Removing access…</string>
+    <string name="connect_fresh_brings_back">This sign-in also connects these again:</string>
+    <string name="connect_fresh_no_taf">A connection no taf uses</string>
+    <string name="connect_fresh_not_compared">Sign in to the same account as before: tafs can\'t check that it\'s the same one.</string>
     <string name="connect_from_removed">From removed tafs</string>
     <string name="connect_give_key_on_sheet">Give the key on a secure sheet</string>
     <string name="connect_give_key_with">Give the key with %1$s</string>

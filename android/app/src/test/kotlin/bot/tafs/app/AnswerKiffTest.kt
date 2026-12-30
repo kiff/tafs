@@ -825,4 +825,29 @@ class AnswerKiffTest {
     assertFalse(m.answer(m.state.value.held.single(), Answer.Refuse))
     assertEquals(listOf("hold:ce_1", "step:s1"), m.state.value.brief?.decisions?.map { it.id })
   }
+
+  // MARK: A call whose taf this phone can't name
+
+  /** A call from an agent that's neither a taf in this phone's list nor Coach: whose it is can't be told, so only Refuse goes. */
+  private fun unnamedReads() = reads(
+    held = held().replace("\"subject\":\"a-1\"", "\"subject\":\"a-9\""),
+    activity = activityHeld().replace("\"actor_id\":\"a-1\"", "\"actor_id\":\"a-9\""),
+  )
+
+  @Test fun aCallWhoseTafCantBeNamedIsNeverApproved() = runTest {
+    unnamedReads(); answeredOk()
+    val m = model()
+    val call = m.state.value.held.single()
+    assertNull("no taf of this phone's holds it", m.state.value.holder(call.tafId))
+    assertFalse(m.answer(call, Answer.ApproveOnce))
+    assertTrue("nothing sent", transport.requestsTo("POST /v1/me/card-exceptions/ce_1/approve-once").isEmpty())
+    assertFalse("it still waits", m.state.value.held.none { it.id == call.id })
+  }
+
+  @Test fun aCallWhoseTafCantBeNamedCanStillBeRefused() = runTest {
+    unnamedReads(); answeredOk(route = "reject")
+    val m = model()
+    assertTrue(m.answer(m.state.value.held.single(), Answer.Refuse))
+    assertEquals(1, transport.requestsTo("POST /v1/me/card-exceptions/ce_1/reject").size)
+  }
 }

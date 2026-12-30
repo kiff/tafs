@@ -7402,6 +7402,31 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     expect(j.answers()).toBe(1);
   });
 
+  it("for a card that stands while Coach answers its person's message: the run keeps the yes for its turn's end; one that doesn't stand takes nothing", async () => {
+    for (const stands of [true, false]) {
+      const j = await setup();
+      await j.read();
+      const q = j.w.stored.requirements!.find((x) => (x.input as { id?: string }).id === "a1")!;
+      j.w.stored.status = "RUNNING";
+      if (stands) q.standing = NOW.toISOString();
+      const before = j.answers();
+      expect(await j.yes()).toEqual(TAKEN);
+      expect(j.w.told()?.answer, String(stands)).toBe(stands ? "approved" : undefined);
+      // tafs cloud's own lock, beside the engine's: no answer is sent to a card that doesn't stand.
+      expect(j.answers() - before, String(stands)).toBe(stands ? 1 : 0);
+    }
+  });
+
+  // The page about a first Card is shown until tafs cloud hears of a Card yes of theirs, from KIFF alone (welcome.ts).
+  it("marks the person KIFF says confirmed it as having given a Card yes, and nobody else", async () => {
+    const j = await setup();
+    const welcome = async () => (await j.w.call("GET", "/v1/me/welcome", undefined)).body.first_card;
+    expect(await welcome()).toEqual({ show: true });
+    expect(await j.yes()).toEqual(TAKEN);
+    expect(await welcome()).toEqual({ show: false, approved_at: NOW.toISOString() });
+    expect(await j.w.coach.get("t_acme#card-yes#u_bo")).toBeUndefined();
+  });
+
   it("for a change of a taf at work too, whose row is gone from Home with the chat never opened again", async () => {
     const j = await setup();
     j.w.tafs.held.set("t_acme#taf-c1ea0000000000000000", { id: "taf-c1ea0000000000000000", name: "Cleaning", job: "custom", kiffAgent: "cleaning-x", nameClaim: "cl", created: "2026-10-15T09:00:00Z" });
@@ -7635,6 +7660,26 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       expect((await j.yes())[0]).toBe(200);
       expect([...j.w.tafs.held.values()].filter((t) => t.kiffAgent === "cleaning-x")).toMatchObject([{ name: "Cleaning" }]);
       expect(j.w.agents.calls.filter((c) => c.startsWith("createSchedule "))).toEqual([expect.stringContaining("0 9 * * 1-5")]);
+    });
+
+    // tafs cloud's own Start is a new taf's only way to start while it waits (docs/tafs.md); a Coach that shows no Start of
+    // its own, as one whose cards leave confirm out, leaves it to tafs cloud, for a taf made from its approval too.
+    it("makes a taf that waits for its Start, and the chat has tafs cloud's Start for it once Coach's turn ends; one that doesn't wait has none", async () => {
+      for (const waits of [true, false]) {
+        const j = await setup(WHOLE);
+        await card(j);
+        j.w.agents.setupDrafts.set("drf_items", { tenant: "t_acme", agent: "cleaning-x", ...(waits ? { waits: true } : {}) } as never);
+        j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
+        expect((await j.yes())[0]).toBe(200);
+        const made = [...j.w.tafs.held.values()].find((t) => t.kiffAgent === "cleaning-x")!;
+        expect(made.waits === true, String(waits)).toBe(waits);
+        j.w.stored.status = "COMPLETED";
+        const starts = ((await j.read()).body.components as Array<{ component: { id?: string; type?: string }; answer?: unknown }>)
+          .filter((c) => c.component.id === `start.${made.id}`);
+        if (waits) expect(starts).toMatchObject([{ component: { type: "confirm" } }]);
+        else expect(starts).toEqual([]);
+        expect(starts[0]?.answer).toBeUndefined();
+      }
     });
 
     it("goes back over a draft that a card with no taf on it asked for", async () => {
@@ -10226,6 +10271,49 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     expect(w.agents.events.get(w.stored.session)!.some((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1")).toBe(false);
     expect((await drawn(w))?.answer).toMatchObject({ state: "answered", answer: "declined", words: "Declined" });
     expect((await drawn(w, "q1"))?.answer).toBeUndefined();
+  });
+
+  /** The run at work on its person's message with card a1 still open, as kiff/agents keeps it (standing); taken back too, if said. */
+  const standing = (w: Awaited<ReturnType<typeof world>>, takenBack = false, stands = true) => {
+    const q = w.stored.requirements!.find((x) => (x.input as { id?: string }).id === "a1")!;
+    w.stored.status = "RUNNING";
+    if (stands) q.standing = NOW.toISOString();
+    if (takenBack) q.taken_back = NOW.toISOString();
+  };
+
+  it("ends the approval and its request at planque from a card that stands while Coach answers its person's message, and the run keeps the no", async () => {
+    for (const card of [{ draft: "drf_1" }, {}]) {
+      const s = waits();
+      const w = await world(s, card);
+      standing(w);
+      expect((await w.call("POST", ANSWER, { answer: "declined" })).status, JSON.stringify(card)).toBe(200);
+      if (card.draft) expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+      expect(s.ended, JSON.stringify(card)).toEqual(["ana g_1"]);
+      expect(w.told()).toMatchObject({ answer: "declined" });
+    }
+  });
+
+  it("ends no request at planque from a card on a running run that doesn't stand, and the run takes nothing", async () => {
+    for (const card of [{ draft: "drf_1" }, {}]) {
+      const s = waits();
+      const w = await world(s, card);
+      standing(w, false, false);
+      await w.call("POST", ANSWER, { answer: "declined" });
+      expect(s.ended, JSON.stringify(card)).toBeUndefined();
+      expect(w.told(), JSON.stringify(card)).toBeUndefined();
+    }
+  });
+
+  it("draws a card its run took back closed on every device, and a no to it ends nothing", async () => {
+    const s = waits();
+    const w = await two(s);
+    standing(w, true);
+    // Two devices, each reading the chat: the chat records nothing of a take-back, so the run's own record says it.
+    for (const device of ["phone", "computer"]) expect((await drawn(w))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true });
+    expect((await drawn(w, "q1"))?.answer).toBeUndefined();
+    await w.call("POST", ANSWER, { answer: "declined" });
+    expect(s.withdrawn).toBeUndefined();
+    expect(w.told()).toBeUndefined();
   });
 
   it("refuses Approve after the no, in words, and nothing is signed or asked of KIFF", async () => {

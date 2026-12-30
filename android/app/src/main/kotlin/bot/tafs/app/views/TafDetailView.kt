@@ -178,6 +178,12 @@ class TafActions(
   val ranOutErrors: kotlinx.coroutines.flow.StateFlow<Map<String, String>>? = null,
   /** Do it now (true) or Leave it on one ([AppModel.pressRanOut]). */
   val pressRanOut: suspend (bot.tafs.app.kiff.RanOut, Boolean) -> Boolean = { _, _ -> false },
+  /** No internet ([AppModel.offline]): the chat says so above its box. */
+  val offline: kotlinx.coroutines.flow.StateFlow<Boolean>? = null,
+  /** What waits for the internet ([AppModel.waiting]), each in the chat it was written in. */
+  val waiting: kotlinx.coroutines.flow.StateFlow<List<bot.tafs.app.app.AppModel.Waiting>>? = null,
+  /** Don't send, under one that waits ([AppModel.dontSend]). */
+  val dontSend: (bot.tafs.app.app.AppModel.Waiting) -> Unit = {},
 )
 
 @Composable

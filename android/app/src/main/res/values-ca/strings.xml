@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">Les seves accions deixen de funcionar per a aquest taf.</string>
     <string name="connect_disconnect_button">Treu l\'accés</string>
     <string name="connect_disconnecting">Traient l\'accés…</string>
+    <string name="connect_fresh_brings_back">Aquest inici de sessió també torna a connectar:</string>
+    <string name="connect_fresh_no_taf">Una connexió que cap taf no fa servir</string>
+    <string name="connect_fresh_not_compared">Inicia la sessió al mateix compte que abans: tafs no pot comprovar que sigui el mateix.</string>
     <string name="connect_from_removed">De taf eliminats</string>
     <string name="connect_give_key_on_sheet">Dona la clau en un full segur</string>
     <string name="connect_give_key_with">Dona la clau amb %1$s</string>

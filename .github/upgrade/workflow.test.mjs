@@ -64,6 +64,10 @@ test("it takes these inputs and no other, dry unless told, and none goes into a 
   assert.match(inputs, /dry_run:\n.*\n.*\n {8}default: true/);
   for (const run of code.match(/^ +(- )?run: .*$/gm)) assert.doesNotMatch(run, /\$\{\{|run: [|>]/);
 });
+test("the dry run names Coaches to be fresh only when it previews the five, whose write takes the list; every account's names none", () => {
+  assert.match(text, /\n {10}FRESH_TENANTS: \$\{\{ inputs\.test_accounts_only && secrets\.UPGRADE_FRESH_TENANTS \|\| '' \}\}\n {10}WHO: /);
+  assert.doesNotMatch(jobs[EVERY] ? JSON.stringify(jobs[EVERY]) : "", /FRESH_TENANTS/);
+});
 test("nothing in front of a write reads another repository", () => {
   for (const f of ["gate.mjs", "git.mjs", "read.mjs", "run.mjs", "sources.mjs", "who.mjs"]) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), "utf8"), /kiff\/agents/);
   assert.doesNotMatch(code, /kiff\/agents/);
@@ -74,7 +78,8 @@ test("the test stack's Upgrade follows its own deploy, under a role that isn't t
   const j = by["upgrade-test"];
   assert.match(j, /^ {4}needs: deploy-test\n {4}if: needs\.deploy-test\.outputs\.deployed == 'true'$/m);
   assert.equal(environment(j), "test-upgrade");
-  assert.deepEqual(j.match(/\b(secrets|vars)\b.*/g), ["secrets.AWS_TEST_UPGRADE_ROLE }}"]);
+  // Its role, and the list of the test stack's accounts whose Coach is the fresh one: nothing else.
+  assert.deepEqual(j.match(/\b(secrets|vars)\b.*/g), ["secrets.AWS_TEST_UPGRADE_ROLE }}", "secrets.UPGRADE_TEST_FRESH_TENANTS }}"]);
   assert.deepEqual(j.match(/^ +(- )?(run|uses):.*$/gm).map((l) => l.trim().split("@")[0]), ["run:", "- uses: actions/checkout", "- uses: aws-actions/configure-aws-credentials", "- run: bash .github/upgrade/write.sh every real tafs-cloud-test"]);
   assert.equal(/^ {4}permissions:\n((?: {6}.*\n)+)/m.exec(j)[1], "      id-token: write\n      contents: read\n");
   assert.doesNotMatch(j, /continue-on-error|cancel-in-progress: true/);

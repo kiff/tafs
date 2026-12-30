@@ -1,0 +1,2 @@
+- Android: with no internet, a chat says so in one quiet line above its box; a message sent then waits in the chat, plainly not sent, with Don't send, and goes by itself once the phone is back online, to the conversation it was written in, even when another is open by then; one that loses the internet again before it is answered waits on; every approval is off until then; signing out with a message waiting says it won't be sent.
+- Android: a held call whose taf this phone can't name can only be refused.

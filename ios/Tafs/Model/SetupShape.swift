@@ -106,10 +106,21 @@ struct SetupShape: Equatable {
             }
         }
 
-        // The grants the conversation's cards name, in the order they came, each once.
+        // The latest draft an approval names that KIFF has shown the app.
+        let named = shown.filter { $0.type == .approval }.compactMap { c in c.draft.flatMap { id in drafts[id] } }
+        let shownDraft = named.last(where: { $0.noTools != true })
+
+        // The grants the conversation's cards name, in the order they came, then the rest of that draft's connections in its
+        // order (KIFF's `connections`, each `{grant, digest}`), each once: a whole job's card names its first app alone, and its
+        // draft each app it connects, so a job whose apps were all connected already lists every one. A grant planque hasn't
+        // shown stays out, as a card's does.
+        let connected = (shownDraft?.connects ?? []).compactMap { value -> String? in
+            guard case .object(let o) = value, case .string(let grant)? = o["grant"] else { return nil }
+            return grant
+        }
         var seen: Set<String> = []
-        tools = shown.compactMap { (c: SetupComponent) -> Tool? in
-            guard let id = c.grant, !seen.contains(id), let grant = grants.first(where: { $0.id == id }) else { return nil }
+        tools = (shown.compactMap(\.grant) + connected).compactMap { id -> Tool? in
+            guard !seen.contains(id), let grant = grants.first(where: { $0.id == id }) else { return nil }
             seen.insert(id)
             let state: Tool.State
             if grant.connected {
@@ -125,9 +136,7 @@ struct SetupShape: Equatable {
             return Tool(id: id, vendor: grant.vendor, state: state, actions: grant.connected ? grant.request.tools.map(\.action) : [])
         }
 
-        // The latest draft an approval names that KIFF has shown the app.
-        let named = shown.filter { $0.type == .approval }.compactMap { c in c.draft.flatMap { id in drafts[id] } }
-        if let draft = named.last(where: { $0.noTools != true }) {
+        if let draft = shownDraft {
             card = Card(agent: draft.agentID, title: draft.cardTitle, lines: draft.lines, confirmed: draft.confirmed)
         }
     }

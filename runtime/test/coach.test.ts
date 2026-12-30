@@ -1551,6 +1551,29 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(after.body.messages.at(-1)).toMatchObject({ from: "owner", text: "How did it go?" });
   });
 
+  // A new Coach chat began by offering the taf of another chat that had never answered: its lines, queued for the
+  // person, went with the new chat's first words. A new chat starts new, and the lines wait for the chats they came from.
+  it("a chat that began new takes none of the lines queued before it, at its first message or any later one; those stay for the chats before it", async () => {
+    const w = world();
+    const old = { at: "2026-10-16T11:00:00.000Z", text: "[taf Refunds version 2 declined] The owner said no to version 2: nothing of it is installed.", taf: "Refunds", taf_id: RAE, said: "" };
+    await w.coach.append(`${T}#coach-notes#u_ana`, old, new Date("2026-10-17T12:00:00Z"));
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Book my piano tunings", new_chat: true }, "ana");
+    const fresh = w.agents.runs[0]!.session;
+    const said = () => (w.agents.events.get(fresh)!.at(-1)!.body as { text: string }).text;
+    expect(said()).not.toContain(old.text);
+    // Its second message, in its own chat: still none of it.
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Weekdays only", session: fresh }, "ana");
+    expect(said()).not.toContain(old.text);
+    expect(await w.coach.get(`${T}#coach-notes#u_ana`)).toEqual([old]);
+    // A line written since it began is its own to read.
+    const since = { at: "2026-10-16T12:00:00.000Z", text: "[taf Refunds version 3 live] The owner installed version 3; it runs now.", taf: "Refunds", taf_id: RAE, said: "" };
+    await w.coach.append(`${T}#coach-notes#u_ana`, since, new Date("2026-10-17T12:00:00Z"));
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Thanks", session: fresh }, "ana");
+    expect(said()).toContain(`[tafs coach lines]\n${since.text}`);
+    expect(said()).not.toContain(old.text);
+    expect(await w.coach.get(`${T}#coach-notes#u_ana`)).toEqual([old]);
+  });
+
   // A phone test: words to a Coach run still at work (paused on an approval) go as a steer, and Coach's line
   // stayed under every later message, never read by Coach.
   it("a steer to Coach's run at work carries Coach's lines, and one never read leaves them for the next message", async () => {

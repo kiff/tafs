@@ -1509,6 +1509,9 @@
     <string name="connect_disconnect_body">تتوقف إجراءاته عن العمل لهذا الـ taf.</string>
     <string name="connect_disconnect_button">إزالة الوصول</string>
     <string name="connect_disconnecting">جارٍ إزالة الوصول…</string>
+    <string name="connect_fresh_brings_back">تسجيل الدخول هذا يعيد ربط هذه أيضًا:</string>
+    <string name="connect_fresh_no_taf">اتصال لا يستخدمه أي taf</string>
+    <string name="connect_fresh_not_compared">سجّل الدخول إلى الحساب نفسه كما في السابق: لا يستطيع tafs التحقق من أنه الحساب نفسه.</string>
     <string name="connect_from_removed">من tafs محذوفة</string>
     <string name="connect_give_key_on_sheet">تسليم المفتاح على ورقة آمنة</string>
     <string name="connect_give_key_with">تسليم المفتاح بـ %1$s</string>

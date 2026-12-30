@@ -352,7 +352,12 @@ struct SignInNeed: Decodable, Equatable, Identifiable, Sendable {
 
     fileprivate enum WordKeys: String, CodingKey { case eyebrow, title, line, signIn = "sign_in", later, skip, why, whyTitle = "why_title" }
 
-    enum CodingKeys: String, CodingKey { case kind, grant, site, taf, words }
+    /// Home's own id for it (`id`), the one Needs you's order names it by (`NeedsYouOrder`); nil from a tafs cloud that sends none.
+    var homeID: String? = nil
+    /// What the order names it by: Home's id, else the one made here.
+    var orderID: String { homeID ?? id }
+
+    enum CodingKeys: String, CodingKey { case kind, grant, site, taf, words, homeID = "id" }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -366,6 +371,7 @@ struct SignInNeed: Decodable, Equatable, Identifiable, Sendable {
         }
         self.grant = grant
         self.site = site
+        homeID = ((try? c.decodeIfPresent(String.self, forKey: .homeID)) ?? nil).map { $0.trimmingCharacters(in: .whitespaces) }.flatMap { $0.isEmpty ? nil : $0 }
         taf = try c.decode(Taf.self, forKey: .taf)
         // Without its taf there's no run to skip and no one to name: left out, as on the Mac and Android.
         guard !taf.id.trimmingCharacters(in: .whitespaces).isEmpty else {

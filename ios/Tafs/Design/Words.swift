@@ -2595,6 +2595,12 @@ enum Words {
         static var disconnectButton: String { Words.line("connect.disconnect_button") }
         /// Removing access…
         static var disconnecting: String { Words.line("connect.disconnecting") }
+        /// This sign-in also connects these again:
+        static var freshBringsBack: String { Words.line("connect.fresh_brings_back") }
+        /// A connection no taf uses
+        static var freshNoTaf: String { Words.line("connect.fresh_no_taf") }
+        /// Sign in to the same account as before: tafs can't check that it's the same one.
+        static var freshNotCompared: String { Words.line("connect.fresh_not_compared") }
         /// From removed tafs
         static var fromRemoved: String { Words.line("connect.from_removed") }
         /// Give the key on a secure sheet

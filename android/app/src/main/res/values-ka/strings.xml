@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">მისი მოქმედებები ამ taf-ისთვის მუშაობას წყვეტს.</string>
     <string name="connect_disconnect_button">ამოიღეთ წვდომა</string>
     <string name="connect_disconnecting">წვდომა იღება…</string>
+    <string name="connect_fresh_brings_back">ეს შესვლა ამათაც ხელახლა დააკავშირებს:</string>
+    <string name="connect_fresh_no_taf">კავშირი, რომელსაც არცერთი taf არ იყენებს</string>
+    <string name="connect_fresh_not_compared">შედით იმავე ანგარიშზე, რაც ადრე: tafs ვერ შეამოწმებს, იგივეა თუ არა.</string>
     <string name="connect_from_removed">ამოღებული taf-ებიდან</string>
     <string name="connect_give_key_on_sheet">მიეცით გასაღები დაცულ ფურცელზე</string>
     <string name="connect_give_key_with">მიეცით გასაღები: %1$s</string>

@@ -1380,6 +1380,9 @@
     <string name="connect_disconnect_body">Tās darbības šim taf pārstāj darboties.</string>
     <string name="connect_disconnect_button">Noņemt piekļuvi</string>
     <string name="connect_disconnecting">Noņem piekļuvi…</string>
+    <string name="connect_fresh_brings_back">Šī pieteikšanās atkal savieno arī šos:</string>
+    <string name="connect_fresh_no_taf">Savienojums, ko neizmanto neviens taf</string>
+    <string name="connect_fresh_not_compared">Piesakies tajā pašā kontā kā iepriekš: tafs nevar pārbaudīt, vai tas ir tas pats.</string>
     <string name="connect_from_removed">No noņemtiem taf</string>
     <string name="connect_give_key_on_sheet">Dot atslēgu drošā logā</string>
     <string name="connect_give_key_with">Dot atslēgu ar %1$s</string>

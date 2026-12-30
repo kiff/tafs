@@ -146,7 +146,13 @@ fun SignInSheet(
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         if (connected) {
-          if (welcome == AppModel.Welcome.Show) SignedInCelebration(onGo = { model.welcomeSeen(); close() })
+          // The first pages, as the shared flow has them, in this sheet; with the flow unreadable, the page that was here before.
+          if (welcome == AppModel.Welcome.Show) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val flow = remember(context) { bot.tafs.app.model.WelcomeFlow.read(context) }
+            val done: (Boolean) -> Unit = { coach -> model.welcomeSeen(); close(); if (coach) model.openCoachEmpty() }
+            if (flow != null) WelcomePagesContent(flow, onDone = done) else SignedInCelebration(onGo = { done(false) })
+          }
           else androidx.compose.material3.CircularProgressIndicator(Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally).testTag(SIGNED_IN_WAIT), color = Theme.amber)
           return@Column
         }

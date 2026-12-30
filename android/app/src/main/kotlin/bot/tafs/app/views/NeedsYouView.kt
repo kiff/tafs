@@ -738,14 +738,17 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         if (keyLost) ApprovalKeyLine()
         // A purchase is approved once from this card, with the case it drew, or refused: nothing else (docs/purchases.md).
         val purchaseRefuseOnly = call.isPurchase && (purchase == null || approvePurchase == null || !call.approvableOnce)
+        // A call whose taf this phone can't name (no taf of its list, nor Coach) is refused, nothing else: whose it is can't be
+        // told, so nothing is approved for it (AppModel.answer sends no other answer), as every app does.
+        val unnamed = state.mode == Mode.kiff && taf == null
         Answers(
-          call, state, refuseOnly = lasting != null || keyLost || call.needsRelease || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
-          install = if (installs != null) ::install else null,
+          call, state, refuseOnly = lasting != null || keyLost || call.needsRelease || purchaseRefuseOnly || call.unreadable || unnamed, sending = sending, send = ::send,
+          install = if (installs != null && !unnamed) ::install else null,
           approvePurchase = purchase?.let { shown -> { approve(shown) } },
         )
         // A third answer: change the Card so calls like this go on their own. Shown by the app's own rule, from the call as KIFF
         // sent it; the offer is made on the tap, never to draw the button.
-        LocalAllowHold.current?.takeIf { lasting == null && !keyLost && state.offersAllow(call) }?.let { allow ->
+        LocalAllowHold.current?.takeIf { lasting == null && !keyLost && !unnamed && state.offersAllow(call) }?.let { allow ->
           OutlineButton(Words.NeedsYou.allowFromNowOn, { allow(call) }, Modifier.fillMaxWidth(), enabled = !sending)
         }
         // Why the install didn't go on: a run in the way, a Card that changed, a switch that didn't finish.
@@ -1168,6 +1171,8 @@ internal fun AskPanel(
         Text(frame.grant.text, style = scaled(14, color = Theme.ink))
         // KIFF's words for its profile, as the connection's own card draws them: what the fingerprint signs.
         frame.words?.let { ProfileWordsLines(it) }
+        // A new sign-in: the connections it brings back, as this phone read them, and that the account can't be compared.
+        frame.freshMoves?.let { FreshMovesLines(it) }
       }
       null -> {}
     }

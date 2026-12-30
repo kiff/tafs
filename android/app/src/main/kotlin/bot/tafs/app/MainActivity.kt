@@ -403,7 +403,9 @@ fun RootView(model: AppModel) {
   androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { recheck() }
   // Approvals are set up at Coach's Start, not before sign-in (docs/android-app.md): signing in never waits on a fingerprint.
 
-  bot.tafs.app.views.ProvideApprovalReadiness(state.mode, readiness, recheck) {
+  // No internet: every approval is off until it's back (design/no-internet-mockup).
+  val offline by model.offline.collectAsState()
+  bot.tafs.app.views.ProvideApprovalReadiness(state.mode, readiness, recheck, offline) {
   Box(Modifier.fillMaxSize().background(Theme.background)) {
     when {
       // Nothing draws until it is known, so the first screen never flashes up for someone signed in.
@@ -494,7 +496,13 @@ fun RootView(model: AppModel) {
   LaunchedEffect(celebrating, state.signedIn, welcome) { if (celebrating && state.signedIn && welcome == AppModel.Welcome.Unread) model.loadWelcome() }
   LaunchedEffect(celebrating, welcome) { if (celebrating && welcome == AppModel.Welcome.Skip) celebrating = false }
   if (celebrating && state.signedIn && welcome == AppModel.Welcome.Show) {
-    bot.tafs.app.views.InAppSignedIn(onGo = { model.welcomeSeen(); celebrating = false })
+    // The first pages, as the shared flow has them (contracts/flows/welcome.json, bundled): leaving them is kept once, and
+    // their way to Coach opens Coach's own box. With the flow unreadable, the one page that was there before stands in.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val flow = remember(context) { bot.tafs.app.model.WelcomeFlow.read(context) }
+    val done: (Boolean) -> Unit = { coach -> model.welcomeSeen(); celebrating = false; if (coach) model.openCoachEmpty() }
+    if (flow != null) bot.tafs.app.views.WelcomePages(flow, onDone = done)
+    else bot.tafs.app.views.InAppSignedIn(onGo = { done(false) })
   }
   // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
   // Dismissed any other way, it's Cancel, and the switch it began is dropped.
@@ -566,7 +574,10 @@ fun RootView(model: AppModel) {
     )
   }
   if (confirmingSignInAgain) {
-    bot.tafs.app.views.ConfirmSignOut(bot.tafs.app.views.SignOut.SignInAgain, onDismiss = { confirmingSignInAgain = false }) {
+    bot.tafs.app.views.ConfirmSignOut(
+      bot.tafs.app.views.SignOut.SignInAgain, onDismiss = { confirmingSignInAgain = false },
+      messagesWaiting = model.waiting.collectAsState().value.isNotEmpty(),
+    ) {
       confirmingSignInAgain = false
       rootScope.launch { model.signOutAtKiff() }
     }
@@ -618,6 +629,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // App 1.2's reads (KIFF's offering, "Get tafs ready"), a flow beside the state's.
   val planAndReady by model.planAndReady.collectAsState()
   val purchaseConfirm by model.purchaseConfirm.collectAsState()
+  // A new sign-in that brings back other connections: the list it moves, read before its fingerprint (AppModel.freshAsk).
+  val freshAsk by model.freshAsk.collectAsState()
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
   val heldUnread by model.heldUnread.collectAsState()
@@ -871,6 +884,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       ranOut = model.ranOut,
       ranOutErrors = model.ranOutErrors,
       pressRanOut = model::pressRanOut,
+      offline = model.offline,
+      waiting = model.waiting,
+      dontSend = model::dontSend,
       loadReport = model::loadReport,
       loadWork = model::loadWork,
       loadCardInForce = model::loadCardInForce,
@@ -1354,6 +1370,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onSignIn = { showingSettings = false; onSignIn() },
         onSignOut = { model.signOutAtKiff() },
         onSignInAgain = { model.signOutAtKiff() },
+        messagesWaiting = model.waiting.collectAsState().value.isNotEmpty(),
         onUsage = { usageOpen = true },
         onTurnOnAlerts = { scope.launch { model.turnOnAlerts() } },
         onAlertSound = model::setAlertSound,
@@ -1572,6 +1589,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       }
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides wide) {
+      freshAsk?.let { ask -> bot.tafs.app.views.FreshSignInSheet(ask.moves) { yes -> model.answerFreshAsk(yes) } }
       if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, confirm = purchaseConfirm, startOnPlans = usageOnPlans, at = usageAt, onClose = { usageOpen = false; usageOnPlans = false; usageAt = null; model.closeTafCredits(); model.dismissPurchaseConfirm() })
     }
     // A taf's runs: over Plan & usage from its Credits row, or over its page from its Usage row.

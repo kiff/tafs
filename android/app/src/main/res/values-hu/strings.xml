@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">A műveletei ennél a tafnál nem működnek tovább.</string>
     <string name="connect_disconnect_button">Hozzáférés megszüntetése</string>
     <string name="connect_disconnecting">Hozzáférés megszüntetése…</string>
+    <string name="connect_fresh_brings_back">Ez a bejelentkezés ezeket is újra összekapcsolja:</string>
+    <string name="connect_fresh_no_taf">Kapcsolat, amelyet egy taf sem használ</string>
+    <string name="connect_fresh_not_compared">Ugyanabba a fiókba jelentkezzen be, mint korábban: a tafs nem tudja ellenőrizni, hogy ugyanaz-e.</string>
     <string name="connect_from_removed">Eltávolított tafokból</string>
     <string name="connect_give_key_on_sheet">A kulcs megadása biztonságos lapon</string>
     <string name="connect_give_key_with">A kulcs megadása ezzel: %1$s</string>

@@ -190,6 +190,13 @@ data class Grant(
    * brings back every connection signed out on it (`connect-fresh`); else, or absent, on the same account.
    */
   val reconnect: String? = null,
+  /**
+   * On a `fresh` connection read alone by its person's own session ([PlanqueClient.grantAlone]): the connections its new sign-in
+   * brings back, in planque's order (`fresh_moves`), and that list's hash as planque works it out (`fresh_moves_sha256`). The
+   * phone draws the list before the person's yes and signs its own hash of what it drew ([FreshMoves.sha256]), never planque's.
+   */
+  @SerialName("fresh_moves") val freshMoves: List<FreshMove>? = null,
+  @SerialName("fresh_moves_sha256") val freshMovesSha256: String? = null,
   /** The bot a bot connection's token is, once given, as planque shows it: its @username names it. */
   val telegram: BotView? = null,
   /** Whether [digest] is the hash of the request as received: the app shows Approve only then. Set by the client, never read from planque. */
@@ -437,6 +444,16 @@ class PlanqueClient(
   suspend fun grants(signedBy: ((ByteArray) -> String)? = null): List<Grant> = readGrants(raw("GET", "grants", null, signedBy))
 
   /**
+   * One grant read alone (`GET …/grants/{id}`), with this device's session: what the list doesn't carry, such as a fresh
+   * connection's `fresh_moves`, which planque serves only on such a read by its person's own session. Read and checked as one
+   * entry of the list is, its digest over the entry as sent. Null when the answer isn't that grant.
+   */
+  suspend fun grantAlone(id: String): Grant? {
+    val one = String(raw("GET", "grants/${escaped(id)}", null))
+    return readGrants("{\"grants\":[$one]}".toByteArray()).singleOrNull()?.takeIf { it.id == id }
+  }
+
+  /**
    * The one grant a computer's ask names, in the words of the ask's own digest (`?grant=&digest=`, kiff/planque#1010): planque's
    * own text for one of the grant's languages, never anything the asker sent. Its digest is checked here over what came, as
    * every grant's is, and its words' language is kept ([Grant.wordsLang]). planque refuses any other digest (404
@@ -518,19 +535,22 @@ class PlanqueClient(
    * step in place of [approve], with the same body, signature and answer. Its confirm brings back every connection signed out
    * on that account.
    */
-  suspend fun connectFresh(grant: Grant, words: ProfileWords? = null, chromeSitesSig: String? = null): Approved =
-    approveAt(grant, words, "connect-fresh", chromeSitesSig)
+  suspend fun connectFresh(grant: Grant, words: ProfileWords? = null, chromeSitesSig: String? = null, withSha256: String? = null): Approved =
+    approveAt(grant, words, "connect-fresh", chromeSitesSig, withSha256)
 
   /**
    * The approve body. [chromeSitesSig], for a grant that uses the owner's own Chrome, is this phone's signature over its sites
    * (`tafs-chrome/sites/v1`, raw r‖s): planque approves such a grant only with it. Added by the phone, never by tafs cloud.
    */
-  private suspend fun approveAt(grant: Grant, words: ProfileWords?, step: String, chromeSitesSig: String? = null): Approved {
+  private suspend fun approveAt(grant: Grant, words: ProfileWords?, step: String, chromeSitesSig: String? = null, withSha256: String? = null): Approved {
     if (!grant.digestMatches) throw PlanqueError.DigestMismatch
+    // `with_sha256` goes on a fresh sign-in alone: planque refuses it on any other approve.
+    require(withSha256 == null || step == "connect-fresh")
     val fields = buildMap {
       put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
       words?.let { put("kiff_profile", it.approval()) }
       chromeSitesSig?.let { put("chrome_sites_sig", kotlinx.serialization.json.JsonPrimitive(it)) }
+      withSha256?.let { put("with_sha256", kotlinx.serialization.json.JsonPrimitive(it)) }
     }
     val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
     return decode(raw("POST", "grants/${escaped(grant.id)}/$step", body))
@@ -542,16 +562,22 @@ class PlanqueClient(
    * when it checks the signature. Signed by [approval], the approval key behind its own fingerprint, as a `planque.request.v1`:
    * never inside an approval window, since KIFF closes an ask only on the approval key's signature.
    */
-  suspend fun approveAsked(grant: Grant, ask: String, words: ProfileWords?, approval: suspend (built: () -> ByteArray) -> String): Approved {
-    if (!grant.digestMatches || askedApproveBody(grant) == null) throw PlanqueError.DigestMismatch
+  suspend fun approveAsked(
+    grant: Grant, ask: String, words: ProfileWords?, withSha256: String? = null, approval: suspend (built: () -> ByteArray) -> String,
+  ): Approved {
+    // [withSha256]: a computer's ask for a new sign-in (`connect-fresh`), signed over the list this phone drew, by its own hash.
+    val asked = if (withSha256 == null) askedApproveBody(grant) else askedFreshBody(grant, withSha256)
+    if (!grant.digestMatches || asked == null) throw PlanqueError.DigestMismatch
     // A profile is approved only with KIFF's words for exactly it, as the person read them.
     if (grant.request.profile != null && words == null) throw PlanqueError.DigestMismatch
     val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
       put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
       words?.let { put("kiff_profile", it.approval()) }
+      withSha256?.let { put("with_sha256", kotlinx.serialization.json.JsonPrimitive(it)) }
     }
     val body = Jcs.canonical(JsonObject(fields)).toByteArray()
-    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, headers = mapOf(Asks.HEADER to ask), approval = approval))
+    val step = if (withSha256 == null) "approve" else "connect-fresh"
+    return decode(raw("POST", "grants/${escaped(grant.id)}/$step", body, headers = mapOf(Asks.HEADER to ask), approval = approval))
   }
 
   /**
@@ -1085,6 +1111,21 @@ class PlanqueClient(
       val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
         put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
         grant.request.profile?.let { put("kiff_profile", JsonObject(mapOf("profile_sha256" to kotlinx.serialization.json.JsonPrimitive(ProfileWords.digest(it))))) }
+      }
+      return Jcs.canonical(JsonObject(fields)).toByteArray()
+    }
+
+    /**
+     * The body of a computer's ask for a new sign-in on [grant] (`connect-fresh`), as this phone builds it: the approve's, with
+     * [withSha256], the hash of the list it brings back as this phone drew it ([FreshMoves.sha256]). The ask is drawn only when its
+     * bytes are these.
+     */
+    fun askedFreshBody(grant: Grant, withSha256: String): ByteArray? {
+      if (grant.request.usesOwnChrome) return null
+      val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
+        put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
+        grant.request.profile?.let { put("kiff_profile", JsonObject(mapOf("profile_sha256" to kotlinx.serialization.json.JsonPrimitive(ProfileWords.digest(it))))) }
+        put("with_sha256", kotlinx.serialization.json.JsonPrimitive(withSha256))
       }
       return Jcs.canonical(JsonObject(fields)).toByteArray()
     }

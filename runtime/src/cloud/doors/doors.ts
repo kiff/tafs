@@ -1,6 +1,7 @@
 import type { PhoneLines } from "./phone.js";
 import { createHash, randomBytes } from "node:crypto";
 import { AgentsError, type AIBound, type Run } from "../agents.js";
+import { isSettled } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
 import { type PushAudience, type Device, deviceLang, type PushStore, type Sender, phonesToTell, sendNotification, tellChange } from "../push.js";
 import { hasOwnWords, LANGUAGE_NAMES, type Lang, type Words, wordsIn } from "../words/index.js";
@@ -1461,7 +1462,7 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
 /** Which of these runs have a door reply that can be sent again. */
 /** A requirement that is a call KIFF holds for the owner, still unanswered: KIFF's exception names it (never a card's or a vendor's event's). */
 function isHeldCall(q: NonNullable<Run["requirements"]>[number]): boolean {
-  return !q.answered && !!q.exception;
+  return !isSettled(q) && !!q.exception;
 }
 
 /** Whether a run waits on the owner's answer to a call KIFF holds for them. */

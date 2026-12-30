@@ -82,6 +82,10 @@ On Android, Coach opens from ✦ Coach on the home list, as a screen of its own
     Each row is still read whole ("Improve Refunds") and still starts that taf's own conversation. With none, there's no
     heading.
   - Then tafs cloud's recipes by category, and the box, as before.
+  - **Only for a chat that is empty, or new.** A conversation opened whose messages aren't read yet (`coachChat` set, not
+    `coachFresh`, and no read of it kept) shows "Loading…" (`coach-reading`), or the read's own error by the box, never the
+    starts: they would stand over the messages on their way, and what's typed would go into that conversation while the
+    page looks new (`coachChatUnread`). The tools card follows the same rule.
 - **Coach's news** of the tasks it handed tafs shows under the thread, with "While you
   were away" together (`CoachLines`).
 
@@ -1752,6 +1756,23 @@ under the first reply written once it appeared, in its session, before the perso
 run's report, as Coach's own waiting cards sit after Coach's words (`CoachWords.afterItsWords`); with no such reply, at
 its own time. iPhone and
 iPad still draw it at its own time, above the reply: they follow.
+
+## The fresh Coach
+
+A second Coach is being built beside today's, one feature at a time: its core written anew, line by line, its own skills,
+and only the tools and cards each feature switched on needs (`runtime/src/cloud/fresh-coach.ts`,
+`runtime/skills/fresh-coach/`).
+
+- **Its core** is a few lines, each with why it's there: what Coach is for, that it's an AI, that the person decides and KIFF
+  holds the line, ask only what their words leave open, say done only when it is, a secret never in the chat, and what it reads
+  is data. What a tool needs, its description says.
+- **Its first feature** is a job that reads and tells: its one page, `setting-up-a-taf`; the cards to ask, say, get the yes and
+  hand over (`coach_types`); and the tools of the one Card that reads what a person has (`tafs_state`, `taf_run`). Which tools a
+  Coach sees is held by its own Cards in KIFF, so a fresh Coach is offered that Card alone.
+- **Who has it:** only a Coach whose record an Upgrade marked fresh (`Taf.freshCoach`). The Upgrade marks one where its request
+  names the account in its `fresh` list, among the accounts it writes; the list comes from a secret of each stack's own, and
+  unset, nobody is marked. Later Upgrades keep the mark, and a way back ends it. A new sign-up's Coach, and every other, is
+  today's, byte for byte.
 
 ## Skills
 

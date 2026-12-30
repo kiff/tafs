@@ -90,6 +90,16 @@ class KnobUnreadTest {
     assertEquals(bot.tafs.app.model.Words.Taf.gone, m.tafsMissing.value["taf_9"])
   }
 
+  /** Signed out: what this phone couldn't find was the account's that's gone, and it's said no more. */
+  @Test fun aMissingTafIsForgottenAtSignOut() = runTest {
+    reads()
+    val m = model()
+    m.readTafsFor("taf_9")
+    assertEquals(bot.tafs.app.model.Words.Taf.gone, m.tafsMissing.value["taf_9"])
+    m.signOut(tellKiff = false)
+    assertTrue(m.tafsMissing.value.isEmpty())
+  }
+
   /** The list couldn't be read: the card says why, as the app says it, read once and not again behind it. */
   @Test fun aListThatCantBeReadIsSaidWithWhy() = runTest {
     reads()

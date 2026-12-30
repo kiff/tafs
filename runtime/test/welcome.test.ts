@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { handle, type HTTPEvent } from "../src/cloud/handler.js";
-import { welcomeKey, yesKey } from "../src/cloud/welcome.js";
+import { cardYesKey, markCardYes, welcomeKey, yesKey } from "../src/cloud/welcome.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // The first-run welcome, once per person (welcome.ts), and the contract the apps read (contracts/README.md).
@@ -43,6 +43,7 @@ async function answers() {
     { name: "a later sign-in, on any device", ...await w.call("GET") },
     { name: "they've read what their fingerprint says", ...await w.call("POST", "ana", { seen: "yes" }) },
     { name: "the next time we ask for a fingerprint", ...await w.call("GET") },
+    { name: "after KIFF told tafs cloud of their first Card yes", ...await (async () => { await markCardYes(w.coach, "t_acme", "u_ana", NOW); return w.call("GET"); })() },
   ];
 }
 
@@ -117,6 +118,28 @@ describe("the first-run welcome shows once per person, kept on their record", ()
     expect(await w.call("GET", "ben")).toMatchObject({ body: { welcome: { show: true }, yes: { show: true } } });
     expect(await w.coach.get(yesKey("t_acme", "u_ben"))).toBeUndefined();
     expect((await w.call("POST", "ana", { seen: "coach" })).status).toBe(400);
+  });
+
+  it("shows the page about a first Card until KIFF has told of a Card yes of theirs, each person's own, the first time kept", async () => {
+    const w = world();
+    expect(await w.call("GET")).toMatchObject({ body: { first_card: { show: true } } });
+    await markCardYes(w.coach, "t_acme", "u_ana", NOW);
+    w.later(86_400_000);
+    await markCardYes(w.coach, "t_acme", "u_ana", new Date(NOW.getTime() + 86_400_000));
+    expect(await w.call("GET")).toMatchObject({ body: { first_card: { show: false, approved_at: NOW.toISOString() } } });
+    expect(await w.call("GET", "ben")).toMatchObject({ body: { first_card: { show: true } } });
+    expect(await w.coach.get(cardYesKey("t_acme", "u_ben"))).toBeUndefined();
+    // No app marks it: a POST of the welcome or the yes leaves it as it was.
+    await w.call("POST", "ben", { seen: "yes" });
+    expect(await w.call("GET", "ben")).toMatchObject({ body: { first_card: { show: true } } });
+  });
+
+  it("shows the page about a first Card whenever it can't tell, as the yes page", async () => {
+    expect(await world({ store: false }).call("GET")).toMatchObject({ body: { first_card: { show: true } } });
+    const w = world();
+    await markCardYes(w.coach, "t_acme", "u_ana", NOW);
+    w.coach.get = async () => { throw new Error("store down"); };
+    expect(await w.call("GET")).toMatchObject({ status: 200, body: { first_card: { show: true } } });
   });
 
   it("shows what a fingerprint says whenever it can't tell that it was read", async () => {

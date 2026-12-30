@@ -1033,15 +1033,5 @@
   "contract": "voice-call.json",
   "field": "given_at",
   "app": "Linux"
- },
- {
-  "contract": "kiff-agent-draft-from-hold.json",
-  "field": "group_words",
-  "app": "iPhone, iPad, Mac 13+"
- },
- {
-  "contract": "home.json",
-  "field": "needs_you_order",
-  "app": "iPhone, iPad, Mac 13+"
  }
 ]

@@ -1294,6 +1294,9 @@
     <string name="connect_disconnect_body">このtafではその操作が動かなくなります。</string>
     <string name="connect_disconnect_button">アクセスを削除</string>
     <string name="connect_disconnecting">アクセスを削除しています…</string>
+    <string name="connect_fresh_brings_back">このサインインで次も再接続されます:</string>
+    <string name="connect_fresh_no_taf">どの taf も使っていない接続</string>
+    <string name="connect_fresh_not_compared">前と同じアカウントにサインインしてください。tafs は同じアカウントかどうかを確認できません。</string>
     <string name="connect_from_removed">削除されたtafから</string>
     <string name="connect_give_key_on_sheet">安全なシートでキーを渡す</string>
     <string name="connect_give_key_with">%1$sでキーを渡す</string>

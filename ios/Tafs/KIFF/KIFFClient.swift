@@ -1672,7 +1672,11 @@ final class KIFFClient {
             struct Term: Equatable { let kind: String; let words: String; var folded = false }
             /// A line, and what KIFF says of it: `folded` puts it under Details on the same card (the owner's shorter card,
             /// design/card-before-the-yes); `terms` lets a line that buys be drawn term by term.
-            struct Line: Equatable { let group: Group; let category: String; let words: String; var folded = false; var terms: [Term] = [] }
+            /// `groupWords`: KIFF's own heading for the line's group (`group_words`), drawn in place of the shared words where it came.
+            struct Line: Equatable {
+                let group: Group; let category: String; let words: String; var folded = false; var terms: [Term] = []
+                var groupWords: String? = nil
+            }
             /// A term as KIFF sends it, before it's read (`terms(_:joinedAs:)`).
             struct RawTermShape: Decodable { let kind: String?; let words: String?; let folded: Bool? }
             var lines: [Line] = []
@@ -1682,7 +1686,8 @@ final class KIFFClient {
                 struct Raw: Decodable {
                     let group: String?; let category: String?; let words: String?; let folded: Bool?
                     let terms: [RawTermShape]?
-                    enum CodingKeys: String, CodingKey { case group, category, words, folded, terms }
+                    let groupWords: String?
+                    enum CodingKeys: String, CodingKey { case group, category, words, folded, terms, groupWords = "group_words" }
                     init(from decoder: Decoder) throws {
                         let c = try decoder.container(keyedBy: CodingKeys.self)
                         group = try c.decodeIfPresent(String.self, forKey: .group)
@@ -1691,6 +1696,9 @@ final class KIFFClient {
                         // Anything but true keeps a line on top; terms of another shape are no terms, and the line is drawn whole.
                         folded = (try? c.decodeIfPresent(Bool.self, forKey: .folded)) ?? nil
                         terms = (try? c.decodeIfPresent([RawTermShape].self, forKey: .terms)) ?? nil
+                        // KIFF's heading for the group, where it sent one: of another shape, or showing nothing, it's none, and the
+                        // shared words stand.
+                        groupWords = ((try? c.decodeIfPresent(String.self, forKey: .groupWords)) ?? nil).map(KIFFMapping.shownText).flatMap { $0.isEmpty ? nil : $0 }
                     }
                 }
                 struct Lenient: Decodable {
@@ -1703,7 +1711,7 @@ final class KIFFClient {
                           let category = raw.category?.trimmingCharacters(in: .whitespaces), !KIFFMapping.showsNothing(category),
                           let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(words) else { return nil }
                     return Line(group: group, category: category, words: words, folded: raw.folded == true,
-                                terms: Self.terms(raw.terms, joinedAs: words))
+                                terms: Self.terms(raw.terms, joinedAs: words), groupWords: raw.groupWords)
                 }
                 // One line that doesn't read and none are kept: never a list with a permission missing.
                 lines = read.contains { $0 == nil } ? [] : read.compactMap { $0 }
@@ -1780,6 +1788,18 @@ final class KIFFClient {
         var cardLines: [[String]] { (cards ?? []).map(\.lines) }
         /// Every Card's lines in one list (`cardLines`).
         var lines: [String] { cardLines.flatMap { $0 } }
+        /// A version's sheet draws KIFF's lines by category, as the approval card does, when the draft carries them: what
+        /// goes away and what stays as before are KIFF's to say. Each Card's own lines only where it carries none.
+        var versionSheetUsesKIFFLines: Bool { !(mayDo?.isEmpty ?? true) }
+        /// What a version's sheet gives a yes over: its Cards read, something drawn, and a Card it takes away said in
+        /// KIFF's lines (the sheet draws no panel of its own for one, so with none of KIFF's lines it would show nothing
+        /// of what goes). As the Mac's `installable`, Android's and Windows' version sheets.
+        var versionInstallable: Bool {
+            guard cards != nil else { return false }
+            if versionSheetUsesKIFFLines { return true }
+            guard (retires ?? []).isEmpty else { return false }
+            return !lines.isEmpty
+        }
         /// A Card the owner reads isn't in KIFF's words: one of its Cards opens a category KIFF didn't word
         /// (`DraftCard.opensUnworded`), or has terms and no line of KIFF's (`DraftCard.termsUnworded`), whatever the draft's
         /// `category_lines` (every screen that shows a Card draws its own lines); or the Card in force one revises, read as
@@ -2668,6 +2688,22 @@ final class KIFFClient {
     /// Face ID), never in an approval window.
     func declineAsk(_ id: String, signedBy: @escaping @MainActor (Data) throws -> String) async throws {
         let _: Empty = try await send("POST", Asks.declinePath(id), body: [String: String](), signedBy: signedBy, inWindow: false)
+    }
+
+    /// "This wasn't me" on an unpaired computer's ask: its decline with `{"reason": "not_me"}`, signed the same way, which KIFF
+    /// follows by signing that computer out. Whether it did (`signed_out`), read from its answer; one that doesn't say is no.
+    func declineAskNotMe(_ id: String, signedBy: @escaping @MainActor (Data) throws -> String) async throws -> Bool {
+        let answer: NotMeAnswer = try await send("POST", Asks.declinePath(id), body: ["reason": "not_me"], signedBy: signedBy, inWindow: false)
+        return answer.signedOut
+    }
+
+    private struct NotMeAnswer: Decodable {
+        let signedOut: Bool
+        enum CodingKeys: String, CodingKey { case signedOut = "signed_out" }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            signedOut = ((try? c.decodeIfPresent(Bool.self, forKey: .signedOut)) ?? nil) ?? false
+        }
     }
 
     /// Answers a computer's ask on KIFF's own route (`path`, from `Asks.act`): the stored request sent by this phone, its

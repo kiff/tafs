@@ -131,6 +131,13 @@ approval `signed_in` with no link and a one-use `confirm` code: the phone confir
 step next) or `connected`. It's never a second sign-in, and unconfirmed planque would revoke it at
 `confirm_by`. A `signed_in` with no code isn't taken as done.
 
+**A new sign-in** (`reconnect: fresh`, planque's `connect-fresh`): the account can't be compared with the old one, and its
+confirm connects every connection signed out on it again. The sheet reads the grant alone (`PlanqueClient.grantAlone`,
+`fresh_moves`) and lists the others by their taf ("This sign-in also connects these again:"), with "tafs can't check that it's
+the same one". Its yes carries `with_sha256`, this phone's own hash of the list it drew (`FreshMoves.sha256`, the shared cases in
+`vectors/fresh-moves.json`), never planque's; a planque that serves no list gets none. A list that can't be read draws "Couldn't
+read what to approve" and takes no yes. docs/api.md has the contract.
+
 **A run's two lines in the chat** (`TafChatView`, `TafsCloud.ChatMessage.runLines`, `RunLine`): a taf's
 message may carry tafs cloud's `delivered`, where the run's result went, and `counted`, what the run did,
 counted from the record ("From the record: 5 done · 1 refused"). Each is drawn small and as written,
@@ -763,6 +770,13 @@ tool, and the owner never reads less than they sign. A Card the draft changes, o
 keeps unchanged, keeps its own panel and place, and the Cards it removes follow, as before. Tests:
 `VersionsTests.testADraftsNewCardsShowAsOneAndAChangedCardAlone`,
 `VersionsTests.testANewCardsTotalIsShownForEachCardThatHasIt`.
+
+**A version's sheet says what goes and what stays in KIFF's lines** (`VersionCardSheet`), as the Mac's, Android's and
+Windows': when the draft carries KIFF's lines by category (`category_lines`), the sheet draws them as the approval card does
+(`MayDoLinesView`), and each Card's own lines only where it carries none, with no struck-through panel for a Card it takes
+away (read alone, that panel said a limit that went with the Card staying was gone, and what stayed as going). Install
+takes no yes over a sheet whose Cards weren't read, that would draw nothing, or that takes a Card away with none of KIFF's
+lines (`AgentDraft.versionInstallable`). A trial's sheets keep `DraftCardsView` as before. Tests: `VersionSheetLinesTests`.
 
 ## Home's line
 

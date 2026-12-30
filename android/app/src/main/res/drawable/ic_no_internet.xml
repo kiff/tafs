@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No internet: the Wi-Fi arcs, struck through (design/no-internet-mockup). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M2.5,9 C7.8,4.3 16.2,4.3 21.5,9 M5.5,12.3 C9.2,9.2 14.8,9.2 18.5,12.3 M8.6,15.6 C10.6,14.1 13.4,14.1 15.4,15.6 M12,19.2 L12,19.3 M3.5,3.5 L20.5,20.5"
+        android:strokeColor="#000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

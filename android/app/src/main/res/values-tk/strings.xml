@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">Onuň hereketleri bu taf üçin işlemeýär.</string>
     <string name="connect_disconnect_button">Elýeterligi aýyryň</string>
     <string name="connect_disconnecting">Elýeterlik aýrylýar…</string>
+    <string name="connect_fresh_brings_back">Bu giriş şulary hem täzeden birikdirýär:</string>
+    <string name="connect_fresh_no_taf">Hiç bir taf-yň ulanmaýan birikmesi</string>
+    <string name="connect_fresh_not_compared">Öňküsi ýaly şol bir hasaba giriň: tafs onuň şol bir hasapdygyny barlap bilmeýär.</string>
     <string name="connect_from_removed">Aýrylan taf-lardan</string>
     <string name="connect_give_key_on_sheet">Açary howpsuz sahypada beriň</string>
     <string name="connect_give_key_with">Açary %1$s bilen beriň</string>

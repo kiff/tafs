@@ -16,9 +16,9 @@ n=$(wc -l < "$DIR/payloads"); printf '%s' "$ANSWERS" | jq -c --argjson i "$((n -
 chmodSync(join(dir, "aws"), 0o755);
 const script = fileURLToPath(new URL("write.sh", import.meta.url));
 const CURRENT = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "current" }] };
-function write(args, { answer = CURRENT, answers = [answer], tenants = " t_one,t_two ,,t_one", back = "" } = {}) {
+function write(args, { answer = CURRENT, answers = [answer], tenants = " t_one,t_two ,,t_one", back = "", fresh = "" } = {}) {
   rmSync(join(dir, "payloads"), { force: true });
-  const r = spawnSync("bash", [script, ...args], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, DIR: dir, ANSWERS: JSON.stringify(answers), TEST_TENANTS: tenants, BACK_TENANTS: back, GITHUB_STEP_SUMMARY: join(dir, "summary") } });
+  const r = spawnSync("bash", [script, ...args], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, DIR: dir, ANSWERS: JSON.stringify(answers), TEST_TENANTS: tenants, BACK_TENANTS: back, FRESH_TENANTS: fresh, GITHUB_STEP_SUMMARY: join(dir, "summary") } });
   const payloads = existsSync(join(dir, "payloads")) ? readFileSync(join(dir, "payloads"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
   return { code: r.status, said: r.stdout + r.stderr, payload: payloads[0], payloads, fn: payloads.length ? readFileSync(join(dir, "fn"), "utf8") : undefined };
 }
@@ -28,6 +28,18 @@ test("our five are named, every account names none, and only a real pass writes"
   assert.deepEqual(write(["five", "dry"]).payload, { upgrade: { dry_run: true, tenants: ["t_one", "t_two"] } });
   assert.deepEqual(write(["every", "real"]).payload, { upgrade: { dry_run: false } });
   assert.deepEqual(write(["every", "dry"]).payload, { upgrade: { dry_run: true } });
+});
+test("the accounts named fresh are asked for as such, and none is when the list is unset or empty", () => {
+  const marked = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "written", markedFresh: true }] };
+  const one = write(["five", "real"], { answer: marked, fresh: " t_one ,," });
+  assert.deepEqual([one.code, one.payload], [0, { upgrade: { dry_run: false, tenants: ["t_one", "t_two"], fresh: ["t_one"] } }]);
+  assert.match(one.said, /Coaches to be fresh: 1\n[^]*marked fresh: 1/);
+  assert.doesNotMatch(one.said, /t_one|taf-abc/);
+  assert.deepEqual(write(["every", "dry"], { fresh: "t_x" }).payload, { upgrade: { dry_run: true, fresh: ["t_x"] } });
+  for (const fresh of ["", " , "]) assert.deepEqual(write(["five", "real"], { fresh }).payload, { upgrade: { dry_run: false, tenants: ["t_one", "t_two"] } });
+  // A way back marks nobody, whatever the list says.
+  const gone = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "back" }] };
+  assert.deepEqual(write(["back", "real"], { answer: gone, back: "t_one", fresh: "t_one" }).payload, { go_back: { dry_run: false, tenants: ["t_one"] } });
 });
 test("a list that names no account, or an unknown word, calls nothing", () => {
   for (const got of [write(["five", "real"], { tenants: " , " }), write(["", "real"]), write(["five"]), write(["all", "real"])]) assert.deepEqual([got.code, got.payload], [1, undefined]);

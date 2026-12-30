@@ -551,7 +551,9 @@ function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
  * (TAFS_PHONE_TENANTS, phoneLinesOn), as every other phone path reads it. Counted among Coach's tools everywhere, it put
  * every account without phone lines back at "Give Coach its tools" (the Play review account, 16 Dec).
  */
-export function coachOffers(tenant: string | undefined): (tool: string) => boolean {
+export function coachOffers(tenant: string | undefined, only?: readonly string[]): (tool: string) => boolean {
+  // A Coach marked fresh is offered its own tools alone (fresh-coach.ts): the Cards of the others aren't asked for again.
+  if (only) return (tool) => only.includes(tool);
   const phone = phoneLinesOn(tenant);
   return (tool) => tool !== "taf_phone_line" || phone;
 }
@@ -832,6 +834,8 @@ export const keys = {
    * by another chat of the person's, so a new chat starts without them.
    */
   chatNotes: (tenant: string, person: string, session: string) => `${tenant}#coach-chat-notes#${person}#${session}`,
+  /** When a chat began new: it takes only the person's lines written since, never those of the chats before it. */
+  chatBegan: (tenant: string, person: string, session: string) => `${tenant}#coach-chat-began#${person}#${session}`,
 };
 
 /** A task's ref: the account, so the note finds its record, and a value no one guesses. */

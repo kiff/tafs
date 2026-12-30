@@ -1380,6 +1380,9 @@
     <string name="connect_disconnect_body">Njezine radnje prestaju raditi za ovaj taf.</string>
     <string name="connect_disconnect_button">Uklonite pristup</string>
     <string name="connect_disconnecting">Uklanjanje pristupa…</string>
+    <string name="connect_fresh_brings_back">Ova prijava ponovno povezuje i:</string>
+    <string name="connect_fresh_no_taf">Veza koju ne koristi nijedan taf</string>
+    <string name="connect_fresh_not_compared">Prijavite se na isti račun kao prije: tafs ne može provjeriti je li isti.</string>
     <string name="connect_from_removed">Od uklonjenih tafova</string>
     <string name="connect_give_key_on_sheet">Dajte ključ na sigurnom listu</string>
     <string name="connect_give_key_with">Dajte ključ: %1$s</string>

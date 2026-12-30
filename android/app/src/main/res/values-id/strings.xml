@@ -1294,6 +1294,9 @@
     <string name="connect_disconnect_body">Tindakannya berhenti berfungsi untuk taf ini.</string>
     <string name="connect_disconnect_button">Hapus akses</string>
     <string name="connect_disconnecting">Menghapus akses…</string>
+    <string name="connect_fresh_brings_back">Masuk ini juga menghubungkan kembali:</string>
+    <string name="connect_fresh_no_taf">Koneksi yang tidak dipakai taf mana pun</string>
+    <string name="connect_fresh_not_compared">Masuk ke akun yang sama seperti sebelumnya: tafs tidak bisa memeriksa bahwa itu akun yang sama.</string>
     <string name="connect_from_removed">Dari tafs yang dihapus</string>
     <string name="connect_give_key_on_sheet">Berikan kunci di lembar aman</string>
     <string name="connect_give_key_with">Berikan kunci dengan %1$s</string>

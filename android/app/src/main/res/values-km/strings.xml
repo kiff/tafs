@@ -1294,6 +1294,9 @@
     <string name="connect_disconnect_body">សកម្មភាពរបស់វាឈប់ដំណើរការសម្រាប់ taf នេះ។</string>
     <string name="connect_disconnect_button">ដកការចូលប្រើ</string>
     <string name="connect_disconnecting">កំពុងដកការចូលប្រើ…</string>
+    <string name="connect_fresh_brings_back">ការចូលនេះក៏ភ្ជាប់ទាំងនេះឡើងវិញដែរ៖</string>
+    <string name="connect_fresh_no_taf">ការភ្ជាប់ដែលគ្មាន taf ណាមួយប្រើ</string>
+    <string name="connect_fresh_not_compared">ចូលទៅគណនីដដែលដូចមុន៖ tafs មិនអាចពិនិត្យថាវាជាគណនីដដែលបានទេ។</string>
     <string name="connect_from_removed">ពី taf ដែលបានដកចេញ</string>
     <string name="connect_give_key_on_sheet">ឱ្យកូនសោលើទំព័រសុវត្ថិភាព</string>
     <string name="connect_give_key_with">ឱ្យកូនសោដោយ %1$s</string>

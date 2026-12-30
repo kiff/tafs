@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">Նրա գործողությունները դադարում են աշխատել այս taf-ի համար։</string>
     <string name="connect_disconnect_button">Հեռացրեք հասանելիությունը</string>
     <string name="connect_disconnecting">Հասանելիությունը հեռացվում է…</string>
+    <string name="connect_fresh_brings_back">Այս մուտքը վերակապում է նաև սրանք.</string>
+    <string name="connect_fresh_no_taf">Կապ, որը ոչ մի taf չի օգտագործում</string>
+    <string name="connect_fresh_not_compared">Մուտք գործեք նույն հաշիվ, ինչ նախկինում. tafs-ը չի կարող ստուգել, որ այն նույնն է։</string>
     <string name="connect_from_removed">Հեռացված taf-երից</string>
     <string name="connect_give_key_on_sheet">Տվեք բանալին անվտանգ թերթիկի վրա</string>
     <string name="connect_give_key_with">Տվեք բանալին՝ %1$s</string>

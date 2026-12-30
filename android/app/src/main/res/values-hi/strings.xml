@@ -1337,6 +1337,9 @@
     <string name="connect_disconnect_body">इसकी कार्रवाइयाँ इस taf के लिए काम करना बंद कर देती हैं।</string>
     <string name="connect_disconnect_button">पहुँच हटाएँ</string>
     <string name="connect_disconnecting">पहुँच हटाई जा रही है…</string>
+    <string name="connect_fresh_brings_back">यह साइन-इन इन्हें भी फिर से जोड़ता है:</string>
+    <string name="connect_fresh_no_taf">ऐसा कनेक्शन जिसे कोई taf इस्तेमाल नहीं करता</string>
+    <string name="connect_fresh_not_compared">पहले वाले उसी खाते में साइन इन करें: tafs यह जाँच नहीं सकता कि यह वही खाता है।</string>
     <string name="connect_from_removed">हटाए गए taf से</string>
     <string name="connect_give_key_on_sheet">कुंजी सुरक्षित शीट पर दें</string>
     <string name="connect_give_key_with">कुंजी %1$s से दें</string>

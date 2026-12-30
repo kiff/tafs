@@ -1380,6 +1380,9 @@
     <string name="connect_disconnect_body">הפעולות שלו מפסיקות לעבוד עבור ה-taf הזה.</string>
     <string name="connect_disconnect_button">הסרת גישה</string>
     <string name="connect_disconnecting">מסיר גישה…</string>
+    <string name="connect_fresh_brings_back">הכניסה הזו מחברת מחדש גם את אלה:</string>
+    <string name="connect_fresh_no_taf">חיבור שאף taf לא משתמש בו</string>
+    <string name="connect_fresh_not_compared">היכנסו לאותו חשבון כמו קודם: tafs לא יכול לבדוק שזה אותו חשבון.</string>
     <string name="connect_from_removed">מ-taf שהוסרו</string>
     <string name="connect_give_key_on_sheet">מתן המפתח בגיליון מאובטח</string>
     <string name="connect_give_key_with">מתן המפתח באמצעות %1$s</string>
