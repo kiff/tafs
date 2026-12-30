@@ -1029,22 +1029,26 @@ struct ConnectApprovalSheet: View {
 
     @ViewBuilder private func signIn(_ grant: PlanqueClient.Grant) -> some View {
         connectionWords(grant)
-        if start.fresh { freshList(grant) }
+        if isFresh(grant) { freshList(grant) }
         mismatch(grant)
         errorLine
         ApprovalGate {
             Button(busy ? Words.Approval.approving : Words.Approval.approveWith(biometry: "\(Biometry.name)")) { approve(grant) }
                 .buttonStyle(PrimaryButtonStyle())
                 // A new sign-in takes its yes only over a list this sheet drew: none read, none signed.
-                .disabled(busy || !ready(grant) || (start.fresh && freshMoves == nil))
+                .disabled(busy || !ready(grant) || (isFresh(grant) && freshMoves == nil))
         }
         .onAppear { if start.again, drawnDigest == nil { drawnDigest = grant.digest } }
-        .task(id: start.grant) {
-            guard start.fresh else { return }
+        // Read again whenever it turns into a new sign-in, as one planque marks so after this sheet drew it.
+        .task(id: isFresh(grant)) {
+            guard isFresh(grant), freshMoves == nil else { return }
             freshMoves = await model.freshMoves(of: start.grant)
             freshRead = true
         }
     }
+
+    /// A new sign-in: started as one, or marked so by planque since (`reconnect: fresh`).
+    private func isFresh(_ grant: PlanqueClient.Grant) -> Bool { start.fresh || grant.reconnectsFresh }
 
     /// What a new sign-in brings back besides this connection, by its taf's name, and that the account can't be compared:
     /// planque's own list, read for this sheet. A list that couldn't be read says so, and the yes waits.
@@ -1345,7 +1349,7 @@ struct ConnectApprovalSheet: View {
                 // Signed in again on the digest this sheet drew: a request that changed since signs nothing, and this
                 // sheet says so over the new one.
                 if await model.reconnect(grant.id, shown: drawnDigest ?? grant.digest, fresh: start.fresh,
-                                         freshMoves: start.fresh ? freshMoves : nil) {
+                                         freshMoves: isFresh(grant) ? freshMoves : nil) {
                     await onAgain?()
                     dismiss()
                 } else if model.lastError == Words.Version.outOfDateCard {

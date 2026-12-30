@@ -885,6 +885,30 @@ final class PlanqueTests: XCTestCase {
         XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/accounts/t_01/grants" && $0.url?.query == nil })
     }
 
+    /// A new sign-in goes only over a list read for that yes, whichever way it came in: `connect` reached for a connection
+    /// planque marks to sign in anew, with no list read, sends nothing to planque and asks no Face ID; read with none served,
+    /// it goes on with no hash. Fails when the stop in `connect` is taken out.
+    func testANewSignInWithNoListReadForItSendsNothing() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer, vendor: StubVendor())
+        model.planqueSetUp(for: "t_01")
+        let fresh = "{" + #""reconnect":"fresh","# + String(Self.grantJSONFor("g_01", status: "needs_reconnect").dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(fresh)]}"#)
+        await model.refreshConnections()
+        StubProtocol.sent = []
+        let none = await model.connect(grantID: "g_01", shown: Self.digest, again: true)
+        XCTAssertNil(none)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.httpMethod == "POST" && $0.url?.host == "planque.test" }, "nothing sent to planque")
+        XCTAssertTrue(signer.prompts.isEmpty, "no Face ID asked")
+        XCTAssertEqual(model.lastError, Words.Version.outOfDateCard)
+
+        StubProtocol.sent = []
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/connect-fresh"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1"}"#)
+        _ = await model.connect(grantID: "g_01", shown: Self.digest, again: true, freshMoves: [])
+        let sent = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/accounts/t_01/grants/g_01/connect-fresh" })
+        XCTAssertNil(body(sent)["with_sha256"], "read with none served: no hash")
+    }
+
     /// One Face ID approves the grant; the vendor's sign-in comes back with planque's code,
     /// and the phone confirms it. A draft named with a grant not yet connected isn't read:
     /// KIFF takes a taf's Cards only once its tools are connected.

@@ -9727,6 +9727,13 @@ final class AppModel: ObservableObject {
             lastError = Words.Connect.approveNotRead(why: "\(error.localizedDescription)")
             return nil
         }
+        // A new sign-in brings back the account's other connections: it goes only over a list read for this yes and drawn
+        // (`freshMoves`), whichever way it came in. One never read sends nothing; what was shown is out of date, and a sheet
+        // then reads the list and draws it. Read with none served, it goes on with no hash.
+        if fresh || grant.reconnectsFresh, freshMoves == nil {
+            lastError = Words.Version.outOfDateCard
+            return nil
+        }
         if grant.connected, !again {
             // The second approval (kiff/agents#91): the vendor is connected, and the
             // taf's Cards over its tools wait as a draft. One Face ID confirms them.
