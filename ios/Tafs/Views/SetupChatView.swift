@@ -1502,6 +1502,7 @@ struct SetupComponentView: View {
         case .door: DoorDraftCard(component: c)
         case .drive: DriveCard(shown: shown)
         case .appEvent: AppEventCard(component: c)
+        case .askTaf: AskTafCard(component: c)
         case .steps: EmptyView()
         // A kind this app can't draw: while it waits, it says where to answer it, never nothing (as Android's).
         case .other: if model.setupThread.answer(to: c.id) == nil { OtherDeviceCard(component: c) }
