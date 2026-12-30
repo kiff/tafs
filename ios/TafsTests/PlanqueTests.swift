@@ -890,7 +890,10 @@ final class PlanqueTests: XCTestCase {
     /// it goes on with no hash. Fails when the stop in `connect` is taken out.
     func testANewSignInWithNoListReadForItSendsNothing() async throws {
         let signer = FaceIDSigner()
-        let model = await model(signer: signer, vendor: StubVendor())
+        // The vendor's page isn't this test's: left at once, so nothing past planque's answer is asked.
+        let vendor = StubVendor()
+        vendor.cancel = true
+        let model = await model(signer: signer, vendor: vendor)
         model.planqueSetUp(for: "t_01")
         let fresh = "{" + #""reconnect":"fresh","# + String(Self.grantJSONFor("g_01", status: "needs_reconnect").dropFirst())
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(fresh)]}"#)

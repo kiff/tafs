@@ -40,11 +40,11 @@ final class ConnectAgainTests: XCTestCase {
         XCTAssertFalse(try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data((grant + "}").utf8)).reconnectsFresh)
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
         let client = try String(contentsOf: root.appendingPathComponent("KIFF/PlanqueClient.swift"), encoding: .utf8)
-        XCTAssertTrue(client.contains(#"try await send("POST", "grants/\(escaped(grant.id))/connect-fresh", body: try Self.approveBody(grant, words: words))"#))
+        XCTAssertTrue(client.contains(#"try await send("POST", "grants/\(escaped(grant.id))/connect-fresh", body: try Self.freshBody(grant, words: words, withSHA256: withSHA256))"#))
         let app = try String(contentsOf: root.appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(app.contains("if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words) }"))
+        XCTAssertTrue(app.contains("if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }) }"))
         XCTAssertTrue(app.contains("return TafsCloud.ConnectStart(grant: grant.id, again: true, fresh: fresh || grant.reconnectsFresh)"))
-        XCTAssertTrue(app.contains("let done = await connect(grantID: grantID, shown: shown, again: true, fresh: fresh)"))
+        XCTAssertTrue(app.contains("let done = await connect(grantID: grantID, shown: shown, again: true, fresh: fresh, freshMoves: freshMoves)"))
     }
 
     /// Sign in again signs the digest its sheet first drew, never the live grant's: a grant read again while the sheet is open
@@ -54,7 +54,7 @@ final class ConnectAgainTests: XCTestCase {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
         let view = try String(contentsOf: root.appendingPathComponent("Views/ConnectAppsView.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains(".onAppear { if start.again, drawnDigest == nil { drawnDigest = grant.digest } }"), "kept as first drawn")
-        XCTAssertTrue(view.contains("model.reconnect(grant.id, shown: drawnDigest ?? grant.digest, fresh: start.fresh)"), "that one signed")
+        XCTAssertTrue(view.contains("model.reconnect(grant.id, shown: drawnDigest ?? grant.digest, fresh: start.fresh,"), "that one signed")
         XCTAssertTrue(view.contains("drawnDigest = model.grants.first { $0.id == grant.id }?.digest"), "out of date: the new one next")
     }
 

@@ -9983,11 +9983,9 @@ final class AppModel: ObservableObject {
         do {
             // A connection planque can't sign in again on its old account starts a new sign-in instead (`connect-fresh`),
             // which brings back every connection signed out on it: never a reconnect it would refuse first.
+            // A new sign-in signs the hash of the list its sheet drew (`freshMoves`), never planque's own.
             let approved = try await inWindow { () async throws -> PlanqueClient.Approved in
-                // A new sign-in signs the hash of the list its sheet drew (`freshMoves`), never planque's own.
-                if fresh || grant.reconnectsFresh {
-                    return try await planque.connectFresh(grant, words: words, withSHA256: freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) })
-                }
+                if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }) }
                 if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words) }
                 return try await planque.approve(grant, words: words)
             }
