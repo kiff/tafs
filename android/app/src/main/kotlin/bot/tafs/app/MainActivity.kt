@@ -494,7 +494,13 @@ fun RootView(model: AppModel) {
   LaunchedEffect(celebrating, state.signedIn, welcome) { if (celebrating && state.signedIn && welcome == AppModel.Welcome.Unread) model.loadWelcome() }
   LaunchedEffect(celebrating, welcome) { if (celebrating && welcome == AppModel.Welcome.Skip) celebrating = false }
   if (celebrating && state.signedIn && welcome == AppModel.Welcome.Show) {
-    bot.tafs.app.views.InAppSignedIn(onGo = { model.welcomeSeen(); celebrating = false })
+    // The first pages, as the shared flow has them (contracts/flows/welcome.json, bundled): leaving them is kept once, and
+    // their way to Coach opens Coach's own box. With the flow unreadable, the one page that was there before stands in.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val flow = remember(context) { bot.tafs.app.model.WelcomeFlow.read(context) }
+    val done: (Boolean) -> Unit = { coach -> model.welcomeSeen(); celebrating = false; if (coach) model.openCoachEmpty() }
+    if (flow != null) bot.tafs.app.views.WelcomePages(flow, onDone = done)
+    else bot.tafs.app.views.InAppSignedIn(onGo = { done(false) })
   }
   // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
   // Dismissed any other way, it's Cancel, and the switch it began is dropped.

@@ -21,6 +21,8 @@ android {
   sourceSets.getByName("androidTest").assets.directories.add("../../app/map")
   // The shared vectors too: AmountsOnDeviceTest runs watch-amounts.json on the phone's own regex engine.
   sourceSets.getByName("androidTest").assets.directories.add("../../vectors")
+  // The shared flows ship with the app: the first pages are drawn from contracts/flows/welcome.json, never written here.
+  sourceSets.getByName("main").assets.directories.add("../../contracts/flows")
 
   // The upload key, from outside this public repository: TAFS_UPLOAD_KEYSTORE (a .jks path) and its
   // passwords in TAFS_UPLOAD_STORE_PASSWORD and TAFS_UPLOAD_KEY_PASSWORD, as android/release.sh sets
