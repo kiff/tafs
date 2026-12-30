@@ -169,6 +169,8 @@ export interface AgentDefinition {
   show_types?: string[];
   /** Coach's cards, by type, where only those are offered (kiff/agents' coach_types): the fresh Coach's. Every type unless set. */
   coach_types?: string[];
+  /** planque's operations the agent is given, where only those are (kiff/agents' planque_actions): the fresh Coach's. Every one unless set. */
+  planque_actions?: string[];
   /** kiff/agents' deliver_file: a file the run made, kept 30 days in Files for everyone on the account. Off unless set. */
   files?: boolean;
   /** kiff/agents' your_step tool: the agent hands its owner a step it may never take ("Your step"). Off unless set. */
