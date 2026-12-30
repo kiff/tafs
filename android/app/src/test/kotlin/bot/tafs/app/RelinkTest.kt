@@ -46,7 +46,8 @@ class RelinkTest {
 
   private fun reads() {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["holds.answer","cards.manage"]}""")
-    transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
+    // The held call's taf, listed: one this phone can't name is Refuse alone.
+    transport.answer("GET /v1/home", 200, """{"tafs":[{"id":"cid_1","name":"Refunds","kiff_agent":"a-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}""")
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
     transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
   }

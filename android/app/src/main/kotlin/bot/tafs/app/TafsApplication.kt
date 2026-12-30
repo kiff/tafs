@@ -55,6 +55,21 @@ class TafsApplication : Application() {
 
   val authenticator: BiometricAuthenticator by lazy { BiometricAuthenticator(this) }
 
+  /**
+   * The phone's own word on whether it's online, for the model (`AppModel.networkChanged`): its default network now, then each
+   * time one comes or goes. Without it (no ConnectivityManager), the chat never says there's no internet, as before.
+   */
+  private fun watchNetwork(model: bot.tafs.app.app.AppModel) {
+    val connectivity = getSystemService(android.net.ConnectivityManager::class.java) ?: return
+    model.networkChanged(connectivity.activeNetwork != null)
+    runCatching {
+      connectivity.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: android.net.Network) = model.networkChanged(true)
+        override fun onLost(network: android.net.Network) = model.networkChanged(false)
+      })
+    }
+  }
+
   /** Created when it first signs: the Keystore makes the keys then. */
   val signer: ApprovalSigning by lazy {
     // A debug build on a phone with no screen lock lets the demo through, as iOS's Simulator has no Face ID.
@@ -132,6 +147,8 @@ class TafsApplication : Application() {
       model.watchSignInKeep = bot.tafs.app.app.PreferencesWatchSignInKeep(this)
       // A voice call's microphone and speaker (docs/voice.md).
       model.voiceAudio = { bot.tafs.app.kiff.AndroidVoiceAudio(this) }
+      // Whether the phone is online, for the process: no internet, and a chat says so and holds what's sent until it's back.
+      watchNetwork(model)
       model.watchSignInAsked = { watchSignInNotice() }
       // Their answer goes to the watch, for that ask alone.
       model.watchSignInAnswered = { ask, allowed, mark ->

@@ -83,6 +83,8 @@ fun SettingsSheet(
   /** Ends the session at KIFF, then signs out here; false when KIFF didn't, and nothing changed. */
   onSignOut: suspend () -> Boolean,
   onSignInAgain: suspend () -> Boolean = { false },
+  /** A message waits for the internet: signing out asks with that said (AppModel.waiting). */
+  messagesWaiting: Boolean = false,
   onUsage: () -> Unit,
   onTurnOnAlerts: () -> Unit,
   onAlertSound: (Boolean) -> Unit,
@@ -365,7 +367,7 @@ fun SettingsSheet(
   if (answeringTafs) DriveAlert(onDismissRequest = { answeringTafs = false }, title = { Text(AlertWords.ANSWERED) }, containerColor = Theme.panel,
     text = { Column { state.phoneAlerts?.answering?.tafs?.forEach { taf -> TextButton({ answeringTafs = false; onClose(); onOpenAlertTaf(taf.id) }) { Text(taf.name, color = Theme.amberText) } } } },
     confirmButton = { TextButton({ answeringTafs = false }) { Text(Words.Common.done, color = Theme.amberText) } })
-  confirming?.let { way -> ConfirmSignOut(way, { confirming = null }) {
+  confirming?.let { way -> ConfirmSignOut(way, { confirming = null }, messagesWaiting) {
     confirming = null
     scope.launch { when (way) {
       SignOut.SignOut -> if (onSignOut()) onClose()
@@ -424,13 +426,22 @@ enum class SignOut {
 
 /** Asks before this phone signs out of KIFF, so a stray tap never ends the session. Cancel leaves everything as it is. */
 @Composable
-fun ConfirmSignOut(way: SignOut, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+fun ConfirmSignOut(
+  way: SignOut, onDismiss: () -> Unit,
+  /** A message waits for the internet (AppModel.waiting): it goes with the account, so the ask says so, and staying comes first. */
+  messagesWaiting: Boolean = false,
+  onConfirm: () -> Unit,
+) {
   DriveAlert(
     onDismissRequest = onDismiss,
     title = { Text(way.title) },
-    text = { Text(way.text) },
+    text = { Text(if (messagesWaiting) way.text + "\n\n" + Words.Chat.Offline.signoutWaiting else way.text) },
     confirmButton = { androidx.compose.material3.TextButton(onConfirm) { Text(way.confirm, color = Theme.no) } },
-    dismissButton = { androidx.compose.material3.TextButton(onDismiss) { Text(Words.Common.cancel, color = Theme.soft) } },
+    dismissButton = {
+      androidx.compose.material3.TextButton(onDismiss) {
+        Text(if (messagesWaiting) Words.Chat.Offline.staySignedIn else Words.Common.cancel, color = if (messagesWaiting) Theme.amberText else Theme.soft)
+      }
+    },
     containerColor = Theme.panel,
   )
 }
