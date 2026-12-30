@@ -349,7 +349,7 @@ class AsksModelTest {
     val m = model()
     transport.answer(asksRead, 200, """{"asks":[]}""")
     m.loadAsks()
-    assertTrue(transport.requestsTo(asksRead).last().url.endsWith("/v1/me/asks?for=me&says=who_asks"))
+    assertTrue(transport.requestsTo(asksRead).last().url.endsWith("/v1/me/asks?for=me&says=who_asks&says=connect_fresh"))
   }
 
   private fun unpairedJson(room: Ask, since: String = "2026-12-28T09:00:00Z") =

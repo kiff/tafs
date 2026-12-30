@@ -1291,6 +1291,9 @@
     <string name="connect_disconnect_body">ການກະທຳຂອງມັນເຊົາເຮັດວຽກສຳລັບ taf ນີ້.</string>
     <string name="connect_disconnect_button">ເອົາສິດເຂົ້າເຖິງອອກ</string>
     <string name="connect_disconnecting">ກຳລັງເອົາສິດເຂົ້າເຖິງອອກ…</string>
+    <string name="connect_fresh_brings_back">ການເຂົ້າສູ່ລະບົບນີ້ຍັງເຊື່ອມຕໍ່ລາຍການເຫຼົ່ານີ້ຄືນອີກ:</string>
+    <string name="connect_fresh_no_taf">ການເຊື່ອມຕໍ່ທີ່ບໍ່ມີ taf ໃດໃຊ້</string>
+    <string name="connect_fresh_not_compared">ເຂົ້າສູ່ລະບົບບັນຊີດຽວກັນກັບກ່ອນ: tafs ກວດບໍ່ໄດ້ວ່າເປັນບັນຊີດຽວກັນ.</string>
     <string name="connect_from_removed">ຈາກ taf ທີ່ເອົາອອກແລ້ວ</string>
     <string name="connect_give_key_on_sheet">ໃຫ້ກຸນແຈໃນແຜ່ນທີ່ປອດໄພ</string>
     <string name="connect_give_key_with">ໃຫ້ກຸນແຈດ້ວຍ %1$s</string>

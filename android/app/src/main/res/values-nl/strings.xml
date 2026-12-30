@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">De acties ervan werken niet meer voor dit taf.</string>
     <string name="connect_disconnect_button">Toegang intrekken</string>
     <string name="connect_disconnecting">Toegang wordt ingetrokken…</string>
+    <string name="connect_fresh_brings_back">Deze aanmelding verbindt ook deze opnieuw:</string>
+    <string name="connect_fresh_no_taf">Een verbinding die geen taf gebruikt</string>
+    <string name="connect_fresh_not_compared">Meld je aan bij hetzelfde account als eerst: tafs kan niet controleren of het hetzelfde is.</string>
     <string name="connect_from_removed">Van verwijderde tafs</string>
     <string name="connect_give_key_on_sheet">De sleutel geven op een beveiligd scherm</string>
     <string name="connect_give_key_with">De sleutel geven met %1$s</string>

@@ -1291,6 +1291,9 @@
     <string name="connect_disconnect_body">이 taf에서 해당 행동이 작동을 멈춥니다.</string>
     <string name="connect_disconnect_button">접근 권한 삭제</string>
     <string name="connect_disconnecting">접근 권한을 삭제하는 중…</string>
+    <string name="connect_fresh_brings_back">이 로그인으로 다음도 다시 연결됩니다:</string>
+    <string name="connect_fresh_no_taf">어떤 taf도 쓰지 않는 연결</string>
+    <string name="connect_fresh_not_compared">이전과 같은 계정으로 로그인하세요. tafs는 같은 계정인지 확인할 수 없습니다.</string>
     <string name="connect_from_removed">삭제된 tafs에서</string>
     <string name="connect_give_key_on_sheet">보안 시트에서 키 입력</string>
     <string name="connect_give_key_with">%1$s(으)로 키 입력</string>

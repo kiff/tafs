@@ -1420,6 +1420,9 @@
     <string name="connect_disconnect_body">Jeho akcie pre tento taf prestanú fungovať.</string>
     <string name="connect_disconnect_button">Odobrať prístup</string>
     <string name="connect_disconnecting">Odoberám prístup…</string>
+    <string name="connect_fresh_brings_back">Toto prihlásenie znova pripojí aj tieto:</string>
+    <string name="connect_fresh_no_taf">Pripojenie, ktoré nepoužíva žiadny taf</string>
+    <string name="connect_fresh_not_compared">Prihláste sa do rovnakého účtu ako predtým: tafs nemôže overiť, že je to ten istý.</string>
     <string name="connect_from_removed">Z odstránených tafov</string>
     <string name="connect_give_key_on_sheet">Zadať kľúč na zabezpečenom hárku</string>
     <string name="connect_give_key_with">Zadať kľúč cez %1$s</string>

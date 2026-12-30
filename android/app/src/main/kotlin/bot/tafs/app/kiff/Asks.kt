@@ -88,7 +88,7 @@ sealed interface AskAct {
    * own approve body, and signs only when its bytes are the ask's. Sent to planque, never to KIFF or tafs cloud ([onPlanque]).
    * As the iPhone's `AskAct.planqueGrant`.
    */
-  data class PlanqueGrant(val tenant: String, val grant: String) : AskAct
+  data class PlanqueGrant(val tenant: String, val grant: String, val fresh: Boolean = false) : AskAct
 }
 
 /** planque's grant approve: sent to planque alone, never to KIFF or tafs cloud. */
@@ -140,7 +140,11 @@ sealed interface AskFrame {
    * drawn in planque's own words for it, never the computer's copy, and for a grant with a profile KIFF's [words] for exactly that
    * profile, in this phone's language: what the fingerprint signs.
    */
-  data class Grant(val grant: bot.tafs.app.kiff.Grant, val words: ProfileWords? = null) : AskFrame
+  data class Grant(
+    val grant: bot.tafs.app.kiff.Grant, val words: ProfileWords? = null,
+    /** A new sign-in's ask: the connections it brings back, as this phone read them alone, in planque's order. */
+    val freshMoves: List<FreshMove>? = null,
+  ) : AskFrame
 }
 
 object Asks {
@@ -185,9 +189,13 @@ object Asks {
     // An id outside them isn't drawn, so the person does that act on the phone itself.
     if (seg.any { !SEGMENT.matches(it) || it == "." || it == ".." }) return null
     if (onPlanque) {
-      return if (seg.size == 5 && seg[0] == "accounts" && seg[2] == "grants" && seg[4] == "approve" && grantApproveAskable(ask.body)) {
-        AskAct.PlanqueGrant(seg[1], seg[3])
-      } else null
+      if (seg.size != 5 || seg[0] != "accounts" || seg[2] != "grants") return null
+      return when {
+        seg[4] == "approve" && grantApproveAskable(ask.body) -> AskAct.PlanqueGrant(seg[1], seg[3])
+        // A new sign-in (`connect-fresh`): the same body with the hash of the list it brings back, as the computer drew it.
+        seg[4] == "connect-fresh" && grantFreshAskable(ask.body) -> AskAct.PlanqueGrant(seg[1], seg[3], fresh = true)
+        else -> null
+      }
     }
     return when {
       onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "agent-drafts" && seg[3] == "confirm" -> AskAct.ConfirmDraft(seg[2])
@@ -251,6 +259,18 @@ object Asks {
     val profile = value["kiff_profile"] ?: return true
     val p = profile as? kotlinx.serialization.json.JsonObject ?: return false
     return p.keys == setOf("profile_sha256") && isHex64(p["profile_sha256"])
+  }
+
+  /**
+   * Whether [body] is a new sign-in's ask (`connect-fresh`): JCS bytes of the approve's [grantApproveAskable] fields and
+   * `with_sha256`, the hash of the list of connections it brings back as the computer drew it (64 lower-case hex). Hashes only.
+   */
+  fun grantFreshAskable(body: String): Boolean {
+    if (!JsonKeysOnce(body).wholeValue()) return false
+    val value = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(body) }.getOrNull() as? kotlinx.serialization.json.JsonObject ?: return false
+    if (runCatching { Jcs.canonical(value) }.getOrNull() != body) return false
+    if (!isHex64(value["with_sha256"])) return false
+    return grantApproveAskable(Jcs.canonical(kotlinx.serialization.json.JsonObject(value - "with_sha256")))
   }
 
   /** A SHA-256 as KIFF takes one in an ask: a JSON string of 64 lower-case hex digits. */

@@ -1001,6 +1001,18 @@ no account name kept for it, or the provider refused the account), `connect_agai
 saying one new sign-in brings back every taf that used it. The app then calls the connection server's
 `connect-fresh` for that `grant` in place of approve, opens its sign-in page and confirms as before. The confirm's
 `grants` lists every connection the one sign-in brought back. It never tries the reconnect that would be refused.
+**Before the fingerprint, the person reads what it brings back:** the app reads that grant alone at the connection server
+(`GET …/grants/{id}`, with its own session), which then serves `fresh_moves`, the connections the new sign-in moves, each
+`{id, taf}` in their order, and their hash `fresh_moves_sha256`. With a list there, a sheet names each by its taf ("A
+connection no taf uses" for one with none) and says the account signed in to can't be checked against the one before;
+**Sign in again** goes on to the fingerprint and **Not now** sends nothing. The `connect-fresh` body then carries
+`with_sha256`, the app's own hash of the list it drew (sha256, lowercase hex, of each `id`, a tab, its `taf` and a line
+break, in order, as UTF-8; the shared cases are `vectors/fresh-moves.json`), and the server refuses a yes over a list that
+moved since (`fresh_list_changed`). A grant that can't be read alone stops there, nothing sent; one with no list goes on as
+before, with no hash. On Android every way in reads it first (a taf's Connect again, Sign in again on Connect apps,
+Coach's own sign-in card, the list's Approve), and a new sign-in whose list wasn't read for that yes sends nothing, whoever
+asked for it: `AppModel.connectAfterFreshList`, `AppModel.connect` (`freshListCheck`), `FreshSignInSheet`,
+`FreshMoves.sha256`.
 Once the fresh sign-in is connected, the app reads the Setup page again with `?connected_again=<grant>`. When planque
 names the account it's on now (the grant's `account_name`) and the tafs that use it (`used_by`), the page answers
 `connected_again: {grant, words}`, for example "Gmail is connected again as name@example.com. These tafs use it now: …".

@@ -15,6 +15,8 @@ import bot.tafs.app.model.Words
 import java.security.MessageDigest
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
@@ -105,6 +107,65 @@ class PlanqueAskTest {
     assertTrue("no window is opened for an asked approve", transport.requestsTo("POST /v1/me/window").isEmpty())
     assertEquals("one fingerprint", 1, auth.fingerprints.size)
     assertNull(m.askError.value)
+  }
+
+  private val freshUrl = "https://planque.kiff.dev/v1/accounts/t_01/grants/g1/connect-fresh"
+  private val connectFresh = "POST /v1/accounts/t_01/grants/g1/connect-fresh"
+  private val alone = "GET /v1/accounts/t_01/grants/g1"
+  private val moves = listOf(bot.tafs.app.kiff.FreshMove("g1", "Mail"), bot.tafs.app.kiff.FreshMove("g2", ""))
+  private val movesJson = """[{"id":"g1","taf":"Mail"},{"id":"g2","taf":""}]"""
+  private fun freshBody(sha: String) = """{"digest":"${digestOf(request)}","with_sha256":"$sha"}"""
+
+  /**
+   * A computer's ask for a new sign-in (`connect-fresh`): this phone reads the grant alone for the list it brings back, draws the
+   * ask only where its own hash of that list is the ask's, and signs planque's connect-fresh with that hash, naming the ask. Fails
+   * when the phone signs the ask's hash in place of its own, or draws a list it didn't hash (plants in the PR).
+   */
+  @Test fun aNewSignInsAskIsDrawnWithTheListItBringsBackAndSignedOverThisPhonesOwnHash() = runTest {
+    val sha = bot.tafs.app.kiff.FreshMoves.sha256(moves)
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(freshBody(sha), freshUrl)))
+    transport.answer(alone, 200, grant("needs_reconnect").dropLast(1) + ""","fresh_moves":$movesJson}""")
+    transport.answer(connectFresh, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("connected"))
+    val m = model(status = "needs_reconnect")
+    m.loadAsks()
+    assertEquals(AskAct.PlanqueGrant("t_01", "g1", fresh = true), m.askAct(m.asks.value.single()))
+    val frame = m.askFrames.value["ask_1"] as AskFrame.Grant
+    assertEquals("the list as this phone read it, in planque's order", moves, frame.freshMoves)
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    assertTrue("askError: ${m.askError.value}", m.approveAsk(m.asks.value.single(), Words.Connect.signInAgain))
+    val sent = transport.requestsTo(connectFresh).single()
+    assertArrayEquals("the ask's own bytes, this phone's hash in them", freshBody(sha).toByteArray(), sent.body)
+    assertEquals("ask_1", sent.headers[Asks.HEADER])
+    assertTrue("never an approve", transport.requestsTo(approve).isEmpty())
+    assertEquals(1, transport.requestsTo(confirm).size)
+  }
+
+  /** The list planque gives this phone isn't the one the computer hashed: the ask isn't drawn, and its tap sends nothing. */
+  @Test fun aNewSignInsAskOverAnotherListIsNotDrawn() = runTest {
+    val other = bot.tafs.app.kiff.FreshMoves.sha256(listOf(bot.tafs.app.kiff.FreshMove("g1", "Mail")))
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(freshBody(other), freshUrl)))
+    transport.answer(alone, 200, grant("needs_reconnect").dropLast(1) + ""","fresh_moves":$movesJson}""")
+    val m = model(status = "needs_reconnect")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.signInAgain))
+    assertTrue(transport.requestsTo(connectFresh).isEmpty())
+  }
+
+  /**
+   * The list can't be read here: the ask isn't drawn, never drawn over a list nobody saw. The ask carries the hash of an empty
+   * list, so a list that couldn't be read, taken as empty, would match it: only the read's own failure keeps it from drawing.
+   */
+  @Test fun aNewSignInsAskWhoseListCantBeReadIsNotDrawn() = runTest {
+    val sha = bot.tafs.app.kiff.FreshMoves.sha256(emptyList())
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(freshBody(sha), freshUrl)))
+    transport.answer(alone, 503, """{"error":"unavailable"}""")
+    val m = model(status = "needs_reconnect")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.signInAgain))
+    assertTrue(transport.requestsTo(connectFresh).isEmpty())
   }
 
   /**
@@ -319,5 +380,34 @@ class PlanqueAskTest {
     assertNull(m.askFrames.value["ask_1"])
     assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
     assertTrue(transport.requestsTo("POST /v1/accounts/t_02/grants/g1/approve").isEmpty())
+  }
+
+  /**
+   * planque's shared asks (`vectors/fresh-moves.json`, `asks`), read byte for byte: whether this phone takes each body as a
+   * computer's ask, and whether it draws it, where its own hash of the list it reads (`lists`, a case by its name) is the body's.
+   * Fails when a body planque never asks is taken (no list's hash, an approve with one, keys out of order, a hash in upper case),
+   * or when the phone's hash of a shared list moves from planque's.
+   */
+  @Test fun eachSharedAskIsTakenAndDrawnAsPlanquesFileSays() {
+    val file = KiffClient.json.parseToJsonElement(java.io.File("../../vectors/fresh-moves.json").readText()).jsonObject
+    val cases = file.getValue("cases").jsonArray.associate { c ->
+      c.jsonObject.getValue("name").jsonPrimitive.content to c.jsonObject.getValue("moves").jsonArray.map { m ->
+        bot.tafs.app.kiff.FreshMove(m.jsonObject.getValue("id").jsonPrimitive.content, m.jsonObject.getValue("taf").jsonPrimitive.content)
+      }
+    }
+    val asks = file.getValue("asks").jsonArray
+    assertTrue("the file has its asks", asks.size >= 7)
+    for (a in asks.map { it.jsonObject }) {
+      val name = a.getValue("name").jsonPrimitive.content
+      val body = a.getValue("body").jsonPrimitive.content
+      val url = "https://planque.kiff.dev" + a.getValue("path").jsonPrimitive.content
+      val act = Asks.act(ask(body, url), "https://api.kiff.dev", "https://tafs.example", planque = "https://planque.kiff.dev")
+      val askable = a.getValue("askable").jsonPrimitive.content.toBoolean()
+      assertEquals("$name: taken as an ask", askable, act is AskAct.PlanqueGrant)
+      val listed = a["lists"]?.jsonPrimitive?.contentOrNull?.let { cases.getValue(it) }
+      val theirs = KiffClient.json.parseToJsonElement(body).jsonObject["with_sha256"]?.jsonPrimitive?.content
+      val drawn = askable && listed != null && bot.tafs.app.kiff.FreshMoves.sha256(listed) == theirs
+      assertEquals("$name: drawn", a.getValue("drawn").jsonPrimitive.content.toBoolean(), drawn)
+    }
   }
 }
