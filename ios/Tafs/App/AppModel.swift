@@ -1098,6 +1098,8 @@ final class AppModel: ObservableObject {
         kiffTenant = tenant
         sessionHasKey = tenant != nil
         Keychain.delete(Self.approvalKeyedAccount)
+        // Whether the phone is online, for the chats: no internet, and a chat says so and holds what's sent until it's back.
+        watchNetwork()
         forgetApprovalKey()
         if viewOnly {
             // As KIFF's `403 view_only` to the approval key does: say so, and ask nothing more of it.
@@ -1131,6 +1133,8 @@ final class AppModel: ObservableObject {
         planque.deviceID = nil
         forgetAIConsent()
         voice.signedOut()
+        // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
+        waitingMessages = []
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
         tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; heldReadState = .reading; asksUnread = false; record = []; recordReadState = .reading; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
@@ -2335,6 +2339,8 @@ final class AppModel: ObservableObject {
         planque.deviceID = nil
         forgetAIConsent()
         voice.signedOut()
+        // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
+        waitingMessages = []
         accountGeneration += 1
         kiffTenant = nil
         sessionHasKey = false
@@ -7219,6 +7225,15 @@ final class AppModel: ObservableObject {
     @Published private(set) var chats: [UUID: [TafsCloud.ChatMessage]] = [:]
     /// The tafs a message is on its way to, so one is sent at a time.
     @Published private(set) var chatSending: Set<UUID> = []
+    /// No internet, as the phone says (`watchNetwork`): a chat says so above its box, and what's sent waits
+    /// (design/no-internet-mockup).
+    @Published var offline = false
+    /// What waits for the internet, in the order it was written (`WaitingMessage`): in memory only, never on the disk.
+    @Published var waitingMessages: [WaitingMessage] = []
+    /// The phone's network watch, one for the app (`watchNetwork`).
+    var networkWatch: NWPathMonitor?
+    /// Whether `sendWaiting` is at work: one at a time, so nothing goes twice.
+    var sendingWaiting = false
     @Published var chatErrors: [UUID: String] = [:]
     /// A taf chat's refusal for want of a plan, kept while it's the chat's line (`planPrompt`, kiff/tafs#2190).
     @Published var chatPlanNeeded: [UUID: String] = [:]
@@ -8002,6 +8017,9 @@ final class AppModel: ObservableObject {
     func submitChat(_ text: String, to tafID: UUID, files: [TafsCloud.AttachmentRef] = [], messageID: UUID? = nil) async -> Bool {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let messageID = messageID ?? UUID()
+        // No internet: words wait in their chat and go once it's back (`waitForInternet`); one with files stays in the
+        // composer, under the line that says why.
+        if mode == .kiff, offline { return files.isEmpty && waitForInternet(text, to: tafID, messageID: messageID) }
         // A message with files goes as a message of its own, never into the run at work
         // (kiff/tafs#209): the composer sends it once the taf is done.
         if !files.isEmpty { return await deliverChat(text, to: tafID, files: files, messageID: messageID) == .sent }
@@ -10518,6 +10536,14 @@ final class AppModel: ObservableObject {
     func tafDraft(_ tafID: UUID) -> String { setupBoxes[Self.tafBoxKey(tafID)] ?? "" }
     func setTafDraft(_ words: String, for tafID: UUID) { setupBoxes[Self.tafBoxKey(tafID)] = words.isEmpty ? nil : words }
     /// A message that didn't go comes back to its taf's box, before whatever was typed there since, as Coach's give-back.
+    /// A send kept as Not sent under `messageID` taken back out of its chat (`sendWaiting`): it waits for the internet again.
+    /// False when there's none.
+    func takeBackUnsent(_ tafID: UUID, messageID: UUID, text: String) -> Bool {
+        guard let i = chatStates[tafID]?.unsent.lastIndex(where: { $0.messageID == messageID && $0.text == text }) else { return false }
+        chatStates[tafID]?.unsent.remove(at: i)
+        return true
+    }
+
     func giveBackTafDraft(_ words: String, to tafID: UUID) {
         guard !words.isEmpty else { return }
         let key = Self.tafBoxKey(tafID)

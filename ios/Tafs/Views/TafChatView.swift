@@ -84,6 +84,11 @@ struct TafChatView: View {
                 } else if let error = model.chatErrors[tafID] {
                     Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 4)
+                } else if let line = OfflineLine.words(offline: model.offline, waiting: model.waiting(in: tafID).count) {
+                    // No internet: one quiet line, never an error (design/no-internet-mockup).
+                    Text(line).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 4)
+                        .accessibilityIdentifier("chat.offline")
                 } else {
                     // A call that didn't start says why, in tafs cloud's words (docs/voice.md).
                     VoiceErrorLine(voice: model.voice, cloudID: model.cloudTaf(for: tafID)?.id)
@@ -298,6 +303,11 @@ struct TafChatView: View {
                             QueuedBubble(text: queued, who: taf?.name ?? Words.Chat.yourTaf)
                                 .id("queued")
                                 .pinnedTop(pinned == "queued")
+                        }
+                        // Written with no internet: here until it goes, in the order it was written (`WaitingMessage`).
+                        ForEach(model.waiting(in: tafID)) { w in
+                            WaitingBubble(message: w, dontSend: { model.dontSend(w.id) })
+                                .id("waiting|\(w.id.uuidString)")
                         }
                         // Talk's room, above the end the chat scrolls to: at its newest, the last message ends above Talk,
                         // and only scrolled up does text pass under it (`design/voice-f-mockup`, "After the call").
