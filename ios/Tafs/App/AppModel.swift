@@ -10108,10 +10108,10 @@ final class AppModel: ObservableObject {
             // A connection planque can't sign in again on its old account starts a new sign-in instead (`connect-fresh`),
             // which brings back every connection signed out on it: never a reconnect it would refuse first.
             // A new sign-in signs the hash of the list its sheet drew (`freshMoves`), never planque's own.
+            // A computer's ask names itself, whichever it is, so KIFF closes it on this signature: a new sign-in with the hash of
+            // the list this phone drew, an approve without.
+            let listed = freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }
             let approved = try await inWindow { () async throws -> PlanqueClient.Approved in
-                let listed = freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }
-                // A computer's ask names itself, whichever it is, so KIFF closes it on this signature: a new sign-in with the
-                // hash of the list this phone drew, an approve without.
                 if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words, withSHA256: fresh || grant.reconnectsFresh ? listed : nil) }
                 if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: listed) }
                 return try await planque.approve(grant, words: words)
