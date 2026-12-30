@@ -336,6 +336,7 @@ export const nl: Words = {
   approval_answer_approved: "Goedgekeurd",
   approval_answer_approved_by_colleague: "Goedgekeurd door een collega",
   approval_answer_declined: "Geweigerd",
+  approval_answer_taken_back: "Ingetrokken door Coach",
   approval_no_not_kept: "Je nee is nog niet bewaard, dus dit kan nog worden goedgekeurd. Probeer het zo opnieuw.",
   approval_replaced: "Een nieuwere kaart heeft deze vervangen.",
   approval_said_no: "Je hebt hier nee op gezegd, dus het kan niet meer worden goedgekeurd. Vraag Coach om een nieuwe.",

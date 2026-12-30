@@ -336,6 +336,7 @@ export const de: Words = {
   approval_answer_approved: "Genehmigt",
   approval_answer_approved_by_colleague: "Von jemandem aus dem Team genehmigt",
   approval_answer_declined: "Abgelehnt",
+  approval_answer_taken_back: "Von Coach zurückgezogen",
   approval_no_not_kept: "Dein Nein ist noch nicht gespeichert, dies könnte also noch genehmigt werden. Versuche es gleich noch einmal.",
   approval_replaced: "Eine neuere Karte hat diese ersetzt.",
   approval_said_no: "Du hast hierzu Nein gesagt, es kann also nicht mehr genehmigt werden. Bitte Coach um eine neue Karte.",

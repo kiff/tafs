@@ -329,6 +329,7 @@ export const hu: Words = {
   approval_answer_approved: "Jóváhagyva",
   approval_answer_approved_by_colleague: "Egy munkatárs jóváhagyta",
   approval_answer_declined: "Elutasítva",
+  approval_answer_taken_back: "Coach visszavonta",
   approval_no_not_kept: "Az elutasításod még nincs elmentve, így ezt még jóvá lehet hagyni. Próbáld újra egy pillanat múlva.",
   approval_replaced: "Egy újabb kártya váltotta fel ezt.",
   approval_said_no: "Erre nemet mondtál, így már nem lehet jóváhagyni. Kérd meg a Coachot, hogy készítsen újat.",

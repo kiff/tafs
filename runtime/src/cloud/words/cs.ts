@@ -329,6 +329,7 @@ export const cs: Words = {
   approval_answer_approved: "Schváleno",
   approval_answer_approved_by_colleague: "Schválil někdo jiný z týmu",
   approval_answer_declined: "Odmítnuto",
+  approval_answer_taken_back: "Staženo Coachem",
   approval_no_not_kept: "Vaše odmítnutí ještě není uložené, takže to stále může být schváleno. Zkuste to za chvíli znovu.",
   approval_replaced: "Novější karta nahradila tuto.",
   approval_said_no: "Tohle jste odmítli, takže to už nelze schválit. Požádejte Coache o nové.",

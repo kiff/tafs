@@ -210,6 +210,7 @@ export const el: Partial<Words> = {
   approval_answer_approved: "Εγκρίθηκε",
   approval_answer_approved_by_colleague: "Εγκρίθηκε από άλλο μέλος της ομάδας",
   approval_answer_declined: "Απορρίφθηκε",
+  approval_answer_taken_back: "Αποσύρθηκε από τον Coach",
   approval_no_not_kept: "Το «όχι» σου δεν έχει κρατηθεί ακόμα, οπότε αυτό θα μπορούσε ακόμα να εγκριθεί. Δοκίμασε ξανά σε λίγο.",
   approval_replaced: "Μια νεότερη κάρτα αντικατέστησε αυτήν.",
   approval_said_no: "Είπες όχι σε αυτό, οπότε δεν μπορεί πια να εγκριθεί. Ζήτα από τον Coach ένα καινούργιο.",

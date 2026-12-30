@@ -329,6 +329,7 @@ export const lt: Words = {
   approval_answer_approved: "Patvirtinta",
   approval_answer_approved_by_colleague: "Patvirtino kitas komandos narys",
   approval_answer_declined: "Atmesta",
+  approval_answer_taken_back: "Coach atšaukė",
   approval_no_not_kept: "Jūsų atsisakymas dar neišsaugotas, todėl tai vis dar gali būti patvirtinta. Bandykite dar kartą po akimirkos.",
   approval_replaced: "Naujesnė kortelė pakeitė šią.",
   approval_said_no: "Jūs to atsisakėte, todėl to patvirtinti nebegalima. Paprašykite Coach naujo.",

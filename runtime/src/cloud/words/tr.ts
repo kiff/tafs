@@ -329,6 +329,7 @@ export const tr: Words = {
   approval_answer_approved: "Onaylandı",
   approval_answer_approved_by_colleague: "Ekipten başka biri onayladı",
   approval_answer_declined: "Reddedildi",
+  approval_answer_taken_back: "Coach geri çekti",
   approval_no_not_kept: "Reddiniz henüz kaydedilmedi, bu yüzden bu hâlâ onaylanabilir. Birazdan tekrar deneyin.",
   approval_replaced: "Daha yeni bir kart bunun yerini aldı.",
   approval_said_no: "Buna hayır dediniz, bu yüzden artık onaylanamaz. Coach'tan yenisini isteyin.",

@@ -136,6 +136,7 @@ export const ar: Partial<Words> = {
   approval_answer_approved: "تمت الموافقة",
   approval_answer_approved_by_colleague: "تمت الموافقة من زميل",
   approval_answer_declined: "مرفوض",
+  approval_answer_taken_back: "سحبه Coach",
   approval_no_not_kept: "لم يُحفظ رفضك بعد، لذا قد تتم الموافقة على هذا. حاول مرة أخرى بعد قليل.",
   approval_replaced: "حلّت بطاقة أحدث محل هذه.",
   approval_said_no: "لقد رفضت هذا، لذا لم يعد من الممكن الموافقة عليه. اطلب واحدًا جديدًا من Coach.",

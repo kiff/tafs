@@ -210,6 +210,7 @@ export const hi: Partial<Words> = {
   approval_answer_approved: "मंज़ूर",
   approval_answer_approved_by_colleague: "किसी सहकर्मी ने मंज़ूर किया",
   approval_answer_declined: "अस्वीकार",
+  approval_answer_taken_back: "Coach ने वापस लिया",
   approval_no_not_kept: "आपकी \"नहीं\" अभी रखी नहीं गई है, इसलिए यह अब भी मंज़ूर हो सकता है। थोड़ी देर में फिर से कोशिश करें।",
   approval_replaced: "एक नए कार्ड ने इसकी जगह ले ली।",
   approval_said_no: "आपने इसे \"नहीं\" कहा, इसलिए यह अब मंज़ूर नहीं हो सकता। Coach से नया माँगें।",
