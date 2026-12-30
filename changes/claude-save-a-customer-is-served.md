@@ -1,0 +1,1 @@
+- **"Save a customer who cancels" is offered on Home again:** a taf on Stripe makes the coupon and keeps the subscription, each on its person's yes.

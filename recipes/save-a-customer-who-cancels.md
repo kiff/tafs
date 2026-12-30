@@ -9,8 +9,6 @@ today: A subscriber who cancels is gone before anyone notices.
 connections:
   - stripe
   - gmail | outlook | intercom
-unserved:
-  - stripe
 card:
   allows:
     - A coupon up to 20% off, up to 10 a day

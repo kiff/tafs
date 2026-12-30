@@ -996,9 +996,6 @@ export const RECIPES = [
         "A plan change the customer didn't ask for"
       ]
     },
-    "unserved": [
-      "stripe"
-    ],
     "languages": {
       "de": {
         "title": "Kunden halten, die kündigen",

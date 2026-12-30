@@ -257,7 +257,7 @@ Bezahle meine Rechnungen unter 100 EUR.
     // Filtered or in another language, the order holds.
     expect(recipesFor(undefined, "pl").recipes[0]!.id).toBe("refunds-within-a-limit");
     const stripeAndGmail = [{ entry: "stripe@3", vendor: "Stripe" }, { entry: "connector:composio:gmail", vendor: "Gmail" }];
-    expect(recipesFor(stripeAndGmail).recipes.map((r) => r.id)).toEqual(["refunds-within-a-limit", "chase-overdue-invoices", "failed-card-payments"]);
+    expect(recipesFor(stripeAndGmail).recipes.map((r) => r.id)).toEqual(["refunds-within-a-limit", "chase-overdue-invoices", "save-a-customer-who-cancels", "failed-card-payments"]);
   });
 
   it("leads Home with the recipes only for a person who manages tafs, and only with one to lead with", () => {
@@ -281,7 +281,9 @@ Bezahle meine Rechnungen unter 100 EUR.
   // vendor `unserved`, and it stays out of every list until that line goes, in every language, Home's first taf included.
   it("never lists a recipe while a vendor it needs is unserved, and takes it back when the file no longer says so", () => {
     const held = RECIPES.filter((r) => (r as { unserved?: readonly string[] }).unserved?.length).map((r) => r.id);
-    expect(held).toEqual(expect.arrayContaining(["chargebacks-with-evidence", "save-a-customer-who-cancels"]));
+    expect(held).toEqual(expect.arrayContaining(["chargebacks-with-evidence"]));
+    // Taken back on 30 December, once a taf on Stripe made the coupon and kept the subscription, each on its person's yes.
+    expect(held).not.toContain("save-a-customer-who-cancels");
     for (const lang of ["en", "fr", "ar"] as const) {
       const ids = recipesFor(undefined, lang, true, null).recipes.map((r) => r.id);
       for (const id of held) expect(ids, `${lang}: ${id}`).not.toContain(id);
@@ -414,7 +416,7 @@ Bezahle meine Rechnungen unter 100 EUR.
   it("filters by every connection, taking any vendor that would do for it, by category", () => {
     const ids = (apps: Array<{ entry: string; vendor: string }>) => recipesFor(apps, "en", true, null).recipes.map((r) => r.id);
     const stripeAndGmail = [{ entry: "stripe@3", vendor: "Stripe" }, { entry: "connector:composio:gmail", vendor: "Gmail" }];
-    expect(ids(stripeAndGmail)).toEqual(["refunds-within-a-limit", "chase-overdue-invoices", "failed-card-payments"]);
+    expect(ids(stripeAndGmail)).toEqual(["refunds-within-a-limit", "chase-overdue-invoices", "save-a-customer-who-cancels", "failed-card-payments"]);
     // Gorgias instead of Gmail does as well for Refunds; a help desk alone does for tickets. Chargebacks would need Stripe and
     // a shop or help desk, but its Stripe part isn't served yet (its `unserved`), so it stays out.
     expect(ids([{ entry: "stripe@3", vendor: "Stripe" }, { entry: "connector:composio:gorgias", vendor: "Gorgias" }]))
