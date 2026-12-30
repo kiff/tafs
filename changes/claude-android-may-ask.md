@@ -1,1 +1,2 @@
 - Android: Coach's card that opens a taf's chat shows its button by tafs cloud's word on who may ask that taf, the same rule its chat holds a message to.
+- Android: a held call's Details now write every argument KIFF sends but the amount drawn above them, a percent or a month count it also lists as a parameter included.

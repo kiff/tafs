@@ -213,6 +213,19 @@ class MappingTest {
     assertEquals(Instant.parse("2026-10-24T19:10:00Z"), KiffMapping.held(e).expiresAt)
   }
 
+  /**
+   * A held coupon's percent and months are written under Details though KIFF also lists them as parameters: the amount line
+   * draws one parameter, with its unit, and only that one is left out here; a skip of every parameter showed "50% off" nowhere.
+   */
+  @Test fun everyArgumentIsWrittenButTheAmountTheLineAboveDraws() {
+    val e = exceptions(
+      """{"exceptions":[{"id":"ce_p","subject":"a","action":"x","entity_id":"e","created_at":"2026-12-30T19:00:00Z",
+         "parameters":{"amount":500,"percent_off":50,"duration_in_months":2},"parameter_units":{"amount":{"unit":"EUR","scale":2}},
+         "arguments":{"amount":500,"duration_in_months":2,"name":"Half price","percent_off":50,"kiff_reason":"why"}}]}""",
+    )[0]
+    assertEquals(listOf("duration_in_months: 2", "name: Half price", "percent_off: 50"), KiffMapping.details(e))
+  }
+
   @Test fun anArgumentIsWrittenOutAsText() {
     val e = exceptions(
       """{"exceptions":[{"id":"ce_6","subject":"a","action":"x","entity_id":"e","created_at":"2026-10-24T19:00:00Z",
