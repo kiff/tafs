@@ -7652,6 +7652,26 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       expect(j.w.agents.calls.filter((c) => c.startsWith("createSchedule "))).toEqual([expect.stringContaining("0 9 * * 1-5")]);
     });
 
+    // tafs cloud's own Start is a new taf's only way to start while it waits (docs/tafs.md); a Coach that shows no Start of
+    // its own, as one whose cards leave confirm out, leaves it to tafs cloud, for a taf made from its approval too.
+    it("makes a taf that waits for its Start, and the chat has tafs cloud's Start for it once Coach's turn ends; one that doesn't wait has none", async () => {
+      for (const waits of [true, false]) {
+        const j = await setup(WHOLE);
+        await card(j);
+        j.w.agents.setupDrafts.set("drf_items", { tenant: "t_acme", agent: "cleaning-x", ...(waits ? { waits: true } : {}) } as never);
+        j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
+        expect((await j.yes())[0]).toBe(200);
+        const made = [...j.w.tafs.held.values()].find((t) => t.kiffAgent === "cleaning-x")!;
+        expect(made.waits === true, String(waits)).toBe(waits);
+        j.w.stored.status = "COMPLETED";
+        const starts = ((await j.read()).body.components as Array<{ component: { id?: string; type?: string }; answer?: unknown }>)
+          .filter((c) => c.component.id === `start.${made.id}`);
+        if (waits) expect(starts).toMatchObject([{ component: { type: "confirm" } }]);
+        else expect(starts).toEqual([]);
+        expect(starts[0]?.answer).toBeUndefined();
+      }
+    });
+
     it("goes back over a draft that a card with no taf on it asked for", async () => {
       const j = await setup();
       expect((await card(j)).component).toMatchObject({ signs: { card: true } });
