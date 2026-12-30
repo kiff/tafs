@@ -479,6 +479,27 @@ final class KIFFTests: XCTestCase {
         ])
     }
 
+    /// A number KIFF also lists as a parameter is still written under Details, but the one the amount line draws above, and
+    /// that one only while it carries exactly the figure drawn: a coupon's percent or month count left out would show nowhere,
+    /// and a person would say yes to a figure they can't read. An "Amount" beside an "amount", or an amount of another value,
+    /// is what goes to the vendor, so it's written.
+    func testEveryFigureIsWrittenButTheOneTheAmountLineDraws() throws {
+        func held(_ arguments: String) throws -> KIFFClient.CardException {
+            let json = #"{"exceptions":[{"id":"ce_p","subject":"a","action":"x","entity_id":"e","status":"held","breaches":[],"created_at":"2026-11-27T16:00:00Z","parameters":{"percent_off":50,"duration_in_months":2,"amount":1500},"parameter_units":{"amount":{"unit":"EUR","scale":2}},"arguments":\#(arguments)}]}"#
+            return try XCTUnwrap(KIFFClient.heldRead(Data(json.utf8)).calls.first)
+        }
+        let coupon = try held(#"{"amount":1500,"duration_in_months":2,"kiff_reason":"r","name":"A coupon","percent_off":50}"#)
+        XCTAssertEqual(KIFFMapping.amountKey(of: coupon), "amount")
+        XCTAssertEqual(KIFFMapping.details(of: coupon), ["duration_in_months: 2", "name: A coupon", "percent_off: 50"])
+        let twice = try held(#"{"Amount":9999,"amount":1500,"duration_in_months":2,"name":"A coupon","percent_off":50}"#)
+        XCTAssertEqual(KIFFMapping.details(of: twice), ["Amount: 9999", "duration_in_months: 2", "name: A coupon", "percent_off: 50"])
+        let differs = try held(#"{"amount":9999,"name":"A coupon"}"#)
+        XCTAssertEqual(KIFFMapping.details(of: differs), ["amount: 9999", "name: A coupon"])
+        // Named in another case only, carrying the figure drawn: it stands for the amount, and isn't written twice.
+        let other = try held(#"{"Amount":1500,"name":"A coupon"}"#)
+        XCTAssertEqual(KIFFMapping.details(of: other), ["name: A coupon"])
+    }
+
     /// Each held call is read on its own: a daily-count hold (a send held on the Card's calls a day) reads beside one of a
     /// shape this app doesn't read, which alone is left out and counted. Needs you never loses every call KIFF holds to one.
     func testOneHeldCallThatDoesntReadLeavesTheOthersInNeedsYou() throws {

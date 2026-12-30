@@ -1056,8 +1056,10 @@ it: a tool asked for one by name says that there are two, with each one's id and
 <a id="a-long-list-of-tafs"></a>
 **A long list of tafs** (`tafslist.ts`). kiff/agents cuts a tool's answer at 32 KB, so `tafs_state` holds itself to 28,000
 bytes, whatever the account has, and says what it left out:
-- The tafs this chat names come first, whole. Then the others while they fit, then those left by id and name, then a count
-  (`others: {tafs, not_shown, reading}`). The tafs past the cut aren't read.
+- The tafs this chat names come first, whole. Then the others while they fit, then those left short (their id, name and
+  `last_run`, how it stands and when it started, so one read says which ran when), then a count (`others: {tafs, not_shown,
+  reading}`). A last run that can't be read is said so (`last_run_unread`), and one that never ran is `null`. The tafs past
+  the short rows aren't read.
 - Each taf has the versions a change needs: the live one and the one before it, the newest, the one that waits for its yes,
   the one being tried and the last one declined. `versions_made` says how many there are where some are left out. It
   names five open runs at most, and leaves a held call's long arguments to `taf_run`.
@@ -1766,10 +1768,10 @@ The other way round, Coach names the taf that does a job with an `ask_taf {taf_i
 tafs cloud lists it, and `text` the person's words. Coach starts no run of a taf's: the card's **Open in the taf's chat**
 opens that taf's own chat with the words in its box, ahead of anything typed there and never twice, and sends nothing. The
 person sends them there, and the taf works under its own Card, its steps and holds in its chat. The card shows the taf by
-the name the list gives it, never Coach's; a taf the person may not use (KIFF's `use`) has no button; one their list
+the name the list gives it, never Coach's; a taf tafs cloud doesn't say the person may ask (Home's `may_ask`, KIFF's `use`) has no button; one their list
 doesn't hold, once read, says "This taf is gone." A tap answers it, so Coach's run doesn't wait on it. **Android** draws it
-(`AskTafCard`, `AppModel.openTafChatWith`, `AskTafTest`); the engine's type and the fresh Coach's are to come, and the
-iPhone, iPad and computers follow.
+(`AskTafCard`, `AppModel.openTafChatWith`, `AskTafTest`), and so do the **iPhone and iPad** (`AppModel.uses`, `AskTafTests`); the
+engine's type and the fresh Coach's are to come, and the computers follow.
 
 ## The fresh Coach
 
@@ -1841,7 +1843,9 @@ change the refusal: the ways forward are the site's own permission, or the owner
 is not the site's permission (`a-browser-taf@22`). A browser taf's Site access is Limited, its own list.
 Full access isn't offered yet: Coach never proposes it. Its question about sites says that the taf works on the ones
 it's given and on no other, and is asked once: answered with "any shop", Coach says that a site's address is the one
-thing missing, and that the rest stands (`a-browser-taf@41`). The Full lines, where a taf may pay under it, and a new
+thing missing, and that the rest stands (`a-browser-taf@41`). Where they don't know a site's address and a connected app of
+theirs holds a record that names it, Coach offers once to look there, saying what it would read; on their yes it shows the
+address it found, and requests that host only once they agree (`a-browser-taf@43`). The Full lines, where a taf may pay under it, and a new
 list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
 In the owner's Chrome a search is the site's own box, a fill then Enter, whether or not the owner says "box": the
 Chrome opens only the start page and the links a read gives, so a search address is written into a taf's instructions
