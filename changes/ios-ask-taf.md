@@ -1,0 +1,1 @@
+- **Coach's `ask_taf` card is drawn on the iPhone and iPad** (iPhone and iPad; shows once Coach is given it): the taf's name, the person's words, and "Open in the taf's chat", which puts them in its box once and sends nothing; only for someone who may use the taf ([docs/ios-app.md](../docs/ios-app.md)).
