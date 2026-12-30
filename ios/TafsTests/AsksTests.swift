@@ -255,7 +255,7 @@ final class AsksModelTests: XCTestCase {
         let model = await kiffModel()
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         let one = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(one)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(one)]}"#)
         XCTAssertTrue(model.asks.isEmpty, "no push came")
         model.cameToForeground()
         for _ in 0..<100 where model.asks.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
@@ -289,7 +289,7 @@ final class AsksModelTests: XCTestCase {
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
         let other = Self.ask("a2", url: "https://api.test/v1/me/card-exceptions/ce_9/approve-once", body: "", sha: empty)
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine),\#(other)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(mine),\#(other)]}"#)
         await model.loadAsks()
         XCTAssertEqual(model.askAct(model.asks[0]), .approveOnce(exception: "ce_1"))
         guard case .held(let call)? = model.askFrames["a1"] else { return XCTFail("drawn from the phone's own held call") }
@@ -307,7 +307,7 @@ final class AsksModelTests: XCTestCase {
         await model.refresh()
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(mine)]}"#)
         await model.loadAsks()
         guard case .held? = model.askFrames["a1"] else { return XCTFail("drawn") }
         // Answered elsewhere meanwhile: the phone's list no longer has it.
@@ -329,7 +329,7 @@ final class AsksModelTests: XCTestCase {
         await model.refresh()
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(mine)]}"#)
         await model.loadAsks()
         guard case .held? = model.askFrames["a1"] else { return XCTFail("drawn while it was open") }
         try await Task.sleep(nanoseconds: 3_000_000_000)
@@ -398,13 +398,95 @@ final class AsksModelTests: XCTestCase {
 
     func testAReadOfTheAsksThatFailsIsSaidAndOneThatAnswersClearsIt() async throws {
         let model = await kiffModel()
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (503, #"{"error":"unavailable"}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (503, #"{"error":"unavailable"}"#)
         await model.loadAsks()
         XCTAssertTrue(model.asksUnread, "a read that fails is said on Needs you, with Try again")
         XCTAssertTrue(model.asks.isEmpty, "and no list is drawn as if it were read")
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[]}"#)
         await model.loadAsks()
         XCTAssertFalse(model.asksUnread, "a read that answers clears it")
+    }
+
+    /// A computer this phone never let in: KIFF's `unpaired.since` is read, an `unpaired` with no readable time is still one,
+    /// and none, or null, is a computer this phone paired. The phone says so on its reads (`says=who_asks`) now that it draws it.
+    func testAnUnpairedComputersAskIsReadAndThePhoneSaysWhoAsks() throws {
+        func one(_ extra: String) throws -> Ask {
+            try KIFFClient.decoder.decode(Ask.self, from: Data((#"{"id":"a1","computer":"dev_mac""# + extra + "}").utf8))
+        }
+        let unpaired = try one(#","unpaired":{"since":"2026-12-29T09:59:48Z"}"#)
+        XCTAssertTrue(unpaired.unpaired)
+        XCTAssertNotNil(unpaired.signedInSince, "since when, in the account's zone")
+        let noTime = try one(#","unpaired":{"since":7}"#)
+        XCTAssertTrue(noTime.unpaired, "a time that doesn't read: still unpaired, never a paired computer")
+        XCTAssertNil(noTime.signedInSince)
+        XCTAssertTrue(try one(#","unpaired":{}"#).unpaired)
+        XCTAssertFalse(try one("").unpaired, "none: a computer this phone paired")
+        XCTAssertFalse(try one(#","unpaired":null"#).unpaired)
+        XCTAssertEqual(Asks.forMePath, "/v1/me/asks?for=me&says=who_asks")
+    }
+
+    /// "This wasn't me" is the ask's own decline with `not_me`, signed as a decline is, and says what KIFF answered: signed out,
+    /// or still signed in with the way to Devices. A paired computer's ask has no such answer.
+    func testThisWasntMeDeclinesWithNotMeAndSaysWhatCameOfIt() async throws {
+        let model = await kiffModel()
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let base = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        let unpaired = String(base.dropLast()) + #","unpaired":{"since":"2026-12-29T09:59:48Z"}}"#
+        for (signedOut, words) in [(true, Words.Approval.Unpaired.declined), (false, Words.Approval.Unpaired.declinedStillSignedIn)] {
+            StubProtocol.sent = []
+            StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(unpaired)]}"#)
+            await model.loadAsks()
+            StubProtocol.responses["POST /v1/me/asks/a1/decline"] = (200, #"{"id":"a1","status":"declined","signed_out":\#(signedOut)}"#)
+            StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[]}"#)
+            let done = await model.declineAskNotMe(model.asks[0], reason: "Decline")
+            XCTAssertTrue(done)
+            let sent = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/asks/a1/decline" })
+            var data = sent.httpBody
+            if data == nil, let stream = sent.httpBodyStream {
+                stream.open(); defer { stream.close() }
+                var read = Data(); var buffer = [UInt8](repeating: 0, count: 1024)
+                while stream.hasBytesAvailable { let n = stream.read(&buffer, maxLength: buffer.count); if n <= 0 { break }; read.append(buffer, count: n) }
+                data = read
+            }
+            let body = try XCTUnwrap(try JSONSerialization.jsonObject(with: XCTUnwrap(data)) as? [String: String])
+            XCTAssertEqual(body, ["reason": "not_me"])
+            XCTAssertEqual(model.notMeOutcome, words)
+            XCTAssertTrue(model.asks.isEmpty, "the ask leaves the list")
+        }
+        // A computer this phone paired: no "This wasn't me", nothing sent.
+        StubProtocol.sent = []
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(base)]}"#)
+        await model.loadAsks()
+        let refused = await model.declineAskNotMe(model.asks[0], reason: "Decline")
+        XCTAssertFalse(refused)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/asks/a1/decline" })
+    }
+
+    /// Signed out while "This wasn't me" was on its way: what came of it is the last account's, and the next one never shows it.
+    func testThisWasntMeAnsweredAfterASignOutSaysNothingOnTheNextAccount() async throws {
+        let model = await kiffModel()
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let base = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        let unpaired = String(base.dropLast()) + #","unpaired":{"since":"2026-12-29T09:59:48Z"}}"#
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(unpaired)]}"#)
+        await model.loadAsks()
+        StubProtocol.responses["POST /v1/me/asks/a1/decline"] = (200, #"{"id":"a1","status":"declined","signed_out":true}"#)
+        StubProtocol.holdOnce = "POST /v1/me/asks/a1/decline"
+        let ask = model.asks[0]
+        let declining = Task { await model.declineAskNotMe(ask, reason: "Decline") }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+        model.forgetSession()
+        StubProtocol.release.signal()
+        let done = await declining.value
+        XCTAssertFalse(done)
+        XCTAssertNil(model.notMeOutcome, "never the last account's line on the next")
+        XCTAssertNil(model.askError)
     }
 
     /// A decline KIFF refuses, the ask having changed or ended meanwhile, is said, and the asks are read again: a row that's
@@ -416,11 +498,11 @@ final class AsksModelTests: XCTestCase {
         model.sessionHasKey = true
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(mine)]}"#)
         await model.loadAsks()
         XCTAssertEqual(model.asks.map(\.id), ["a1"])
         StubProtocol.responses["POST /v1/me/asks/a1/decline"] = (409, #"{"error":"stale"}"#)
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[]}"#)
         let declined = await model.declineAsk(model.asks[0], reason: "Decline")
         XCTAssertFalse(declined)
         XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/me/asks/a1/decline" }, "the decline was sent")
@@ -480,7 +562,7 @@ final class AsksModelTests: XCTestCase {
             (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"4","cards":[]}"#, false, "at another version"),
         ] {
             let model = await kiffModel()
-            StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm)]}"#)
+            StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(confirm)]}"#)
             StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, draft)
             await model.loadAsks()
             XCTAssertEqual(model.asks.map(\.id), ["a1"], why)
@@ -512,7 +594,7 @@ final class AsksModelTests: XCTestCase {
         let tenant = try XCTUnwrap(model.kiffTenant)
         let switchAsk = Self.ask("a1", url: "https://cloud.test/v1/tafs/depl_1/versions/2/switch", body: "{}",
                                  sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(switchAsk)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(switchAsk)]}"#)
         StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"Refunds up to 30","by":"setup","created":"2026-10-20T09:00:00Z","digest":"d2","live":false,"draft":"d_2"}]}"#)
         StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":true,"draft":"d_2","version":"5"}"#)
         let draftJSON = #"{"id":"d_2","agent_id":"rae-k3f9","status":"draft","version":"5","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#
@@ -573,7 +655,7 @@ final class AsksModelTests: XCTestCase {
         let tenant = try XCTUnwrap(model.kiffTenant)
         let switchAsk = Self.ask("a1", url: "https://cloud.test/v1/tafs/depl_1/versions/2/switch", body: "{}",
                                  sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(switchAsk)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(switchAsk)]}"#)
         StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"Refunds up to 30","by":"setup","created":"2026-10-20T09:00:00Z","digest":"d2","live":false,"draft":"d_2"}]}"#)
         StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false}"#)
         StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","active":true,"lines":["Refund up to €30: goes ahead"]},{"id":"c7","subjects":["rae-k3f9","other"],"active":true,"lines":["Read charges: goes ahead"]},{"id":"c9","subject":"other","active":true,"lines":["Not this taf's"]},{"id":"c4","subject":"rae-k3f9","active":false,"lines":["Revoked"],"revoked_at":"2026-10-01T00:00:00Z"},{"id":"c5","subject":"rae-k3f9","active":false,"lines":["Ended by its date"],"valid_until":"2026-10-15T00:00:00Z"}]}"#)
@@ -633,7 +715,7 @@ final class AsksModelTests: XCTestCase {
         let tenant = try XCTUnwrap(model.kiffTenant)
         let switchAsk = Self.ask("a1", url: "https://cloud.test/v1/tafs/depl_1/versions/2/switch", body: "{}",
                                  sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(switchAsk)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(switchAsk)]}"#)
         StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"Refunds up to 30","by":"setup","created":"2026-10-20T09:00:00Z","digest":"d2","live":false,"draft":"d_2"}]}"#)
         StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/switch"] = (200, #"{"switching":{"n":2,"at":"2026-10-20T08:00:00Z"}}"#)
         let draftJSON = #"{"id":"d_2","agent_id":"rae-k3f9","status":"draft","version":"5","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#
@@ -685,7 +767,7 @@ final class AsksModelTests: XCTestCase {
                             sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
         let elsewhere = Self.ask("a4", url: "https://evil.test/v1/me/mandates", body: "{}",
                                  sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm),\#(trial),\#(card),\#(elsewhere)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(confirm),\#(trial),\#(card),\#(elsewhere)]}"#)
         StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
         await model.loadAsks()
         XCTAssertEqual(model.asks.map(\.id), ["a1", "a2", "a3", "a4"], "every ask is listed, so each can be declined")
@@ -706,7 +788,7 @@ final class AsksModelTests: XCTestCase {
         XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/agent-drafts/d_1/confirm" })
 
         // A push says an ask changed: the list is read again with this phone's own session.
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[]}"#)
         await model.liveChange("computer_ask", cloudTafID: nil)
         XCTAssertEqual(model.asks, [])
     }

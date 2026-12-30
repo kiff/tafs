@@ -307,7 +307,7 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/setup"] = (200, Self.startJSON().replacingOccurrences(of: Self.ownBatch, with: Self.controlBatch))
         // The computer wrote the same batch with its keys in another order: the same JSON, its own bytes.
         let asked = #"{"connections":[{"control":true,"name":"tafs_state"}]}"#
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(asked))
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, Self.batchAsk(asked))
         await model.loadAsks()
         let ask = try XCTUnwrap(model.asks.first)
         XCTAssertEqual(model.askAct(ask), .coachTools)
@@ -345,7 +345,7 @@ final class SetupTests: XCTestCase {
         let signer = FaceIDSigner()
         let model = await model(signer: signer)
         StubProtocol.responses["GET /v1/setup"] = (200, Self.startJSON().replacingOccurrences(of: Self.ownBatch, with: Self.controlBatch))
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(Self.controlBatch))
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, Self.batchAsk(Self.controlBatch))
         await model.loadAsks()
         let ask = try XCTUnwrap(model.asks.first)
         XCTAssertEqual(model.askFrames[ask.id], .lines(["See your tafs, up to 500 a day"]))
@@ -380,15 +380,15 @@ final class SetupTests: XCTestCase {
         XCTAssertNotNil(model.setupTaf)
         // The computer wrote the same batch with its keys in another order.
         let asked = #"{"connections":[{"control":true,"name":"taf_task"}]}"#
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(asked))
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, Self.batchAsk(asked))
         await model.loadAsks()
         let ask = try XCTUnwrap(model.asks.first)
         XCTAssertEqual(model.askFrames[ask.id], .lines(["Hand a task to a taf, up to 50 a day"]), "the step's Cards in KIFF's words")
         // Another batch than the step's is never drawn: Decline only (plant: the JCS equality in `coachToolsAskFrameAfter`).
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(#"{"connections":[{"name":"taf_task","control":true},{"name":"taf_more","control":true}]}"#))
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, Self.batchAsk(#"{"connections":[{"name":"taf_task","control":true},{"name":"taf_more","control":true}]}"#))
         await model.loadAsks()
         XCTAssertNil(model.askFrames["ask_1"], "another batch has no frame")
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(asked))
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, Self.batchAsk(asked))
         await model.loadAsks()
         StubProtocol.responses["POST /v1/connections/batch"] = (200, "{}")
         StubProtocol.responses["POST /v1/me/agent-drafts"] = (201, #"{"id":"drf_t","agent_id":"setup","status":"confirmed","version":"v2","cards":[]}"#)
@@ -412,7 +412,7 @@ final class SetupTests: XCTestCase {
         let model = await model(signer: signer)
         StubProtocol.responses["GET /v1/setup"] = (200, Self.startJSON().replacingOccurrences(of: Self.ownBatch, with: Self.controlBatch))
         let other = #"{"connections":[{"name":"tafs_state","control":true},{"name":"tafs_tafs","control":true}]}"#
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(other))
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, Self.batchAsk(other))
         await model.loadAsks()
         let ask = try XCTUnwrap(model.asks.first)
         XCTAssertEqual(model.askAct(ask), .coachTools)
@@ -425,7 +425,7 @@ final class SetupTests: XCTestCase {
 
         // The account has Coach: its own batch is a lone batch now, with no draft to word it.
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
-        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(Self.controlBatch))
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, Self.batchAsk(Self.controlBatch))
         await model.loadSetup()
         await model.loadAsks()
         XCTAssertNil(model.askFrames["ask_1"])

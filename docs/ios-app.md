@@ -764,6 +764,13 @@ keeps unchanged, keeps its own panel and place, and the Cards it removes follow,
 `VersionsTests.testADraftsNewCardsShowAsOneAndAChangedCardAlone`,
 `VersionsTests.testANewCardsTotalIsShownForEachCardThatHasIt`.
 
+**A version's sheet says what goes and what stays in KIFF's lines** (`VersionCardSheet`), as the Mac's, Android's and
+Windows': when the draft carries KIFF's lines by category (`category_lines`), the sheet draws them as the approval card does
+(`MayDoLinesView`), and each Card's own lines only where it carries none, with no struck-through panel for a Card it takes
+away (read alone, that panel said a limit that went with the Card staying was gone, and what stayed as going). Install
+takes no yes over a sheet whose Cards weren't read, that would draw nothing, or that takes a Card away with none of KIFF's
+lines (`AgentDraft.versionInstallable`). A trial's sheets keep `DraftCardsView` as before. Tests: `VersionSheetLinesTests`.
+
 ## Home's line
 
 Home's big line ("2 tafs working.") is tafs cloud's, as Android draws it: `GET /v1/home` sends
