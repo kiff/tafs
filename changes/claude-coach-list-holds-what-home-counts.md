@@ -1,0 +1,1 @@
+- **Coach's list of chats holds every setup that Home says is waiting on you:** on a busy account, setups left for more than a day no longer go missing from the list.

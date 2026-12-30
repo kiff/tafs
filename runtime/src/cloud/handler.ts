@@ -15095,10 +15095,23 @@ async function chats(me: KIFFIdentity, taf: Taf, deps: Deps, archivedOnly = fals
   turnsOf?: (session: string) => ReadonlySet<string> | undefined): Promise<Array<{ session: string; started: string; updated: string; title: string; set_aside?: true }>> {
   await moveArchived(me, taf, deps);
   const all = await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me)));
-  const shown = all.filter((s) => phoneChat(s) && (s.archived === true) === archivedOnly);
+  // Coach's chats that wait on this person are listed wherever they stand: Home counts them by their runs, with no window,
+  // and the sessions read can reach back under two days on a busy account, so the list never says none of a chat Home
+  // counts. One that can't be read is left as the list was.
+  const waiting = taf.job === SETUP_JOB && !archivedOnly && !only
+    ? new Set(await coachPaused(deps, me.tenantID, taf.id)
+      .then((p) => waitingRuns(p.waiting, taf.id, me.subject, deps.now?.() ?? new Date()).map((r) => r.session), () => [] as string[]))
+    : new Set<string>();
+  const outside = [...waiting].filter((id) => !all.some((s) => s.id === id));
+  const added = (await Promise.all(outside.map((id) => deps.agents.session(me.tenantID, id, ownerKey(me)).then((x) => x.session, () => undefined))))
+    .filter((s): s is Session => s !== undefined);
+  // Newest first by time: the engine's own order isn't its sessions' times.
+  const at = (s: Session) => Date.parse(s.updated) || 0;
+  const shown = [...all, ...added].filter((s) => phoneChat(s) && (s.archived === true) === archivedOnly).sort((a, b) => at(b) - at(a));
   // `only`: those it says yes to (a Chrome's own), chosen before the list is cut, so others never crowd them out.
   const kept = only ? await Promise.all(shown.map((s) => only(s.id))) : [];
-  const listed = (only ? shown.filter((_, i) => kept[i]) : shown).slice(0, CHAT.chatsListed);
+  const cut = only ? shown.filter((_, i) => kept[i]) : shown;
+  const listed = [...cut.slice(0, CHAT.chatsListed), ...cut.slice(CHAT.chatsListed).filter((s) => waiting.has(s.id))];
   const read = await Promise.all(listed.map((s) => deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined)));
   // Coach's chats set aside (setAsideCoach keeps each by its session for 30 days); a read that fails marks none.
   const setAside = taf.job === SETUP_JOB && deps.coach

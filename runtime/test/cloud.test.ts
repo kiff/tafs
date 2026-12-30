@@ -14783,6 +14783,26 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(home.coach_waiting_clear).toBeUndefined();
   });
 
+  // The desk account's Coach had 352 sessions, and the list read the newest 50: two setups Home counted waiting, from more
+  // than a day before, weren't in it, and the Mac said "No conversations yet".
+  it("lists every Coach chat that Home counts as waiting, however many newer sessions there are", async () => {
+    const { w, run, deps } = await paused({ id: "approve-card-2", type: "approval", grant: "g1" });
+    w.account.unsure = 0;
+    const waiting = w.agents.runs.find((r) => r.id === run)!.session;
+    const kept = w.agents.sessions.find((x) => x.id === waiting)!;
+    Object.assign(kept, { owner: "member:u_ana", updated: "2026-10-01T09:00:00.000Z" });
+    // Sixty newer sessions of Coach's, none of them a chat to list: the window the list reads is full before it.
+    for (let i = 0; i < 60; i++) {
+      w.agents.sessions.push({ ...kept, id: `ses_newer${i}`, kind: "run", started: `2026-10-1${i % 10}T10:00:00.000Z`, updated: `2026-10-1${i % 10}T10:${String(i).padStart(2, "0")}:00.000Z` });
+    }
+    const get = async (path: string) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body);
+    const home = await get("/v1/home") as { coach_waiting?: Array<{ session: string }> };
+    expect(home.coach_waiting?.map((x) => x.session)).toEqual([waiting]);
+    const listed = await get(`/v1/tafs/${COACH}/chats`) as { chats: Array<{ session: string; title: string }> };
+    expect(listed.chats.map((c) => c.session)).toEqual([waiting]);
+    expect(listed.chats[0]!.title).toBe("Set up refunds");
+  });
+
   it("sets a waiting chat aside as \"not now\": its run ends, nothing is answered or approved, and Home drops it in the same read", async () => {
     const { w, run, deps } = await paused({ id: "approve-card-2", type: "approval", grant: "g1", draft: "drf_s1" });
     w.account.unsure = 0;

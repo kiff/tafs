@@ -1173,6 +1173,8 @@ the failure colour, and add none of their own (`RefusedLines`). The live stream'
 - A message that came through a door shows with its door and sender ([doors.md](doors.md)).
 - `GET /v1/tafs/{id}/chats` lists the person's chats, newest first, each named by the
   start of what they asked. One tap reopens a chat.
+- Coach's list reads the person's 50 most recently active sessions, and adds every chat that Home counts as
+  waiting on them, however long ago it was last active: a setup left for days is in the list wherever Home counts it.
 - Archiving a chat takes it out of the list and the thread, and messages no longer go
   on in it as the live chat. It isn't deleted: kiff/agents keeps it its 30 days.
   Archived lists them to reopen or put back.
