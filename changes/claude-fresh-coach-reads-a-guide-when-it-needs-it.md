@@ -1,0 +1,1 @@
+- **The fresh Coach's new chat starts short:** it names the apps the account holds and reads an app's guide only when a job needs that app.
