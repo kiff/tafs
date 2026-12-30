@@ -57,12 +57,14 @@ class AskTafTest {
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
   }
 
-  private fun reads() {
+  /** Home as tafs cloud sends it: who may ask each taf is its `may_ask` ([buyerAsk], [payrollAsk]: absent when null). */
+  private fun reads(buyerAsk: Boolean? = true, payrollAsk: Boolean? = false) {
+    fun ask(v: Boolean?) = v?.let { ""","may_ask":$it""" }.orEmpty()
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme"}""")
     transport.answer(
       "GET /v1/home", 200,
-      """{"tafs":[{"id":"taf_1","name":"Office buyer","kiff_agent":"buyer-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}},""" +
-        """{"id":"taf_2","name":"Payroll","kiff_agent":"payroll-1","color":2,"state":"idle","card":{"ids":["c2"],"active":true}}],"others":[],"removing":[]}""",
+      """{"tafs":[{"id":"taf_1","name":"Office buyer","kiff_agent":"buyer-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}${ask(buyerAsk)}},""" +
+        """{"id":"taf_2","name":"Payroll","kiff_agent":"payroll-1","color":2,"state":"idle","card":{"ids":["c2"],"active":true}${ask(payrollAsk)}}],"others":[],"removing":[]}""",
     )
     transport.answer("GET /v1/me/access", 200, """{"agents":{"buyer-1":{"use":true,"oversee":true,"manage":true},"payroll-1":{"use":false,"oversee":true,"manage":false}}}""")
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
@@ -106,7 +108,7 @@ class AskTafTest {
     assertEquals("$words\n\nand a stapler", m.draft("buyer-1"))
   }
 
-  /** A taf they may not use, or one not in their list, opens nothing and changes no box (plant: the use check removed). */
+  /** A taf tafs cloud doesn't say they may ask, or one not in their list, opens nothing and changes no box (plant: the check removed). */
   @Test fun aTafTheyMayNotUseOrDontHaveOpensNothing() = runTest {
     reads()
     val m = model()
@@ -116,12 +118,29 @@ class AskTafTest {
     assertNull(m.openTafChatWith("taf_9", words))
   }
 
+  /**
+   * Who may ask a taf is tafs cloud's word alone, never the app's own reading of the rights: KIFF's `use` here says the opposite of
+   * `may_ask` for both, and `may_ask` decides; a Home with none offers nothing.
+   */
+  @Test fun whoMayAskIsTafsCloudsWord() = runTest {
+    reads(buyerAsk = false, payrollAsk = true)
+    val m = model()
+    settle()
+    assertNull(m.openTafChatWith("taf_1", words))
+    assertEquals("payroll-1", m.openTafChatWith("taf_2", words))
+    reads(buyerAsk = null, payrollAsk = null)
+    val older = model()
+    settle()
+    assertNull(older.openTafChatWith("taf_1", words))
+  }
+
   private val buyer = Taf(id = "buyer-1", name = "Office buyer", job = "Buy", tools = emptyList(), colorIndex = 1, card = Card(emptyList(), "You"), cloudId = "taf_1")
 
+  // KIFF's `use` says the opposite of `may_ask`, so a button drawn by the app's own reading of the rights fails these tests.
   private fun state(use: Boolean, listed: Boolean = true) = AppState(
-    mode = Mode.kiff, ready = true, listLoaded = true, tafs = if (listed) listOf(buyer) else emptyList(),
+    mode = Mode.kiff, ready = true, listLoaded = true, tafs = if (listed) listOf(buyer.copy(mayAsk = use)) else emptyList(),
     kiffAccount = Account("t_01", "acme", capabilities = listOf("cards.manage")),
-    access = mapOf("buyer-1" to Access(use = use, oversee = true, manage = use)),
+    access = mapOf("buyer-1" to Access(use = !use, oversee = true, manage = !use)),
   )
 
   private val card = SetupComponent(type = "ask_taf", id = "ask-1", text = words, tafId = "taf_1")

@@ -194,6 +194,8 @@ object KiffMapping {
       relevantNow = h.relevantNow,
       labels = h.labels.orEmpty().filter { it.isNotBlank() },
       cloudId = h.id,
+      // Who may ask it is tafs cloud's word alone: with none, no one is offered to.
+      mayAsk = h.mayAsk == true,
       paused = h.status == "paused",
       nextRun = h.nextRun,
       nextRunWords = h.nextRunWords?.takeIf { it.isNotBlank() && !taf.attention }?.let(::visible),

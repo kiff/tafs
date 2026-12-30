@@ -1,0 +1,1 @@
+- Android: Coach's card that opens a taf's chat shows its button by tafs cloud's word on who may ask that taf, the same rule its chat holds a message to.

@@ -191,6 +191,8 @@ data class HomeTaf(
   val finish: HomeFinish? = null,
   /** Its labels, by id (0 to 3): Coach-managed chips the list filters by (docs/android-app.md, Labels). */
   val labels: List<String>? = null,
+  /** Whether this person may ask it something in its chat: tafs cloud's word, the rule a message there is held to (docs/api.md, Home). */
+  @SerialName("may_ask") val mayAsk: Boolean? = null,
 )
 
 /**

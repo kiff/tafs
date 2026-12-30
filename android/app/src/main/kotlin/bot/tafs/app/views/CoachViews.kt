@@ -649,7 +649,7 @@ internal fun AskTafCard(c: SetupComponent, state: AppState, open: (String, Strin
     Text(words, style = scaled(15, color = Theme.ink))
     if (taf == null) {
       if (state.listLoaded || cloudId == null) Text(Words.Taf.gone, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_TAF_GONE))
-    } else if (state.access[taf.id]?.use == true) {
+    } else if (taf.mayAsk) {
       bot.tafs.app.design.OutlineButton(Words.Record.openTafChat, { open(cloudId, words) }, Modifier.fillMaxWidth().testTag(ASK_TAF_OPEN))
     }
   }
