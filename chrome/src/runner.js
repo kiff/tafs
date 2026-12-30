@@ -54,12 +54,28 @@ function doneKey(run) {
   return run.grant ? "grant:" + run.grant : "name:" + (run.taf || "taf");
 }
 
+/** How many values a tab's fills typed are held to where each was typed (`typedOn`). Past it a fill of a new one is refused: a
+ * value held is never let go while its run lives. A delivery form types eight alone. */
+export const TYPED_MOST = 16;
+/** The ways a typed value can stand in an address that a rule looks for: with + for its spaces, encoded once, encoded twice; a
+ * short one as a whole query value and as a whole path segment, so two rules for each. */
+const TYPED_FORMS = 6;
+/** The length from which a typed value counts anywhere in an address; a shorter one only whole. */
+const TYPED_ANYWHERE = 10;
+/** The rules that hold what a tab's fills typed: one for each form of each value (`typedRules`). */
+export const TYPED_SLOTS = TYPED_MOST * TYPED_FORMS;
+/** The most characters of a typed value a rule looks for: a longer one is found by its start. */
+const TYPED_PATTERN_MAX = 200;
+/** The fewest characters a typed value is held with: one shorter stands in too many an address by chance. */
+const TYPED_LEAST = 3;
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
 // The last NAMED_ONLY_LABELS_URLS.length ids are a full-scope run's only (`fence`): the labels that name a health or government site.
-export const FENCE_RULES = 17 + ADDRESS_URLS.length + SENSITIVE_LABELS_URLS.length + NAMED_ONLY_LABELS_URLS.length;
+export const FENCE_RULES = 17 + ADDRESS_URLS.length + SENSITIVE_LABELS_URLS.length + NAMED_ONLY_LABELS_URLS.length + TYPED_SLOTS;
 /** The ids, from a tab's first, of the rules that block an address or a local name's pages and frames (`fence`, every scope). */
 const ADDRESS_RULES = ADDRESS_URLS.map((_, i) => 17 + SENSITIVE_LABELS_URLS.length + i);
 const NAMED_LABEL_RULES = NAMED_ONLY_LABELS_URLS.map((_, i) => 17 + ADDRESS_URLS.length + SENSITIVE_LABELS_URLS.length + i);
+/** The ids, from a tab's first, of the rules that hold what the tab's fills typed to where each was typed (`typedOn`): the last. */
+const TYPED_RULES = Array.from({ length: TYPED_SLOTS }, (_, i) => FENCE_RULES - TYPED_SLOTS + i);
 
 /**
  * Every request type a tab makes, named, for a rule that must match them all. Named, never `excludedResourceTypes: []`:
@@ -343,6 +359,20 @@ export function ownerInputMessage(runner, m, sender, reply) {
     return true;
   }
   return undefined;
+}
+
+/**
+ * Whether what a fill types into [act]'s field of [page] isn't a person's detail, by the read: not one by its type or autocomplete
+ * token (`personal`), in a form or in none, nor a password, card or code, nor any field of a form whose mark says its site alone,
+ * whether for the details it holds, for a site that can't be read, or with no kinds read. A search box, or a field of a form the
+ * mark can say ahead, is free; a field the read doesn't have isn't. Planque's `browser.TypedFree` says the same.
+ */
+export function typedFree(page, act) {
+  const field = page && Array.isArray(page.fields) ? page.fields.find((f) => f.ref === act.ref) : null;
+  if (!field) return false;
+  const form = field.form;
+  const siteAlone = !!form && typeof form.host === "string";
+  return !field.personal && !["password", "card", "code"].includes(field.kind) && !siteAlone;
 }
 
 export class Runner {
@@ -661,7 +691,82 @@ export class Runner {
       action: { type: "modifyHeaders", requestHeaders: this.tabHeaders(gpc) },
       condition: { tabIds: [tabId], resourceTypes: REQUEST_TYPES },
     });
+    rules.push(...this.typedRules(run, tabId, ids));
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
+  }
+
+  /**
+   * What a run's fills typed in a tab leaves it only for where it was typed, or for the site a step's form names (docs/chrome.md,
+   * "What a fill typed"). The send fence holds every request but a GET or HEAD; a GET can carry a value too, in an image's address,
+   * a fetch, a beacon or a redirect. So each value a fill types is kept with the tab's host before it's typed, and a rule for each
+   * way an address can carry it (with + for its spaces, encoded once, encoded twice; case aside) blocks any request of the tab
+   * that does, to any other host. A subdomain of the host counts as the host, as a rule's domain does.
+   *
+   * Each is a plain filter, never a pattern: Chrome compiles a pattern within a small memory, which a sentence of fifty letters, or
+   * sixteen accented ones, is past, and the fill would then be refused. A filter's own wildcard stands for its two other signs, which
+   * only finds more. The limit: a value a script encodes otherwise, or sends a part of, isn't seen here.
+   */
+  typedRules(run, tabId, ids) {
+    const kept = (run.typed && run.typed.get(tabId)) || [];
+    const rules = [];
+    kept.forEach((t, i) => {
+      // Encoded as it was typed, then put in lower case: a letter outside ASCII and its other case encode differently.
+      const v = [...t.typed].slice(0, TYPED_PATTERN_MAX).join("");
+      const once = encodeURIComponent(v);
+      // An address carries no space and nothing outside ASCII as it's sent, so a form with either can't be in one.
+      const forms = [...new Set([v.replace(/ /g, "+"), once, encodeURIComponent(once)].map((x) => x.toLowerCase()))].filter((x) => /^[\x21-\x7e]+$/.test(x)).map((x) => x.replace(/[|^]/g, "*"));
+      // A short value only whole: after = or /, and then a separator or the address's end (the filter's ^), so "Paris" typed as a
+      // city leaves paris-skyline.jpg alone. A long one anywhere.
+      const filters = [...t.typed].length < TYPED_ANYWHERE ? forms.flatMap((x) => ["=" + x + "^", "/" + x + "^"]) : forms;
+      filters.forEach((filter, j) => rules.push({
+        id: ids[TYPED_RULES[i * TYPED_FORMS + j]], priority: 40, action: { type: "block" },
+        condition: { tabIds: [tabId], resourceTypes: REQUEST_TYPES, isUrlFilterCaseSensitive: false, urlFilter: filter, excludedRequestDomains: [...t.hosts] },
+      }));
+    });
+    return rules;
+  }
+
+  /**
+   * Keeps [value] as typed in [tabId] on [host], and holds it there (`typedRules`): false where Chrome won't take its rule, and
+   * where the page's host can't be read, which leaves nowhere to hold it to.
+   */
+  async typedOn(run, tabId, value, host) {
+    const typed = String(value || "").trim();
+    const v = typed.toLowerCase();
+    if ([...v].length < TYPED_LEAST) return true;
+    if (!host) return false;
+    if (!run.typed) run.typed = new Map();
+    const kept = run.typed.get(tabId) || [];
+    const was = kept.find((t) => t.value === v);
+    if (was) was.hosts.add(host);
+    else if (kept.length >= TYPED_MOST) return false; // never type a value unheld, nor let go of one held
+    else kept.push({ value: v, typed, hosts: new Set([host]) });
+    run.typed.set(tabId, kept);
+    return this.typedHeld(run, tabId);
+  }
+
+  /**
+   * Lets what [tabId]'s fills typed on [from], the page a step's form is on, go to [host] too: the step named a form that sends
+   * there. What was typed on another site earlier in the tab stays where it was typed.
+   */
+  async typedSendsTo(run, tabId, host, from) {
+    const kept = ((run.typed && run.typed.get(tabId)) || []).filter((t) => from && t.hosts.has(from));
+    if (!host || !kept.length) return true;
+    for (const t of kept) t.hosts.add(host);
+    return this.typedHeld(run, tabId);
+  }
+
+  async typedHeld(run, tabId) {
+    const dnr = this.chrome.declarativeNetRequest;
+    if (!dnr) return false;
+    const ids = await this.ruleIds(tabId);
+    const rules = this.typedRules(run, tabId, ids);
+    try {
+      await dnr.updateSessionRules({ removeRuleIds: TYPED_RULES.map((i) => ids[i]), addRules: rules });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -2402,6 +2507,10 @@ export class Runner {
       // before it fires, so Chrome never puts its "blocked" page in place of theirs. A tab of the run's own is left to the fence,
       // which sends it to its blank page.
       const opts = run.joined.has(tabId) ? { fence: fenceOf(run) } : null;
+      // What a fill types of a person's details is held to the tab's site before it's typed: a page can send it as each key goes in
+      // (`typedRules`). A rule Chrome won't take refuses the step, which never types unheld.
+      if (step.act.kind === "fill" && !typedFree(page, step.act) && !(await this.typedOn(run, tabId, step.act.value, hostOf(before && before.url)))) return { error: { code: "browser_unavailable" } };
+      if (step.act.form && typeof step.act.form.host === "string" && !(await this.typedSendsTo(run, tabId, hostOf(step.act.form.host), hostOf(before && before.url)))) return { error: { code: "browser_unavailable" } };
       const done = await this.inTab(tabId, (a, id, o) => globalThis.TafsPage.act(a, id, o), [step.act, step.read_id, opts]);
       if (done && (done.code === "site_not_listed" || done.code === "site_blocked") && done.url) this.record(run, { op: "navigate", url: done.url, error: done.code });
       if (!done || !done.ok) return { error: refusalOf(done && done.code, done) };
@@ -2422,7 +2531,10 @@ export class Runner {
       if (fence) await fence.settled();
       if (heldForm && fence && (fence.off || fence.sent)) return { error: { code: "form_mismatch" } };
       if (fence && fence.sent) return { error: { code: "sent_data" } };
-      if (run.stepError) return { error: { code: run.stepError } };
+      // The page after a submit was stopped (a redirect carrying what was typed, to another site), where the form's own request
+      // went (`hold.held`): the step isn't one that ran nothing. With no mark, the stopped page may be the form's own post, which
+      // never went, so it's refused as before.
+      if (run.stepError) return { error: { code: hold && hold.held ? "sent_page_stopped" : run.stepError } };
       // The person moved their tab in the act's wait (their Back, say): it's theirs again, and nothing of it is read.
       if (run.taken.size) return { error: { code: "given_back" } };
     } finally {

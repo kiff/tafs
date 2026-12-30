@@ -1353,6 +1353,49 @@ fields of an open shadow root and of a frame of the page's own site. So a mail w
 - What a page's own script adds as the form goes can't be read before the press. Nor can an editor in a frame of another site, in
   a closed shadow root, or drawn as a picture: what's written there isn't in it. The send fence holds where it may go.
 
+
+## What a fill typed
+
+The send fence holds every request but a GET or HEAD, and a GET can carry a value too: an image's address, a fetch, a beacon, a
+redirect. So what a run's fills type of a person's details leaves the tab only for the site it was typed on, or for the site a
+step's form names (`{host, holds}`, the next section's mark), and then only what was typed on that form's own site: a value typed
+on another site earlier in the tab stays where it was typed.
+
+**What's held is a person's detail** (`typedFree`, by the read): a field placed as one by its input type or autocomplete token
+(`personal`), a password, card or code, and any field of a form whose mark says its site alone because it holds a person's
+details, an unmarked line of a checkout included. A search box, or a field of a form the mark can say ahead, is free, as on
+any site the person types in: what's typed there is the site's to send where its page does. Planque's `browser.TypedFree` says
+the same.
+
+**How:** before a fill types a held value, it's kept with the tab's host (`Runner.typedOn`, `typedRules`). A rule for each way an
+address can carry it, with + for its spaces, encoded once and encoded twice, case aside, blocks any request of the tab, of any
+kind, that does, to any other host. A value of fewer than ten characters counts only whole, as a query value or a path segment
+(`=value^` and `/value^`, the filter's `^` being a separator or the address's end), so "Paris" typed as a city leaves
+`paris-skyline.jpg` alone; a longer one counts anywhere. Each is a plain filter (`urlFilter`), never a pattern: Chrome compiles a
+pattern within a small memory that a sentence of fifty letters, or sixteen accented ones, is past. A filter's own signs in a value
+(`|`, `^`) stand for anything, which only finds more. A subdomain of the host counts as the host, as a rule's domain does. A fence
+set up again keeps the rules, and they go with the tab's fence.
+
+**Never typed unheld:** a tab holds sixteen values. A fill of a new one past them is refused (`browser_unavailable`), and so is
+one whose rule Chrome won't take, or one on a page whose host can't be read, which leaves nowhere to hold it to: it types
+nothing, and no value held is let go while its run lives.
+
+**Its price:** a page whose own script sends a person's detail to another host as it's typed, such as a lookup of an address,
+gets nothing back for it, and the form is sent as typed. It's widened only when a job by hand meets it. A site that sends the
+browser on to another host after its form with the detail in the address (a thank-you page with `?email=`, say) has that page
+stopped, and the tab shows Chrome's blocked page. Where the step named its form and the form's own request went, the step
+answers `sent_page_stopped`, which planque reads as a step that may have run and tells as one whose form went, never as a
+refusal that sent nothing. A submit with no form named is refused as before: the page stopped may be its own post.
+
+**The limit:** a value a script encodes otherwise, or sends a part of, isn't seen. A value of fewer than three characters isn't
+held, since it stands in too many an address by chance.
+
+**A form's mark says the kinds it holds.** A form that says its site alone because of what's in it says each kind of a person's
+detail it has a field for (`holds`: name, address, email, phone, password, card, code, file, other), by each field's input type
+and autocomplete token and never a word on it, `other` for a field it can't place (page.js `holdsOf`). A step that sends such a
+form names that mark whole, on the page's own site too, or it's refused `form_mismatch` (guard.js `formOff`); one that claims
+kinds the mark doesn't give is refused the same way.
+
 ## Masking
 
 What a read sends never carries:
