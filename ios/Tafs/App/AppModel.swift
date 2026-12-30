@@ -4856,6 +4856,19 @@ final class AppModel: ObservableObject {
     }
 
     /// The tafs cloud taf behind a taf, when there is one.
+    /// The taf tafs cloud lists by `cloudID` (a card's `taf_id`), as this phone holds it; nil while it isn't listed.
+    func tafID(forCloud cloudID: String) -> UUID? { holderIDs[cloudID] }
+
+    /// The `ask_taf` cards already opened, by id: their words went into the box once, and a second tap only opens the chat.
+    private var askTafOpened: Set<String> = []
+
+    /// `ask_taf`'s button: the taf's own chat opens with Coach's handed words in its box, ahead of what's typed there, once for
+    /// each card; nothing is sent, and the person sends it.
+    func openTafChat(_ tafID: UUID, with words: String, card: String) {
+        if askTafOpened.insert(card).inserted { giveBackTafDraft(words, to: tafID) }
+        requestedTaf = tafID
+    }
+
     func cloudTaf(for tafID: UUID) -> TafsCloud.CloudTaf? {
         // A trial's chat is its taf's, on tafs cloud (kiff/tafs#173).
         let tafID = trialChats[tafID] ?? tafID

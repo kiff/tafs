@@ -1,0 +1,37 @@
+import XCTest
+@testable import Tafs
+
+/// Coach's `ask_taf {taf_id, text}`: its words go into the taf's own chat box, once, and the chat opens; nothing is sent.
+final class AskTafTests: XCTestCase {
+    func testAnAskTafCardReadsItsTafAndItsWords() throws {
+        let c = try JSONDecoder().decode(SetupComponent.self, from: Data(#"{"type":"ask_taf","id":"c7","taf_id":"taf-refunds","text":"Refund order 4410"}"#.utf8))
+        XCTAssertEqual(c.type, .askTaf)
+        XCTAssertEqual(c.tafID, "taf-refunds")
+        XCTAssertEqual(c.text, "Refund order 4410")
+    }
+
+    @MainActor
+    func testItsButtonPutsTheWordsAheadOfWhatsTypedOnceAndOpensTheChat() {
+        let model = AppModel()
+        let taf = UUID()
+        model.setTafDraft("typed already", for: taf)
+        model.openTafChat(taf, with: "Refund order 4410", card: "c7")
+        XCTAssertEqual(model.tafDraft(taf), "Refund order 4410\ntyped already")
+        XCTAssertEqual(model.requestedTaf, taf)
+        model.requestedTaf = nil
+        // A second tap on the same card opens the chat again and puts nothing twice.
+        model.openTafChat(taf, with: "Refund order 4410", card: "c7")
+        XCTAssertEqual(model.tafDraft(taf), "Refund order 4410\ntyped already")
+        XCTAssertEqual(model.requestedTaf, taf)
+    }
+
+    func testTheCardDrawsItsTafsNameAButtonOnlyWhereItsChatOpensAndSaysItsGoneOnceReadAndMissing() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        let card = try String(contentsOf: root.appendingPathComponent("Views/AskTafCard.swift"), encoding: .utf8)
+        XCTAssertTrue(card.contains("if let tafID, let name = model.taf(tafID)?.name {"), "the name from the list, never Coach's")
+        XCTAssertTrue(card.contains("if let tafID, model.canChat(tafID) {"), "a button only where its chat opens")
+        XCTAssertTrue(card.contains("} else if tafID == nil, model.homeRead == .read {\n                Text(Words.Taf.gone)"), "gone once the list is read")
+        let chat = try String(contentsOf: root.appendingPathComponent("Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("case .askTaf: AskTafCard(component: c)"))
+    }
+}
