@@ -29,6 +29,9 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -60,6 +63,16 @@ class FirstCardTest {
   private val card = SetupComponent(type = "approval", id = "approve-1", draft = "dr_1")
   private val flow = WelcomeFlow.parse(File("../../contracts/flows/welcome.json").readText())!!
 
+  /** tafs cloud's answer for [name] in `contracts/welcome.json`, as its own test wrote it. */
+  private fun case(name: String): String {
+    val cases = KiffClient.json.parseToJsonElement(File("../../contracts/welcome.json").readText()).jsonObject.getValue("cases").jsonArray
+    return cases.map { it.jsonObject }.single { it.getValue("name").jsonPrimitive.content == name }.getValue("body").toString()
+  }
+
+  /** None approved yet, and after KIFF told tafs cloud of their first Card yes. */
+  private val noneYet get() = case("a person who hasn't seen it")
+  private val approvedOne get() = case("after KIFF told tafs cloud of their first Card yes")
+
   @Before fun words() {
     RuntimeEnvironment.setQualifiers("en-w411dp-h2400dp-xhdpi")
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
@@ -80,7 +93,7 @@ class FirstCardTest {
 
   /** No approved Card yet, by tafs cloud's word: Approve shows the page first, and asks KIFF nothing (plant: no firstCardFirst). */
   @Test fun theFirstApprovalShowsItsCardFirstAndAsksNothing() = runTest {
-    val m = model("""{"welcome":{"show":false},"yes":{"show":false},"first_card":{"show":true}}""")
+    val m = model(noneYet)
     m.startApproval(card, null, "v3")
     runCurrent()
     assertNotNull(m.firstCard.value)
@@ -89,7 +102,7 @@ class FirstCardTest {
 
   /** Not now and Change something leave it with nothing approved; it shows again at the next Approve. */
   @Test fun notNowAndChangeSomethingApproveNothing() = runTest {
-    val m = model("""{"welcome":{"show":false},"first_card":{"show":true}}""")
+    val m = model(noneYet)
     for (to in listOf("back", "coach")) {
       m.startApproval(card, null, "v3")
       runCurrent()
@@ -103,7 +116,7 @@ class FirstCardTest {
 
   /** Looks right goes on, and the page isn't shown again in this session. */
   @Test fun looksRightGoesOnAndIsntAskedAgain() = runTest {
-    val m = model("""{"welcome":{"show":false},"first_card":{"show":true}}""")
+    val m = model(noneYet)
     m.startApproval(card, null, "v3")
     runCurrent()
     m.answerFirstCard(APPROVE_PAGE)
@@ -116,7 +129,8 @@ class FirstCardTest {
 
   /** tafs cloud says one was approved, or says nothing (an older one): no page. */
   @Test fun noPageUnlessTafsCloudSaysNoneWasApproved() = runTest {
-    for (welcome in listOf("""{"first_card":{"show":false,"approved_at":"2026-12-29T10:00:00.000Z"}}""", """{"welcome":{"show":false}}""")) {
+    // An older tafs cloud says nothing of it.
+    for (welcome in listOf(approvedOne, """{"welcome":{"show":false}}""")) {
       transport.reset()
       val m = model(welcome)
       m.startApproval(card, null, "v3")
