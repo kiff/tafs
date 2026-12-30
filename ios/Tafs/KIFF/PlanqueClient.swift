@@ -740,8 +740,8 @@ final class PlanqueClient {
     /// One grant read alone (`GET …/grants/{id}`), with this device's session: what the list doesn't carry, a new sign-in's
     /// `fresh_moves` among it. Checked as one entry of the list is, its digest over the entry as sent. Nil when the answer
     /// isn't that grant.
-    func grantAlone(_ id: String) async throws -> Grant? {
-        let one = try await raw("GET", "grants/\(escaped(id))", body: nil, signer: nil)
+    func grantAlone(_ id: String, signedBy signer: (@MainActor (Data) throws -> String)? = nil) async throws -> Grant? {
+        let one = try await raw("GET", "grants/\(escaped(id))", body: nil, signer: signer)
         var wrapped = Data(#"{"grants":["#.utf8)
         wrapped.append(one)
         wrapped.append(Data("]}".utf8))

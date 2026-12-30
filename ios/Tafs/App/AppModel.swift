@@ -9576,7 +9576,11 @@ final class AppModel: ObservableObject {
     func takeFreshListMoved(_ grantID: String) -> Bool { freshListMoved.remove(grantID) != nil }
 
     func freshMoves(of grantID: String) async -> [FreshMove]? {
-        guard mode == .kiff, let read = try? await planque.grantAlone(grantID) else { return nil }
+        // Read as the list is (`refreshConnections`): for this account, signed by this phone.
+        guard mode == .kiff, let tenant = kiffTenant else { return nil }
+        let signer = self.signer
+        planque.tenant = tenant
+        guard let read = try? await planque.grantAlone(grantID, signedBy: { try signer.signConfirmed($0) }) else { return nil }
         // A planque that serves no list says nothing of the others: none drawn, and no hash signed, as on Android.
         return read.freshMoves ?? []
     }
