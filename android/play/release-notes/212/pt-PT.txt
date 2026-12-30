@@ -1,0 +1,5 @@
+Novidades:
+• Um cartão do Coach de um taf que já não existe di-lo, com «Tentar novamente».
+• Enquanto uma conversa está a carregar, o Coach di-lo em vez de parecer uma nova.
+• Depois de iniciar sessão, as primeiras páginas mostram o que é um taf e como começa um chat com o Coach.
+• Abrir o que uma página queria enviar pede a sua impressão digital como «Ver o que envia».

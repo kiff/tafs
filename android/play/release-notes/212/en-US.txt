@@ -1,0 +1,5 @@
+New:
+• A Coach card for a taf that's gone says so, with Try again.
+• While a conversation loads, Coach says so instead of looking like a new one.
+• After you sign in, the first pages show what a taf is and how a chat with Coach starts.
+• Opening what a page wanted to send asks for your fingerprint as “See what it sends”.

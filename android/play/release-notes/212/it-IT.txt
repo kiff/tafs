@@ -1,0 +1,5 @@
+Novità:
+• Una scheda di Coach per un taf che non c'è più lo dice, con «Riprova».
+• Mentre una conversazione si carica, Coach lo dice invece di sembrare una nuova.
+• Dopo l'accesso, le prime pagine mostrano cos'è un taf e come inizia una chat con Coach.
+• Aprire ciò che una pagina voleva inviare chiede la tua impronta come «Vedi cosa invia».
