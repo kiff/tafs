@@ -2232,6 +2232,8 @@ class AppModel(
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
+    _waiting.value = emptyList()
     _briefRead.value = false
     _askOutcome.value = null
     _needsYouOrder.value = emptyList()
@@ -3001,6 +3003,8 @@ class AppModel(
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
+    _waiting.value = emptyList()
     _briefRead.value = false
     _askOutcome.value = null
     _needsYouOrder.value = emptyList()
@@ -10050,6 +10054,9 @@ class AppModel(
    * didn't go, so the screen can keep them.
    */
   fun sendChat(text: String, tafId: String, withFiles: Boolean = false, onNotSent: (String) -> Unit) {
+    // No internet: it waits in its chat, in memory only, and goes by itself once the phone is back online ([sendWaiting]).
+    // The sample needs none.
+    if (_offline.value && _state.value.mode == Mode.kiff) return waitForInternet(text, tafId, withFiles, onNotSent)
     // Words go back only to the account they were written in: another one signed in meanwhile never finds them in its box.
     // The Coach conversation it was written in, and its box, taken before any wait: it goes there or nowhere.
     val conversation = coachGeneration
@@ -10083,6 +10090,162 @@ class AppModel(
       // One that was tried and refused stays in the thread, marked not sent: it never comes back to the box as well.
       if (!deliverChat(text, tafId, withFiles) && _state.value.let { it.chatUnsent[it.chatKey(tafId)] }.orEmpty().none { it.message.text == text.trim() }) giveBack(text)
     }
+  }
+
+  /**
+   * A message written with no internet (design/no-internet-mockup): in its chat, marked "Waiting to send", with Don't send. It's
+   * held in memory only, never on the disk: tafs ended by Android ends it, unsent, and it's never sent later. It goes once, in
+   * order, as soon as the phone is back online while tafs runs. [key] is the conversation it was written in; [account], whose.
+   */
+  data class Waiting(val tafId: String, val key: String, val text: String, val files: List<PendingFile>, val messageId: String, val account: Int)
+
+  private val _offline = MutableStateFlow(false)
+
+  /** No internet, as the phone says ([networkChanged]): the chat says so above its box, and what's sent waits. */
+  val offline: StateFlow<Boolean> = _offline
+
+  private val _waiting = MutableStateFlow<List<Waiting>>(emptyList())
+
+  /** What waits for the internet, in the order it was written. Its own flow, beside [state], which is at the JVM's limit. */
+  val waiting: StateFlow<List<Waiting>> = _waiting
+
+  /** Whether [sendWaiting] is at work: one at a time, so nothing goes twice. */
+  private var sendingWaiting = false
+
+  /**
+   * The phone's network came or went (the app's own callback, or a test): no internet, and the chat says so; back, and what
+   * waits goes, in order.
+   */
+  fun networkChanged(online: Boolean) {
+    if (_offline.value == !online) return
+    _offline.value = !online
+    if (online) scope.launch { sendWaiting() }
+  }
+
+  /** [sendChat] with no internet: a message too long says so and comes back, as a send would; any other waits ([Waiting]). */
+  private fun waitForInternet(text: String, tafId: String, withFiles: Boolean, onNotSent: (String) -> Unit) {
+    val words = text.trim()
+    if (words.length > Chat.LIMIT) {
+      _state.update { it.copy(chatErrors = it.chatErrors + (tafId to Words.Chat.tooLong(count = Chat.LIMIT))) }
+      onNotSent(text)
+      return
+    }
+    val s = _state.value
+    val key = s.chatKey(tafId)
+    // The tray's files that went up already go with it; one still going up stays in the tray, as a send would leave it.
+    val files = if (withFiles && s.canAttach(tafId) && !s.holdsSend(tafId)) takeFiles(key).also { taken ->
+      putBackFiles(taken.filter { it.ref == null }, tafId)
+    }.filter { it.ref != null } else emptyList()
+    if (words.isEmpty() && files.isEmpty()) return
+    _state.update { it.copy(chatErrors = it.chatErrors - tafId) }
+    _waiting.update { it + Waiting(tafId, key, words, files, newMessageId(), accountGeneration) }
+  }
+
+  /**
+   * What waits goes, once each, in the order it was written, while the phone stays online, to the conversation it was written in,
+   * on screen or not ([sendWaitingElsewhere]). One refused stays in its conversation as Not sent, as any message does. One that
+   * found no internet again, with no answer, waits on under its own id, ahead of what came after it. One whose Coach couldn't
+   * start goes back to its own box.
+   */
+  private suspend fun sendWaiting() {
+    if (sendingWaiting) return
+    sendingWaiting = true
+    try {
+      while (!_offline.value) {
+        val w = _waiting.value.firstOrNull() ?: return
+        _waiting.update { it - w }
+        if (w.account != accountGeneration) continue
+        if (w.tafId == COACH_CHAT && _state.value.coachCloudId == null && !startCoach()) {
+          giveBack(w)
+          continue
+        }
+        if (_state.value.chatKey(w.tafId) != w.key) {
+          if (sendWaitingElsewhere(w) == null) return waitOn(w)
+          continue
+        }
+        // One at a time in a chat: a send of the person's own goes first.
+        while (w.tafId in _state.value.chatSending) delay(100)
+        val sent = if (w.files.isNotEmpty()) deliverToTafsCloud(w.text, w.tafId, again = w.files, messageId = w.messageId)
+          else deliverChat(w.text, w.tafId, messageId = w.messageId)
+        if (sent) continue
+        val unsent = _state.value.chatUnsent[w.key].orEmpty()
+        // Not reached, and the phone is offline again: it isn't Not sent but waiting, under the same id, as it was.
+        val lost = unsent.lastOrNull { it.messageId == w.messageId && it.message.text == w.text && it.halted == null }
+        if (lost != null && _offline.value) {
+          _state.update { s -> s.copy(chatUnsent = s.chatUnsent + (w.key to s.chatUnsent[w.key].orEmpty().filterNot { it === lost })) }
+          return waitOn(w)
+        }
+        if (unsent.none { it.message.text == w.text }) giveBack(w)
+      }
+    } finally {
+      sendingWaiting = false
+    }
+  }
+
+  /** [w] waits again, first, as it did: the internet went before it was answered. */
+  private fun waitOn(w: Waiting) {
+    if (w.account == accountGeneration) _waiting.update { listOf(w) + it }
+  }
+
+  /**
+   * A message that waited in a Coach conversation that isn't the one open now goes to its own, as it would have from there: into
+   * its session, or as the new conversation it was to start (on its taf's improve route), or to the latest. Nothing of it lands on
+   * the conversation on screen; its own shows it once it's opened. Refused, it's that conversation's Not sent, with why, or, for
+   * credits or AI use, its words go back to that box. True when it went or was kept; null when there was no answer and the phone is
+   * offline again, so it waits on.
+   */
+  private suspend fun sendWaitingElsewhere(w: Waiting): Boolean? {
+    val cloudId = _state.value.coachCloudId ?: return false.also { giveBack(w) }
+    val place = w.key.removePrefix("$COACH_CHAT@")
+    val refs = w.files.mapNotNull { it.ref }
+    try {
+      when {
+        place.startsWith("chat:") ->
+          cloud.sendMessage(cloudId, w.text, refs, session = place.removePrefix("chat:"), followsNewChat = true, clientMessageId = w.messageId)
+        place.startsWith("new:") -> {
+          val improving = place.removePrefix("new:").takeIf { it.isNotEmpty() }?.let { _state.value.taf(it)?.cloudId }
+          if (improving != null) cloud.improve(improving, w.text)
+          else cloud.sendMessage(cloudId, w.text, refs, newChat = true, followsNewChat = true, clientMessageId = w.messageId)
+        }
+        else -> cloud.sendMessage(cloudId, w.text, refs, followsNewChat = true, clientMessageId = w.messageId)
+      }
+      return true
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      // Signed out meanwhile: nothing of the last account's is kept.
+      if (w.account != accountGeneration) return true
+      if (e !is CloudError && _offline.value) return null
+      if (creditsRefusal(e) != null || e is CloudError && (e.code == bot.tafs.app.kiff.AI_CONSENT_REQUIRED || e.code == HELD_FULL)) {
+        giveBack(w)
+        return true
+      }
+      val message = ChatMessage(nextStamp(COACH_CHAT), ChatMessage.From.owner, w.text, Unsent.SESSION, attachments = refs)
+      val why = sendFailure(e, _state.value.taf(COACH_CHAT)?.name ?: Words.Coach.title)
+      val unsent = Unsent(message, why, w.files, messageId = w.messageId.takeIf { Unsent.keepsId(e) })
+      _state.update { s -> s.copy(chatUnsent = s.chatUnsent + (w.key to (s.chatUnsent[w.key].orEmpty() + unsent))) }
+      return true
+    }
+  }
+
+  /**
+   * Don't send, under a message that waits: it leaves the chat, and its words go back in its own box, before what's in it now, and
+   * its files in the tray. Nothing is sent.
+   */
+  fun dontSend(waiting: Waiting) {
+    var taken = false
+    _waiting.update { if (waiting in it) { taken = true; it - waiting } else it }
+    if (taken) giveBack(waiting)
+  }
+
+  /** [waiting]'s words back in the box it was written in, ahead of what's there now, and its files in the tray. */
+  private fun giveBack(waiting: Waiting) {
+    if (waiting.account != accountGeneration) return
+    _state.update { s ->
+      val now = s.drafts[waiting.key].orEmpty()
+      s.copy(drafts = s.drafts + (waiting.key to if (now.isBlank()) waiting.text else waiting.text + "\n" + now))
+    }
+    if (waiting.files.isNotEmpty()) putBackFiles(waiting.files, waiting.tafId)
   }
 
   /**
@@ -10910,6 +11073,9 @@ class AppModel(
     // Only an approval goes back to the chat that asked: Approve once and Extra room. A refusal stays on Needs you.
     val backAfter = back && (answer is Answer.ApproveOnce || answer is Answer.ExtraRoom)
     if (before.held.none { it.id == call.id }) return false
+    // A call whose taf this phone can't name takes Refuse alone, from any screen: whose it is can't be told, so nothing of it is
+    // approved (the card offers nothing else either).
+    if (before.mode == Mode.kiff && answer !is Answer.Refuse && before.holder(call.tafId) == null) return false
     // A held purchase (docs/purchases.md) is answered with Approve once or Refuse only, and every answer signs its case's line.
     // Approve once only from its own card, the case it drew being the case held ([shownPurchase]): never from another screen, a
     // presigned answer or a Card's confirm. One whose case can't be read can't be signed at all; one whose words can't be read,

@@ -55,6 +55,8 @@ class HeldPaymentReviewTest {
   private val state = AppState(
     mode = Mode.kiff, sessionHasKey = true,
     kiffAccount = Account("t_acme", "acme", capabilities = listOf("holds.answer", "cards.manage")),
+    // The call's taf, as this phone lists it: one it can't name is Refuse alone.
+    tafs = listOf(bot.tafs.app.model.Taf(id = "taf_1", name = "Payments", job = "Payments", tools = emptyList(), colorIndex = 1, card = bot.tafs.app.model.Card(emptyList(), "You"))),
   )
 
   private fun held(): HeldCall = KiffMapping.held(

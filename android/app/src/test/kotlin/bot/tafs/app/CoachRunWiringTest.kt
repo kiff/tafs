@@ -16,7 +16,7 @@ class CoachRunWiringTest {
     val recheck = Regex("""val recheck = \{\n(.*\n){0,3}?\s*model\.approvalsRechecked\(\)\n\s*\}""")
     assertTrue("recheck calls model.approvalsRechecked()", recheck.containsMatchIn(root))
     assertTrue("ON_RESUME runs recheck", root.contains("Lifecycle.Event.ON_RESUME) { recheck() }"))
-    assertTrue("Check again is given recheck", root.contains("ProvideApprovalReadiness(state.mode, readiness, recheck)"))
+    assertTrue("Check again is given recheck", root.contains("ProvideApprovalReadiness(state.mode, readiness, recheck, offline)"))
   }
 
   @Test fun coachsChatTellsTheBoxItsCoachs() {

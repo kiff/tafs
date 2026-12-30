@@ -7,6 +7,8 @@
     <!-- Only to ask whether a fingerprint is set up, so an approve button names the fingerprint only then (Biometry.of). -->
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Whether the phone is online, so a chat can say when there's no internet (design/no-internet-mockup). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Shows an alert when a taf needs you (Android 13 and later asks first). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Dictating a message (docs/chat.md): recognised on the phone, asked at the first tap of the mic. -->
