@@ -17,8 +17,8 @@ import { fileURLToPath } from "node:url";
 const UPGRADE = 'export { runUpgrade } from "./upgrade.js";';
 const BUILDER = 'export { definitionOf } from "./definition-of.js";';
 const PARTS = 'export { setupDefinition } from "./setupdef.js"; export { definition } from "./tafdef.js"; export { ownJob, jobById } from "../jobs.js"; export { factsOf, tafSkills } from "./taf-skills.js";';
-/** The one setting read: planque's address in Coach's definition, which only the test server sets. */
-const SETTINGS = new Set(["PLANQUE_URL"]);
+/** The settings read: planque's and KIFF's addresses in a definition, which only the test server sets (infra/aws.sh). */
+const SETTINGS = new Set(["PLANQUE_URL", "KIFF_API_URL", "KIFF_GATEWAY_URL"]);
 /** Node's own modules that only compute. */
 const COMPUTES = new Set(["node:crypto", "crypto"]);
 /** Always asked about, whatever the build says. */

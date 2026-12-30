@@ -82,9 +82,19 @@ export async function sessionRefusal(res: Response): Promise<KIFFError | undefin
 
 export type Fetch = typeof fetch;
 
-export const KIFF_API = "https://api.kiff.dev";
+/**
+ * An address of this stack's own, from its setting, else production's. The test stack names its own KIFF in KIFF_API_URL
+ * and KIFF_GATEWAY_URL (infra/aws.sh with TAFS_STACK=test, which refuses a kiff.dev host there), so nothing it does reaches
+ * production's KIFF; production sets neither.
+ */
+export function stackURL(url: string | undefined, production: string): string {
+  return (url ?? "").trim().replace(/\/+$/, "") || production;
+}
+
+/** KIFF's API: every call to KIFF from tafs cloud goes here, by default. */
+export const KIFF_API = stackURL(process.env.KIFF_API_URL, "https://api.kiff.dev");
 /** KIFF's gateway API, where the account's tool connections are (tafdef's KIFF_GATEWAY is its MCP endpoint). */
-export const KIFF_GATEWAY_API = "https://mcp.kiff.dev";
+export const KIFF_GATEWAY_API = stackURL(process.env.KIFF_GATEWAY_URL, "https://mcp.kiff.dev");
 
 export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<KIFFIdentity> {
   if (!token) throw new KIFFError(401, "sign in with KIFF");

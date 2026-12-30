@@ -906,7 +906,7 @@ const deletionHalts: DeletionHalts = {
 /** planque and KIFF, for a deletion: each checks the phone's signed intent itself. */
 const deletionPeers = {
   planque: httpPeer(planqueURL(), "/v1/account-deletions"),
-  kiff: httpPeer(process.env.KIFF_API_URL ?? KIFF_API, "/v1/account-deletions"),
+  kiff: httpPeer(KIFF_API, "/v1/account-deletions"),
 };
 
 function deps(): Deps {
