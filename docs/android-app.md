@@ -813,7 +813,7 @@ KIFF keeps, 120 and 280 code points, so an emoji is never cut in half. A link or
 rule or action. The gateway's own arguments (`kiff_operation_id`, `kiff_about`, `kiff_reason`)
 aren't repeated under Details, where the call's ids stay. A KIFF that keeps neither shows the card
 as before. Details writes every other argument out in full, never "…", but the one the amount line draws with its
-unit; one KIFF also lists in `parameters` is written too, so a percent or a month count never shows nowhere: a plain one on its line, a list's items (1, 2, …)
+unit (named as that parameter, else the first that differs from it in case alone: an `Amount` beside an `amount` is written); one KIFF also lists in `parameters` is written too, so a percent or a month count never shows nowhere: a plain one on its line, a list's items (1, 2, …)
 and an object's fields below its name, two spaces deeper each level; items in the order sent, fields sorted by key at
 every level. A nested empty string shows as `""`, a number exactly as sent (an integer past 2^53 too), and a line break in
 a value becomes a space, so a value can't draw a step of its own. A held browser call's `steps`

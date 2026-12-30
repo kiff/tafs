@@ -618,11 +618,14 @@ object KiffMapping {
    */
   fun details(e: CardException): List<String> {
     val arguments = e.arguments ?: return emptyList()
-    val drawn = amountKey(e)?.lowercase()
-    return arguments.keys.sortedWith(CODE_POINT_ORDER).flatMap { key ->
+    val sorted = arguments.keys.sortedWith(CODE_POINT_ORDER)
+    // One argument is the amount line's: the one named as the drawn parameter, else the first that differs from it in case
+    // alone. Another that differs in case only (an `Amount` beside an `amount`) is a figure of its own, and written.
+    val drawn = amountKey(e)?.let { d -> sorted.firstOrNull { it == d } ?: sorted.firstOrNull { it.lowercase() == d.lowercase() } }
+    return sorted.flatMap { key ->
       val k = key.lowercase()
       // The gateway's own arguments: the operation's id, and the taf's words, which show under "The taf says".
-      if (k == drawn || k == "kiff_operation_id" || k == "kiff_reason" || k == "kiff_about") return@flatMap emptyList()
+      if (key == drawn || k == "kiff_operation_id" || k == "kiff_reason" || k == "kiff_about") return@flatMap emptyList()
       val value = arguments[key]
       if ((value as? JsonPrimitive)?.let { it.isString && it.content.isEmpty() } == true) return@flatMap emptyList()
       argumentLines(visible(key), value, 0)

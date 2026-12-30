@@ -226,6 +226,19 @@ class MappingTest {
     assertEquals(listOf("duration_in_months: 2", "name: Half price", "percent_off: 50"), KiffMapping.details(e))
   }
 
+  // Only the one argument the amount line draws is left out: another named the same but for case is a figure of its own.
+  @Test fun onlyTheArgumentTheAmountLineDrawsIsLeftOut() {
+    fun details(params: String, args: String) = KiffMapping.details(
+      exceptions(
+        """{"exceptions":[{"id":"ce_q","subject":"a","action":"x","entity_id":"e","created_at":"2026-12-30T19:00:00Z",
+           "parameters":$params,"parameter_units":{"amount":{"unit":"EUR","scale":2}},"arguments":$args}]}""",
+      )[0],
+    )
+    assertEquals(listOf("Amount: 7"), details("""{"amount":500}""", """{"Amount":7,"amount":500}"""))
+    // KIFF names the parameter in its own case and the call in another: that one is the line's, and nothing else is left out.
+    assertEquals(listOf("tip: 3"), details("""{"amount":500}""", """{"AMOUNT":500,"tip":3}"""))
+  }
+
   @Test fun anArgumentIsWrittenOutAsText() {
     val e = exceptions(
       """{"exceptions":[{"id":"ce_6","subject":"a","action":"x","entity_id":"e","created_at":"2026-10-24T19:00:00Z",
