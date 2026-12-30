@@ -5,6 +5,7 @@
 import { CUSTOM, DISCLOSE_MAX, type Job, jobById, ownJob } from "../jobs.js";
 import type { AgentDefinition } from "./agents.js";
 import type { Taf } from "./handler.js";
+import { freshSetupDefinition } from "./fresh-coach.js";
 import { setupDefinition } from "./setupdef.js";
 import { factsOf, tafSkills } from "./taf-skills.js";
 import { definition } from "./tafdef.js";
@@ -14,7 +15,8 @@ export const SETUP_JOB = "setup";
 
 /** A record's definition, Coach's or a taf's, as this code builds it. Throws for a job id tafs doesn't know. */
 export function definitionOf(record: Taf): AgentDefinition {
-  if (record.job === SETUP_JOB) return setupDefinition(record.id);
+  // A Coach the Upgrade marked fresh is the fresh Coach; every other, a new sign-up's included, is today's.
+  if (record.job === SETUP_JOB) return record.freshCoach ? freshSetupDefinition(record.id) : setupDefinition(record.id);
   return definition(record.id, jobOf(record), {
     budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, ownWords: record.ownWords?.out ? undefined : record.ownWords?.text, skills: tafSkills(factsOf(record.approvedTools)),
   });

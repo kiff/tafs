@@ -76,6 +76,7 @@ import { noticeAsServed } from "./agreed-text.js";
 import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, signedOutEntries, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { readsOnly, sheetOf, takesKey } from "./sheet.js";
 import { type CoachEntry, type CoachState, type SkillRef, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
+import { FRESH_COACH_TOOLS, freshSkillFiles } from "./fresh-coach.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reencodeLogo } from "./logos.js";
 import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
@@ -566,6 +567,8 @@ export interface Taf {
   definition?: string;
   /** A Coach that an Upgrade put back to the one before: the digest kiff/agents gives the version it left. The next Upgrade ends it. */
   wentBack?: string;
+  /** A Coach that an Upgrade marked fresh: its definition is the fresh Coach's (fresh-coach.ts). Going back ends it. */
+  freshCoach?: true;
   /**
    * Its tools can't find its work by themselves (kiff/tafs#138): it has no
    * running schedule, and works on what the owner tells it in its chat.
@@ -3317,7 +3320,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me: KIFFIden
   const token = bearer(event);
   try {
     // Only the tools and Cards this account is offered: the phone line's only where phone lines are (coachOffers).
-    const offered = coachOffers(me.tenantID);
+    const offered = coachOffers(me.tenantID, setup.freshCoach ? FRESH_COACH_TOOLS : undefined);
     const read = async () => {
       const [there, cards] = await Promise.all([
         gatewayConnections(token, deps.fetch, deps.kiffGateway),
@@ -10418,8 +10421,9 @@ async function storeTafSkills(tenant: string, skills: ReadonlyArray<{ name: stri
 }
 
 /** Stores Coach's skills in kiff/agents, each at its version, before a definition that names them is written. */
-async function storeCoachSkills(tenant: string, deps: Deps): Promise<void> {
-  await Promise.all(skillFiles().map((f) => agentsCall(() => deps.agents.putSkill(tenant, f.name, f.version, f.skillMD))));
+async function storeCoachSkills(tenant: string, deps: Deps, fresh = false): Promise<void> {
+  // A Coach marked fresh names the fresh Coach's skills alone; every other, today's.
+  await Promise.all((fresh ? freshSkillFiles() : skillFiles()).map((f) => agentsCall(() => deps.agents.putSkill(tenant, f.name, f.version, f.skillMD))));
 }
 
 /** How the Upgrade stores the skills its definitions name (upgrade.ts). */

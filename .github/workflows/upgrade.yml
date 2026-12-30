@@ -101,6 +101,7 @@ jobs:
       - name: What would change
         env:
           TEST_TENANTS: ${{ secrets.UPGRADE_TEST_TENANTS }}
+          FRESH_TENANTS: ${{ secrets.UPGRADE_FRESH_TENANTS }}
           WHO: ${{ inputs.test_accounts_only && 'five' || 'every' }}
         run: bash .github/upgrade/write.sh "$WHO" dry
 
@@ -149,6 +150,8 @@ jobs:
         env:
           # Comma-separated account ids, kept out of this public repository and its log.
           TEST_TENANTS: ${{ secrets.UPGRADE_TEST_TENANTS }}
+          # Those of them whose Coach is the fresh one, the same way; unset, none is marked.
+          FRESH_TENANTS: ${{ secrets.UPGRADE_FRESH_TENANTS }}
         run: bash .github/upgrade/write.sh five real
 
   back:
