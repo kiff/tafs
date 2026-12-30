@@ -977,6 +977,7 @@ export const HELD = Object.freeze({
     "connect.picked.sign",
     "connect.reask_not_approved",
     "connect.schedule_chats_run_reports_memory",
+    "connect.sign_in_again",
     "connect.v2.chrome_card_limits_line",
     "connect.v2.full_body",
     "connect.v2.full_pays",
