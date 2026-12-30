@@ -4856,9 +4856,6 @@ final class AppModel: ObservableObject {
     }
 
     /// The tafs cloud taf behind a taf, when there is one.
-    /// The taf tafs cloud lists by `cloudID` (a card's `taf_id`), as this phone holds it; nil while it isn't listed.
-    func tafID(forCloud cloudID: String) -> UUID? { holderIDs[cloudID] }
-
     /// Whether this person may use the taf, as KIFF says for it (use, or manage): an `ask_taf` card hands into its chat only
     /// then. Without KIFF's answer for it, nothing is offered.
     func uses(_ tafID: UUID) -> Bool {
