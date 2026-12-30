@@ -1814,6 +1814,28 @@ the last four digits are ever shown. An app before this skips the card type (`Se
 A line is drawn only with its taf, and its row is keyed by its taf, its last four digits and its route (`HomePhoneLine.key`),
 with one row per key, so two lines tafs cloud lists can never share a row.
 
+## No internet
+
+As `docs/chat.md` says ("No internet"), drawn on Android this way:
+
+- **Whether the phone is online** is its default network's word (`TafsApplication.watchNetwork`, a
+  `ConnectivityManager` callback, with `ACCESS_NETWORK_STATE`), given to the model as
+  `AppModel.networkChanged`. It's a flow of its own (`offline`), beside the state.
+- **A message sent with no internet** (`sendChat`) waits as an `AppModel.Waiting`, in memory, in
+  the conversation it was written in, with the tray's files that went up already; one too long
+  says so and comes back, as a send would. Back online, `sendWaiting` sends each once, in order,
+  under its own message id: one refused is a Not sent row as any is; one whose conversation isn't
+  the one open now, or whose Coach couldn't start, goes back to its own box. Don't send
+  (`dontSend`) puts its words back in its box, ahead of what's there, and its files in the tray.
+  Signing out, or another account, drops what waits (`NoInternetTest`).
+- **On screen** (`TafChatView`): `OfflineLine` above the box, and `WaitingWords` for each one that
+  waits in this conversation, with Don't send. `ApprovalGate`, which every approval is drawn in,
+  draws its approval dimmed and taking no touch while offline, with the line under it
+  (`LocalOffline`, `APPROVE_OFFLINE`). Settings' sign-out and Sign in again say that a waiting
+  message won't be sent, with "Stay signed in" first (`ConfirmSignOut`, `NoInternetViewTest`).
+- **A change of language** recreates the screen and keeps the model, so what waits stays, and goes
+  in the new language: nothing is asked.
+
 ## Sign in again
 
 A connection a taf uses that needs its owner to sign in again (planque's `needs_reconnect`) is one of Your brief's urgent

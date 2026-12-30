@@ -18,6 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +37,9 @@ val LocalApprovalReadiness = compositionLocalOf { ApprovalReadiness.Ready }
 /** Reads it again at once: Check again. */
 val LocalRecheckApprovals = compositionLocalOf<() -> Unit> { {} }
 
+/** No internet (AppModel.offline), signed in: an approval never waits and never goes by itself, so Approve is off until it's back. */
+val LocalOffline = compositionLocalOf { false }
+
 /**
  * What the approval buttons see: the phone's own answer with KIFF. The sample signs nothing (its approvals are local
  * demonstrations), so there it's always Ready, whatever the phone has.
@@ -41,8 +48,11 @@ fun gateReadiness(mode: Mode, device: ApprovalReadiness): ApprovalReadiness = if
 
 /** Gives the screens below [gateReadiness] and Check again. */
 @Composable
-fun ProvideApprovalReadiness(mode: Mode, device: ApprovalReadiness, recheck: () -> Unit, content: @Composable () -> Unit) {
-  CompositionLocalProvider(LocalApprovalReadiness provides gateReadiness(mode, device), LocalRecheckApprovals provides recheck, content = content)
+fun ProvideApprovalReadiness(mode: Mode, device: ApprovalReadiness, recheck: () -> Unit, offline: Boolean = false, content: @Composable () -> Unit) {
+  CompositionLocalProvider(
+    LocalApprovalReadiness provides gateReadiness(mode, device), LocalRecheckApprovals provides recheck,
+    LocalOffline provides (offline && mode == Mode.kiff), content = content,
+  )
 }
 
 /** The phone's own answer: a biometric it counts as strong, the only one the approval key opens with. */
@@ -116,5 +126,36 @@ fun AddFingerprintActions(modifier: Modifier = Modifier) {
 fun ApprovalGate(content: @Composable () -> Unit) {
   val readiness = LocalApprovalReadiness.current
   // What signs with the approval key confirms: a driven touch on it is refused (docs/drive.md, "Coach never confirms").
-  if (readiness == ApprovalReadiness.Ready) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.confirms()) { content() } else ApprovalsUnavailable(readiness)
+  val offline = LocalOffline.current
+  if (readiness == ApprovalReadiness.Ready && !offline) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.confirms()) { content() }
+  else if (readiness != ApprovalReadiness.Ready) ApprovalsUnavailable(readiness)
+  // No internet: it stays where it is, taking no tap.
+  else ApprovalOffline(content)
 }
+
+/**
+ * No internet (design/no-internet-mockup, a card is open): the approval stays where it is, dimmed, and takes no tap, with the line
+ * that says it works again once the internet is back. An approval never waits and never goes by itself.
+ */
+@Composable
+private fun ApprovalOffline(content: @Composable () -> Unit) {
+  androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    androidx.compose.foundation.layout.Box(
+      Modifier.alpha(0.4f).clearAndSetSemantics { testTag = APPROVE_OFFLINE },
+    ) {
+      content()
+      // Over it, every touch is taken, so nothing under it is pressed.
+      androidx.compose.foundation.layout.Box(
+        Modifier.matchParentSize().pointerInput(Unit) {
+          awaitPointerEventScope {
+            while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.forEach { it.consume() }
+          }
+        },
+      )
+    }
+    Text(bot.tafs.app.model.Words.Chat.Offline.approve, style = scaled(13, color = Theme.soft))
+  }
+}
+
+/** An approval that's off for no internet. */
+const val APPROVE_OFFLINE = "approve-offline"

@@ -403,7 +403,9 @@ fun RootView(model: AppModel) {
   androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { recheck() }
   // Approvals are set up at Coach's Start, not before sign-in (docs/android-app.md): signing in never waits on a fingerprint.
 
-  bot.tafs.app.views.ProvideApprovalReadiness(state.mode, readiness, recheck) {
+  // No internet: every approval is off until it's back (design/no-internet-mockup).
+  val offline by model.offline.collectAsState()
+  bot.tafs.app.views.ProvideApprovalReadiness(state.mode, readiness, recheck, offline) {
   Box(Modifier.fillMaxSize().background(Theme.background)) {
     when {
       // Nothing draws until it is known, so the first screen never flashes up for someone signed in.
@@ -566,7 +568,10 @@ fun RootView(model: AppModel) {
     )
   }
   if (confirmingSignInAgain) {
-    bot.tafs.app.views.ConfirmSignOut(bot.tafs.app.views.SignOut.SignInAgain, onDismiss = { confirmingSignInAgain = false }) {
+    bot.tafs.app.views.ConfirmSignOut(
+      bot.tafs.app.views.SignOut.SignInAgain, onDismiss = { confirmingSignInAgain = false },
+      messagesWaiting = model.waiting.collectAsState().value.isNotEmpty(),
+    ) {
       confirmingSignInAgain = false
       rootScope.launch { model.signOutAtKiff() }
     }
@@ -871,6 +876,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       ranOut = model.ranOut,
       ranOutErrors = model.ranOutErrors,
       pressRanOut = model::pressRanOut,
+      offline = model.offline,
+      waiting = model.waiting,
+      dontSend = model::dontSend,
       loadReport = model::loadReport,
       loadWork = model::loadWork,
       loadCardInForce = model::loadCardInForce,
@@ -1354,6 +1362,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onSignIn = { showingSettings = false; onSignIn() },
         onSignOut = { model.signOutAtKiff() },
         onSignInAgain = { model.signOutAtKiff() },
+        messagesWaiting = model.waiting.collectAsState().value.isNotEmpty(),
         onUsage = { usageOpen = true },
         onTurnOnAlerts = { scope.launch { model.turnOnAlerts() } },
         onAlertSound = model::setAlertSound,

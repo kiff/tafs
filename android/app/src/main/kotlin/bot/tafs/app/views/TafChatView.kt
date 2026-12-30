@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -56,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -166,6 +168,9 @@ internal const val OPEN_CHAT_LOOK_MS = 60_000L
 private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, modifier: Modifier) {
   val taf = state.taf(tafId)
   val ranOut = actions.ranOut?.collectAsState()?.value.orEmpty()
+  // No internet, and what waits for it in this conversation, as it was written (design/no-internet-mockup).
+  val offline = actions.offline?.collectAsState()?.value == true
+  val waitingHere = actions.waiting?.collectAsState()?.value.orEmpty().filter { it.key == state.chatKey(tafId) }
   val ranOutErrors = actions.ranOutErrors?.collectAsState()?.value.orEmpty()
   LaunchedEffect(tafId) { actions.loadChat(tafId) }
   // A phone with no push address, or whose person said no to alerts, hears no live update: the open chat looks again by itself,
@@ -595,6 +600,9 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         }
         // What tafs cloud holds of the owner's in this chat (docs/chat.md): it goes by itself once the taf is done.
         state.chatSteering[tafId]?.held?.let { held -> item(key = "held") { SteeredWords(held.text, ChatWords.HELD) } }
+        // What waits for the internet: in the chat, plainly not sent yet, last, in the order it was written. Don't send puts
+        // its words back in the box.
+        waitingHere.forEach { w -> item(key = WAITING_ROW + w.messageId) { WaitingWords(w) { actions.dontSend(w) } } }
         // How the latest run ended, when it says so here: stopped part-way (with Retry), stopped by the owner, or at a cap.
         if (!thinking) state.chatEnded[tafId]?.let { end ->
           item(key = "ended") { EndedLine(end, taf?.name ?: Words.Chat.itFallback, state, onRetry = { text -> pinOnSend(text); actions.sendChat(text, tafId, false) { unpin(); following = true } }) }
@@ -680,6 +688,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     } else state.chatErrors[tafId]?.let { error ->
       Text(error, style = scaled(13, color = Theme.no), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 4.dp))
     }
+    // No internet: one quiet line just above the box, which goes by itself once it's back. What was read stays on screen.
+    if (offline) OfflineLine(if (waitingHere.isNotEmpty()) Words.Chat.Offline.waiting else Words.Chat.Offline.line)
     // Coach takes no typing until its tools are approved (docs/coach.md, "Coach's tools step"): the box gives way to one line
     // in tafs cloud's words, which opens the step where there is one to open.
     // A lock never opens the box: with no words, it says the app's own line.
@@ -1239,6 +1249,66 @@ private fun AskCoachCard(text: String, ask: ((String) -> Unit)?) {
     ask?.let { bot.tafs.app.design.OutlineButton(bot.tafs.app.model.ChatWords.ASK_COACH, { it(text) }, Modifier.fillMaxWidth()) }
   }
 }
+
+/** No internet (design/no-internet-mockup): its mark and one quiet line, above the message box. */
+@Composable
+private fun OfflineLine(words: String) {
+  Row(
+    Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 4.dp).clip(RoundedCornerShape(12.dp))
+      .background(Theme.line.copy(alpha = 0.5f)).padding(horizontal = 12.dp, vertical = 8.dp).testTag(OFFLINE_LINE),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Icon(painterResource(R.drawable.ic_no_internet), contentDescription = null, tint = Theme.soft, modifier = Modifier.size(16.dp))
+    Text(words, style = scaled(13, color = Theme.soft))
+  }
+}
+
+/**
+ * A message that waits for the internet: its words (or its files' names) in a bubble with a dashed edge, then "Waiting to send" and
+ * Don't send, which takes it out of the chat and puts its words back in the box.
+ */
+@Composable
+private fun WaitingWords(waiting: bot.tafs.app.app.AppModel.Waiting, onDontSend: () -> Unit) {
+  Column(
+    Modifier.fillMaxWidth().padding(start = 48.dp).testTag(WAITING_ROW + waiting.messageId),
+    horizontalAlignment = Alignment.End,
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    val dash = Theme.dim
+    Text(
+      waiting.text.ifBlank { waiting.files.joinToString(", ") { it.name } },
+      style = scaled(15, color = Theme.ink),
+      modifier = Modifier
+        .drawBehind {
+          drawRoundRect(
+            color = dash,
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+              width = 1.dp.toPx(),
+              pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
+            ),
+          )
+        }
+        .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+      Text(Words.Chat.Queued.waiting, style = scaled(13, color = Theme.soft))
+      Text(
+        Words.Chat.Queued.dontSend,
+        style = scaled(13, FontWeight.SemiBold, Theme.ink).copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+        modifier = Modifier.heightIn(min = 32.dp).wrapContentHeight().tapping(onClickLabel = Words.Chat.Queued.dontSend, onClick = onDontSend).testTag(DONT_SEND),
+      )
+    }
+  }
+}
+
+/** The line above the box that says there's no internet. */
+internal const val OFFLINE_LINE = "offline-line"
+
+/** A message that waits for the internet, by its id; and its Don't send. */
+internal const val WAITING_ROW = "waiting|"
+internal const val DONT_SEND = "dont-send"
 
 /** The row of the [i]th message the run at work hasn't read yet. */
 internal fun steerKey(i: Int): String = "steer|$i"

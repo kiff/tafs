@@ -590,6 +590,31 @@ Without `hold`, nothing changes for an older app:
 
 iOS drops its own queue the same way, with the same words.
 
+## No internet
+
+As drawn in `design/no-internet-mockup` and approved for every app on 23 December. With no
+internet the chat says so in one quiet line just above its box, and what was read stays on
+screen. The line goes by itself once the internet is back, with nothing to press.
+
+- **What's sent waits** in the chat it was written in, plainly not sent: its words with a
+  dashed edge, "Waiting to send" and **Don't send**. It goes once, in the order it was
+  written, as soon as the device is back online. Don't send takes it out of the chat and
+  puts its words back in the box, ahead of what's there now. With one waiting the line says
+  that messages go by themselves when the internet is back.
+- **An approval never waits and never goes by itself.** Every approval is off, dimmed and
+  taking no tap, with "Approve works again when the internet is back." under it.
+- **What waits is kept in memory only,** never on the disk, and is never sent later: an app
+  that's closed, or ended by the system, ends it unsent. A computer asks once before it's
+  closed with a message waiting, "Keep open" first. A phone gives no moment to ask at a
+  close, so it doesn't. Signing out, which ends what waits with the account, asks once, with
+  "Stay signed in" first.
+- **On a phone,** "goes by itself" holds while the app runs: on Android in the background
+  too; on the iPhone and the iPad once tafs is open again, since iOS pauses it soon after it
+  leaves the screen.
+
+Windows has it since v1.2.35; Android since its next version (`docs/android-app.md`, "No
+internet"); the Mac, the iPhone and the iPad take it in theirs.
+
 ## Stop, caps and failures
 
 - **Stop** cancels the run at work (`POST /v1/tafs/{id}/stop`). One already ended stays
