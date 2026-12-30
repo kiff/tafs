@@ -182,6 +182,9 @@ const val ASK_COACH = "ask_coach"
  * to send there. Coach starts no run of a taf's; the person sends it, and the taf works under its own Card.
  */
 const val ASK_TAF = "ask_taf"
+
+/** Where the first Card's page goes on to the approval it came from (the flow's `approve`). */
+const val APPROVE_PAGE = "approve"
 /**
  * A taf's own question for the person its run acts for (kiff/agents' `ask_owner`, docs/chat.md "A taf's question"): its words and
  * choices are the taf's, and the run waits on it in its chat. A choice answers it, and so does a message typed in that chat.
@@ -5015,7 +5018,12 @@ class AppModel(
     val generation = accountGeneration
     // The same answer says whether the page about the yes was read (yesRead): kept for this session's next fingerprint.
     val read = scope.async {
-      attempt { cloud.welcomeRead() }?.also { if (it.yesRead && generation == accountGeneration) yesRead = true }?.welcome?.show
+      attempt { cloud.welcomeRead() }?.also {
+        if (generation == accountGeneration) {
+          if (it.yesRead) yesRead = true
+          firstCardShows = it.firstCardShows
+        }
+      }?.welcome?.show
     }
     return scope.launch {
       val show = kotlinx.coroutines.withTimeoutOrNull(WELCOME_WAIT_MS) { read.await() }
@@ -5097,6 +5105,40 @@ class AppModel(
   private fun forgetFirstYes() {
     yesRead = false
     _firstYes.getAndUpdate { null }?.answer?.complete(false)
+    firstCardShows = false
+    _firstCard.value = null
+  }
+
+  /** The first Card's page, up over Coach's approval card it came from: Approve on it goes on only by its own button. */
+  class FirstCardAsk internal constructor(val card: SetupComponent, internal val digest: String?, internal val draft: String?)
+
+  private val _firstCard = MutableStateFlow<FirstCardAsk?>(null)
+
+  /** The first Card's page while it's up. Beside [state]: AppState's constructor is at the JVM's limit. */
+  val firstCard: StateFlow<FirstCardAsk?> = _firstCard.asStateFlow()
+
+  /** tafs cloud's `first_card.show` for this session, read with the welcome; once they go on from the page here, it isn't asked again. */
+  @Volatile private var firstCardShows = false
+
+  /**
+   * Whether Approve on [c] shows the first Card's page first (contracts/flows/welcome.json, `first_card`): a taf's Card from KIFF,
+   * read here to draw on it, and tafs cloud saying this person hasn't approved one yet. Not on sample data.
+   */
+  private fun firstCardFirst(c: SetupComponent): Boolean {
+    val s = _state.value
+    return s.mode == Mode.kiff && firstCardShows && c.type == "approval" && c.draft?.let { it in s.setupDrafts } == true
+  }
+
+  /**
+   * The page's answer, by the flow's buttons: `approve` (Looks right) goes on to the approval, the page about the yes first where
+   * it isn't read; `coach` (Change something) and `back` (Not now, or closing it) leave it, with nothing approved.
+   */
+  fun answerFirstCard(to: String) {
+    val ask = _firstCard.value ?: return
+    _firstCard.value = null
+    if (to != APPROVE_PAGE) return
+    firstCardShows = false
+    scope.launch { restartable({ startApproval(ask.card, ask.digest, ask.draft) }) { approveCoach(ask.card, ask.digest, ask.draft) } }
   }
 
   /** The person allows AI use, for the version of the words on their screen. Words changed since come back to read again. */
@@ -8396,6 +8438,8 @@ class AppModel(
    * (planque's confirm, the answer to Coach, reading the thread, following the run) goes on whatever happens to it.
    */
   fun startApproval(c: SetupComponent, shownDigest: String?, shownDraft: String?) {
+    // Their first taf: its own Card on a page of its own first, whatever they've read.
+    if (firstCardFirst(c)) { _firstCard.value = FirstCardAsk(c, shownDigest, shownDraft); return }
     scope.launch { restartable({ startApproval(c, shownDigest, shownDraft) }) { approveCoach(c, shownDigest, shownDraft) } }
   }
 

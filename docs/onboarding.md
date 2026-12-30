@@ -102,6 +102,15 @@ sent, and it shows again at the next fingerprint. A second fingerprint asked whi
 page this build can say, the fingerprint is asked as before, and nothing is kept as read. Sample data asks nothing
 (`AppModel.askFirstYes`, `FirstYesTest`, `FirstYesPageTest`).
 
+**"This is what I may do," at the first approval of a taf's Card** (the flow's `first_card` page). Approve on Coach's approval
+card that carries KIFF's draft shows that taf's own Card first, on a page of its own (`FirstCardPage`, KIFF's lines as drafted),
+only while tafs cloud's `GET /v1/me/welcome` answers `first_card.show` exactly `true`: tafs cloud keeps the mark of a person's
+first Card yes, from KIFF's word of it, for every device, and the app never counts approved tafs from its own list. **Looks
+right** goes on to the approval, the page about the yes first where it isn't read, and the page isn't shown again in that
+session; **Change something** leaves it for Coach's box, and **Not now**, or closing it, goes back; neither approves anything.
+`show` false, no `first_card` (an older tafs cloud), or a draft not read yet: Approve goes on as before (`AppModel.startApproval`,
+`FirstCardTest`).
+
 **Signing in inside the app not on** (KIFF's `unsupported_client`, from its API or its authorize page): Continue says so, in
 KIFF's `words` when it sends them, else "Signing in inside the app isn't on yet." (`sign_in.in_app_not_on`), never "didn't work"
 (`ContinueOutcome.NotOn`, as iOS's `KIFFError.signInNotOn`).

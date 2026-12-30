@@ -1,2 +1,3 @@
 - Android: before the first fingerprint you're asked for, one page says what your fingerprint does and that it stays on your phone; Continue goes on to it, and tafs keeps that you read it, for every device; Not now goes back with nothing approved.
 - Android: when Coach names the taf that does a job, its card opens that taf's own chat with your words ready to send there; nothing is sent until you send it.
+- Android: approving your first taf shows its Card on a page of its own first: Looks right goes on, Change something takes you back to Coach, Not now approves nothing.

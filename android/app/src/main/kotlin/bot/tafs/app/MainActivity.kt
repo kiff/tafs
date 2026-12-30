@@ -513,6 +513,16 @@ fun RootView(model: AppModel) {
     if (yesPage != null) bot.tafs.app.views.FirstYesPage(yesPage, why = ask.why, onAnswer = model::answerFirstYes)
     else LaunchedEffect(ask) { model.firstYesUnsaid() }
   }
+  // The first Card's page, at the first approval of a taf's Card (docs/onboarding.md): its Card, from KIFF's draft. With no page
+  // this app can say, Approve goes on as before.
+  val firstCard by model.firstCard.collectAsState()
+  firstCard?.let { ask ->
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val cardPage = remember(context) { bot.tafs.app.model.WelcomeFlow.read(context)?.firstCard?.takeIf(bot.tafs.app.model.FlowWords::canSay) }
+    val draft = ask.card.draft?.let { state.setupDrafts[it] }
+    if (cardPage != null && draft != null) bot.tafs.app.views.FirstCardPage(cardPage, draft, onAnswer = model::answerFirstCard)
+    else LaunchedEffect(ask) { model.answerFirstCard(bot.tafs.app.app.APPROVE_PAGE) }
+  }
   // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
   // Dismissed any other way, it's Cancel, and the switch it began is dropped.
   val tapInstall by model.tapInstall.collectAsState()

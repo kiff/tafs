@@ -53,12 +53,16 @@ data class WelcomeFlow(val pages: Pages) {
   /** The pages right after a sign-in, in the flow's order. */
   val signedIn: List<Page> get() = pages.order.filter { it.shows == SIGNED_IN }
 
+  /** The first Card's page (`first_card`), shown at the first approval of a taf's Card while tafs cloud says there's been none. */
+  val firstCard: Page? get() = pages.order.firstOrNull { it.shows == FIRST_CARD }
+
   /** The page about the yes (`first_yes`), shown before a fingerprint while tafs cloud doesn't say it was read. */
   val firstYes: Page? get() = pages.order.firstOrNull { it.shows == FIRST_YES }
 
   companion object {
     const val SIGNED_IN = "signed_in"
     const val FIRST_YES = "first_yes"
+    const val FIRST_CARD = "first_card"
     /** The words of a page for a phone, which signs with a fingerprint or a face. */
     const val PHONE = "phone"
     private val json = Json { ignoreUnknownKeys = true }

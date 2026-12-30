@@ -216,3 +216,53 @@ private fun FingerprintPicture() {
     }
   }
 }
+
+internal const val FIRST_CARD_PAGE = "first-card-page"
+internal const val FIRST_CARD_GO = "first-card-go"
+internal const val FIRST_CARD_OTHER = "first-card-other"
+internal const val FIRST_CARD_LEAVE = "first-card-leave"
+
+/**
+ * "This is what I may do" (contracts/flows/welcome.json, `first_card`; docs/onboarding.md): at the first approval of a taf's Card,
+ * that Card on a page of its own, as KIFF drafted it, with the flow's words. Looks right goes on to the approval (`approve`), Change
+ * something to Coach's box (`coach`), Not now back with nothing approved (`back`); closing it is Not now.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun FirstCardPage(page: WelcomeFlow.Page, draft: bot.tafs.app.kiff.AgentDraft, onAnswer: (to: String) -> Unit) {
+  DriveSheet(
+    onDismissRequest = { onAnswer(BACK) },
+    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    containerColor = Theme.background,
+  ) {
+    Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp)) {
+      FirstCardContent(page, draft, onAnswer)
+    }
+  }
+}
+
+/** The first Card's page, for a sheet of its own or a test. */
+@Composable
+internal fun FirstCardContent(page: WelcomeFlow.Page, draft: bot.tafs.app.kiff.AgentDraft, onAnswer: (to: String) -> Unit) {
+  Column(Modifier.fillMaxWidth().testTag(FIRST_CARD_PAGE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+      page.leave?.words?.let(FlowWords::say)?.let { words ->
+        Text(
+          words, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+          modifier = Modifier.heightIn(min = 44.dp).tapping { onAnswer(BACK) }.padding(8.dp).testTag(FIRST_CARD_LEAVE),
+        )
+      }
+    }
+    page.title?.let(FlowWords::say)?.let { Text(it, style = scaled(28, FontWeight.Bold, Theme.ink, display = true), modifier = Modifier.semantics { heading() }) }
+    page.body.mapNotNull(FlowWords::say).forEach { Text(it, style = scaled(16, color = Theme.soft)) }
+    // Its own Card, as KIFF drafted it: what the approval that follows signs.
+    Panel(Modifier.fillMaxWidth()) { DraftCardsView(draft) }
+    page.go?.words?.let(FlowWords::say)?.let { PrimaryButton(it, { onAnswer(bot.tafs.app.app.APPROVE_PAGE) }, Modifier.fillMaxWidth().testTag(FIRST_CARD_GO)) }
+    page.other?.let { other ->
+      other.words?.let(FlowWords::say)?.let { OutlineButton(it, { onAnswer(other.to) }, Modifier.fillMaxWidth().testTag(FIRST_CARD_OTHER)) }
+    }
+  }
+}
+
+/** Where Not now goes: back, with nothing approved. */
+private const val BACK = "back"

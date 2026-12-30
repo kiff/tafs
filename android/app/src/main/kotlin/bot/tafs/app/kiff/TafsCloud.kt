@@ -1897,7 +1897,19 @@ internal fun csvName(disposition: String?): String =
 
 /** What `GET` and `POST /v1/me/welcome` answer: `show` is true only until the person's first Let's go. */
 @kotlinx.serialization.Serializable
-internal data class WelcomeAnswer(val welcome: WelcomeShow? = null, val yes: kotlinx.serialization.json.JsonElement? = null) {
+internal data class WelcomeAnswer(
+  val welcome: WelcomeShow? = null,
+  val yes: kotlinx.serialization.json.JsonElement? = null,
+  @kotlinx.serialization.SerialName("first_card") val firstCard: kotlinx.serialization.json.JsonElement? = null,
+) {
+  /**
+   * Whether the first Card's page shows before this person's first approval of a taf's Card: only `first_card.show` exactly `true`,
+   * tafs cloud's own mark of their first yes, kept for every device. Anything else, an older tafs cloud with no `first_card`
+   * among them, shows no page: the app never counts approved tafs from its own list.
+   */
+  val firstCardShows: Boolean get() =
+    ((firstCard as? kotlinx.serialization.json.JsonObject)?.get("show") as? kotlinx.serialization.json.JsonPrimitive)?.let { !it.isString && it.content == "true" } == true
+
   /**
    * Whether this person has read the page about the yes: only `yes.show` exactly `false` says so (contracts/flows/welcome.json,
    * `yes`). Anything else, no `yes`, a `show` that isn't the boolean false, says nothing, and the page shows: a second reading
