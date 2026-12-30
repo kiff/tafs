@@ -59,7 +59,7 @@ export const cameAfter = (a: { time: string; seq: number }, b: { time: string; s
   Date.parse(a.time) > Date.parse(b.time) || (Date.parse(a.time) === Date.parse(b.time) && a.seq > b.seq);
 
 /**
- * The tafs made in these chats (a result answered with its taf), each where it was made, or where Coach's last Start card
+ * The tafs made in these chats (a result, or an approval that held its taf whole, answered with its taf), each where it was made, or where Coach's last Start card
  * for it closed with no answer: the person wrote instead, or it stopped waiting. Whether a new taf has its Start is read
  * from here and never left to Coach.
  */
@@ -77,7 +77,8 @@ export function madeIn(chats: ReadonlyArray<{ session: { id: string }; events: R
       }
       if (e.kind !== "answered") continue;
       answers.push(e);
-      const taf = body.type === "result" ? body.answer?.taf_id : undefined;
+      // A result hands a taf over, and an approval that holds its taf whole makes it from the yes (madeAnswer): either names it.
+      const taf = body.type === "result" || body.type === "approval" ? body.answer?.taf_id : undefined;
       if (typeof taf === "string" && taf && later(e, made.get(taf)?.at)) made.set(taf, { at: e, session: c!.session.id });
     }
   }
