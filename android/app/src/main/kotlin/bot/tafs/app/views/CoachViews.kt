@@ -521,6 +521,8 @@ class CoachActions(
   val openRoute: (String) -> Unit = {},
   /** Opens a taf, by its KIFF agent; and a taf's versions. */
   val openTaf: (String) -> Unit = {},
+  /** Opens a taf's own chat, by its tafs cloud id, with the person's words ready in its box: nothing is sent. */
+  val openTafChat: (String, String) -> Unit = { _, _ -> },
   val openVersions: (String) -> Unit = {},
   /** Reads KIFF's words for a grant's profile, by grant id. */
   val loadProfileWords: suspend (String) -> Unit = {},
@@ -621,8 +623,35 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "drive" -> DriveCard(shown, state, answered, error, actions)
     "result" -> if (c.taf?.improves != null) ImprovementCard(shown, state, actions) else HandOverCard(shown, state, actions)
     "phone_line" -> c.phoneLine?.let { PhoneLineCardView(it, answered, actions.openRoute) }
+    bot.tafs.app.app.ASK_TAF -> AskTafCard(c, state, actions.openTafChat)
     // A kind this app doesn't know: never nothing, since it may wait on the person. Once answered, it's left out.
     else -> if (c.type !in bot.tafs.app.kiff.SetupComponent.KINDS && answered == null) UnknownCard(c)
+  }
+}
+
+const val ASK_TAF_CARD = "coach-ask-taf"
+const val ASK_TAF_OPEN = "coach-ask-taf-open"
+const val ASK_TAF_GONE = "coach-ask-taf-gone"
+
+/**
+ * Coach's card naming the taf that does a job (`ask_taf`): the taf, by the name the list gives it, never Coach's; the person's
+ * words; and "Open in the taf's chat", which opens it with those words in its box. Nothing is sent: the person sends it there.
+ * A taf this person may not use has no button. One the list doesn't hold, once read, says the taf is gone; before the list is
+ * read, the words stand alone.
+ */
+@Composable
+internal fun AskTafCard(c: SetupComponent, state: AppState, open: (String, String) -> Unit) {
+  val words = c.text?.takeIf { it.isNotBlank() } ?: return
+  val cloudId = c.tafId
+  val taf = cloudId?.let(state::tafByCloudId)
+  Panel(modifier = Modifier.testTag(ASK_TAF_CARD)) {
+    taf?.let { Eyebrow(it.name) }
+    Text(words, style = scaled(15, color = Theme.ink))
+    if (taf == null) {
+      if (state.listLoaded || cloudId == null) Text(Words.Taf.gone, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_TAF_GONE))
+    } else if (state.access[taf.id]?.use == true) {
+      bot.tafs.app.design.OutlineButton(Words.Record.openTafChat, { open(cloudId, words) }, Modifier.fillMaxWidth().testTag(ASK_TAF_OPEN))
+    }
   }
 }
 

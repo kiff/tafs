@@ -176,6 +176,12 @@ private const val TRIAL_SUFFIX = "#trial"
 const val COACH_CHAT = "#coach"
 /** A taf's card that hands a setting to Coach: its words, and a button that opens Coach on the taf with them written in. */
 const val ASK_COACH = "ask_coach"
+
+/**
+ * Coach's card that names the taf that does a job (`ask_taf {taf_id, text}`): the person's words, ready in that taf's own chat
+ * to send there. Coach starts no run of a taf's; the person sends it, and the taf works under its own Card.
+ */
+const val ASK_TAF = "ask_taf"
 /**
  * A taf's own question for the person its run acts for (kiff/agents' `ask_owner`, docs/chat.md "A taf's question"): its words and
  * choices are the taf's, and the run waits on it in its chat. A choice answers it, and so does a message typed in that chat.
@@ -9926,6 +9932,21 @@ class AppModel(
     newCoachChat()
     setDraft(COACH_CHAT, words)
     _state.update { it.copy(coachRequested = true) }
+  }
+
+  /**
+   * "Open in the taf's chat" on Coach's [ASK_TAF] card: the person's words go in that taf's message box, ahead of anything typed
+   * there and not twice, and nothing is sent. The taf's local id to open, or null where there's nothing to open: sample data, a
+   * taf that isn't in the list, or one this person may not use. tafs cloud checks the taf again when they send.
+   */
+  fun openTafChatWith(cloudId: String, words: String): String? {
+    val s = _state.value
+    if (s.mode != Mode.kiff || words.isBlank()) return null
+    val taf = s.tafByCloudId(cloudId) ?: return null
+    if (s.access[taf.id]?.use != true) return null
+    val typed = s.drafts[s.chatKey(taf.id)].orEmpty()
+    setDraft(taf.id, if (typed.isBlank()) words else if (typed.startsWith(words)) typed else words + "\n\n" + typed)
+    return taf.id
   }
 
   /** The owner's answer to one of Coach's cards. */

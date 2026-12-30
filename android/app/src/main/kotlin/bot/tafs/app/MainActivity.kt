@@ -931,6 +931,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         // A card's route, as tafs cloud names it (a proposed phone line's doors step): Coach closes only once it opened.
         openRoute = { if (model.open(it)) coachOpen = false },
         openTaf = { coachOpen = false; openTaf = it },
+        // Coach's card naming the taf that does a job: that taf's own chat, with the words ready, and nothing sent.
+        openTafChat = { cloudId, words -> model.openTafChatWith(cloudId, words)?.let { id -> coachOpen = false; openTaf = id; openOnChat = id } },
         openVersions = { coachOpen = false; openTaf = it; versionsTaf = it },
         loadProfileWords = { model.readProfileWords(it) },
         loadDraft = model::loadDraft,
