@@ -7444,14 +7444,6 @@ class AppModel(
   val tafsMissing: StateFlow<Map<String, String>> = _tafsMissing
 
   /**
-   * The taf ids a card named that the list still didn't hold once it was looked for, with the line the card says in place of
-   * "Reading…": the list couldn't be read (why), or it was read and the taf isn't on it. Try again looks once more
-   * ([readTafsAgain]). A StateFlow of its own, beside AppState.
-   */
-  private val _tafsMissing = MutableStateFlow<Map<String, String>>(emptyMap())
-  val tafsMissing: StateFlow<Map<String, String>> = _tafsMissing
-
-  /**
    * A card names [id], a taf this phone's list doesn't hold (made on another device, or by a yes, after the list was read):
    * the list is read again for that id, so the card can read the taf's dial: once, then a few times a few seconds apart while
    * it's read and the taf isn't on it yet (tafs cloud may answer before Home lists a taf, as for a taf set up here). One still
