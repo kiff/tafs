@@ -1,1 +1,0 @@
-- **Coach answers "which of my tafs ran today?" in one read on any account:** each taf past the list's cut comes short with its last run.
