@@ -21,7 +21,9 @@ const boundary = (of("--policy-arn") ?? "").split("/").pop();
   "list-role-policies": () => w.unread === of("--role-name") ? none() : say("one"),
   "list-attached-role-policies": () => say(""),
   "get-role-policy": () => say(w.policies[of("--role-name")] ?? w.policies.function),
-  "get-policy": () => w.boundaries[boundary] ? say("v2") : none(),
+  "get-policy": () => w.boundaries[boundary] ? say("v2") : w.unreadBoundary === boundary
+    ? (process.stderr.write("An error occurred (AccessDenied) when calling the GetPolicy operation\\n"), process.exit(254))
+    : (process.stderr.write("An error occurred (NoSuchEntity) when calling the GetPolicy operation\\n"), process.exit(254)),
   "get-policy-version": () => say(w.boundaries[boundary]),
   "list-policy-versions": () => say("2"),
   "get-role": () => say("None"),
@@ -36,10 +38,11 @@ const doc = (...Statement: unknown[]) => ({ Version: "2012-10-17", Statement });
 const READ = "secretsmanager:GetSecretValue";
 
 let runs = 0;
-function run(names: string[] = [], over: { deploy?: string[]; boundary?: string[]; deployBoundary?: unknown[]; unread?: string; env?: Record<string, string> } = {}) {
+function run(names: string[] = [], over: { deploy?: string[]; boundary?: string[]; deployBoundary?: unknown[]; unread?: string; unreadBoundary?: string; env?: Record<string, string> } = {}) {
   const calls = join(dir, `calls-${++runs}`);
   const WORLD = JSON.stringify({
     unread: over.unread,
+    unreadBoundary: over.unreadBoundary,
     policies: {
       function: doc(allow(READ, [secret("one-AbCdEf")])),
       "tafs-github-deploy": doc(allow(over.deploy ?? ["lambda:UpdateFunctionCode"])),
@@ -110,6 +113,14 @@ describe("infra/github-infra.sh", () => {
     expect(let_go.ok).toBe(true);
     expect(let_go.written.some((c) => c.verb === "create-policy-version" && c.name === "tafs-deploy-boundary")).toBe(true);
     expect(run([], { boundary: ["one-AbCdEf"], deployBoundary: [deploys] }).ok).toBe(true);  // what it holds already: nothing taken away
+  }, 60_000);
+
+  it("writes nothing where a live boundary can't be read, and takes one that doesn't exist yet as holding nothing", () => {
+    const unread = run([], { boundary: ["one-AbCdEf"], unreadBoundary: "tafs-deploy-boundary" });
+    expect(unread.ok).toBe(false);
+    expect(unread.err).toContain("couldn't read the boundary tafs-deploy-boundary, so nothing was changed");
+    expect(unread.written).toEqual([]);
+    expect(run([], { boundary: ["one-AbCdEf"] }).ok).toBe(true);
   }, 60_000);
 
   it("writes nothing where a role uses what its boundary wouldn't allow, or where a role can't be read", () => {

@@ -78,11 +78,17 @@ say_the_change() {
   while read -r line; do echo "  the function's boundary loses $line (DROP lets it go)" >&2; done < <(comm -23 <(sort -u <<<"$before") <(sort -u <<<"$after") | sed '/^$/d')
 }
 
-# A boundary as it stands, or nothing for one that doesn't exist yet.
+# A boundary as it stands, or nothing for one that doesn't exist yet. A read that fails any other way stops the run:
+# what wasn't read never counts as nothing to take away.
 live_boundary() {
   local arn="arn:aws:iam::$ACCOUNT:policy/$1" v
-  v=$(aws iam get-policy --policy-arn "$arn" --query Policy.DefaultVersionId 2>/dev/null) || return 0
-  aws iam get-policy-version --policy-arn "$arn" --version-id "$v" --query PolicyVersion.Document --output json
+  if ! v=$(aws iam get-policy --policy-arn "$arn" --query Policy.DefaultVersionId 2>&1); then
+    case $v in *NoSuchEntity*) return 0 ;; esac
+    echo "couldn't read the boundary $1, so nothing was changed" >&2
+    return 1
+  fi
+  aws iam get-policy-version --policy-arn "$arn" --version-id "$v" --query PolicyVersion.Document --output json ||
+    { echo "couldn't read the boundary $1, so nothing was changed" >&2; return 1; }
 }
 # What a new boundary would take away from the live one: each statement it doesn't hold as it stands (by its Sid), and
 # each secret the function would no longer read (by its name).
@@ -146,7 +152,8 @@ for pair in tafs-cloud-lambda:tafs-lambda-boundary tafs-github-deploy:tafs-deplo
     echo "role $r uses actions ${pair#*:} wouldn't allow, so nothing was changed: $(tr '\n' ' ' <<<"$missing")" >&2
     exit 1
   fi
-  lost=$(taken_away "$(live_boundary "${pair#*:}")" "$doc" | grep -vxF -f <(tr ', ' '\n\n' <<<"${DROP:-}" | sed '/^$/d') || true)
+  standing=$(live_boundary "${pair#*:}")
+  lost=$(taken_away "$standing" "$doc" | grep -vxF -f <(tr ', ' '\n\n' <<<"${DROP:-}" | sed '/^$/d') || true)
   if [ -n "$lost" ]; then
     echo "${pair#*:} would take away what it holds today, so nothing was changed: $(tr '\n' ' ' <<<"$lost")(name a secret to keep it, or put it in DROP to let it go)" >&2
     exit 1
