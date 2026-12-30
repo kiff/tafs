@@ -912,6 +912,36 @@ final class PlanqueTests: XCTestCase {
         XCTAssertNil(body(sent)["with_sha256"], "read with none served: no hash")
     }
 
+    /// A connection planque marks as a new sign-in after its sheet was drawn: the sheet's grant is the live one, so its
+    /// freshness reads anew on the next read of the connections, the sheet's read of the list is keyed on it and runs then,
+    /// and Approve waits for that list.
+    func testASheetDrawnBeforeItsConnectionTurnedFreshReadsItsListThen() async throws {
+        let model = await model(signer: FaceIDSigner(), vendor: StubVendor())
+        model.planqueSetUp(for: "t_01")
+        let plain = Self.grantJSONFor("g_01", status: "needs_reconnect")
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(plain)]}"#)
+        await model.refreshConnections()
+        XCTAssertEqual(model.grants.first { $0.id == "g_01" }?.reconnectsFresh, false, "drawn as a sign-in again")
+
+        let fresh = "{" + #""reconnect":"fresh","# + String(plain.dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(fresh)]}"#)
+        await model.refreshConnections()
+        XCTAssertEqual(model.grants.first { $0.id == "g_01" }?.reconnectsFresh, true, "the live grant turns fresh")
+        let alone = "{" + #""fresh_moves":[{"id":"g_01","taf":"Refunds"}],"# + String(fresh.dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, alone)
+        StubProtocol.sent = []
+        let moves = await model.freshMoves(of: "g_01")
+        XCTAssertEqual(moves, [FreshMove(id: "g_01", taf: "Refunds")])
+        XCTAssertTrue(StubProtocol.sent.contains { $0.httpMethod == "GET" && $0.url?.path == "/v1/accounts/t_01/grants/g_01" }, "read from planque then")
+
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        let view = try String(contentsOf: root.appendingPathComponent("Views/ConnectAppsView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("private var grant: PlanqueClient.Grant? { model.grants.first { $0.id == start.grant } }"), "the live grant")
+        XCTAssertTrue(view.contains("private func isFresh(_ grant: PlanqueClient.Grant) -> Bool { start.fresh || grant.reconnectsFresh }"))
+        XCTAssertTrue(view.contains(".task(id: isFresh(grant)) {\n            guard isFresh(grant), freshMoves == nil else { return }\n            freshMoves = await model.freshMoves(of: start.grant)"), "read again once it turns fresh")
+        XCTAssertTrue(view.contains(".disabled(busy || !ready(grant) || (isFresh(grant) && freshMoves == nil))"), "Approve waits for the list")
+    }
+
     /// One Face ID approves the grant; the vendor's sign-in comes back with planque's code,
     /// and the phone confirms it. A draft named with a grant not yet connected isn't read:
     /// KIFF takes a taf's Cards only once its tools are connected.
