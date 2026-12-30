@@ -21322,6 +21322,29 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(t.started).toHaveLength(1);
   });
 
+  // The engine keeps a card open while Coach answers its person's message (standing), and may take it back.
+  it("starts the taf from a Start that stands while Coach answers its person's message, and nothing from one taken back", async () => {
+    for (const takenBack of [false, true]) {
+      const t = await waiting();
+      const value = await t.start();
+      const stored = t.w.agents.runs.find((r) => r.id === t.run.id)!;
+      const q = stored.requirements!.find((x) => (x.input as { id?: string }).id === "go")!;
+      stored.status = "RUNNING";
+      q.standing = t.w.now.toISOString();
+      if (takenBack) q.taken_back = t.w.now.toISOString();
+      const r = await t.answer(value);
+      if (takenBack) {
+        expect(r.body.code).toBe("card_not_waiting");
+        expect(t.started).toEqual([]);
+        t.nothing();
+      } else {
+        expect(r.status).toBe(200);
+        expect(t.started).toEqual(["/v1/me/agents/bo-x/start Bearer ana"]);
+        expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([`answerCard ${COACH} ${t.run.id} go "start"`]);
+      }
+    }
+  });
+
   it("has no Start while its app refuses its look, and has it back as soon as the app answers", async () => {
     const t = await waiting();
     const value = await t.start();
