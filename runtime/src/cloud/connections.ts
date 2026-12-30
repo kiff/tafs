@@ -306,10 +306,10 @@ const UNUSED_OFFERED = new Set(["listed", "connected"]);
  * server https://…". None when there's nothing to say. `tafs` maps a taf's KIFF agent to its name.
  *
  * With `live` (every live taf's KIFF agent, whether or not the person may see it), also the account's signed-in
- * connections no taf uses, left by an earlier conversation that made no taf: "- GitHub, for no taf yet (asked
- * 2026-11-27): vendor_sign_in, …; listed", so a new conversation offers that sign-in by its vendor instead of asking
- * for a new one. Never one under a live taf's agent or the other form of its name, one that
- * isn't signed in, or one with no day it was asked.
+ * connections no taf uses: "- GitHub, for no taf: vendor_sign_in, …; listed", so a conversation offers that sign-in
+ * by its vendor instead of asking for a new one. Said as what it is now, never where or when it was asked: each
+ * conversation is new, and one that read another's day spoke of that chat's taf. Never one under a live taf's agent or
+ * the other form of its name, one that isn't signed in, or one with no day it was asked.
  *
  * What's signed out comes first, so an account with many never loses it: Coach sent a person to a taf whose app was signed
  * out, and didn't say so (29 Dec). Past MAX_CONNECTIONS the rest are counted, never dropped without a word.
@@ -320,7 +320,7 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
   for (const c of [...conns].sort((a, b) => last(a) - last(b))) {
     const unused = live !== undefined && !live.has(c.agent) && ![...live].some((k) => otherForm(c.agent, k))
       && UNUSED_OFFERED.has(c.status) && c.since !== undefined;
-    const taf = unused ? `no taf yet (asked ${c.since})` : tafs.get(c.agent);
+    const taf = unused ? "no taf" : tafs.get(c.agent);
     if (!taf) continue;
     const how = c.kind === "vendor_sign_in" && c.server ? `, server ${c.server}`
       : c.kind === "provider" && c.entry ? `, entry ${c.entry}`
