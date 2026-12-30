@@ -93,6 +93,9 @@ final class TafsCloud {
         /// Whether it belongs in the sidebar now, as Home says (`relevant_now`, kiff/tafs#1320); nil from a
         /// tafs cloud that doesn't send it, when the app's own rule decides (`AppModel.relevantNow`).
         var relevantNow: Bool? = nil
+        /// Whether this person may send in its chat, as Home says (`may_ask`, KIFF's `use`, which tafs cloud holds a message there
+        /// to): an `ask_taf` card hands into it only then. Not read from a taf's own record; false where Home doesn't say.
+        var mayAsk: Bool = false
 
         enum CodingKeys: String, CodingKey {
             case id, name, job, status, unscheduled, results
@@ -375,6 +378,8 @@ final class TafsCloud {
         /// Whether it belongs in the sidebar now, tafs cloud's call on its own clock (`relevant_now`); read leniently:
         /// anything but a true or false is none, and the app's rule decides.
         var relevantNow: JSONValue? = nil
+        /// Whether this person may send in its chat, tafs cloud's one answer (`may_ask`); read leniently: only a true says so.
+        var mayAsk: JSONValue? = nil
         let color: Int
         /// working, paused, waiting, idle (an agent tafs doesn't run) or stopped (no active Card).
         let state: String
@@ -430,6 +435,7 @@ final class TafsCloud {
             case lastChange = "last_change"
             case labels
             case relevantNow = "relevant_now"
+            case mayAsk = "may_ask"
         }
 
         /// tafs cloud's record of it, for its chat, runs and schedule; nil for another agent.
@@ -440,7 +446,8 @@ final class TafsCloud {
                               unscheduled: unscheduled, results: results, timeZoneWords: timeZoneWords, scheduleTimeZone: scheduleTimeZone, scheduleTimeZoneWords: scheduleTimeZoneWords,
                               nextRunWords: nextRunWords, lastChange: { if case .string(let s)? = lastChange { return Self.time(s) }; return nil }(),
                               labels: labels?.ids ?? [],
-                              relevantNow: { if case .bool(let b)? = relevantNow { return b }; return nil }()) }
+                              relevantNow: { if case .bool(let b)? = relevantNow { return b }; return nil }(),
+                              mayAsk: { if case .bool(true)? = mayAsk { return true }; return false }()) }
         }
 
         /// An ISO time as tafs cloud writes it, with or without fractions of a second; anything else is none.
