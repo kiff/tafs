@@ -7402,14 +7402,19 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     expect(j.answers()).toBe(1);
   });
 
-  it("for a card that stands while Coach answers its person's message: the run keeps the yes for its turn's end", async () => {
-    const j = await setup();
-    await j.read();
-    const q = j.w.stored.requirements!.find((x) => (x.input as { id?: string }).id === "a1")!;
-    j.w.stored.status = "RUNNING";
-    q.standing = NOW.toISOString();
-    expect(await j.yes()).toEqual(TAKEN);
-    expect(j.w.told()?.answer).toBe("approved");
+  it("for a card that stands while Coach answers its person's message: the run keeps the yes for its turn's end; one that doesn't stand takes nothing", async () => {
+    for (const stands of [true, false]) {
+      const j = await setup();
+      await j.read();
+      const q = j.w.stored.requirements!.find((x) => (x.input as { id?: string }).id === "a1")!;
+      j.w.stored.status = "RUNNING";
+      if (stands) q.standing = NOW.toISOString();
+      const before = j.answers();
+      expect(await j.yes()).toEqual(TAKEN);
+      expect(j.w.told()?.answer, String(stands)).toBe(stands ? "approved" : undefined);
+      // tafs cloud's own lock, beside the engine's: no answer is sent to a card that doesn't stand.
+      expect(j.answers() - before, String(stands)).toBe(stands ? 1 : 0);
+    }
   });
 
   it("for a change of a taf at work too, whose row is gone from Home with the chat never opened again", async () => {
@@ -10239,10 +10244,10 @@ describe("a no to an approval card ends the approval, not only its card", () => 
   });
 
   /** The run at work on its person's message with card a1 still open, as kiff/agents keeps it (standing); taken back too, if said. */
-  const standing = (w: Awaited<ReturnType<typeof world>>, takenBack = false) => {
+  const standing = (w: Awaited<ReturnType<typeof world>>, takenBack = false, stands = true) => {
     const q = w.stored.requirements!.find((x) => (x.input as { id?: string }).id === "a1")!;
     w.stored.status = "RUNNING";
-    q.standing = NOW.toISOString();
+    if (stands) q.standing = NOW.toISOString();
     if (takenBack) q.taken_back = NOW.toISOString();
   };
 
@@ -10255,6 +10260,17 @@ describe("a no to an approval card ends the approval, not only its card", () => 
       if (card.draft) expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
       expect(s.ended, JSON.stringify(card)).toEqual(["ana g_1"]);
       expect(w.told()).toMatchObject({ answer: "declined" });
+    }
+  });
+
+  it("ends no request at planque from a card on a running run that doesn't stand, and the run takes nothing", async () => {
+    for (const card of [{ draft: "drf_1" }, {}]) {
+      const s = waits();
+      const w = await world(s, card);
+      standing(w, false, false);
+      await w.call("POST", ANSWER, { answer: "declined" });
+      expect(s.ended, JSON.stringify(card)).toBeUndefined();
+      expect(w.told(), JSON.stringify(card)).toBeUndefined();
     }
   });
 

@@ -20,7 +20,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, neverAName, ownJob, saysNoName, type Source, sourcesOf, withSender, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentOverview, OVERVIEW_PARTS, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft, isSettled, cardAnswerable } from "./agents.js";
+import { type AgentDefinition, type AgentOverview, OVERVIEW_PARTS, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft, isSettled, cardWaits } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
@@ -8441,8 +8441,8 @@ async function withdrawRefused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id:
   if (card.type !== "approval" || card.answered || !(card.draft ? me.capabilities.includes("cards.manage") : card.grant)) return false;
   const { run, asked } = await askedCard(me, taf, id, card.run, deps);
   if (asked && isSettled(asked)) return false;
-  // Its run paused on it, or at work on its person's message with it standing: a no ends the draft in both.
-  const waits = (run?.status === "PAUSED" || (run?.status === "RUNNING" && !!asked?.standing)) && asked !== undefined && Date.parse(asked.expires) > (deps.now?.() ?? new Date()).getTime();
+  // Its run paused on it, or at work on its person's message with it standing (cardWaits): a no ends the requests in both.
+  const waits = run !== undefined && asked !== undefined && cardWaits(run, asked) && Date.parse(asked.expires) > (deps.now?.() ?? new Date()).getTime();
   const w = wordsIn(langOf(event));
   if (!card.draft) {
     if (!waits) return false;
@@ -8693,9 +8693,10 @@ async function startNeeds(token: string, me: KIFFIdentity, taf: Taf, now: { mana
  */
 async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, component: string, card: { session: string; run: string; starts: string; answered?: true }, digest: string | undefined, deps: Deps): Promise<unknown> {
   const run = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, card.run));
-  // Its run paused on it, or at work on its person's message with it standing; taken back or answered, it waits no more.
+  // Its run paused on it, or at work on its person's message with it standing (cardWaits); one its run holds no request
+  // for waits only on a paused run, as before.
   const asked = cardAsked(run.requirements, component);
-  if (card.answered || (asked && isSettled(asked)) || !(run.status === "PAUSED" || (run.status === "RUNNING" && !!asked?.standing))) throw notWaiting();
+  if (card.answered || (asked ? !cardWaits(run, asked) : run.status !== "PAUSED")) throw notWaiting();
   await startAsRead(event, me, card.starts, card.run, digest, deps);
   try {
     const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
@@ -20967,8 +20968,8 @@ async function finishApproved(tenant: string, draft: string, approved: ApprovedD
   const at = await deps.coach.get(approvedCardKey(tenant, draft, approved.version)) as CardAt | undefined;
   if (!at) return "undrawn";
   const r = await deps.agents.getRun(tenant, coach.id, at.run);
-  // A card its run paused on, or one that stands while the run answers its person's message (cardAnswerable).
-  const waits = r.requirements?.find((q) => q.kind === "card" && (q.input as { id?: unknown } | undefined)?.id === at.component && cardAnswerable(r, q, nowOf(deps)));
+  // A card its run paused on, or one that stands while the run answers its person's message (cardWaits).
+  const waits = r.requirements?.find((q) => q.kind === "card" && (q.input as { id?: unknown } | undefined)?.id === at.component && cardWaits(r, q));
   if (await deps.coach.get(coachEndedKey(tenant, r.id))) return "over";
   // The very card its person read, by where it stands: a later one under the same id is another.
   const { events } = await deps.agents.session(tenant, at.session);

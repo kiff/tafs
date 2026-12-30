@@ -2,7 +2,6 @@ import { createHash, createHmac, type Hash, type Hmac } from "node:crypto";
 import { SignatureV4 } from "@smithy/signature-v4";
 import type { CardAddress } from "./rules.js";
 import type { Check } from "./triggers.js";
-import { stillOpen } from "./still-open.js";
 
 /**
  * kiff/agents, as tafs cloud calls it: the runtime that runs each taf
@@ -256,13 +255,13 @@ export function isSettled(q: Pick<Requirement, "answered" | "taken_back">): bool
 }
 
 /**
- * Whether a card of r's can still be answered now: not settled, not past its end, and its run either paused on it or at
- * work on its person's message with it standing. Every answer tafs cloud sends a card goes by this, so a card that stands
- * is answered as one its run paused on.
+ * Whether a card of r's waits on its run for an answer: not settled, and its run either paused on it or at work on its
+ * person's message with it standing. A card on a running run that doesn't stand takes nothing. The one rule every answer
+ * tafs cloud sends a card goes by (KIFF's yes, a no that ends its draft, a Start): its end, where a path reads one, is that
+ * path's own.
  */
-export function cardAnswerable(r: { status: RunStatus }, q: Requirement, now: Date): boolean {
-  if (isSettled(q) || !stillOpen(q.expires, now)) return false;
-  return r.status === "PAUSED" || (r.status === "RUNNING" && !!q.standing);
+export function cardWaits(r: { status: RunStatus }, q: Requirement): boolean {
+  return !isSettled(q) && (r.status === "PAUSED" || (r.status === "RUNNING" && !!q.standing));
 }
 
 /**
