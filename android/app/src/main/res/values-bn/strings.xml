@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">এই taf-এর জন্য এর কাজগুলো বন্ধ হয়ে যায়।</string>
     <string name="connect_disconnect_button">প্রবেশাধিকার সরান</string>
     <string name="connect_disconnecting">প্রবেশাধিকার সরানো হচ্ছে…</string>
+    <string name="connect_fresh_brings_back">এই সাইন-ইন এগুলোও আবার যুক্ত করে:</string>
+    <string name="connect_fresh_no_taf">এমন একটি সংযোগ যা কোনো taf ব্যবহার করে না</string>
+    <string name="connect_fresh_not_compared">আগের একই অ্যাকাউন্টে সাইন ইন করুন: এটি একই কিনা tafs যাচাই করতে পারে না।</string>
     <string name="connect_from_removed">সরানো taf থেকে</string>
     <string name="connect_give_key_on_sheet">নিরাপদ শিটে কী দিন</string>
     <string name="connect_give_key_with">%1$s দিয়ে কী দিন</string>

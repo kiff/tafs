@@ -50,6 +50,9 @@
   "connect.disconnect.rest_requested": "Os outros tafs que usam {vendor} mantêm o acesso deles. Se nenhum outro taf usar a mesma conta, o login é desativado na hora e {vendor} recebe o pedido para revogá-lo; caso contrário, quando o último for removido. Usar {vendor} novamente pede que você aprove e faça login de novo.",
   "connect.disconnect.revoke_requested": "O login está desativado. {vendor} recebe o pedido para revogá-lo, o que pode ser concluído um pouco depois.",
   "connect.disconnecting": "Removendo o acesso…",
+  "connect.fresh_brings_back": "Este login também reconecta:",
+  "connect.fresh_no_taf": "Uma conexão que nenhum taf usa",
+  "connect.fresh_not_compared": "Entre na mesma conta de antes: o tafs não consegue verificar se é a mesma.",
   "connect.give_key_on_sheet": "Dar a chave em uma tela segura",
   "connect.kept_connection": {
     "one": "A sua conexão com {vendor} foi mantida: {names} a usa.",

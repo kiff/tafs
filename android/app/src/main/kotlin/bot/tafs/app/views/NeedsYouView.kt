@@ -1171,6 +1171,8 @@ internal fun AskPanel(
         Text(frame.grant.text, style = scaled(14, color = Theme.ink))
         // KIFF's words for its profile, as the connection's own card draws them: what the fingerprint signs.
         frame.words?.let { ProfileWordsLines(it) }
+        // A new sign-in: the connections it brings back, as this phone read them, and that the account can't be compared.
+        frame.freshMoves?.let { FreshMovesLines(it) }
       }
       null -> {}
     }

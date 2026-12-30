@@ -486,7 +486,14 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (talkShown) TalkRoom else 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        if (items.isEmpty() && tafId == COACH_CHAT && !thinking) {
+        if (items.isEmpty() && tafId == COACH_CHAT && !thinking && coachChatUnread(state)) {
+          // A conversation of Coach's that isn't read yet is never drawn as an empty one: its start page would stand over the
+          // messages still on their way, and what's typed goes into that conversation. A read that failed says so by the box.
+          if (COACH_CHAT !in state.chatErrors) item(key = "reading") {
+            Text(Words.Common.loading, style = scaled(14, color = Theme.dim), textAlign = TextAlign.Center,
+              modifier = Modifier.fillMaxWidth().padding(vertical = 30.dp).testTag(COACH_READING))
+          }
+        } else if (items.isEmpty() && tafId == COACH_CHAT && !thinking) {
           // Coach's empty chat: what it's about, and ways to start (kiff/tafs#138, #107).
           item(key = "empty") { CoachStarts(state, actions.coach.improve, fill = setDraft) { example -> pinOnSend(example); actions.sendChat(example, tafId, false) { unpin(); following = true } } }
         } else if (items.isEmpty()) {
@@ -1510,3 +1517,13 @@ internal fun boxHint(thinking: Boolean, coach: Boolean, name: String?): String =
   coach -> Words.Coach.askAnything
   else -> name?.let { Words.Chat.messageTaf(it) } ?: Words.Chat.messageYourTaf
 }
+
+/** The tag on what Coach's chat shows while its conversation is read ([coachChatUnread]). */
+internal const val COACH_READING = "coach-reading"
+
+/**
+ * Whether Coach's conversation shown is one whose messages aren't read yet: one there is (`coachChat`), not a new one started
+ * here (`coachFresh`), and no read of it kept, empty or not. Read and empty, or new, its start page is drawn.
+ */
+internal fun coachChatUnread(state: bot.tafs.app.app.AppState): Boolean =
+  !state.coachFresh && state.coachChat != null && COACH_CHAT !in state.chats

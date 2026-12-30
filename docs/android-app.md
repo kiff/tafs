@@ -2870,6 +2870,15 @@ how many are open and how many are ready to draw (a frame was made for them, not
   asks for no second fingerprint. Once KIFF takes it, Devices is read again. If KIFF refuses, Devices is read
   first, then the refusal is said above the rows. A fingerprint not given sends nothing and says so. KIFF decides whether
   the pause lifts; the app only draws its `ask_paused`.
+- **A new sign-in at planque** (`connect-fresh`): a computer asks for `POST /v1/accounts/{tenant}/grants/{id}/connect-fresh`
+  on planque's own host, with the approve's body below and `with_sha256`, the hash of the list of connections that sign-in
+  brings back as the computer drew it (`AskAct.PlanqueGrant` with `fresh`, `Asks.grantFreshAskable`). The phone says it draws
+  them (`says=connect_fresh` on its read of the asks), so KIFF asks it for them. Drawn only for a grant signed out
+  (`needs_reconnect`) or that planque marks to sign in afresh, and only where this phone's own read of the grant alone
+  (`GET …/grants/{id}`, `fresh_moves`) hashes, by `vectors/fresh-moves.json`, to the ask's `with_sha256`, its body then the ask's
+  byte for byte (`PlanqueClient.askedFreshBody`). The frame lists those connections by their tafs (`FreshMovesLines`, as the
+  phone's own sheet does). The yes signs planque's connect-fresh with this phone's own hash, never the ask's
+  (`AppModel.freshListSigned`, `PlanqueClient.approveAsked`). A list that can't be read, or that hashes otherwise, isn't drawn.
 - **A connection's approve at planque**: a computer asks for `POST /v1/accounts/{tenant}/grants/{id}/approve` on planque's own
   host, with a body that is exactly its own JCS bytes and hashes only: `digest` (64 lower-case hex) and, for a grant with a
   profile, `kiff_profile` with its `profile_sha256` alone, and no other field (`AskAct.PlanqueGrant`,

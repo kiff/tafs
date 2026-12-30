@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">Действията му спират да работят за този taf.</string>
     <string name="connect_disconnect_button">Премахване на достъпа</string>
     <string name="connect_disconnecting">Премахване на достъпа…</string>
+    <string name="connect_fresh_brings_back">Това влизане свързва отново и:</string>
+    <string name="connect_fresh_no_taf">Връзка, която не се използва от никой taf</string>
+    <string name="connect_fresh_not_compared">Влезте в същия профил като преди: tafs не може да провери дали е същият.</string>
     <string name="connect_from_removed">От премахнати tafs</string>
     <string name="connect_give_key_on_sheet">Подаване на ключа в защитен прозорец</string>
     <string name="connect_give_key_with">Подаване на ключа с %1$s</string>

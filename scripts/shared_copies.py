@@ -39,6 +39,7 @@ SHARED = [
     ("vectors/chrome-release.json", PLANQUE, "internal/planque/testdata/chrome-release.json"),
     ("vectors/chrome-seal.json", PLANQUE, "internal/planque/testdata/chrome-seal.json"),
     ("vectors/consent-wall.json", PLANQUE, "internal/browser/testdata/consent-wall.json"),
+    ("vectors/fresh-moves.json", PLANQUE, "internal/planque/testdata/fresh-moves.json"),
     ("vectors/grant-digest.json", PLANQUE, "internal/planque/testdata/grant-digest.json"),
     ("vectors/page-look.json", PLANQUE, "internal/browser/testdata/page-look.json"),
     ("vectors/page-refused.json", PLANQUE, "internal/browser/testdata/page-refused.json"),

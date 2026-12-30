@@ -1334,6 +1334,9 @@
     <string name="connect_disconnect_body">اس کے اعمال اس taf کے لیے کام کرنا بند کر دیتے ہیں۔</string>
     <string name="connect_disconnect_button">رسائی ہٹائیں</string>
     <string name="connect_disconnecting">رسائی ہٹائی جا رہی ہے…</string>
+    <string name="connect_fresh_brings_back">یہ سائن اِن انہیں بھی دوبارہ جوڑتا ہے:</string>
+    <string name="connect_fresh_no_taf">ایسا کنکشن جسے کوئی taf استعمال نہیں کرتا</string>
+    <string name="connect_fresh_not_compared">پہلے والے اسی اکاؤنٹ میں سائن اِن کریں: tafs یہ جانچ نہیں سکتا کہ یہ وہی ہے۔</string>
     <string name="connect_from_removed">ہٹائے گئے taf سے</string>
     <string name="connect_give_key_on_sheet">کلید محفوظ شیٹ پر دیں</string>
     <string name="connect_give_key_with">کلید %1$s سے دیں</string>
