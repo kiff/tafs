@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { TOOLS } from "../src/cloud/coach.js";
+import { coachCardsDraft, coachCardsOffered, coachOffers, TOOLS } from "../src/cloud/coach.js";
 import { definitionOf, SETUP_JOB } from "../src/cloud/definition-of.js";
-import { FRESH_CORE_LINES, freshCore, freshSetupDefinition } from "../src/cloud/fresh-coach.js";
+import { FRESH_COACH_TOOLS, FRESH_CORE_LINES, freshCore, freshSetupDefinition } from "../src/cloud/fresh-coach.js";
 import { SETUP_CORE, setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 import { FRESH_COACH_SKILLS } from "../src/fresh-coach-skills.js";
@@ -79,5 +79,21 @@ describe("the fresh Coach's definition", () => {
     expect(definitionOf(coach)).toEqual(setupDefinition(ID));
     expect(setupDefinition(ID).coach_types).toBeUndefined();
     expect(definitionOf({ ...coach, freshCoach: true })).toEqual(freshSetupDefinition(ID));
+  });
+});
+
+describe("the fresh Coach's Cards", () => {
+  test("a Coach marked fresh is offered its own tools alone, so only the Card that reads what a person has is asked for", () => {
+    const fresh = coachOffers("t_acme", FRESH_COACH_TOOLS);
+    for (const t of TOOLS) expect(fresh(t.name), t.name).toBe(FRESH_COACH_TOOLS.includes(t.name));
+    expect(coachCardsOffered(fresh).map((c) => c.id)).toEqual(["coach-reads"]);
+    expect(coachCardsDraft("agent-1", undefined, fresh).cards.map((c) => (c as { id: string }).id)).toEqual(["coach-reads"]);
+  });
+
+  test("every other Coach is offered what it was, taf_task's Card among them", () => {
+    const today = coachOffers("t_acme");
+    expect(today("taf_task")).toBe(true);
+    expect(coachCardsOffered(today).map((c) => c.id)).toContain("coach-taf-task");
+    expect(coachCardsOffered(today).length).toBeGreaterThan(1);
   });
 });
