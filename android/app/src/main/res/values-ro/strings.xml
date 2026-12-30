@@ -125,6 +125,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Senzorul de amprentă nu poate fi folosit acum. Încercați din nou peste câteva momente.</string>
     <string name="approval_cant_approve_unsupported">Acest telefon nu poate aproba. Aprobați de pe alt dispozitiv compatibil.</string>
     <string name="approval_card_words_missing">Lipsește textul KIFF pentru acest Card, așa că nu poate fi aprobat. Nu s-a aprobat nimic.</string>
+    <string name="approval_change_or_stop">Îl puteți schimba sau opri oricând.</string>
     <string name="approval_check_again">Verificați din nou</string>
     <string name="approval_check_timed_out">Timpul pentru verificarea amprentei a expirat. Încercați din nou.</string>
     <string name="approval_continue_without">Continuați fără aprobări</string>
@@ -169,6 +170,7 @@
     <string name="approval_phone_signed_out">Telefonul „%1$s” este deconectat. Conectați-vă din nou acolo, apoi cereți din nou.</string>
     <string name="approval_phone_signed_out_unnamed">Sesiunea tafs de pe telefonul dumneavoastră s-a încheiat. Conectați-vă din nou acolo, apoi cereți din nou.</string>
     <string name="approval_prompt_approve_on_kiff">Aprobați în KIFF</string>
+    <string name="approval_read_then_approve">Iată taful dumneavoastră. Citiți-l, apoi aprobați-l.</string>
     <string name="approval_ready_approve">Acest dispozitiv (%1$s) este gata să aprobe cu %2$s.</string>
     <string name="approval_request_kept">" Solicitarea se păstrează."</string>
     <string name="approval_security_key_add">Adăugați cheia</string>
@@ -240,6 +242,7 @@
     <string name="approval_view_only_mac">Acest Mac poate doar vizualiza. Pentru a aproba aici, adăugați-l de pe telefon: Cont › Dispozitive › Adăugați un dispozitiv.</string>
     <string name="approval_why">Fiecare aprobare pe care o dați în tafs, fie un Card, o conexiune sau o plată peste o limită, se semnează pe acest telefon cu o cheie pe care doar amprenta dvs. o deblochează. PIN-ul sau modelul nu pot aproba.</string>
     <string name="approval_without_allows">Fără aprobări vă puteți totuși conecta, verifica, refuza și opri.</string>
+    <string name="approval_works_in">Funcționează în</string>
     <string name="approval_your_passcode">codul de acces</string>
     <string name="attachment_cant_attach">%1$s nu poate fi atașat.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2146,6 +2149,7 @@
     <string name="may_do_kind_you_said_reads">ați spus că doar citește</string>
     <string name="may_do_kind_you_say_reads">KIFF nu cunoaște %1$s. Spuneți că doar citește. KIFF nu poate verifica asta, așa că apelurile sale contează în continuare ca apeluri care nu pot fi anulate: fiecare vă întreabă mai întâi sau este refuzat, cu excepția cazului în care acest Card deschide %1$s și îi numără apelurile; atunci rulează în limita acestui număr. Un apel care menționează o sumă vă întreabă întotdeauna. Este valabil doar pentru acest Card: dacă Cardul se schimbă, vi se cere din nou.</string>
     <string name="may_do_one_approval">O singură aprobare. Ca să schimbați ce poate face, spuneți-i lui Coach cu propriile cuvinte, oricând.</string>
+    <string name="may_do_signins_kept">Autentificările dumneavoastră sunt păstrate de Composio, partenerul nostru de autentificare; taful nu le vede niciodată.</string>
     <string name="may_do_unclear_step">Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră.</string>
     <string name="mission_log">Jurnal</string>
     <string name="mission_read_only">Doar citire · cele mai noi primele</string>

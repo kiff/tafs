@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Сензорот за отисоци сега не може да се користи. Обиди се повторно за малку.",
   "approval.cant_approve.unsupported": "Овој телефон не може да одобрува. Одобри од друг поддржан уред.",
   "approval.card_words_missing": "Зборовите на KIFF за оваа Card недостасуваат, па не може да се одобри. Ништо не е одобрено.",
+  "approval.change_or_stop": "Можеш да го смениш или запреш во секое време.",
   "approval.check_again": "Провери повторно",
   "approval.check_timed_out": "Проверката на отисокот истече. Обиди се повторно.",
   "approval.continue_without": "Продолжи без одобрувања",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Телефонот „{device}“ е одјавен. Најави се таму повторно, а потоа побарај повторно.",
   "approval.phone_signed_out_unnamed": "Сесијата на tafs на твојот телефон е затворена. Најави се таму повторно, а потоа побарај повторно.",
   "approval.prompt.approve_on_kiff": "Одобри на KIFF",
+  "approval.read_then_approve": "Еве го твојот taf. Прочитај го, па одобри го.",
   "approval.ready_approve": "Овој {device} е подготвен да одобрува со {either}.",
   "approval.request_kept": " Барањето се чува.",
   "approval.security_key.add": "Додај клуч",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Овој Mac може само да гледа. За да одобруваш тука, додај го од твојот телефон: Сметка › Уреди › Додај уред.",
   "approval.why": "Секое одобрување што го даваш во tafs, Card, врска или плаќање над лимит, се потпишува на овој телефон со клуч што го отклучува само твојот отисок. Твојот PIN или шема не може да одобрува.",
   "approval.without_allows": "Без одобрувања сè уште можеш да се најавиш, да прегледуваш, да одбиваш и да запираш.",
+  "approval.works_in": "Работи во",
   "approval.your_passcode": "твојата лозинка за уредот"
 }

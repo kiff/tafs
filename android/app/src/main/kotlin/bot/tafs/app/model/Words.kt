@@ -151,6 +151,7 @@ object Words {
       val unsupported: String get() = Res.s(R.string.approval_cant_approve_unsupported)
     }
     val cardWordsMissing: String get() = Res.s(R.string.approval_card_words_missing)
+    val changeOrStop: String get() = Res.s(R.string.approval_change_or_stop)
     val checkAgain: String get() = Res.s(R.string.approval_check_again)
     val checkTimedOut: String get() = Res.s(R.string.approval_check_timed_out)
     val continueWithout: String get() = Res.s(R.string.approval_continue_without)
@@ -201,6 +202,7 @@ object Words {
     object Prompt {
       val approveOnKiff: String get() = Res.s(R.string.approval_prompt_approve_on_kiff)
     }
+    val readThenApprove: String get() = Res.s(R.string.approval_read_then_approve)
     fun readyApprove(device: String, either: String): String = Res.s(R.string.approval_ready_approve, device, either, Words.demonstrative(device, capital = true))
     val requestKept: String get() = Res.s(R.string.approval_request_kept)
     object SecurityKey {
@@ -272,6 +274,7 @@ object Words {
     val viewOnlyMac: String get() = Res.s(R.string.approval_view_only_mac)
     val why: String get() = Res.s(R.string.approval_why)
     val withoutAllows: String get() = Res.s(R.string.approval_without_allows)
+    val worksIn: String get() = Res.s(R.string.approval_works_in)
     val yourPasscode: String get() = Res.s(R.string.approval_your_passcode)
   }
   object Attachment {
@@ -2130,6 +2133,7 @@ object Words {
       fun youSayReads(tool: String): String = Res.s(R.string.may_do_kind_you_say_reads, tool)
     }
     val oneApproval: String get() = Res.s(R.string.may_do_one_approval)
+    val signinsKept: String get() = Res.s(R.string.may_do_signins_kept)
     val unclearStep: String get() = Res.s(R.string.may_do_unclear_step)
   }
   object Mission {

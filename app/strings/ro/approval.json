@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Senzorul de amprentă nu poate fi folosit acum. Încercați din nou peste câteva momente.",
   "approval.cant_approve.unsupported": "Acest telefon nu poate aproba. Aprobați de pe alt dispozitiv compatibil.",
   "approval.card_words_missing": "Lipsește textul KIFF pentru acest Card, așa că nu poate fi aprobat. Nu s-a aprobat nimic.",
+  "approval.change_or_stop": "Îl puteți schimba sau opri oricând.",
   "approval.check_again": "Verificați din nou",
   "approval.check_timed_out": "Timpul pentru verificarea amprentei a expirat. Încercați din nou.",
   "approval.continue_without": "Continuați fără aprobări",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Telefonul „{device}” este deconectat. Conectați-vă din nou acolo, apoi cereți din nou.",
   "approval.phone_signed_out_unnamed": "Sesiunea tafs de pe telefonul dumneavoastră s-a încheiat. Conectați-vă din nou acolo, apoi cereți din nou.",
   "approval.prompt.approve_on_kiff": "Aprobați în KIFF",
+  "approval.read_then_approve": "Iată taful dumneavoastră. Citiți-l, apoi aprobați-l.",
   "approval.ready_approve": "Acest dispozitiv ({device}) este gata să aprobe cu {either}.",
   "approval.request_kept": " Solicitarea se păstrează.",
   "approval.security_key.add": "Adăugați cheia",
@@ -166,5 +168,6 @@
   "approval.view_only_mac": "Acest Mac poate doar vizualiza. Pentru a aproba aici, adăugați-l de pe telefon: Cont › Dispozitive › Adăugați un dispozitiv.",
   "approval.why": "Fiecare aprobare pe care o dați în tafs, fie un Card, o conexiune sau o plată peste o limită, se semnează pe acest telefon cu o cheie pe care doar amprenta dvs. o deblochează. PIN-ul sau modelul nu pot aproba.",
   "approval.without_allows": "Fără aprobări vă puteți totuși conecta, verifica, refuza și opri.",
+  "approval.works_in": "Funcționează în",
   "approval.your_passcode": "codul de acces"
 }

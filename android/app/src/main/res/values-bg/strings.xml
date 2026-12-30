@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Сензорът за пръстови отпечатъци не може да се използва в момента. Опитайте отново след малко.</string>
     <string name="approval_cant_approve_unsupported">Този телефон не може да одобрява. Одобрявайте от друго поддържано устройство.</string>
     <string name="approval_card_words_missing">Текстът на KIFF за тази Card липсва, затова тя не може да бъде одобрена. Нищо не беше одобрено.</string>
+    <string name="approval_change_or_stop">Можете да го промените или спрете по всяко време.</string>
     <string name="approval_check_again">Нова проверка</string>
     <string name="approval_check_timed_out">Времето за проверка на пръстовия отпечатък изтече. Опитайте отново.</string>
     <string name="approval_continue_without">Продължаване без одобрения</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">На телефона „%1$s“ сте излезли от профила си. Влезте отново там, после поискайте отново.</string>
     <string name="approval_phone_signed_out_unnamed">Излезли сте от tafs на телефона си. Влезте отново там, после поискайте отново.</string>
     <string name="approval_prompt_approve_on_kiff">Одобряване в KIFF</string>
+    <string name="approval_read_then_approve">Ето вашия taf. Прочетете го, после го одобрете.</string>
     <string name="approval_ready_approve">Този %1$s е готов да одобрява с %2$s.</string>
     <string name="approval_request_kept">" Заявката се запазва."</string>
     <string name="approval_security_key_add">Добавяне на ключ</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">Този Mac може само да преглежда. За да одобрявате тук, добавете го от телефона си: Акаунт › Устройства › Добавяне на устройство.</string>
     <string name="approval_why">Всяко одобрение, което давате в tafs, било то Card, връзка или плащане над лимит, се подписва на този телефон с ключ, който само пръстовият ви отпечатък отключва. ПИН кодът или фигурата ви не могат да одобряват.</string>
     <string name="approval_without_allows">Без одобрения все пак можете да влизате, преглеждате, отказвате и спирате.</string>
+    <string name="approval_works_in">Работи в</string>
     <string name="approval_your_passcode">кода ви за достъп</string>
     <string name="attachment_cant_attach">%1$s не може да бъде прикачен.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2075,6 +2078,7 @@
     <string name="may_do_kind_you_said_reads">според вас само чете</string>
     <string name="may_do_kind_you_say_reads">KIFF не познава %1$s. Посочвате, че само чете. KIFF не може да провери това, затова заявките му се смятат за такива, които не могат да бъдат отменени: всяка ви пита първо или бива отказана, освен ако тази Card не отваря %1$s и не брои заявките му. Ако ги отваря и брои, те работят в рамките на този брой. Заявка, която посочва сума, винаги ви пита. Това важи само за тази Card: ако Card се промени, ще ви попита отново.</string>
     <string name="may_do_one_approval">Едно одобрение. За да промените какво може да прави, кажете на Coach със свои думи, по всяко време.</string>
+    <string name="may_do_signins_kept">Вашите влизания се пазят от Composio, нашия партньор за влизане; taf никога не ги вижда.</string>
     <string name="may_do_unclear_step">Ако не може да разбере какво би направила една стъпка, не я прави без вас.</string>
     <string name="mission_log">Дневник</string>
     <string name="mission_read_only">Само за четене · най-новите първи</string>

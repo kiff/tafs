@@ -56,5 +56,6 @@
   "may_do.kind.you_said_reads": "disse que só lê",
   "may_do.kind.you_say_reads": "O KIFF não conhece {tool}. Está a dizer que só lê. O KIFF não consegue verificar isso, por isso as suas chamadas continuam a contar como chamadas que não podem ser desfeitas: cada uma pergunta-lhe primeiro, ou é recusada, a não ser que este Card abra {tool} e conte as suas chamadas; nesse caso funcionam dentro dessa contagem. Uma chamada que indique um montante pergunta-lhe sempre. Vale só para este Card: se o Card mudar, ser-lhe-á perguntado de novo.",
   "may_do.one_approval": "Uma única aprovação. Para mudar o que pode fazer, diga ao Coach por palavras suas, a qualquer momento.",
+  "may_do.signins_kept": "Os seus inícios de sessão são guardados pela Composio, o nosso parceiro de início de sessão; o taf nunca os vê.",
   "may_do.unclear_step": "Se não conseguir saber o que um passo faria, não o faz sem si."
 }

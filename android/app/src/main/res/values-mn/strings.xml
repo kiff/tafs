@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Хурууны хээний мэдрэгчийг яг одоо ашиглах боломжгүй. Түр хүлээгээд дахин оролдоно уу.</string>
     <string name="approval_cant_approve_unsupported">Энэ утас зөвшөөрч чадахгүй. Дэмжигдсэн өөр төхөөрөмжөөс зөвшөөрнө үү.</string>
     <string name="approval_card_words_missing">Энэ Card-д зориулсан KIFF-ийн үг алга тул зөвшөөрөх боломжгүй. Юу ч зөвшөөрөгдсөнгүй.</string>
+    <string name="approval_change_or_stop">Та үүнийг хүссэн үедээ өөрчлөх эсвэл зогсоож болно.</string>
     <string name="approval_check_again">Дахин шалгах</string>
     <string name="approval_check_timed_out">Хурууны хээний шалгалтын хугацаа хэтэрсэн. Дахин оролдоно уу.</string>
     <string name="approval_continue_without">Зөвшөөрөлгүйгээр үргэлжлүүлэх</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">“%1$s” утсан дээр та гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.</string>
     <string name="approval_phone_signed_out_unnamed">Таны утсан дээр та tafs-аас гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF дээр зөвшөөрөх</string>
+    <string name="approval_read_then_approve">Энэ бол таны taf. Уншаад, дараа нь зөвшөөрнө үү.</string>
     <string name="approval_ready_approve">Энэ %1$s %2$s-ээр зөвшөөрөхөд бэлэн байна.</string>
     <string name="approval_request_kept">" Хүсэлт хадгалагдсан."</string>
     <string name="approval_security_key_add">Түлхүүр нэмэх</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">Энэ Mac зөвхөн харах боломжтой. Энд зөвшөөрөхийн тулд утсаасаа нэмнэ үү: Бүртгэл › Төхөөрөмжүүд › Төхөөрөмж нэмэх.</string>
     <string name="approval_why">Таны tafs дотор өгдөг зөвшөөрөл бүр, Card, холболт эсвэл хязгаараас хэтэрсэн төлбөр нь энэ утсан дээр зөвхөн таны хурууны хээгээр тайлагддаг түлхүүрээр гарын үсэг зурагддаг. Таны PIN эсвэл хээ зөвшөөрч чадахгүй.</string>
     <string name="approval_without_allows">Зөвшөөрөлгүйгээр ч та нэвтрэх, хянах, татгалзах, зогсоох боломжтой.</string>
+    <string name="approval_works_in">Ажилладаг апп</string>
     <string name="approval_your_passcode">таны нууц код</string>
     <string name="attachment_cant_attach">%1$s-ийг хавсаргах боломжгүй.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2075,6 +2078,7 @@
     <string name="may_do_kind_you_said_reads">та зөвхөн уншдаг гэсэн</string>
     <string name="may_do_kind_you_say_reads">KIFF %1$s-г мэдэхгүй. Та үүнийг зөвхөн уншдаг гэж хэлж байна. KIFF үүнийг шалгаж чадахгүй тул түүний дуудлагууд буцаах боломжгүй дуудлагад тооцогдсоор байна: энэ Card %1$s-г нээгээгүй эсвэл дуудлагыг нь тоолоогүй бол дуудлага бүр эхлээд танаас асууна эсвэл татгалзагдана. Нээж, тоолсон бол дуудлагууд тэр тоон дотор ажиллана. Мөнгөн дүн заасан дуудлага танаас үргэлж асууна. Энэ нь зөвхөн энэ Card-д хамаарна: Card өөрчлөгдвөл танаас дахин асууна.</string>
     <string name="may_do_one_approval">Нэг удаагийн зөвшөөрөл. Юу хийж болохыг өөрчлөхийн тулд хүссэн үедээ Coach-д өөрийн үгээр хэлээрэй.</string>
+    <string name="may_do_signins_kept">Таны нэвтрэлтийг манай нэвтрэлтийн түнш Composio хадгалдаг; taf тэдгээрийг хэзээ ч хардаггүй.</string>
     <string name="may_do_unclear_step">Алхам юу хийхийг тодорхойлж чадахгүй бол таныг оролцуулахгүйгээр хийхгүй.</string>
     <string name="mission_log">Бүртгэл</string>
     <string name="mission_read_only">Зөвхөн унших · хамгийн шинэ нь эхэнд</string>

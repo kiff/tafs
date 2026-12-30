@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Az ujjlenyomat-érzékelő most nem használható. Próbáld újra egy pillanat múlva.</string>
     <string name="approval_cant_approve_unsupported">Ez a telefon nem tud jóváhagyni. Hagyd jóvá egy másik támogatott eszközről.</string>
     <string name="approval_card_words_missing">Hiányzik a KIFF szövege ehhez a Cardhoz, ezért nem hagyható jóvá. Semmi sem lett jóváhagyva.</string>
+    <string name="approval_change_or_stop">Bármikor módosíthatod vagy leállíthatod.</string>
     <string name="approval_check_again">Ellenőrzés újra</string>
     <string name="approval_check_timed_out">Az ujjlenyomat-ellenőrzés időtúllépés miatt megszakadt. Próbáld újra.</string>
     <string name="approval_continue_without">Folytatás jóváhagyások nélkül</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">Ki vagy jelentkezve ezen a telefonon: „%1$s”. Jelentkezz be ott újra, aztán kérd újra.</string>
     <string name="approval_phone_signed_out_unnamed">A telefonodon ki vagy jelentkezve a tafsból. Jelentkezz be ott újra, aztán kérd újra.</string>
     <string name="approval_prompt_approve_on_kiff">Jóváhagyás a KIFF-en</string>
+    <string name="approval_read_then_approve">Itt a tafod. Olvasd el, aztán hagyd jóvá.</string>
     <string name="approval_ready_approve">Ez az eszköz (%1$s) készen áll a jóváhagyásra ezzel: %2$s.</string>
     <string name="approval_request_kept">" A kérés megmarad."</string>
     <string name="approval_security_key_add">Kulcs hozzáadása</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">Ez a Mac csak megtekinteni tud. Ha itt akarsz jóváhagyni, add hozzá a telefonodról: Fiók › Eszközök › Eszköz hozzáadása.</string>
     <string name="approval_why">Minden jóváhagyásodat a tafsben, legyen az Card, kapcsolat vagy limit feletti fizetés, ezen a telefonon írod alá egy kulccsal, amelyet csak az ujjlenyomatod old fel. A PIN-kódod vagy mintád nem tud jóváhagyni.</string>
     <string name="approval_without_allows">Jóváhagyások nélkül is bejelentkezhetsz, áttekinthetsz, elutasíthatsz és leállíthatsz.</string>
+    <string name="approval_works_in">Itt dolgozik</string>
     <string name="approval_your_passcode">a jelkódod</string>
     <string name="attachment_cant_attach">%1$s nem csatolható.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2075,6 +2078,7 @@
     <string name="may_do_kind_you_said_reads">szerinted csak olvas</string>
     <string name="may_do_kind_you_say_reads">A KIFF nem ismeri ezt: %1$s. Azt adod meg, hogy csak olvas. A KIFF ezt nem tudja ellenőrizni, ezért a hívásai továbbra is vissza nem vonhatónak számítanak: mindegyik előbb megkérdez, vagy elutasításra kerül, kivéve, ha ez a Card megnyitja, és számolja a hívásait; ekkor ezen a számon belül futnak. Az összeget megnevező hívás mindig megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez.</string>
     <string name="may_do_one_approval">Egyetlen jóváhagyás. Ha módosítanád, mit tehet, mondd el Coachnak a saját szavaiddal, bármikor.</string>
+    <string name="may_do_signins_kept">A bejelentkezéseidet a Composio, a bejelentkezési partnerünk őrzi; a taf soha nem látja őket.</string>
     <string name="may_do_unclear_step">Ha nem tudja megállapítani, mit tenne egy lépés, nem teszi meg nélküled.</string>
     <string name="mission_log">Napló</string>
     <string name="mission_read_only">Csak olvasható · legújabb felül</string>

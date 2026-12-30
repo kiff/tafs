@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "指紋センサーは現在使用できません。少し待ってからもう一度お試しください。",
   "approval.cant_approve.unsupported": "このスマートフォンでは承認できません。対応している別のデバイスから承認してください。",
   "approval.card_words_missing": "このCardに関するKIFFの説明がないため、承認できません。何も承認されていません。",
+  "approval.change_or_stop": "いつでも変更や停止ができます。",
   "approval.check_again": "もう一度確認",
   "approval.check_timed_out": "指紋の確認がタイムアウトしました。もう一度お試しください。",
   "approval.continue_without": "承認なしで続ける",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "スマートフォン「{device}」はサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。",
   "approval.phone_signed_out_unnamed": "スマートフォンで tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。",
   "approval.prompt.approve_on_kiff": "KIFFで承認",
+  "approval.read_then_approve": "tafの準備ができました。読んでから承認してください。",
   "approval.ready_approve": "この{device}は{either}で承認できます。",
   "approval.request_kept": "リクエストは保持されています。",
   "approval.security_key.add": "キーを追加",
@@ -162,5 +164,6 @@
   "approval.view_only_mac": "Macは表示のみ可能です。ここで承認するには、スマートフォンから追加してください：アカウント › デバイス › デバイスを追加。",
   "approval.why": "Card、接続、上限を超える支払いなど、tafsで行うすべての承認は、あなたの指紋でしか解除できないキーでこのスマートフォン上で署名されます。PINやパターンでは承認できません。",
   "approval.without_allows": "承認なしでも、サインイン、確認、拒否、遮断はできます。",
+  "approval.works_in": "使うアプリ",
   "approval.your_passcode": "パスコード"
 }

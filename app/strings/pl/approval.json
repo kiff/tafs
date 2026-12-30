@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Czytnika linii papilarnych nie można teraz użyć. Spróbuj ponownie za chwilę.",
   "approval.cant_approve.unsupported": "Ten telefon nie może zatwierdzać. Zatwierdź na innym obsługiwanym urządzeniu.",
   "approval.card_words_missing": "Brakuje opisu KIFF dla tej Card, więc nie można jej zatwierdzić. Nic nie zostało zatwierdzone.",
+  "approval.change_or_stop": "Możesz go w każdej chwili zmienić lub zatrzymać.",
   "approval.check_again": "Sprawdź ponownie",
   "approval.check_timed_out": "Upłynął limit czasu sprawdzania odcisku palca. Spróbuj ponownie.",
   "approval.continue_without": "Kontynuuj bez zatwierdzeń",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Na telefonie „{device}” nastąpiło wylogowanie. Zaloguj się tam ponownie, a potem poproś ponownie.",
   "approval.phone_signed_out_unnamed": "Sesja tafs na Twoim telefonie została zakończona. Zaloguj się tam ponownie, a potem poproś ponownie.",
   "approval.prompt.approve_on_kiff": "Zatwierdź w KIFF",
+  "approval.read_then_approve": "Oto Twój taf. Przeczytaj go, a potem zatwierdź.",
   "approval.ready_approve": "Ten {device} jest gotowy do zatwierdzania przez {either}.",
   "approval.request_kept": " Prośba zostaje zachowana.",
   "approval.security_key.add": "Dodaj klucz",
@@ -168,5 +170,6 @@
   "approval.view_only_mac": "Ten Mac może tylko wyświetlać. Aby zatwierdzać tutaj, dodaj go na telefonie: Konto › Urządzenia › Dodaj urządzenie.",
   "approval.why": "Każde zatwierdzenie w tafs, Card, połączenie czy płatność ponad limit, jest podpisywane na tym telefonie kluczem, który odblokowuje tylko Twój odcisk palca. Twój PIN ani wzór nie mogą zatwierdzać.",
   "approval.without_allows": "Bez zatwierdzania nadal możesz się zalogować, przeglądać, odrzucać i blokować.",
+  "approval.works_in": "Działa w",
   "approval.your_passcode": "Twój kod"
 }

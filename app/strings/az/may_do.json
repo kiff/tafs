@@ -56,5 +56,6 @@
   "may_do.kind.you_said_reads": "yalnız oxuduğunu bildirdiniz",
   "may_do.kind.you_say_reads": "KIFF {tool} alətini tanımır. Siz onun yalnız oxuduğunu bildirirsiniz. KIFF bunu yoxlaya bilmir, ona görə də onun çağırışları yenə geri qaytarmaq olmayan çağırışlar sayılır: bu Card {tool} alətini açmırsa və ya çağırışlarını saymırsa, hər çağırış əvvəlcə sizdən soruşur və ya rədd edilir. Açıb sayırsa, çağırışlar o say daxilində işləyir. Məbləğ göstərən çağırış həmişə sizdən soruşur. Bu yalnız bu Card üçün keçərlidir: Card dəyişsə, sizdən yenidən soruşulacaq.",
   "may_do.one_approval": "Bir təsdiq. Onun nə edə biləcəyini dəyişmək üçün istənilən vaxt Coach-a öz sözlərinizlə deyin.",
+  "may_do.signins_kept": "Girişləriniz giriş tərəfdaşımız Composio-da saxlanılır; taf onları heç vaxt görmür.",
   "may_do.unclear_step": "Bir addımın nə edəcəyini müəyyən edə bilmirsə, onu sizsiz etmir."
 }

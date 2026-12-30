@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "فنگر پرنٹ سینسر ابھی استعمال نہیں ہو سکتا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
   "approval.cant_approve.unsupported": "یہ فون منظور نہیں کر سکتا۔ کسی اور معاون آلے سے منظور کریں۔",
   "approval.card_words_missing": "اس Card کے لیے KIFF کے الفاظ موجود نہیں، اس لیے اسے منظور نہیں کیا جا سکتا۔ کچھ منظور نہیں ہوا۔",
+  "approval.change_or_stop": "آپ اسے کسی بھی وقت بدل یا روک سکتے ہیں۔",
   "approval.check_again": "دوبارہ جانچیں",
   "approval.check_timed_out": "فنگر پرنٹ کی جانچ کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔",
   "approval.continue_without": "منظوریوں کے بغیر جاری رکھیں",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "آپ کا فون “{device}” سائن آؤٹ ہے۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔",
   "approval.phone_signed_out_unnamed": "آپ کے فون پر آپ tafs سے سائن آؤٹ ہیں۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔",
   "approval.prompt.approve_on_kiff": "KIFF پر منظور کریں",
+  "approval.read_then_approve": "یہ رہا آپ کا taf۔ اسے پڑھیں، پھر منظوری دیں۔",
   "approval.ready_approve": "یہ {device} {either} سے منظور کرنے کے لیے تیار ہے۔",
   "approval.request_kept": " درخواست رکھی ہے۔",
   "approval.security_key.add": "کلید شامل کریں",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ › آلات › آلہ شامل کریں۔",
   "approval.why": "tafs میں آپ کی ہر منظوری، Card، کنکشن یا حد سے اوپر کی ادائیگی، اس فون پر ایک کلید سے دستخط ہوتی ہے جسے صرف آپ کا فنگر پرنٹ کھولتا ہے۔ آپ کا PIN یا پیٹرن منظور نہیں کر سکتا۔",
   "approval.without_allows": "منظوریوں کے بغیر بھی آپ سائن اِن، جائزہ، مسترد اور روک سکتے ہیں۔",
+  "approval.works_in": "یہاں کام کرتا ہے",
   "approval.your_passcode": "آپ کا پاس کوڈ"
 }

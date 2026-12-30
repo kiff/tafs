@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "The fingerprint sensor can't be used just now. Try again in a moment.",
   "approval.cant_approve.unsupported": "This phone can't approve. Approve from another supported device.",
   "approval.card_words_missing": "KIFF's words for this Card are missing, so it can't be approved. Nothing was approved.",
+  "approval.change_or_stop": "You can change or stop it at any time.",
   "approval.check_again": "Check again",
   "approval.check_timed_out": "The fingerprint check timed out. Try again.",
   "approval.continue_without": "Continue without approvals",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Your phone “{device}” is signed out. Sign in there again, then ask again.",
   "approval.phone_signed_out_unnamed": "You're signed out of tafs on your phone. Sign in there again, then ask again.",
   "approval.prompt.approve_on_kiff": "Approve on KIFF",
+  "approval.read_then_approve": "Here's your taf. Read it, then approve it.",
   "approval.ready_approve": "This {device} is ready to approve with {either}.",
   "approval.request_kept": " The request is kept.",
   "approval.security_key.add": "Add key",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "This Mac can only view. To approve here, add it from your phone: Account › Devices › Add a device.",
   "approval.why": "Every approval you give in tafs, a Card, a connection or a payment over a limit, is signed on this phone with a key only your fingerprint unlocks. Your PIN or pattern can't approve.",
   "approval.without_allows": "Without approvals you can still sign in, review, refuse and halt.",
+  "approval.works_in": "It works in",
   "approval.your_passcode": "your passcode"
 }

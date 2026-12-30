@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Pirkstu nospiedumu sensoru pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.",
   "approval.cant_approve.unsupported": "Šis tālrunis nevar apstiprināt. Apstiprini citā atbalstītā ierīcē.",
   "approval.card_words_missing": "Trūkst KIFF formulējuma šai Card, tāpēc to nevar apstiprināt. Nekas netika apstiprināts.",
+  "approval.change_or_stop": "Vari to jebkurā laikā mainīt vai apturēt.",
   "approval.check_again": "Pārbaudīt vēlreiz",
   "approval.check_timed_out": "Pirksta nospieduma pārbaudei beidzās laiks. Mēģini vēlreiz.",
   "approval.continue_without": "Turpināt bez apstiprinājumiem",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Tālrunī „{device}“ sesija ir beigusies. Pieraksties tur vēlreiz un tad lūdz vēlreiz.",
   "approval.phone_signed_out_unnamed": "Tavā tālrunī tafs sesija ir beigusies. Pieraksties tur vēlreiz un tad lūdz vēlreiz.",
   "approval.prompt.approve_on_kiff": "Apstiprināt KIFF vietnē",
+  "approval.read_then_approve": "Lūk, tavs taf. Izlasi to un tad apstiprini.",
   "approval.ready_approve": "Šis {device} ir gatavs apstiprināt ar {either}.",
   "approval.request_kept": " Pieprasījums ir saglabāts.",
   "approval.security_key.add": "Pievienot atslēgu",
@@ -166,5 +168,6 @@
   "approval.view_only_mac": "Šis Mac var tikai skatīt. Lai apstiprinātu šeit, pievieno to no sava tālruņa: Konts › Ierīces › Pievienot ierīci.",
   "approval.why": "Katrs apstiprinājums, ko tu dod tafs lietotnē (Card, savienojums vai maksājums virs limita), tiek parakstīts šajā tālrunī ar atslēgu, ko atbloķē tikai tavs pirksta nospiedums. Tavs PIN vai kombinācija nevar apstiprināt.",
   "approval.without_allows": "Bez apstiprināšanas tu joprojām vari pierakstīties, pārskatīt, atteikt un apturēt.",
+  "approval.works_in": "Darbojas",
   "approval.your_passcode": "piekļuves kodu"
 }

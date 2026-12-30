@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Sensori i gjurmës së gishtit nuk mund të përdoret tani. Provoni sërish pas pak.</string>
     <string name="approval_cant_approve_unsupported">Ky telefon nuk mund të miratojë. Miratoni nga një pajisje tjetër e mbështetur.</string>
     <string name="approval_card_words_missing">Mungojnë fjalët e KIFF për këtë Card, prandaj nuk mund të miratohet. Asgjë nuk u miratua.</string>
+    <string name="approval_change_or_stop">Mund ta ndryshoni ose ta ndalni në çdo kohë.</string>
     <string name="approval_check_again">Kontrolloni sërish</string>
     <string name="approval_check_timed_out">Koha për kontrollin e gjurmës së gishtit mbaroi. Provoni sërish.</string>
     <string name="approval_continue_without">Vazhdoni pa miratime</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">Në telefonin “%1$s” keni dalë nga llogaria. Hyni përsëri atje, pastaj kërkoni përsëri.</string>
     <string name="approval_phone_signed_out_unnamed">Keni dalë nga tafs te telefoni juaj. Hyni përsëri atje, pastaj kërkoni përsëri.</string>
     <string name="approval_prompt_approve_on_kiff">Miratoni në KIFF</string>
+    <string name="approval_read_then_approve">Ja taf-i juaj. Lexojeni, pastaj miratojeni.</string>
     <string name="approval_ready_approve">Kjo pajisje (%1$s) është gati të miratojë me: %2$s.</string>
     <string name="approval_request_kept">" Kërkesa ruhet."</string>
     <string name="approval_security_key_add">Shtoni çelësin</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">Ky Mac mund vetëm të shikojë. Për të miratuar këtu, shtojeni nga telefoni juaj: Llogaria › Pajisjet › Shtoni një pajisje.</string>
     <string name="approval_why">Çdo miratim që jepni në tafs, një Card, një lidhje ose një pagesë mbi një kufi, nënshkruhet në këtë telefon me një çelës që e zhbllokon vetëm gjurma juaj e gishtit. PIN-i ose motivi juaj nuk mund të miratojë.</string>
     <string name="approval_without_allows">Pa miratime mund të hyni, të shqyrtoni, të refuzoni dhe të bllokoni prapë.</string>
+    <string name="approval_works_in">Punon në</string>
     <string name="approval_your_passcode">kodin tuaj</string>
     <string name="attachment_cant_attach">%1$s nuk mund të bashkëngjitet.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2075,6 +2078,7 @@
     <string name="may_do_kind_you_said_reads">thatë se vetëm lexon</string>
     <string name="may_do_kind_you_say_reads">KIFF nuk e njeh %1$s. Ju thoni se vetëm lexon. KIFF nuk mund ta verifikojë këtë, prandaj thirrjet e tij vazhdojnë të llogariten si thirrje që nuk mund të zhbëhen: secila ju pyet së pari ose refuzohet, përveç nëse ky Card e hap %1$s dhe ia numëron thirrjet; atëherë ato punojnë brenda këtij numri. Një thirrje që përmend një shumë ju pyet gjithmonë. Kjo vlen vetëm për këtë Card: nëse Card ndryshon, do t\'ju pyesë përsëri.</string>
     <string name="may_do_one_approval">Një miratim i vetëm. Për të ndryshuar se çfarë mund të bëjë, ia thoni Coach me fjalët tuaja, në çdo kohë.</string>
+    <string name="may_do_signins_kept">Hyrjet tuaja i ruan Composio, partneri ynë i hyrjes; taf-i nuk i sheh kurrë.</string>
     <string name="may_do_unclear_step">Nëse nuk e kupton se çfarë do të bënte një hap, nuk e bën pa ju.</string>
     <string name="mission_log">Regjistri</string>
     <string name="mission_read_only">Vetëm lexim · më të rejat së pari</string>

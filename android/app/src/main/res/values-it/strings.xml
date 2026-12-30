@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Il sensore di impronte non può essere usato ora. Riprova tra un attimo.</string>
     <string name="approval_cant_approve_unsupported">Questo telefono non può approvare. Approva da un altro dispositivo supportato.</string>
     <string name="approval_card_words_missing">Mancano le parole di KIFF per questa Card, quindi non può essere approvata. Non è stato approvato nulla.</string>
+    <string name="approval_change_or_stop">Puoi modificarlo o fermarlo quando vuoi.</string>
     <string name="approval_check_again">Controlla di nuovo</string>
     <string name="approval_check_timed_out">Il controllo dell\'impronta è scaduto. Riprova.</string>
     <string name="approval_continue_without">Continua senza approvazioni</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">Sul tuo telefono «%1$s» la sessione è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.</string>
     <string name="approval_phone_signed_out_unnamed">La sessione di tafs sul tuo telefono è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.</string>
     <string name="approval_prompt_approve_on_kiff">Approva su KIFF</string>
+    <string name="approval_read_then_approve">Ecco il tuo taf. Leggilo, poi approvalo.</string>
     <string name="approval_ready_approve">Questo %1$s è pronto ad approvare con %2$s.</string>
     <string name="approval_request_kept">" La richiesta resta."</string>
     <string name="approval_security_key_add">Aggiungi chiave</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">Questo Mac può solo visualizzare. Per approvare qui, aggiungilo dal tuo telefono: Account › Dispositivi › Aggiungi un dispositivo.</string>
     <string name="approval_why">Ogni approvazione che dai in tafs, una Card, un collegamento o un pagamento oltre un limite, viene firmata su questo telefono con una chiave che solo la tua impronta sblocca. Il PIN o la sequenza non possono approvare.</string>
     <string name="approval_without_allows">Senza approvazioni puoi comunque accedere, controllare, rifiutare e bloccare.</string>
+    <string name="approval_works_in">Lavora in</string>
     <string name="approval_your_passcode">il tuo codice</string>
     <string name="attachment_cant_attach">%1$s non può essere allegato.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2076,6 +2079,7 @@
     <string name="may_do_kind_you_said_reads">hai detto che legge soltanto</string>
     <string name="may_do_kind_you_say_reads">KIFF non conosce %1$s. Stai dicendo che legge soltanto. KIFF non può verificarlo, quindi le sue chiamate contano comunque come chiamate che non si possono annullare: ognuna ti chiede prima, o viene rifiutata, a meno che questa Card non apra %1$s e ne conti le chiamate; allora funzionano entro quel conteggio. Una chiamata che indica un importo ti chiede sempre. Vale solo per questa Card: se la Card cambia, ti verrà chiesto di nuovo.</string>
     <string name="may_do_one_approval">Una sola approvazione. Per cambiare cosa può fare, dillo a Coach con parole tue, quando vuoi.</string>
+    <string name="may_do_signins_kept">I tuoi accessi sono custoditi da Composio, il nostro partner per l\'accesso; il taf non li vede mai.</string>
     <string name="may_do_unclear_step">Se non sa dire cosa farebbe un passaggio, non lo fa senza di te.</string>
     <string name="mission_log">Cronologia</string>
     <string name="mission_read_only">Sola lettura · prima i più recenti</string>

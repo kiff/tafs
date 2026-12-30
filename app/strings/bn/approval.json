@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "আঙুলের ছাপ সেন্সর এখন ব্যবহার করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
   "approval.cant_approve.unsupported": "এই ফোন অনুমোদন করতে পারে না। অন্য কোনো সমর্থিত ডিভাইস থেকে অনুমোদন করুন।",
   "approval.card_words_missing": "এই Card-এর জন্য KIFF-এর কথা নেই, তাই এটি অনুমোদন করা যাবে না। কিছু অনুমোদিত হয়নি।",
+  "approval.change_or_stop": "আপনি যেকোনো সময় এটি বদলাতে বা থামাতে পারেন।",
   "approval.check_again": "আবার যাচাই করুন",
   "approval.check_timed_out": "আঙুলের ছাপ যাচাইয়ের সময় শেষ হয়েছে। আবার চেষ্টা করুন।",
   "approval.continue_without": "অনুমোদন ছাড়া চালিয়ে যান",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "আপনার ফোন “{device}” সাইন আউট হয়ে আছে। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।",
   "approval.phone_signed_out_unnamed": "আপনার ফোনে আপনি tafs থেকে সাইন আউট হয়ে গেছেন। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।",
   "approval.prompt.approve_on_kiff": "KIFF-এ অনুমোদন করুন",
+  "approval.read_then_approve": "এই আপনার taf। পড়ুন, তারপর অনুমোদন দিন।",
   "approval.ready_approve": "এই {device} {either} দিয়ে অনুমোদন করতে প্রস্তুত।",
   "approval.request_kept": " অনুরোধটি রাখা আছে।",
   "approval.security_key.add": "কী যোগ করুন",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "এই Mac শুধু দেখতে পারে। এখানে অনুমোদন করতে আপনার ফোন থেকে এটি যোগ করুন: অ্যাকাউন্ট › ডিভাইস › ডিভাইস যোগ করুন।",
   "approval.why": "tafs-এ আপনার দেওয়া প্রতিটি অনুমোদন, Card, সংযোগ বা সীমার বেশি অর্থপ্রদান, এই ফোনে এমন একটি কী দিয়ে সই হয় যা শুধু আপনার আঙুলের ছাপ খোলে। আপনার PIN বা প্যাটার্ন অনুমোদন করতে পারে না।",
   "approval.without_allows": "অনুমোদন ছাড়াও আপনি সাইন ইন, পর্যালোচনা, প্রত্যাখ্যান ও থামাতে পারেন।",
+  "approval.works_in": "যেখানে কাজ করে",
   "approval.your_passcode": "আপনার পাসকোড"
 }

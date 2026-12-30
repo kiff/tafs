@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">فنگر پرنٹ سینسر ابھی استعمال نہیں ہو سکتا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="approval_cant_approve_unsupported">یہ فون منظور نہیں کر سکتا۔ کسی اور معاون آلے سے منظور کریں۔</string>
     <string name="approval_card_words_missing">اس Card کے لیے KIFF کے الفاظ موجود نہیں، اس لیے اسے منظور نہیں کیا جا سکتا۔ کچھ منظور نہیں ہوا۔</string>
+    <string name="approval_change_or_stop">آپ اسے کسی بھی وقت بدل یا روک سکتے ہیں۔</string>
     <string name="approval_check_again">دوبارہ جانچیں</string>
     <string name="approval_check_timed_out">فنگر پرنٹ کی جانچ کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_continue_without">منظوریوں کے بغیر جاری رکھیں</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">آپ کا فون “%1$s” سائن آؤٹ ہے۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔</string>
     <string name="approval_phone_signed_out_unnamed">آپ کے فون پر آپ tafs سے سائن آؤٹ ہیں۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔</string>
     <string name="approval_prompt_approve_on_kiff">KIFF پر منظور کریں</string>
+    <string name="approval_read_then_approve">یہ رہا آپ کا taf۔ اسے پڑھیں، پھر منظوری دیں۔</string>
     <string name="approval_ready_approve">یہ %1$s %2$s سے منظور کرنے کے لیے تیار ہے۔</string>
     <string name="approval_request_kept">" درخواست رکھی ہے۔"</string>
     <string name="approval_security_key_add">کلید شامل کریں</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ › آلات › آلہ شامل کریں۔</string>
     <string name="approval_why">tafs میں آپ کی ہر منظوری، Card، کنکشن یا حد سے اوپر کی ادائیگی، اس فون پر ایک کلید سے دستخط ہوتی ہے جسے صرف آپ کا فنگر پرنٹ کھولتا ہے۔ آپ کا PIN یا پیٹرن منظور نہیں کر سکتا۔</string>
     <string name="approval_without_allows">منظوریوں کے بغیر بھی آپ سائن اِن، جائزہ، مسترد اور روک سکتے ہیں۔</string>
+    <string name="approval_works_in">یہاں کام کرتا ہے</string>
     <string name="approval_your_passcode">آپ کا پاس کوڈ</string>
     <string name="attachment_cant_attach">%1$s منسلک نہیں کی جا سکتی۔</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2075,6 +2078,7 @@
     <string name="may_do_kind_you_said_reads">آپ نے کہا کہ یہ صرف پڑھتا ہے</string>
     <string name="may_do_kind_you_say_reads">KIFF ‏%1$s کو نہیں جانتا۔ آپ کے مطابق یہ صرف پڑھتا ہے۔ KIFF اس کی جانچ نہیں کر سکتا، اس لیے اس کی کالیں اب بھی ایسی مانی جاتی ہیں جو واپس نہیں ہو سکتیں: ہر کال پہلے آپ سے پوچھتی ہے یا رد ہو جاتی ہے، جب تک یہ Card ‏%1$s کو کھول کر اس کی کالیں گنتا نہ ہو۔ اگر کھول کر گنتا ہو، تو کالیں اسی گنتی کے اندر چلتی ہیں۔ جو کال کوئی رقم بتائے، وہ ہمیشہ آپ سے پوچھتی ہے۔ یہ صرف اس Card کے لیے ہے: اگر Card بدلے، تو آپ سے دوبارہ پوچھا جائے گا۔</string>
     <string name="may_do_one_approval">ایک ہی منظوری۔ یہ کیا کر سکتا ہے، اسے بدلنے کے لیے کسی بھی وقت Coach کو اپنے الفاظ میں بتائیں۔</string>
+    <string name="may_do_signins_kept">آپ کے سائن اِن ہمارا سائن اِن پارٹنر Composio رکھتا ہے؛ taf انہیں کبھی نہیں دیکھتا۔</string>
     <string name="may_do_unclear_step">اگر وہ یہ نہ سمجھ سکے کہ کوئی قدم کیا کرے گا، تو وہ اسے آپ کے بغیر نہیں کرتا۔</string>
     <string name="mission_log">لاگ</string>
     <string name="mission_read_only">صرف پڑھنے کے لیے · نیا پہلے</string>

@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "חיישן טביעת האצבע לא זמין כרגע. יש לנסות שוב בעוד רגע.",
   "approval.cant_approve.unsupported": "הטלפון הזה לא יכול לאשר. יש לאשר מהתקן נתמך אחר.",
   "approval.card_words_missing": "המילים של KIFF ל-Card הזה חסרות, ולכן אי אפשר לאשר אותו. שום דבר לא אושר.",
+  "approval.change_or_stop": "אפשר לשנות או לעצור אותו בכל עת.",
   "approval.check_again": "בדיקה חוזרת",
   "approval.check_timed_out": "הזמן של בדיקת טביעת האצבע אזל. יש לנסות שוב.",
   "approval.continue_without": "המשך בלי אישורים",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "בטלפון ״{device}״ אין חיבור. יש להתחבר שם שוב, ואז לבקש שוב.",
   "approval.phone_signed_out_unnamed": "אין חיבור ל-tafs בטלפון שלך. יש להתחבר שם שוב, ואז לבקש שוב.",
   "approval.prompt.approve_on_kiff": "אישור ב-KIFF",
+  "approval.read_then_approve": "הנה ה-taf שלך. קרא אותו, ואז אשר אותו.",
   "approval.ready_approve": "ההתקן הזה ({device}) מוכן לאשר באמצעות {either}.",
   "approval.request_kept": " הבקשה נשמרה.",
   "approval.security_key.add": "הוספת מפתח",
@@ -166,5 +168,6 @@
   "approval.view_only_mac": "ה-Mac הזה יכול רק להציג. כדי לאשר כאן יש להוסיף אותו מהטלפון: חשבון › התקנים › הוספת התקן.",
   "approval.why": "כל אישור שלך ב-tafs, Card, חיבור או תשלום מעל מגבלה, נחתם בטלפון הזה במפתח שרק טביעת האצבע שלך פותחת. ה-PIN או הדפוס שלך לא יכולים לאשר.",
   "approval.without_allows": "גם בלי אישורים אפשר להיכנס, לעיין, לדחות ולעצור.",
+  "approval.works_in": "עובד עם",
   "approval.your_passcode": "קוד הגישה שלך"
 }

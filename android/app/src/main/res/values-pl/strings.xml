@@ -126,6 +126,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Czytnika linii papilarnych nie można teraz użyć. Spróbuj ponownie za chwilę.</string>
     <string name="approval_cant_approve_unsupported">Ten telefon nie może zatwierdzać. Zatwierdź na innym obsługiwanym urządzeniu.</string>
     <string name="approval_card_words_missing">Brakuje opisu KIFF dla tej Card, więc nie można jej zatwierdzić. Nic nie zostało zatwierdzone.</string>
+    <string name="approval_change_or_stop">Możesz go w każdej chwili zmienić lub zatrzymać.</string>
     <string name="approval_check_again">Sprawdź ponownie</string>
     <string name="approval_check_timed_out">Upłynął limit czasu sprawdzania odcisku palca. Spróbuj ponownie.</string>
     <string name="approval_continue_without">Kontynuuj bez zatwierdzeń</string>
@@ -170,6 +171,7 @@
     <string name="approval_phone_signed_out">Na telefonie „%1$s” nastąpiło wylogowanie. Zaloguj się tam ponownie, a potem poproś ponownie.</string>
     <string name="approval_phone_signed_out_unnamed">Sesja tafs na Twoim telefonie została zakończona. Zaloguj się tam ponownie, a potem poproś ponownie.</string>
     <string name="approval_prompt_approve_on_kiff">Zatwierdź w KIFF</string>
+    <string name="approval_read_then_approve">Oto Twój taf. Przeczytaj go, a potem zatwierdź.</string>
     <string name="approval_ready_approve">Ten %1$s jest gotowy do zatwierdzania przez %2$s.</string>
     <string name="approval_request_kept">" Prośba zostaje zachowana."</string>
     <string name="approval_security_key_add">Dodaj klucz</string>
@@ -243,6 +245,7 @@
     <string name="approval_view_only_mac">Ten Mac może tylko wyświetlać. Aby zatwierdzać tutaj, dodaj go na telefonie: Konto › Urządzenia › Dodaj urządzenie.</string>
     <string name="approval_why">Każde zatwierdzenie w tafs, Card, połączenie czy płatność ponad limit, jest podpisywane na tym telefonie kluczem, który odblokowuje tylko Twój odcisk palca. Twój PIN ani wzór nie mogą zatwierdzać.</string>
     <string name="approval_without_allows">Bez zatwierdzania nadal możesz się zalogować, przeglądać, odrzucać i blokować.</string>
+    <string name="approval_works_in">Działa w</string>
     <string name="approval_your_passcode">Twój kod</string>
     <string name="attachment_cant_attach">Nie można załączyć: %1$s.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2217,6 +2220,7 @@
     <string name="may_do_kind_you_said_reads">według Ciebie tylko odczytuje</string>
     <string name="may_do_kind_you_say_reads">KIFF nie zna %1$s. Wskazujesz, że tylko odczytuje. KIFF nie może tego sprawdzić, więc jego wywołania nadal liczą się jako takie, których nie da się cofnąć: każde najpierw Cię pyta albo zostaje odrzucone, chyba że ta Card otwiera %1$s i liczy jego wywołania; wtedy działają w ramach tej liczby. Wywołanie, które podaje kwotę, zawsze Cię pyta. Dotyczy to tylko tej Card: jeśli Card się zmieni, KIFF zapyta Cię ponownie.</string>
     <string name="may_do_one_approval">Jedna zgoda. Aby zmienić, co może robić, powiedz Coachowi własnymi słowami, w dowolnej chwili.</string>
+    <string name="may_do_signins_kept">Twoje logowania przechowuje Composio, nasz partner logowania; taf nigdy ich nie widzi.</string>
     <string name="may_do_unclear_step">Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go bez Ciebie.</string>
     <string name="mission_log">Historia</string>
     <string name="mission_read_only">Tylko do odczytu · najnowsze najpierw</string>

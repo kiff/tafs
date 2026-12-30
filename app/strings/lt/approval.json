@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Piršto atspaudo jutiklio šiuo metu naudoti negalima. Netrukus bandykite dar kartą.",
   "approval.cant_approve.unsupported": "Šis telefonas negali tvirtinti. Tvirtinkite kitame palaikomame įrenginyje.",
   "approval.card_words_missing": "Trūksta KIFF formuluotės šiai Card, todėl jos negalima patvirtinti. Niekas nepatvirtinta.",
+  "approval.change_or_stop": "Galite jį bet kada pakeisti arba sustabdyti.",
   "approval.check_again": "Tikrinti dar kartą",
   "approval.check_timed_out": "Baigėsi piršto atspaudo patikros laikas. Bandykite dar kartą.",
   "approval.continue_without": "Tęsti be patvirtinimų",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Telefone „{device}“ esate atsijungę. Ten vėl prisijunkite, tada paprašykite dar kartą.",
   "approval.phone_signed_out_unnamed": "Savo telefone esate atsijungę nuo tafs. Ten vėl prisijunkite, tada paprašykite dar kartą.",
   "approval.prompt.approve_on_kiff": "Patvirtinti KIFF",
+  "approval.read_then_approve": "Štai jūsų taf. Perskaitykite, tada patvirtinkite.",
   "approval.ready_approve": "Šis įrenginys ({device}) pasirengęs tvirtinti: {either}.",
   "approval.request_kept": " Užklausa išsaugota.",
   "approval.security_key.add": "Pridėti raktą",
@@ -166,5 +168,6 @@
   "approval.view_only_mac": "Šis Mac gali tik peržiūrėti. Kad galėtumėte tvirtinti čia, pridėkite jį iš telefono: Paskyra › Įrenginiai › Pridėti įrenginį.",
   "approval.why": "Kiekvienas jūsų patvirtinimas tafs – Card, ryšys ar mokėjimas virš limito – pasirašomas šiame telefone raktu, kurį atrakina tik jūsų piršto atspaudas. PIN kodu ar atrakinimo piešiniu patvirtinti negalima.",
   "approval.without_allows": "Be patvirtinimų vis tiek galite prisijungti, peržiūrėti, atmesti ir sustabdyti.",
+  "approval.works_in": "Veikia",
   "approval.your_passcode": "jūsų prieigos kodas"
 }

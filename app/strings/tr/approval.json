@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Parmak izi sensörü şu anda kullanılamıyor. Biraz sonra tekrar deneyin.",
   "approval.cant_approve.unsupported": "Bu telefon onay veremez. Desteklenen başka bir cihazdan onaylayın.",
   "approval.card_words_missing": "Bu Card için KIFF'in sözleri eksik, bu yüzden onaylanamaz. Hiçbir şey onaylanmadı.",
+  "approval.change_or_stop": "İstediğiniz zaman değiştirebilir veya durdurabilirsiniz.",
   "approval.check_again": "Tekrar kontrol et",
   "approval.check_timed_out": "Parmak izi kontrolü zaman aşımına uğradı. Tekrar deneyin.",
   "approval.continue_without": "Onaysız devam et",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "“{device}” telefonunuzda oturum kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.",
   "approval.phone_signed_out_unnamed": "Telefonunuzda tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.",
   "approval.prompt.approve_on_kiff": "KIFF'te onayla",
+  "approval.read_then_approve": "İşte taf'ınız. Okuyun, ardından onaylayın.",
   "approval.ready_approve": "Bu {device} şununla onay vermeye hazır: {either}.",
   "approval.request_kept": " İstek korunuyor.",
   "approval.security_key.add": "Anahtarı ekle",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Bu Mac yalnızca görüntüleyebilir. Burada onaylamak için telefonunuzdan ekleyin: Hesap › Cihazlar › Cihaz ekle.",
   "approval.why": "tafs'ta verdiğiniz her onay (bir Card, bir bağlantı veya bir limiti aşan bir ödeme), bu telefonda yalnızca parmak izinizin açtığı bir anahtarla imzalanır. PIN'iniz veya deseniniz onay veremez.",
   "approval.without_allows": "Onaysız da oturum açabilir, inceleyebilir, reddedebilir ve dondurabilirsiniz.",
+  "approval.works_in": "Çalıştığı yerler",
   "approval.your_passcode": "parolanız"
 }
