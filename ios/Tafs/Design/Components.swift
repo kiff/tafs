@@ -562,13 +562,20 @@ extension View {
 
     /// Asks before `way` goes ahead; `go` runs only on its confirm.
     @MainActor
-    func confirmingSignOut(_ way: Binding<SignOutWay?>, go: @escaping (SignOutWay) -> Void) -> some View {
+    /// `waiting`: what was written with no internet and hasn't gone, which signing out loses; then it says so, and "Stay
+    /// signed in" comes first (as the Mac's and Windows').
+    func confirmingSignOut(_ way: Binding<SignOutWay?>, waiting: Bool = false, go: @escaping (SignOutWay) -> Void) -> some View {
         alert(way.wrappedValue?.title ?? "", isPresented: Binding(get: { way.wrappedValue != nil }, set: { if !$0 { way.wrappedValue = nil } }),
               presenting: way.wrappedValue) { w in
-            Button(w.confirm, role: .destructive) { go(w) }
-            Button(Words.Common.cancel, role: .cancel) {}
+            if waiting {
+                Button(Words.Chat.Offline.staySignedIn, role: .cancel) {}
+                Button(w == .signOut ? Words.Alert.signOutAnyway : w.confirm, role: .destructive) { go(w) }
+            } else {
+                Button(w.confirm, role: .destructive) { go(w) }
+                Button(Words.Common.cancel, role: .cancel) {}
+            }
         } message: { w in
-            Text(w.message)
+            Text(waiting ? Words.Chat.Offline.signoutWaiting + "\n\n" + w.message : w.message)
         }
     }
 }
@@ -674,7 +681,7 @@ struct ApprovalKeyLostLine: View {
             }
         }
         .accessibilityIdentifier("approval-key-lost")
-        .confirmingSignOut($confirming) { _ in
+        .confirmingSignOut($confirming, waiting: model.anyWaiting) { _ in
             signingOut = true
             // Signing out ends the session at KIFF, the old approval key with it; the
             // sign-in screen follows, and the next sign-in registers the new key.
