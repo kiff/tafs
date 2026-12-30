@@ -161,6 +161,16 @@ describe("Activity pages from the source", () => {
     // The connection's own codes, typed by KIFF.
     const connection = (code: string) => activityEntry(refused(undefined, { tool_outcome: { status: "refused_by_tool", refused_by: "connection", code } }), "UTC", now).next?.kind;
     expect([connection("operation_changed"), connection("not_granted"), connection("profile_not_applied"), connection("halted")]).toEqual(["reconnect", "ask_coach", "try_later", undefined]);
+    // Stopped part of the way by its connection (KIFF's stopped_by): what came before ran, so it's never "the app refused it",
+    // nor "refused before sending"; Coach can say what the call needs first. Read only where KIFF says so, beside no refused_by.
+    const stopped = { status: "refused_by_tool", stopped_by: "connection", code: "may_place_an_order", message: "The tool returned an error." };
+    const s1 = activityEntry(refused(undefined, { tool_outcome: stopped }), "UTC", now);
+    expect([s1.detail, s1.next?.kind]).toEqual(["The connection stopped it part of the way: the steps before it ran, and nothing after.", "ask_coach"]);
+    expect(activityEntry(refused(undefined, { tool_outcome: stopped }), "UTC", now, undefined, "fr").detail).toBe("La connexion l'a arrêté en cours de route : les étapes d'avant ont eu lieu, rien après.");
+    // Beside refused_by it's the refusal's, for its words and its step alike (KIFF never sends both).
+    const both = activityEntry(refused(undefined, { tool_outcome: { ...stopped, refused_by: "connection" } }), "UTC", now);
+    expect([both.detail, both.next?.kind]).toEqual(["The connection refused it before sending. Nothing was sent.", undefined]);
+    expect(activityEntry(refused(undefined, { tool_outcome: { ...stopped, stopped_by: "app" } }), "UTC", now).detail).toBe("The app refused it and gave no reason");
     // Nothing reached the app: later. Done, held, refused by the Card, or an answer lost: no step.
     expect(activityEntry({ ...call(0, "not_sent") }, "UTC", now).next?.kind).toBe("try_later");
     for (const c of [call(0), call(0, "unknown"), { ...call(0), outcome: "owner_required" }, { ...call(0), outcome: "denied" }]) expect(activityEntry(c, "UTC", now).next).toBeUndefined();

@@ -15,3 +15,12 @@ export function connectionRefusalWords(outcome: { status: string; refused_by?: s
   const key = Object.hasOwn(REASONS, outcome.code!) ? REASONS[outcome.code!] : undefined;
   return key ? w.refused_conn(w[key] as string) : w.refused_conn_none;
 }
+
+/**
+ * A call that its connection stopped part of the way (KIFF's `stopped_by: "connection"`, never beside `refused_by`): the steps
+ * before it ran, and nothing after. Never said as refused before sending, or as the app's own refusal. In the person's language.
+ */
+export function connectionStoppedWords(outcome: { status: string; refused_by?: string; stopped_by?: string } | null | undefined, lang: Lang = "en"): string | undefined {
+  if (outcome?.status !== "refused_by_tool" || outcome.stopped_by !== "connection" || outcome.refused_by !== undefined) return;
+  return wordsIn(lang).stopped_conn;
+}

@@ -918,6 +918,7 @@ export const nl: Words = {
   next_ask_message: (taf, what, said) => `${taf ? `Wijzig ${taf}: ` : ""}${what} is mislukt.${said ? ` De app zei: "${said}"` : ""}`,
   refused_conn: (why) => `De koppeling heeft het geweigerd: ${why}. Er is niets verzonden.`,
   refused_conn_none: "De koppeling heeft het vóór verzending geweigerd. Er is niets verzonden.",
+  stopped_conn: "De koppeling heeft het halverwege gestopt: de stappen ervoor zijn uitgevoerd, daarna niets.",
   rw_halt_unknown: "kon niet controleren of het taf stilgezet was",
   rw_halted: "het taf of zijn account is stilgezet",
   rw_halted_before: "de aanroep is goedgekeurd vóór het laatste stilzetten",

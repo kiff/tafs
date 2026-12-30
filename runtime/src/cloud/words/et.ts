@@ -912,6 +912,7 @@ export const et: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Muuda ${taf}: ` : ""}${what} ebaõnnestus.${said ? ` Rakendus ütles: „${said}”` : ""}`,
   refused_conn: (why: string) => `Ühendus keeldus: ${why}. Midagi ei saadetud.`,
   refused_conn_none: "Ühendus keeldus enne saatmist. Midagi ei saadetud.",
+  stopped_conn: "Ühendus peatas selle poolel teel: varasemad sammud tehti, pärast seda mitte midagi.",
   rw_halt_unknown: "see ei saanud kontrollida, kas taf oli peatatud",
   rw_halted: "taf või selle konto on peatatud",
   rw_halted_before: "kutse kiideti heaks enne viimast peatamist",

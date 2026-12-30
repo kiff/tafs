@@ -890,6 +890,10 @@ setup view; the phones do not identify apps from tool names.
 A connection refusal is typed by KIFF as `tool_outcome.status: refused_by_tool`,
 `refused_by: connection` and a machine `code`. Its `detail` is drawn as supplied,
 or composed from that code if absent. Text prefixes never establish provenance.
+A call that its connection stopped part of the way is `stopped_by: connection` with its `code`, and never beside
+`refused_by`: the steps before it ran, and nothing after. It's said so, "The connection stopped it part of the way:
+the steps before it ran, and nothing after.", never as the app's refusal or as refused before sending, with Ask Coach
+beside it (`refusal.ts` `connectionStoppedWords`).
 A vendor's refusal quotes the words KIFF recorded for it, as the app's, only when they're one plain short
 sentence (at most 160 characters, nothing that looks like JSON or markup, no email address) and the reader
 manages the taf: `The app refused it: "Agent Mail refused it (it answered 403): Forbidden."`. Otherwise, people
