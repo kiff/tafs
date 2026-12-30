@@ -15,6 +15,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { type Agents, AgentsError, type Run, type SessionEvent } from "./agents.js";
+import { isSettled } from "./agents.js";
 import { markChanged } from "./changed.js";
 import type { CoachStore } from "./coach.js";
 import type { Taf, Tafs } from "./handler.js";
@@ -540,7 +541,7 @@ function outcomeOf(r: Run | undefined, late: boolean): Pick<Delivery, "outcome" 
     case "PENDING": return late ? { outcome: "dead" } : undefined;
     case "RUNNING": return undefined;
     // Held for the owner: theirs to answer. Paused on an app's event, or on a card in its chat, it is still at work.
-    case "PAUSED": return r.requirements?.some((q) => q.exception && !q.answered) ? { outcome: "waiting" } : undefined;
+    case "PAUSED": return r.requirements?.some((q) => q.exception && !isSettled(q)) ? { outcome: "waiting" } : undefined;
     case "ERROR":
     case "CANCELLED": return { outcome: "dead", outcome_run: ended, ...did };
     default: {

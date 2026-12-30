@@ -20,7 +20,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, neverAName, ownJob, saysNoName, type Source, sourcesOf, withSender, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentOverview, OVERVIEW_PARTS, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
+import { type AgentDefinition, type AgentOverview, OVERVIEW_PARTS, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft, isSettled, cardWaits } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
@@ -5104,6 +5104,8 @@ export interface CardAnswer {
   state: "answered" | "wrote" | "no_answer";
   words: string;
   at: string;
+  /** With `no_answer`: its run took the card back while at work on its person's message, so it can't be answered any more. */
+  taken_back?: true;
   /** Who answered in the owner's place, when it wasn't them: tafs cloud, for a result. */
   by?: string;
   /** A result's outcome, what came of handing the owner over: the app draws it, nothing more. A taf made with no plan has `plan_needed`. */
@@ -5596,6 +5598,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       if (c.session !== r.session.id || c.answer) continue;
       const q = cardAsked(kept.get(c.run), shown.id);
       if (q?.answered && q.result && typeof q.result === "object") c.answer = cardAnswer({ ...q.result, type: shown.type }, iso(q.answered), cardIn);
+      // Taken back by its run, as no longer fitting: closed on every device, as one that went unanswered is. The chat records
+      // nothing for it, so the run's own record says it.
+      else if (q?.taken_back && !q.answered) c.answer = { state: "no_answer", words: "", at: iso(q.taken_back), taken_back: true };
     }
     // The reasons the run's failed steps had, kept while it streamed (gap 9), each to the first
     // failed step of its tool in the run's order; a step with none says only that it failed.
@@ -7787,7 +7792,7 @@ function cardAnswer(b: { type?: unknown; answer?: unknown; words?: unknown; wrot
  */
 /** Whether a PAUSED run waits only on a drive's Continue: an unanswered coach-drive wait, and nothing held for the owner. */
 function parkedOnDrive(r: Run): boolean {
-  const open = (r.requirements ?? []).filter((q) => !q.answered);
+  const open = (r.requirements ?? []).filter((q) => !isSettled(q));
   return open.length > 0 && open.every((q) => q.kind === "event" && q.wait?.grant === DRIVE_WAIT_GRANT);
 }
 
@@ -7977,7 +7982,7 @@ const WORDS_ONLY = new Set(["questions", "ask_owner"]);
 function gatesOf(r: Run, now: Date): Requirement[] {
   if (r.status !== "PAUSED") return [];
   return (r.requirements ?? []).filter((q) => {
-    if (q.answered) return false;
+    if (isSettled(q)) return false;
     if (!stillOpen(q.expires, now)) return false;
     if (q.kind === "event") return false;
     if (q.kind === "card") return !WORDS_ONLY.has(String(cardType(q)));
@@ -8435,8 +8440,9 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
 async function withdrawRefused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: string, card: { type?: string; draft?: string; grant?: string; run: string; answered?: true }, deps: Deps): Promise<boolean> {
   if (card.type !== "approval" || card.answered || !(card.draft ? me.capabilities.includes("cards.manage") : card.grant)) return false;
   const { run, asked } = await askedCard(me, taf, id, card.run, deps);
-  if (asked?.answered) return false;
-  const waits = run?.status === "PAUSED" && asked !== undefined && Date.parse(asked.expires) > (deps.now?.() ?? new Date()).getTime();
+  if (asked && isSettled(asked)) return false;
+  // Its run paused on it, or at work on its person's message with it standing (cardWaits): a no ends the requests in both.
+  const waits = run !== undefined && asked !== undefined && cardWaits(run, asked) && Date.parse(asked.expires) > (deps.now?.() ?? new Date()).getTime();
   const w = wordsIn(langOf(event));
   if (!card.draft) {
     if (!waits) return false;
@@ -8687,7 +8693,10 @@ async function startNeeds(token: string, me: KIFFIdentity, taf: Taf, now: { mana
  */
 async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, component: string, card: { session: string; run: string; starts: string; answered?: true }, digest: string | undefined, deps: Deps): Promise<unknown> {
   const run = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, card.run));
-  if (card.answered || run.status !== "PAUSED") throw notWaiting();
+  // Its run paused on it, or at work on its person's message with it standing (cardWaits); one its run holds no request
+  // for waits only on a paused run, as before.
+  const asked = cardAsked(run.requirements, component);
+  if (card.answered || (asked ? !cardWaits(run, asked) : run.status !== "PAUSED")) throw notWaiting();
   await startAsRead(event, me, card.starts, card.run, digest, deps);
   try {
     const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
@@ -8984,7 +8993,7 @@ async function releaseDrive(tenant: string, drive: string, payload: Record<strin
   const paused = (await deps.agents.runs(tenant, setup.id, true, 20).catch(() => [])).filter((r) => r.status === "PAUSED");
   for (const r of paused) {
     const full = r.requirements ? r : await deps.agents.getRun(tenant, setup.id, r.id).catch(() => undefined);
-    const waiting = (full?.requirements ?? []).find((q) => q.kind === "event" && !q.answered && q.wait?.grant === DRIVE_WAIT_GRANT && q.wait.key === key);
+    const waiting = (full?.requirements ?? []).find((q) => q.kind === "event" && !isSettled(q) && q.wait?.grant === DRIVE_WAIT_GRANT && q.wait.key === key);
     if (!waiting) continue;
     const went = await deps.agents.answerWait(tenant, setup.id, r.id, waiting.call_id, payload).then(() => true, (err) => {
       console.error(`drive ${drive}: parked run ${r.id} not answered:`, errorKind(err));
@@ -14848,7 +14857,7 @@ async function waitsInChat(me: KIFFIdentity, session: string, events: SessionEve
   const { runs, whole } = await deps.agents.pausedRuns(me.tenantID);
   const now = nowOf(deps).getTime();
   const here = await notEndedHere(deps, me.tenantID, runs.filter((r) => r.session === session));
-  if (!whole || here.some((r) => r.requirements?.some((q) => !q.answered && q.kind !== "event" && !(Date.parse(q.expires) <= now)))) return true;
+  if (!whole || here.some((r) => r.requirements?.some((q) => !isSettled(q) && q.kind !== "event" && !(Date.parse(q.expires) <= now)))) return true;
   const made = changesMadeIn(events);
   if (!made.length) return false;
   const tafs = await deps.tafs.list(me.tenantID);
@@ -17139,7 +17148,7 @@ async function endCoachRun(deps: Deps, tenant: string, coach: string, r: Run, no
 }
 
 /** The cards a run waits on, unanswered, by their call ids: what an end kept here covers. */
-const cardsWaitedOn = (r: Run): string[] => (r.requirements ?? []).filter((q) => q.kind === "card" && !q.answered).map((q) => q.call_id);
+const cardsWaitedOn = (r: Run): string[] => (r.requirements ?? []).filter((q) => q.kind === "card" && !isSettled(q)).map((q) => q.call_id);
 
 /**
  * Asks kiff/agents once more to cancel each run kept as ended here because it refused (`kept`, 409 `paused_run`): kiff/agents
@@ -18659,7 +18668,7 @@ async function namedInChat(call: CoachCall, tafs: readonly Taf[], deps: Deps): P
 
 /** What a run waits on, as Coach reads it: each held call, its arguments and deadline (in `zone`); a sent call whose outcome comes later, the event it waits for. */
 function waitsOn(r: Run, zone = "UTC") {
-  return (r.requirements ?? []).filter((q) => !q.answered).map((q) => ({
+  return (r.requirements ?? []).filter((q) => !isSettled(q)).map((q) => ({
     tool: q.tool, arguments: q.input, deadline: zoned(q.expires, zone), ...(q.exception ? { held_call: q.exception } : {}),
     ...(q.wait ? { waiting_for: q.wait.words ?? `the ${q.wait.event} event`, event: q.wait.event } : {}),
   }));
@@ -20062,7 +20071,7 @@ export function noteClaim(tenant: string, ref: string, r: Pick<Run, "id" | "stat
   if (r.status !== "PAUSED") return `${tenant}#run-note#${ref}#${r.id}#${r.status}`;
   // A pause is its open calls, and which resume of the run it is: a run kiff/agents resumed after a crash may pause with
   // no open call, and each such retry is its own note, while a duplicate of one reads the same count.
-  const waits = (r.requirements ?? []).filter((q) => !q.answered).map((q) => q.call_id).sort().join(",");
+  const waits = (r.requirements ?? []).filter((q) => !isSettled(q)).map((q) => q.call_id).sort().join(",");
   return `${tenant}#run-note#${ref}#${r.id}#PAUSED#r${r.resumes ?? 0}${waits ? `#${waits}` : ""}`;
 }
 
@@ -20223,7 +20232,7 @@ async function waitedForCard(tenant: string, r: Run, call: string, deps: Deps): 
 export function approvalWaits(r: Pick<Run, "requirements">): boolean {
   return (r.requirements ?? []).some((q) => {
     const type = (q.input as { type?: unknown } | undefined)?.type;
-    return q.kind === "card" && !q.answered && (type === "approval" || type === "sign_in");
+    return q.kind === "card" && !isSettled(q) && (type === "approval" || type === "sign_in");
   });
 }
 
@@ -20237,7 +20246,7 @@ export function draftAsked(r: Pick<Run, "requirements">, draft: string | undefin
   if (!draft) return false;
   return (r.requirements ?? []).some((q) => {
     const input = q.input as { type?: unknown; draft?: unknown } | undefined;
-    return q.kind === "card" && !q.answered && (input?.type === "approval" || input?.type === "sign_in") && input.draft === draft;
+    return q.kind === "card" && !isSettled(q) && (input?.type === "approval" || input?.type === "sign_in") && input.draft === draft;
   });
 }
 
@@ -20959,7 +20968,8 @@ async function finishApproved(tenant: string, draft: string, approved: ApprovedD
   const at = await deps.coach.get(approvedCardKey(tenant, draft, approved.version)) as CardAt | undefined;
   if (!at) return "undrawn";
   const r = await deps.agents.getRun(tenant, coach.id, at.run);
-  const waits = r.status === "PAUSED" ? r.requirements?.find((q) => q.kind === "card" && !q.answered && (q.input as { id?: unknown } | undefined)?.id === at.component) : undefined;
+  // A card its run paused on, or one that stands while the run answers its person's message (cardWaits).
+  const waits = r.requirements?.find((q) => q.kind === "card" && (q.input as { id?: unknown } | undefined)?.id === at.component && cardWaits(r, q));
   if (await deps.coach.get(coachEndedKey(tenant, r.id))) return "over";
   // The very card its person read, by where it stands: a later one under the same id is another.
   const { events } = await deps.agents.session(tenant, at.session);
@@ -21243,7 +21253,7 @@ const HANDOVER_NOTE_GRACE_MS = 60_000;
 
 /** Whether a run waits on a result card no one has answered. */
 function openResult(r: Pick<Run, "requirements">): boolean {
-  return (r.requirements ?? []).some((q) => q.kind === "card" && !q.answered && (q.input as { type?: unknown } | undefined)?.type === "result");
+  return (r.requirements ?? []).some((q) => q.kind === "card" && !isSettled(q) && (q.input as { type?: unknown } | undefined)?.type === "result");
 }
 
 /**

@@ -1,5 +1,6 @@
 import type { CaseStatus } from "./doors/cases.js";
 import type { Run } from "./agents.js";
+import { isSettled } from "./agents.js";
 import type { Words } from "./words/index.js";
 import { pausedOn } from "./paused.js";
 
@@ -54,7 +55,7 @@ export type HandlingOpen = { screen: "case"; taf: string; case: string } | { scr
 
 /** The hold a run waiting on the person waits on first: KIFF's id for its first unanswered held call, none for a card. */
 function holdOf(r: Pick<Run, "requirements">): string | undefined {
-  return (r.requirements ?? []).find((q) => !q.answered && q.kind !== "card" && q.kind !== "event" && q.exception)?.exception;
+  return (r.requirements ?? []).find((q) => !isSettled(q) && q.kind !== "card" && q.kind !== "event" && q.exception)?.exception;
 }
 
 /** A row of the full page: the chat's item, with closed cases too, and where tapping it goes. */

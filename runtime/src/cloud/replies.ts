@@ -11,6 +11,7 @@
  * taf, page and language.
  */
 import type { Run } from "./agents.js";
+import { isSettled } from "./agents.js";
 import type { Lang } from "./words/index.js";
 import { endSentence, wordsIn } from "./words/index.js";
 import { waitedSince } from "./coachwaiting.js";
@@ -43,7 +44,7 @@ export interface ReplyWaiting {
 export function openQuestion(r: Run, now: Date): { id: string; text: string; choices: string[]; until: string } | undefined {
   if (r.status !== "PAUSED") return undefined;
   for (const q of r.requirements ?? []) {
-    if (q.kind !== "card" || q.answered) continue;
+    if (q.kind !== "card" || isSettled(q)) continue;
     const card = (q.input ?? {}) as { id?: unknown; type?: unknown; text?: unknown; options?: unknown };
     if (card.type !== ASK_OWNER) continue;
     if (!stillOpen(q.expires, now)) continue;

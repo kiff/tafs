@@ -169,6 +169,8 @@ export interface AgentDefinition {
   show_types?: string[];
   /** Coach's cards, by type, where only those are offered (kiff/agents' coach_types): the fresh Coach's. Every type unless set. */
   coach_types?: string[];
+  /** planque's operations the agent is given, where only those are (kiff/agents' planque_actions): the fresh Coach's. Every one unless set. */
+  planque_actions?: string[];
   /** kiff/agents' deliver_file: a file the run made, kept 30 days in Files for everyone on the account. Off unless set. */
   files?: boolean;
   /** kiff/agents' your_step tool: the agent hands its owner a step it may never take ("Your step"). Off unless set. */
@@ -238,6 +240,28 @@ export interface Requirement {
    * to the run by (tenant, grant, event, key); `words` are the connection's, for the owner.
    */
   wait?: { grant?: string; event: string; key: string; words?: string };
+  /**
+   * When the run went on for its person's message with this card still open (kiff/agents' `standing`): it stays
+   * answerable while the run is at work, and the run reads the answer once that turn ends.
+   */
+  standing?: string;
+  /** When the run took this card back, as no longer fitting (kiff/agents' `taken_back`): it can't be answered any more. */
+  taken_back?: string;
+}
+
+/** Whether a requirement is settled: answered, or a card its run took back. Neither waits for anybody. */
+export function isSettled(q: Pick<Requirement, "answered" | "taken_back">): boolean {
+  return !!q.answered || !!q.taken_back;
+}
+
+/**
+ * Whether a card of r's waits on its run for an answer: not settled, and its run either paused on it or at work on its
+ * person's message with it standing. A card on a running run that doesn't stand takes nothing. The one rule every answer
+ * tafs cloud sends a card goes by (KIFF's yes, a no that ends its draft, a Start): its end, where a path reads one, is that
+ * path's own.
+ */
+export function cardWaits(r: { status: RunStatus }, q: Requirement): boolean {
+  return !isSettled(q) && (r.status === "PAUSED" || (r.status === "RUNNING" && !!q.standing));
 }
 
 /**

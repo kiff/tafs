@@ -69,6 +69,13 @@ export const FRESH_COACH_TYPES: readonly string[] = ["questions", "notice", "app
  */
 export const FRESH_COACH_TOOLS: readonly string[] = ["tafs_state", "taf_run"];
 
+/**
+ * planque's operations the fresh Coach is given: what a job that reads one app needs to find it, sign in to it, read what it
+ * has, look once and take back a request turned down. A key, a server by its address, the browser, an app's events and a read
+ * asked again each come with their own feature.
+ */
+export const FRESH_PLANQUE_ACTIONS: readonly string[] = ["search", "guide", "request", "grants", "status", "catalog", "tools", "read", "withdraw"];
+
 /** The fresh Coach's definition: today's settings (model, caps, keep rules, planque), with its own core, skills, cards and tools. */
 export function freshSetupDefinition(id: string): AgentDefinition {
   return {
@@ -76,6 +83,7 @@ export function freshSetupDefinition(id: string): AgentDefinition {
     instructions: freshCore(FRESH_COACH_SKILLS),
     skills: FRESH_COACH_SKILLS.map((s) => ({ name: s.name, version: s.version })),
     coach_types: [...FRESH_COACH_TYPES],
+    planque_actions: [...FRESH_PLANQUE_ACTIONS],
     deferred_tools: [...FRESH_COACH_TOOLS],
   };
 }
