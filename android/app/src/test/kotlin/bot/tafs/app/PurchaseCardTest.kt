@@ -61,6 +61,8 @@ class PurchaseCardTest {
   private val state = AppState(
     mode = Mode.kiff, sessionHasKey = true,
     kiffAccount = Account("t_acme", "acme", capabilities = listOf("holds.answer", "cards.manage")),
+    // The call's taf, as this phone lists it: one it can't name is Refuse alone.
+    tafs = listOf(bot.tafs.app.model.Taf(id = "a-1", name = "Office buyer", job = "Office buyer", tools = emptyList(), colorIndex = 1, card = bot.tafs.app.model.Card(emptyList(), "You"))),
   )
 
   private fun draw(call: HeldCall, approved: MutableList<PurchaseApproval> = mutableListOf()) {

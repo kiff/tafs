@@ -12,6 +12,9 @@
         },
         "yes": {
           "show": true
+        },
+        "first_card": {
+          "show": true
         }
       }
     },
@@ -38,6 +41,9 @@
           "seen_at": "2026-12-06T21:00:00.000Z"
         },
         "yes": {
+          "show": true
+        },
+        "first_card": {
           "show": true
         }
       }
@@ -70,6 +76,29 @@
         "yes": {
           "show": false,
           "seen_at": "2026-12-06T21:00:00.000Z"
+        },
+        "first_card": {
+          "show": true
+        }
+      }
+    },
+    {
+      "name": "after KIFF told tafs cloud of their first Card yes",
+      "method": "GET",
+      "path": "/v1/me/welcome",
+      "status": 200,
+      "body": {
+        "welcome": {
+          "show": false,
+          "seen_at": "2026-12-06T21:00:00.000Z"
+        },
+        "yes": {
+          "show": false,
+          "seen_at": "2026-12-06T21:00:00.000Z"
+        },
+        "first_card": {
+          "show": false,
+          "approved_at": "2026-12-06T21:00:00.000Z"
         }
       }
     }
