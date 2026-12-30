@@ -3746,6 +3746,12 @@ async function keepChatLang(me: KIFFIdentity, session: unknown, deps: Deps): Pro
 /** Keeps the zone Coach was told with the chat it was told in: what the person agrees there stays there, wherever they write from next. */
 async function keepChatZone(me: KIFFIdentity, session: unknown, deps: Deps): Promise<void> {
   await Promise.all([keepChatLang(me, session, deps), keepChatPeople(me, session, deps)]);
+  // A chat that began new keeps when, so its later messages take none of what was queued before it (takeCoachLines).
+  const began = freshBegan.get(me);
+  if (began && deps.coach && typeof session === "string" && session) {
+    await deps.coach.put(coachKeys.chatBegan(me.tenantID, me.subject, session), began, new Date(Date.parse(began) + TASK_KEPT_MS))
+      .catch((err) => console.error(`chat began: ${errorKind(err)}`));
+  }
   const zone = zoneTold.get(me);
   if (!zone || !deps.coach || typeof session !== "string" || !session) return;
   const now = deps.now?.() ?? new Date();
@@ -8072,7 +8078,7 @@ async function message(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps,
   if (key && again?.steered) return await wentInto(event, me, taf, key, again.steered, deps);
   const answered = await oldFormAnswer(event, me, taf, owner, deps);
   if (answered) return { session: answered.session, new_session: false, run: answered.id };
-  const lines = await takeCoachLines(me, taf, deps, key, parseBody(event).new_chat === true);
+  const lines = await takeCoachLines(me, taf, deps, key, parseBody(event).new_chat === true, str(parseBody(event).session).trim() || undefined);
   let steering = false;
   try {
     const waiting = await approvalWaiting(event, me, taf, deps);
@@ -13948,7 +13954,7 @@ async function steer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): 
   const hold = body.hold === true && deps.coach !== undefined;
   // Coach's unread lines go with the owner's words, as with a new message: a run that stays at work
   // (paused on an approval) would otherwise never read them, and they'd stay under every later message.
-  const lines = await takeCoachLines(me, taf, deps, key);
+  const lines = await takeCoachLines(me, taf, deps, key, false, () => deps.agents.getRun(me.tenantID, taf.id, run).then((r) => r.session));
   try {
     const typed = saidOf(text);
     const out = await deps.agents.steerRun(me.tenantID, taf.id, run, lines.text(text), member(me), key, typed);
@@ -14319,7 +14325,7 @@ export async function ownCredits(event: HTTPEvent, me: KIFFIdentity, taf: Taf, d
 /** The person's next message in a chat, sent by tafs cloud with their session: Coach's unread lines go with it. */
 async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, text: string, deps: Deps, typed?: string): Promise<Run> {
   await requireAIConsent(event, me, deps);
-  const lines = await takeCoachLines(me, taf, deps);
+  const lines = await takeCoachLines(me, taf, deps, undefined, false, session);
   try {
     const own = ownCredits(event, me, taf, deps);
     const [at, ai, one] = await Promise.all([granted(event, taf.kiffAgent, { session, requester: member(me) }, deps), aiBound(event, deps), onePerson(event, me, taf, deps)]);
@@ -15317,7 +15323,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     const answered = await oldFormAnswer(event, me, taf, owner, deps);
     if (answered) return answeredStream(me, taf, answered, deps, await titlesOf(event, me, taf, deps), langOf(event), chatReadFor(me, taf, event, deps));
     timing.mark("answer");
-    const lines = await takeCoachLines(me, taf, deps, key, parseBody(event).new_chat === true);
+    const lines = await takeCoachLines(me, taf, deps, key, parseBody(event).new_chat === true, str(parseBody(event).session).trim() || undefined);
     timing.mark("lines");
     // A message sent while the person approves waits in the approval's run: no new run voids the card.
     const waiting = await approvalWaiting(event, me, taf, deps);
@@ -21699,15 +21705,37 @@ interface CoachLinesTaken {
   afterFailure: (err: unknown, steering: boolean, runMade: () => Promise<boolean | undefined>) => Promise<void>;
 }
 
+/** Lines back on the person's queue, each with its own period (tafs Privacy: at most 7 days), never a new one from the put back. */
+async function appendBack(store: NonNullable<Deps["coach"]>, key: string, lines: CoachLine[], deps: Deps): Promise<void> {
+  const now = (deps.now?.() ?? new Date()).getTime();
+  for (const line of lines) {
+    const at = typeof line?.at === "string" && !Number.isNaN(Date.parse(line.at)) ? Date.parse(line.at) : now;
+    await store.appendKept(key, line, new Date(at + TASK_KEPT_MS)).catch((err) => console.error("coach lines not put back:", errorKind(err)));
+  }
+}
+
 /** A line that belongs to the chat it came from, so it never goes before another chat's words (coachKeys.chatNotes). */
 function chatsOwn(line: CoachLine): boolean {
   const text = typeof line?.text === "string" ? line.text : "";
   return text.startsWith("[connection refused]") || /^\[approval [^\]]*\] The owner's approval was settled after their message:/.test(text);
 }
 
-async function takeCoachLines(me: KIFFIdentity, taf: Taf, deps: Deps, messageKey?: string, fresh = false): Promise<CoachLinesTaken> {
-  // A new chat starts new: what's queued came from the person's other chats, and stays for them. Tonight's new chat was
-  // handed the lines of one that never answered, and Coach offered to build on that chat's taf.
+/** When this request's message began a new Coach chat, kept for that chat once its session is known (keepChatZone). */
+const freshBegan = new WeakMap<KIFFIdentity, string>();
+
+/** When the chat began new, if it did (coachKeys.chatBegan): `chat` is its session, or how to read it from a run. */
+async function chatBeganAt(me: KIFFIdentity, chat: string | (() => Promise<string | undefined>) | undefined, deps: Deps): Promise<string | undefined> {
+  const session = typeof chat === "function" ? await chat().catch(() => undefined) : chat;
+  if (!session || !deps.coach) return undefined;
+  const began = await deps.coach.get(coachKeys.chatBegan(me.tenantID, me.subject, session)).catch(() => undefined);
+  return typeof began === "string" ? began : undefined;
+}
+
+async function takeCoachLines(me: KIFFIdentity, taf: Taf, deps: Deps, messageKey?: string, fresh = false,
+  chat?: string | (() => Promise<string | undefined>)): Promise<CoachLinesTaken> {
+  // A new chat starts new, for its whole life: what was queued before it began came from the person's other chats, and
+  // stays for them. A new chat was handed the lines of one that never answered, and Coach offered to build on its taf.
+  if (taf.job === SETUP_JOB && fresh) freshBegan.set(me, (deps.now?.() ?? new Date()).toISOString());
   if (taf.job !== SETUP_JOB || !deps.coach || fresh) return { text: (owner) => owner, putBack: async () => {}, afterFailure: async () => {} };
   const store = deps.coach;
   const key = coachKeys.notes(me.tenantID, me.subject);
@@ -21716,16 +21744,18 @@ async function takeCoachLines(me: KIFFIdentity, taf: Taf, deps: Deps, messageKey
   // A removed taf's lines are dropped here for good, whoever they were queued for. So are a connection refusal and an
   // approval settled after its card stopped waiting, kept here before they were kept per chat (coachKeys.chatNotes):
   // they say nothing of which chat they were in, so no chat reads them.
-  const taken = kept ?? (await liveCoachLines(me.tenantID, await store.take(key) as CoachLine[], deps)).filter((l) => !chatsOwn(l));
+  let taken = kept ?? (await liveCoachLines(me.tenantID, await store.take(key) as CoachLine[], deps)).filter((l) => !chatsOwn(l));
+  // A chat that began new takes only what was written since; the rest goes back, for the chats it came from.
+  const began = !kept && taken.length ? await chatBeganAt(me, chat, deps) : undefined;
+  if (began) {
+    const since = (l: CoachLine) => typeof l?.at === "string" && l.at >= began;
+    await appendBack(store, key, taken.filter((l) => !since(l)), deps);
+    taken = taken.filter(since);
+  }
   if (messageKey && !kept && taken.length) await keepKeyed(me, messageKey, { lines: taken }, deps);
   const said = taken.map((l) => l?.text).filter((t): t is string => typeof t === "string");
   const putBack = async () => {
-    const now = (deps.now?.() ?? new Date()).getTime();
-    // Each line keeps its own period (tafs Privacy: at most 7 days), never a new one from the put back.
-    for (const line of taken) {
-      const at = typeof line?.at === "string" && !Number.isNaN(Date.parse(line.at)) ? Date.parse(line.at) : now;
-      await store.appendKept(key, line, new Date(at + TASK_KEPT_MS)).catch((err) => console.error("coach lines not put back:", errorKind(err)));
-    }
+    await appendBack(store, key, taken, deps);
     if (messageKey && taken.length) await store.remove(keyedKey(me, messageKey)).catch(() => undefined);
   };
   return {

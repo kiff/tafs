@@ -1553,18 +1553,25 @@ describe("Coach's tools (kiff/tafs#206)", () => {
 
   // A new Coach chat began by offering the taf of another chat that had never answered: its lines, queued for the
   // person, went with the new chat's first words. A new chat starts new, and the lines wait for the chats they came from.
-  it("a message that starts a new chat takes none of Coach's queued lines, and the next one in a chat of theirs does", async () => {
+  it("a chat that began new takes none of the lines queued before it, at its first message or any later one; those stay for the chats before it", async () => {
     const w = world();
-    const line = { at: "2026-10-16T12:00:00.000Z", text: "[taf Refunds version 2 declined] The owner said no to version 2: nothing of it is installed.", taf: "Refunds", taf_id: RAE, said: "" };
-    await w.coach.append(`${T}#coach-notes#u_ana`, line, new Date("2026-10-17T12:00:00Z"));
+    const old = { at: "2026-10-16T11:00:00.000Z", text: "[taf Refunds version 2 declined] The owner said no to version 2: nothing of it is installed.", taf: "Refunds", taf_id: RAE, said: "" };
+    await w.coach.append(`${T}#coach-notes#u_ana`, old, new Date("2026-10-17T12:00:00Z"));
     await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Book my piano tunings", new_chat: true }, "ana");
-    const first = w.agents.events.get(w.agents.runs[0]!.session)!.at(-1)!.body as { text: string };
-    expect(first.text).not.toContain(line.text);
-    expect(first.text).toContain("Book my piano tunings");
-    expect(await w.coach.get(`${T}#coach-notes#u_ana`)).toHaveLength(1);
-    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "How is Refunds?", session: w.agents.runs[0]!.session }, "ana");
-    const next = w.agents.events.get(w.agents.runs[0]!.session)!.at(-1)!.body as { text: string };
-    expect(next.text).toContain(`[tafs coach lines]\n${line.text}`);
+    const fresh = w.agents.runs[0]!.session;
+    const said = () => (w.agents.events.get(fresh)!.at(-1)!.body as { text: string }).text;
+    expect(said()).not.toContain(old.text);
+    // Its second message, in its own chat: still none of it.
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Weekdays only", session: fresh }, "ana");
+    expect(said()).not.toContain(old.text);
+    expect(await w.coach.get(`${T}#coach-notes#u_ana`)).toEqual([old]);
+    // A line written since it began is its own to read.
+    const since = { at: "2026-10-16T12:00:00.000Z", text: "[taf Refunds version 3 live] The owner installed version 3; it runs now.", taf: "Refunds", taf_id: RAE, said: "" };
+    await w.coach.append(`${T}#coach-notes#u_ana`, since, new Date("2026-10-17T12:00:00Z"));
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Thanks", session: fresh }, "ana");
+    expect(said()).toContain(`[tafs coach lines]\n${since.text}`);
+    expect(said()).not.toContain(old.text);
+    expect(await w.coach.get(`${T}#coach-notes#u_ana`)).toEqual([old]);
   });
 
   // A phone test: words to a Coach run still at work (paused on an approval) go as a steer, and Coach's line
