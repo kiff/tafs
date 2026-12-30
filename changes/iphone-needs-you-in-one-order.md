@@ -3,3 +3,4 @@
 - **On the iPhone and iPad, a yes to the AI consent's earlier words is asked again once,** with what's new above the current lines; Not now keeps the earlier yes, and it isn't asked again ([docs/accounts.md](../docs/accounts.md)).
 - **On the iPad, Coach's panel lists every app a whole job connects,** not only the first ([docs/coach.md](../docs/coach.md)).
 - **On the iPhone and iPad, a Card's group headings are KIFF's own words** where it sent them, as on Android ([docs/approvals.md](../docs/approvals.md)).
+- **On the iPhone and iPad, a version's sheet says what goes and what stays in KIFF's lines,** as on the Mac, Android and Windows; a version that takes a Card away with none of KIFF's lines, or that would draw nothing, takes no yes ([docs/approvals.md](../docs/approvals.md)).

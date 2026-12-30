@@ -1078,7 +1078,20 @@ struct VersionCardSheet: View {
                         .scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if let draft, draft.cards != nil {
-                        DraftCardsView(draft: draft)
+                        // KIFF's lines by category when the draft carries them: what goes and what stays are KIFF's to say
+                        // (as the Mac's, Android's and Windows' sheets). A Card taken away has no struck-through panel of its
+                        // own: read alone it said a limit that went with the Card staying was gone, and what stayed as going.
+                        if draft.versionSheetUsesKIFFLines, let mayDo = draft.mayDo {
+                            DraftJobLine(draft: draft)
+                            MayDoLinesView(lines: mayDo).accessibilityIdentifier("version.kiff-lines")
+                        } else {
+                            DraftCardsView(draft: draft, showsRetired: false)
+                        }
+                        if !draft.versionInstallable {
+                            Text(Words.Version.cardUnreadable).scaledFont(13).foregroundColor(Theme.no)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("version.not-installable")
+                        }
                         // What its check will read once installed, when that moves onto a new connection: tafs cloud's
                         // words, read before Face ID, and the read the install carries back.
                         if let sw = model.switches[tafID], sw.n == version.n, let moved = sw.checkMoved {
@@ -1120,7 +1133,7 @@ struct VersionCardSheet: View {
                     }
                     .confirming()
                     // A job this version signs that can't be drawn: no install (`DraftJobLine` says why above its Cards).
-                    .disabled(draft?.cards == nil || model.approvalBlocked || (draft?.jobUnshown ?? false))
+                    .disabled(!(draft?.versionInstallable ?? false) || model.approvalBlocked || (draft?.jobUnshown ?? false))
                 }
             }
         }
@@ -1140,6 +1153,8 @@ struct VersionCardSheet: View {
 /// as it is now and as it will be, its new Cards as one, and each it removes.
 struct DraftCardsView: View {
     let draft: KIFFClient.AgentDraft
+    /// A Card the draft takes away, struck through: off on a version's sheet, which says what goes in KIFF's lines alone.
+    var showsRetired = true
 
     /// How a draft's Cards show: its new Cards as one, "A new Card" (KIFF's draft has one per
     /// tool, and five panels read as five Cards to approve); a changed or unchanged Card alone.
@@ -1175,7 +1190,7 @@ struct DraftCardsView: View {
                 case .one(let card, let lines): cardView(card, lines: lines)
                 }
             }
-            ForEach(draft.retires ?? [], id: \.id) { retiredView($0) }
+            if showsRetired { ForEach(draft.retires ?? [], id: \.id) { retiredView($0) } }
         }
     }
 

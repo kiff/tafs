@@ -1788,6 +1788,18 @@ final class KIFFClient {
         var cardLines: [[String]] { (cards ?? []).map(\.lines) }
         /// Every Card's lines in one list (`cardLines`).
         var lines: [String] { cardLines.flatMap { $0 } }
+        /// A version's sheet draws KIFF's lines by category, as the approval card does, when the draft carries them: what
+        /// goes away and what stays as before are KIFF's to say. Each Card's own lines only where it carries none.
+        var versionSheetUsesKIFFLines: Bool { !(mayDo?.isEmpty ?? true) }
+        /// What a version's sheet gives a yes over: its Cards read, something drawn, and a Card it takes away said in
+        /// KIFF's lines (the sheet draws no panel of its own for one, so with none of KIFF's lines it would show nothing
+        /// of what goes). As the Mac's `installable`, Android's and Windows' version sheets.
+        var versionInstallable: Bool {
+            guard cards != nil else { return false }
+            if versionSheetUsesKIFFLines { return true }
+            guard (retires ?? []).isEmpty else { return false }
+            return !lines.isEmpty
+        }
         /// A Card the owner reads isn't in KIFF's words: one of its Cards opens a category KIFF didn't word
         /// (`DraftCard.opensUnworded`), or has terms and no line of KIFF's (`DraftCard.termsUnworded`), whatever the draft's
         /// `category_lines` (every screen that shows a Card draws its own lines); or the Card in force one revises, read as
