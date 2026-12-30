@@ -185,6 +185,9 @@ jobs:
           aws-region: eu-west-1
           mask-aws-account-id: true
       - run: bash .github/upgrade/write.sh every real tafs-cloud-test
+        env:
+          # The test stack's accounts whose Coach is the fresh one, kept out of this public repository; unset, none is marked.
+          FRESH_TENANTS: ${{ secrets.UPGRADE_TEST_FRESH_TENANTS }}
 
   deploy-production:
     needs: deploy-test
