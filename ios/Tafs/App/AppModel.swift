@@ -9945,10 +9945,6 @@ final class AppModel: ObservableObject {
         // then reads the list and draws it. Read with none served, it goes on with no hash.
         // A computer's ask is a new sign-in this phone signs only over a list it drew for that ask (`.fresh`): with none, its
         // own words, before any other check.
-        if ask != nil, fresh || grant.reconnectsFresh, freshMoves == nil {
-            lastError = Words.Approval.askCantApproveHere
-            return nil
-        }
         if fresh || grant.reconnectsFresh, freshMoves == nil {
             lastError = Words.Version.outOfDateCard
             return nil
