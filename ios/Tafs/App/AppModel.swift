@@ -7236,6 +7236,8 @@ final class AppModel: ObservableObject {
     var networkWatch: NWPathMonitor?
     /// Whether `sendWaiting` is at work: one at a time, so nothing goes twice.
     var sendingWaiting = false
+    /// Coach's waiting messages are on their way (`sendWaitingCoach`): one loop at a time, so they go in order.
+    var sendingWaitingCoach = false
     @Published var chatErrors: [UUID: String] = [:]
     /// A taf chat's refusal for want of a plan, kept while it's the chat's line (`planPrompt`, kiff/tafs#2190).
     @Published var chatPlanNeeded: [UUID: String] = [:]
@@ -10631,6 +10633,11 @@ final class AppModel: ObservableObject {
     /// was to start), with nothing drawn on the one on screen. Lost again with no answer, it waits on, first; refused, its words
     /// go back to its own box.
     func sendWaitingCoach() async {
+        // One loop at a time: a network that drops and comes back quickly would start a second, which would send the next
+        // message while the first is still on its way.
+        guard !sendingWaitingCoach else { return }
+        sendingWaitingCoach = true
+        defer { sendingWaitingCoach = false }
         while !offline, let w = waitingCoach.first {
             waitingCoach.removeFirst()
             guard w.account == accountGeneration else { continue }

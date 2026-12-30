@@ -50,6 +50,9 @@ final class OfflineLineTests: XCTestCase {
         XCTAssertTrue(components.contains("if waiting {\n                Button(Words.Chat.Offline.staySignedIn, role: .cancel) {}"))
         XCTAssertTrue(components.contains(".confirmingSignOut($confirming, waiting: model.anyWaiting)"))
         XCTAssertTrue(try source("Views/SignInView.swift").contains(".confirmingSignOut($confirming, waiting: model.anyWaiting)"))
+        // Coach's queue goes one loop at a time, as a taf chat's does, so a quick drop and return can't send out of order.
+        let model = try source("App/AppModel.swift")
+        XCTAssertTrue(model.contains("guard !sendingWaitingCoach else { return }\n        sendingWaitingCoach = true\n        defer { sendingWaitingCoach = false }"))
         // Coach's chat holds what's written offline in its own conversation, as a taf's chat does.
         XCTAssertTrue(try source("App/AppModel.swift").contains("waitingCoach.append(WaitingCoachMessage(id: messageID, text: text, box: setupBoxKey, target: setupTarget, account: accountGeneration))"))
     }
