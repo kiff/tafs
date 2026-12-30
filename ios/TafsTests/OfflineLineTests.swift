@@ -52,6 +52,12 @@ final class OfflineLineTests: XCTestCase {
         XCTAssertTrue(try source("Views/SignInView.swift").contains(".confirmingSignOut($confirming, waiting: model.anyWaiting)"))
         // Coach's queue goes one loop at a time, as a taf chat's does, so a quick drop and return can't send out of order.
         let model = try source("App/AppModel.swift")
+        // A launch with a kept session watches the network as a fresh sign-in does, so the chats learn they're offline after
+        // every launch, not the first alone.
+        let resume = model[model.range(of: "func resumeSession(")!.lowerBound...].prefix(800)
+        XCTAssertTrue(resume.contains("watchNetwork()"), "a resumed session watches the network")
+        // Too long with no internet says so in Coach's chat too.
+        XCTAssertTrue(model.contains("guard text.count <= Self.chatLimit else { setupError = Words.Chat.tooLong(count: Self.chatLimit); return false }"))
         XCTAssertTrue(model.contains("guard !sendingWaitingCoach else { return }\n        sendingWaitingCoach = true\n        defer { sendingWaitingCoach = false }"))
         // Coach's chat holds what's written offline in its own conversation, as a taf's chat does.
         XCTAssertTrue(try source("App/AppModel.swift").contains("waitingCoach.append(WaitingCoachMessage(id: messageID, text: text, box: setupBoxKey, target: setupTarget, account: accountGeneration))"))

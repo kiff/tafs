@@ -692,6 +692,9 @@ final class AppModel: ObservableObject {
         cloud.token = token
         kiffTenant = tenant
         sessionHasKey = keyed
+        // Whether the phone is online, as on a fresh sign-in: a launch with a kept session watches the network too, or the chats
+        // would never learn they're offline after the first launch.
+        watchNetwork()
         // The approval key counts only while it's the one KIFF registered: a key made anew
         // since (the passcode turned off and on, the Keychain item lost) registers again,
         // and KIFF's answer says whether it may.
@@ -12244,7 +12247,8 @@ final class AppModel: ObservableObject {
         // (`sendWaitingCoach`); one with files stays in the composer, under the line that says why.
         if mode == .kiff, offline, setupStarted {
             guard files.isEmpty, !text.isEmpty else { return false }
-            guard text.count <= Self.chatLimit else { return false }
+            // Too long says so, as a taf's chat does (`waitForInternet`), and stays in the box.
+            guard text.count <= Self.chatLimit else { setupError = Words.Chat.tooLong(count: Self.chatLimit); return false }
             waitingCoach.append(WaitingCoachMessage(id: messageID, text: text, box: setupBoxKey, target: setupTarget, account: accountGeneration))
             return true
         }
