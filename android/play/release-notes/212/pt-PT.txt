@@ -3,3 +3,4 @@ Novidades:
 • Enquanto uma conversa está a carregar, o Coach di-lo em vez de parecer uma nova.
 • Depois de iniciar sessão, as primeiras páginas mostram o que é um taf e como começa um chat com o Coach.
 • Abrir o que uma página queria enviar pede a sua impressão digital como «Ver o que envia».
+• Sem internet, uma conversa mostra “Sem internet. Pode continuar a escrever.”, e o que enviar segue assim que ela voltar.

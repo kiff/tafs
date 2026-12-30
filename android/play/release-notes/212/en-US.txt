@@ -3,3 +3,4 @@ New:
 • While a conversation loads, Coach says so instead of looking like a new one.
 • After you sign in, the first pages show what a taf is and how a chat with Coach starts.
 • Opening what a page wanted to send asks for your fingerprint as “See what it sends”.
+• With no internet, a chat says “No internet. You can keep writing.”, and what you send goes once it's back.

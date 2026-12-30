@@ -3,3 +3,4 @@ Neu:
 • Während ein Gespräch lädt, sagt Coach das, statt wie ein neues auszusehen.
 • Nach der Anmeldung zeigen die ersten Seiten, was ein Taf ist und wie ein Chat mit Coach beginnt.
 • Was eine Seite senden wollte, öffnest du per Fingerabdruck als „Ansehen, was gesendet wird“.
+• Ohne Internet sagt ein Chat es, und was du sendest, geht raus, sobald es wieder da ist.

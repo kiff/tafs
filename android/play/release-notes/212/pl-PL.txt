@@ -3,3 +3,4 @@ Nowości:
 • Gdy rozmowa się wczytuje, Coach to mówi, zamiast wyglądać jak nowa rozmowa.
 • Po zalogowaniu pierwsze strony pokazują, czym jest taf i jak zaczyna się czat z Coachem.
 • Otwarcie tego, co strona chciała wysłać, prosi o odcisk palca jako „Zobacz, co wysyła”.
+• Bez internetu czat pokazuje „Brak internetu. Możesz pisać dalej.”, a to, co wyślesz, wyjdzie, gdy internet wróci.
