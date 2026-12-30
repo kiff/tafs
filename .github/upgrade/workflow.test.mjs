@@ -64,6 +64,10 @@ test("it takes these inputs and no other, dry unless told, and none goes into a 
   assert.match(inputs, /dry_run:\n.*\n.*\n {8}default: true/);
   for (const run of code.match(/^ +(- )?run: .*$/gm)) assert.doesNotMatch(run, /\$\{\{|run: [|>]/);
 });
+test("the dry run names Coaches to be fresh only when it previews the five, whose write takes the list; every account's names none", () => {
+  assert.match(text, /\n {10}FRESH_TENANTS: \$\{\{ inputs\.test_accounts_only && secrets\.UPGRADE_FRESH_TENANTS \|\| '' \}\}\n {10}WHO: /);
+  assert.doesNotMatch(jobs[EVERY] ? JSON.stringify(jobs[EVERY]) : "", /FRESH_TENANTS/);
+});
 test("nothing in front of a write reads another repository", () => {
   for (const f of ["gate.mjs", "git.mjs", "read.mjs", "run.mjs", "sources.mjs", "who.mjs"]) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), "utf8"), /kiff\/agents/);
   assert.doesNotMatch(code, /kiff\/agents/);

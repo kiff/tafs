@@ -935,6 +935,10 @@ struct ConnectApprovalSheet: View {
     /// the sheet is open changes what's drawn, never what's signed: Approve then signs nothing and says it's out of date, and
     /// the new one is what the next Approve signs.
     @State private var drawnDigest: String?
+    /// A new sign-in (`start.fresh`): the connections it brings back as planque listed them for this sheet, this one first,
+    /// drawn before the yes; Approve signs their hash. Nil until read, and still nil when the read failed (`freshRead`).
+    @State private var freshMoves: [FreshMove]?
+    @State private var freshRead = false
     /// tafs cloud's words for the key's sheet, once read.
     @State private var sheet: TafsCloud.ConnectionSheet?
     /// tafs cloud's words were asked for, and came or didn't.
@@ -1025,14 +1029,46 @@ struct ConnectApprovalSheet: View {
 
     @ViewBuilder private func signIn(_ grant: PlanqueClient.Grant) -> some View {
         connectionWords(grant)
+        if isFresh(grant) { freshList(grant) }
         mismatch(grant)
         errorLine
         ApprovalGate {
             Button(busy ? Words.Approval.approving : Words.Approval.approveWith(biometry: "\(Biometry.name)")) { approve(grant) }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(busy || !ready(grant))
+                // A new sign-in takes its yes only over a list this sheet drew: none read, none signed.
+                .disabled(busy || !ready(grant) || (isFresh(grant) && freshMoves == nil))
         }
         .onAppear { if start.again, drawnDigest == nil { drawnDigest = grant.digest } }
+        // Read again whenever it turns into a new sign-in, as one planque marks so after this sheet drew it.
+        .task(id: isFresh(grant)) {
+            guard isFresh(grant), freshMoves == nil else { return }
+            freshMoves = await model.freshMoves(of: start.grant)
+            freshRead = true
+        }
+    }
+
+    /// A new sign-in: started as one, or marked so by planque since (`reconnect: fresh`).
+    private func isFresh(_ grant: PlanqueClient.Grant) -> Bool { start.fresh || grant.reconnectsFresh }
+
+    /// What a new sign-in brings back besides this connection, by its taf's name, and that the account can't be compared:
+    /// planque's own list, read for this sheet. A list that couldn't be read says so, and the yes waits.
+    @ViewBuilder private func freshList(_ grant: PlanqueClient.Grant) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(Words.Connect.freshNotCompared).scaledFont(14).foregroundColor(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            if let moves = freshMoves {
+                let others = moves.filter { $0.id != grant.id }
+                if !others.isEmpty {
+                    Text(Words.Connect.freshBringsBack).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                    ForEach(others) { move in
+                        Text("· " + (move.taf.isEmpty ? Words.Connect.freshNoTaf : move.taf)).scaledFont(14).foregroundColor(Theme.ink)
+                    }
+                }
+            } else if freshRead {
+                Text(Words.Connect.approveNotRead(why: Words.Error.onOurSide)).scaledFont(13).foregroundColor(Theme.no)
+            }
+        }
+        .accessibilityIdentifier("connect.fresh-list")
     }
 
     // MARK: A key, on the protected sheet, in tafs cloud's words
@@ -1312,9 +1348,16 @@ struct ConnectApprovalSheet: View {
             } else if start.again {
                 // Signed in again on the digest this sheet drew: a request that changed since signs nothing, and this
                 // sheet says so over the new one.
-                if await model.reconnect(grant.id, shown: drawnDigest ?? grant.digest, fresh: start.fresh) {
+                if await model.reconnect(grant.id, shown: drawnDigest ?? grant.digest, fresh: start.fresh,
+                                         freshMoves: isFresh(grant) ? freshMoves : nil) {
                     await onAgain?()
                     dismiss()
+                } else if model.takeFreshListMoved(grant.id) {
+                    // planque refused it over a list that moved: read again, and drawn, before the next Approve signs it.
+                    freshMoves = nil
+                    freshRead = false
+                    freshMoves = await model.freshMoves(of: start.grant)
+                    freshRead = true
                 } else if model.lastError == Words.Version.outOfDateCard {
                     // Out of date: the sheet now draws the request as it is, and that's what the next Approve signs.
                     drawnDigest = model.grants.first { $0.id == grant.id }?.digest

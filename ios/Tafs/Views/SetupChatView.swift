@@ -1484,6 +1484,8 @@ struct SetupComponentView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
     let shown: ShownComponent
+    /// A sign-in card's new sign-in (`reconnect: fresh`): its sheet, which lists what it brings back before the yes.
+    @State private var freshStart: TafsCloud.ConnectStart?
 
     var body: some View {
         let c = shown.component
@@ -1611,8 +1613,15 @@ struct SetupComponentView: View {
                 // A sign-in that asks for more than the job, said above the button, in tafs cloud's words.
                 if let wider = c.widerWords { WiderLine(words: wider) }
                 Button(state == .working ? model.connectStep ?? Words.Connect.openingSignIn : state.isFailure ? Words.Common.tryAgain : signedOut != nil ? Words.Connect.signInAgain : c.yes ?? c.service.map { Words.Coach.SignIn.open(service: $0) } ?? Words.Coach.SignIn.openSignIn) {
-                    Task { await model.signInAgain(c) }
+                    // A new sign-in brings back the account's other connections: its sheet lists them first, and its yes signs
+                    // that list. Every other sign-in goes from the card, as before.
+                    if let fresh = model.grants.first(where: { $0.id == c.grant && $0.reconnectsFresh }), let start = model.reconnectStart(fresh) {
+                        freshStart = start
+                    } else {
+                        Task { await model.signInAgain(c) }
+                    }
                 }
+                .reapprovalSheet($freshStart) { await model.answer(c, Words.Coach.Answer.signedInLower) }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(busy || (answered && !state.isFailure))
                 // Where it goes is always the app's own words, whatever the button says.
