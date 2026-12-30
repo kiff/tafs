@@ -15,7 +15,7 @@ struct AskTafCard: View {
                 Text(name).scaledFont(13, weight: .semibold).foregroundColor(Theme.soft)
             }
             Text(words).scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
-            if let tafID, model.canChat(tafID), model.uses(tafID) {
+            if let tafID, model.canChat(tafID) {
                 Button(Words.Record.openTafChat) { model.openTafChat(tafID, with: words, card: component.id) }
                     .buttonStyle(OutlineButtonStyle())
                     .accessibilityIdentifier("ask-taf.open")

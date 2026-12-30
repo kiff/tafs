@@ -4872,7 +4872,7 @@ final class AppModel: ObservableObject {
     /// `ask_taf`'s button: the taf's own chat opens with Coach's handed words in its box, ahead of what's typed there, once for
     /// each card; nothing is sent, and the person sends it.
     func openTafChat(_ tafID: UUID, with words: String, card: String) {
-        if askTafOpened.insert(card).inserted { giveBackTafDraft(words, to: tafID) }
+        askTafOpened.insert(card); giveBackTafDraft(words, to: tafID)
         requestedTaf = tafID
     }
 
