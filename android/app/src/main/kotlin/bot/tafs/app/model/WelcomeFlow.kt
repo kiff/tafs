@@ -26,7 +26,21 @@ data class WelcomeFlow(val pages: Pages) {
     val leave: Button? = null,
     val go: Button? = null,
     val other: Button? = null,
-  )
+    /** The words for the device that will sign (`phone`, `computer`, `key`), on a page whose words say which: `yes`. */
+    val on: Map<String, Signer> = emptyMap(),
+  ) {
+    /** This page's title and paragraphs as this phone says them: its `on.phone` words where it has them, else its own. */
+    val titleHere: String? get() = on[PHONE]?.title ?: title
+    val bodyHere: List<String> get() = on[PHONE]?.body ?: body
+  }
+
+  /** A page's words for one kind of device: a title, paragraphs, and a note under them. */
+  @Serializable
+  data class Signer(val title: String? = null, val body: List<String> = emptyList(), val note: Note? = null)
+
+  /** A note's title and its one paragraph, by key. */
+  @Serializable
+  data class Note(val title: String? = null, val body: String? = null)
 
   /** A line of the example chat: `person` or `coach`. */
   @Serializable
@@ -39,8 +53,18 @@ data class WelcomeFlow(val pages: Pages) {
   /** The pages right after a sign-in, in the flow's order. */
   val signedIn: List<Page> get() = pages.order.filter { it.shows == SIGNED_IN }
 
+  /** The first Card's page (`first_card`), shown at the first approval of a taf's Card while tafs cloud says there's been none. */
+  val firstCard: Page? get() = pages.order.firstOrNull { it.shows == FIRST_CARD }
+
+  /** The page about the yes (`first_yes`), shown before a fingerprint while tafs cloud doesn't say it was read. */
+  val firstYes: Page? get() = pages.order.firstOrNull { it.shows == FIRST_YES }
+
   companion object {
     const val SIGNED_IN = "signed_in"
+    const val FIRST_YES = "first_yes"
+    const val FIRST_CARD = "first_card"
+    /** The words of a page for a phone, which signs with a fingerprint or a face. */
+    const val PHONE = "phone"
     private val json = Json { ignoreUnknownKeys = true }
 
     /** The flow, or null when its file can't be read: then no app-made page stands in for it. */
@@ -72,6 +96,23 @@ object FlowWords {
     "welcome.talk_to_coach" to { Words.Welcome.talkToCoach },
     "onboarding.skip" to { Words.Onboarding.skip },
     "common.next" to { Words.Common.next },
+    "common.not_now" to { Words.Common.notNow },
+    "welcome.card_title" to { Words.Welcome.cardTitle },
+    "welcome.card_body" to { Words.Welcome.cardBody },
+    "welcome.card_approving" to { Words.Welcome.cardApproving },
+    "welcome.looks_right" to { Words.Welcome.looksRight },
+    "welcome.change" to { Words.Welcome.change },
+    "welcome.yes_title" to { Words.Welcome.yesTitle },
+    "welcome.yes_title_key" to { Words.Welcome.yesTitleKey },
+    "welcome.yes_body_phone" to { Words.Welcome.yesBodyPhone },
+    "welcome.yes_body_computer" to { Words.Welcome.yesBodyComputer },
+    "welcome.yes_body_key" to { Words.Welcome.yesBodyKey },
+    "welcome.stays_phone" to { Words.Welcome.staysPhone },
+    "welcome.stays_computer" to { Words.Welcome.staysComputer },
+    "welcome.stays_key" to { Words.Welcome.staysKey },
+    "welcome.seen_phone" to { Words.Welcome.seenPhone },
+    "welcome.seen_computer" to { Words.Welcome.seenComputer },
+    "welcome.seen_key" to { Words.Welcome.seenKey },
   )
 
   /** The keys this app can say. */
@@ -81,7 +122,8 @@ object FlowWords {
 
   /** Every key a page names: its title, body, example chat and buttons. */
   fun keysOf(page: WelcomeFlow.Page): List<String> =
-    listOfNotNull(page.title) + page.body + page.chat.map { it.words } + listOfNotNull(page.leave?.words, page.go?.words, page.other?.words)
+    listOfNotNull(page.title) + page.body + page.chat.map { it.words } + listOfNotNull(page.leave?.words, page.go?.words, page.other?.words) +
+      page.on.values.flatMap { listOfNotNull(it.title) + it.body + listOfNotNull(it.note?.title, it.note?.body) }
 
   /** Whether every word of the page can be said: a page with one the app lacks isn't drawn. */
   fun canSay(page: WelcomeFlow.Page): Boolean = keysOf(page).all { it in table }

@@ -71,6 +71,7 @@ NOT_READ: dict[tuple[str, str, str], str] = {
     ("purchase.json", "examples", IPHONE): "the contract's own schema key, not part of the answer",
     ("purchase.json", "seller", IPHONE): "the payment token's scope, made after the decision and never sent to a phone",
     ("purchase.json", "name_key", IPHONE): "tafs cloud's merchant matching: the phone draws the case's words, never this key",
+    ("welcome.json", "first_card", "Chrome"): "approvals stay on the phone, and pairing is the first run: no first Card's page here",
 }
 
 # Gaps named when this check began and not closed yet (contract_readers_known.json): each is its app's maintainers' to read,
