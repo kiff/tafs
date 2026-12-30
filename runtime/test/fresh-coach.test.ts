@@ -69,7 +69,10 @@ describe("the fresh Coach's definition", () => {
     expect(fresh.coach_types).toEqual(["questions", "notice", "approval", "result"]);
     expect(fresh.deferred_tools).toEqual(["tafs_state", "taf_run"]);
     expect(fresh.deferred_tools).not.toContain("taf_task");
-    const { instructions: _a, skills: _b, coach_types: _c, deferred_tools: _d, ...rest } = fresh;
+    expect(fresh.planque_actions).toEqual(["search", "guide", "request", "grants", "status", "catalog", "tools", "read", "withdraw"]);
+    for (const way of ["server", "api", "browser", "describe", "events", "reads_again"]) expect(fresh.planque_actions, way).not.toContain(way);
+    expect(today.planque_actions).toBeUndefined();
+    const { instructions: _a, skills: _b, coach_types: _c, deferred_tools: _d, planque_actions: _p, ...rest } = fresh;
     const { instructions: _e, skills: _f, deferred_tools: _g, ...was } = today;
     expect(rest).toEqual(was);
   });

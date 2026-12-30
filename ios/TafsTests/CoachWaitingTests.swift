@@ -36,7 +36,7 @@ final class CoachWaitingTests: XCTestCase {
     func testNeedsYouDrawsItAndOpensThatChat() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
         let view = try String(contentsOf: root.appendingPathComponent("Views/NeedsYouView.swift"), encoding: .utf8)
-        XCTAssertTrue(view.contains("ForEach(model.coachWaiting) { waiting in CoachWaitingCard(waiting: waiting).id(waiting.id) }"))
+        XCTAssertTrue(view.contains("case .coach(let c): CoachWaitingCard(waiting: c).id(c.id)") && view.contains("model.coachWaiting.map(Part.coach)"))
         XCTAssertTrue(view.contains("&& model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {"),
                       "not 'nothing waiting' while Coach waits, or while a taf's question waits")
         XCTAssertTrue(view.contains("Button(waiting.words.open) { Task { await model.openCoachWaiting(waiting) } }"))

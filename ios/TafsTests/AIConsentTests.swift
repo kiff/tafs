@@ -16,7 +16,7 @@ final class AIConsentTests: XCTestCase {
         super.tearDown()
     }
 
-    private func signedIn() async -> AppModel {
+    private func signedIn(consent: String? = nil) async -> AppModel {
         StubProtocol.responses = [:]
         StubProtocol.sent = []
         let config = URLSessionConfiguration.ephemeral
@@ -28,7 +28,7 @@ final class AIConsentTests: XCTestCase {
         StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([]))
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
         StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
-        StubProtocol.responses["GET /v1/me/ai-consent"] = (200, Self.answer(given: false))
+        StubProtocol.responses["GET /v1/me/ai-consent"] = (200, consent ?? Self.answer(given: false))
         model.watchAIConsent()
         await model.useSession("kiff_dev_x", tenant: "t_01")
         return model
@@ -85,6 +85,50 @@ final class AIConsentTests: XCTestCase {
         let odd = TafsCloud.refusal(403, Data(#"{"error":"no","code":"ai_consent_required","consent":{"given":false}}"#.utf8))
         XCTAssertNil(odd.consent)
         XCTAssertEqual(odd.code, "ai_consent_required")
+    }
+
+    /// One case's body from tafs cloud's own AI-consent contract (contracts/ai-consent.json), as sent.
+    private func contractCase(_ name: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let file = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("contracts/ai-consent.json"))) as? [String: Any]
+        let found = (file?["cases"] as? [[String: Any]])?.first { $0["name"] as? String == name }
+        let body = try XCTUnwrap(found?["body"], "no case \(name)")
+        return String(decoding: try JSONSerialization.data(withJSONObject: body), as: UTF8.self)
+    }
+
+    /// A yes still counted at an earlier version is asked once with what's new above the current lines; Not now keeps the yes and
+    /// tells tafs cloud, for that version, so it isn't served again; a yes at the current version, or none, isn't what's new.
+    func testAnEarlierYesIsAskedOnceWithWhatsNewAndNotNowIsKept() async throws {
+        let upgrade = try contractCase("an earlier yes, with what's new")
+        let model = await signedIn(consent: upgrade)
+        let asked = try XCTUnwrap(model.aiConsentAsked, "asked once, at launch")
+        XCTAssertTrue(asked.upgradeDrawable)
+        XCTAssertEqual(asked.givenVersion, "4")
+        XCTAssertEqual(asked.shownLines, asked.upgrade?.lines, "Allow answers the current version's lines")
+        XCTAssertTrue(asked.upgrade?.whatsNew.hasPrefix("Said more clearly:") == true)
+        StubProtocol.responses["POST /v1/me/ai-consent/upgrade-seen"] = (200, try contractCase("an earlier yes, Not now on what's new"))
+        model.notNowAI()
+        XCTAssertNil(model.aiConsentAsked)
+        let kept = expectation(description: "Not now kept")
+        Task { @MainActor in
+            for _ in 0..<50 where model.aiConsent?.upgrade != nil { try? await Task.sleep(nanoseconds: 20_000_000) }
+            kept.fulfill()
+        }
+        await fulfillment(of: [kept], timeout: 2)
+        let seen = try XCTUnwrap(sent("POST", "/v1/me/ai-consent/upgrade-seen").first)
+        XCTAssertEqual(try JSONSerialization.jsonObject(with: try XCTUnwrap(seen.httpBody)) as? [String: String], ["version": "5"])
+        XCTAssertEqual(model.aiConsent?.given, true, "the yes stays")
+        XCTAssertNil(model.aiConsent?.upgrade, "and what's new isn't served again")
+        XCTAssertTrue(sent("POST", "/v1/me/ai-consent").isEmpty, "Not now gives no yes")
+
+        for name in ["given", "not given yet", "an earlier yes, Not now on what's new"] {
+            let c = try JSONDecoder().decode([String: TafsCloud.AIConsent].self, from: Data(try contractCase(name).utf8))["consent"]
+            XCTAssertEqual(c?.upgradeDrawable, false, name)
+        }
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/AIConsentView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("ForEach(Array(consent.shownLines.enumerated()), id: \\.offset) { _, line in"))
+        XCTAssertTrue(view.contains(".accessibilityIdentifier(\"consent.whats-new\")"))
     }
 
     /// Allow sends the version on the screen and closes it; an older screen's yes is refused by

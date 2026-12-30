@@ -156,6 +156,16 @@ struct TafChatView: View {
                         } else if let handling = state.handling, !handling.isEmpty {
                             HandlingBlock(handling: handling)
                         }
+                        // tafs cloud's word on a question that ran out and was over already; and the list it couldn't read, said
+                        // here, where those questions are drawn, never as none.
+                        if let note = model.ranOutNote {
+                            Text(note).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        }
+                        if model.ranOutUnread {
+                            Text(Words.Common.couldNotReadWhy(what: Words.NeedsYou.RanOut.label, why: PlainError.words(status: 502)))
+                                .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("chat.ran-out-unread")
+                        }
                         if items.isEmpty && state.unsent.isEmpty {
                             // A trial with no Card of its own: never "It stays inside its Card", which isn't true of it. A trial
                             // with one: what its Card allows really happens, and a step that would ask isn't done and says so
@@ -240,6 +250,9 @@ struct TafChatView: View {
                                     if let card = TafsCloud.ResultCard(run) {
                                         ResultCardView(card: card, taf: model.cloudTaf(for: tafID)?.id ?? "")
                                     }
+                                case .ranOut(let r):
+                                    // A question that ran out, where it ran out: Do it now or Leave it (docs/api.md).
+                                    RanOutCard(item: r)
                                 }
                             }
                             .id(item.id)

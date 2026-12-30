@@ -11,6 +11,11 @@ struct ComputerAsks: View {
         // Nothing at all with no request, so a screen that starts with it keeps its own first line where it was.
         if !model.asks.isEmpty || model.asksUnread {
             VStack(alignment: .leading, spacing: 14) {
+                // What came of the last "This wasn't me", once its ask has left the list.
+                if let outcome = model.notMeOutcome {
+                    Text(outcome).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("ask.not-me-outcome")
+                }
                 ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
                 if model.asksUnread {
                     Panel(stroke: Theme.amber.opacity(0.4)) {
@@ -88,47 +93,21 @@ struct NeedsYouView: View {
                 if model.mode == .kiff, model.sessionHasKey, model.canAnswerHolds != false, model.alertsReady != true {
                     AlertsCard()
                 }
-                // A step a taf handed its owner comes first, oldest first (docs/api.md › Your step), as on Android.
-                ForEach(model.yourSteps) { step in YourStepCard(step: step).id(step.id) }
-                // Coach waits on the owner in a chat (an approval, a sign-in, an answer): tafs cloud's words, and its way in.
-                // "Set all aside", tafs cloud's, above them: only with two or more, and one ask that names the count.
+                // Coach's Set all aside, tafs cloud's, above the list: only with two or more, and one ask that names the count.
                 if let clear = model.setAllAside { SetAllAsideButton(clear: clear) }
-                Group {
-                    ForEach(model.coachWaiting) { waiting in CoachWaitingCard(waiting: waiting).id(waiting.id) }
-                    // A taf's question waits on its person in its chat, oldest first: tafs cloud's line, and its way in (Open).
-                    ForEach(model.repliesWaiting) { waiting in ReplyWaitingCard(waiting: waiting).id("reply|" + waiting.id) }
-                }
-                // A saved sign-in that needs the owner, soon or stopped and holding a run (docs/api.md, "Needs you, and the
-                // run that waits"), in tafs cloud's words, as on the Mac and Android.
-                Group {
-                    ForEach(model.signInNeeds) { need in SignInNeedCard(need: need).id(need.id) }
-                    // An app a taf uses whose sign-in ended (the brief's "Sign in again"), in tafs cloud's words, as on Android.
-                    ForEach(model.reconnects) { r in ReconnectCard(reconnect: r).id("reconnect|" + r.id) }
-                }
-                // Questions that ran out, of the last week (docs/api.md): nothing was done; Do it now or Leave it. tafs cloud's word
-                // on one that was over already stands above them; a list it couldn't read says so, never none.
-                if let note = model.ranOutNote {
-                    Text(note).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(model.ranOut) { r in RanOutCard(item: r).id("ran-out|" + r.id) }
-                if model.ranOutUnread {
-                    Panel {
-                        Text(Words.Common.couldNotReadWhy(what: Words.NeedsYou.RanOut.label, why: PlainError.words(status: 502)))
-                            .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityIdentifier("needs-you.ran-out-unread")
-                }
-                // A reply its taf wrote that waits for the owner to send it, listed in its newest reply's line (tafs cloud's).
-                // A knock waits on nothing of the owner's: it stays on the door's light and in its doors (`Taf.waitsInNeedsYou`).
+                // Every card that waits, in one list, in Home's one order (`needs_you_order`), newest first; with none from Home, in
+                // the page's own order, as before (`NeedsYouOrder.arrange`, as the Mac, Windows and Android draw it).
+                ForEach(parts) { part($0) }
+                // Questions that ran out stand in their taf's chat, at the time each ran out, and count in no number here
+                // (docs/api.md, "A question that ran out"; `AppModel.ChatItem.ranOut`).
+                // A reply its taf wrote that waits for the owner to send it (its row is in the list above); a knock waits on nothing of
+                // the owner's: it stays on the door's light and in its doors (`Taf.waitsInNeedsYou`).
                 let replying = model.tafs.filter(\.waitsInNeedsYou)
-                // A money call whose outcome KIFF can't prove: the owner says whether it happened.
-                ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
-                ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
                 // A held call that couldn't be read still waits: never "Nothing is waiting" while one does, nor before the
                 // held calls are read, whatever else is listed above.
                 if model.heldRead != .read {
                     NotRead(list: model.heldRead)
-                } else if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.ranOut.isEmpty && !model.ranOutUnread && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                } else if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty && model.homeRead == .read {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
@@ -136,8 +115,9 @@ struct NeedsYouView: View {
                         Text(Words.NeedsYou.emptyHint)
                             .scaledFont(14).foregroundColor(Theme.soft)
                     }
-                } else {
-                    ForEach(model.held) { call in HeldCallCard(call: call).id(call.id) }
+                } else if model.homeRead != .read && model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                    // Home's parts (steps, sign-ins, replies) aren't read yet: not yet, or couldn't load, never "nothing".
+                    NotRead(list: model.homeRead)
                 }
                 // Held calls KIFF listed that this app couldn't read: they still wait, and nothing goes ahead without the
                 // owner, so the count is said, even when nothing else is shown.
@@ -148,7 +128,6 @@ struct NeedsYouView: View {
                     }
                     .accessibilityIdentifier("needs-you.held-unread")
                 }
-                ForEach(replying) { taf in HeldReplyRow(taf: taf) }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -176,6 +155,76 @@ struct NeedsYouView: View {
         }
         .readsComputerAsks(model)
         .screenBackground()
+    }
+
+    /// One card that waits, by its kind.
+    enum Part: Identifiable {
+        case step(TafsCloud.YourStep), coach(TafsCloud.CoachWaiting), reply(TafsCloud.ReplyWaiting), signIn(SignInNeed)
+        case reconnect(Reconnect), unproven(KIFFClient.Unproven), cardUnit(TafsCloud.CardUnitException), held(HeldCall), replying(Taf)
+
+        var id: String {
+            switch self {
+            case .step(let s): return "step|" + s.id
+            case .coach(let c): return "coach|" + c.id
+            case .reply(let r): return "reply|" + r.id
+            case .signIn(let n): return "sign_in|" + n.id
+            case .reconnect(let r): return "reconnect|" + r.id
+            case .unproven(let u): return "unproven|" + u.proposal
+            case .cardUnit(let a): return "card_unit|" + a.id
+            case .held(let h): return "held|" + h.id.uuidString
+            case .replying(let t): return "replying|" + t.id.uuidString
+            }
+        }
+
+        /// Where Home's order names it (tafs cloud's lists and ids); none for what the order doesn't name.
+        var refs: [NeedsYouRef] {
+            switch self {
+            case .step(let s): return [NeedsYouRef(list: "your_steps", id: s.handoff)]
+            case .coach(let c): return [NeedsYouRef(list: "coach_waiting", id: c.session)]
+            case .reply(let r): return [NeedsYouRef(list: "replies_waiting", id: r.run)]
+            case .signIn(let n): return [NeedsYouRef(list: "sign_ins", id: n.orderID)]
+            case .reconnect(let r): return [NeedsYouRef(list: "reconnects", id: r.id)]
+            case .unproven: return []
+            case .cardUnit(let a): return [NeedsYouRef(list: "card_unit_exceptions", id: a.id)]
+            case .held(let h): return h.kiffID.map { [NeedsYouRef(list: NeedsYouOrder.kiffHeld, id: $0)] } ?? []
+            // A taf's held-reply row stands for each of its held replies, by its run: placed at the first the order names.
+            case .replying(let t): return (t.doors ?? []).compactMap(\.replyRun).map { NeedsYouRef(list: "doors", id: $0) }
+            }
+        }
+
+        /// KIFF's own and the newest, drawn first when the order doesn't name it yet: "Did this happen?", and a held call.
+        var newest: Bool {
+            switch self {
+            case .unproven, .held: return true
+            default: return false
+            }
+        }
+    }
+
+    /// Every card that waits, in the page's own order (steps, Coach, the taf's questions, sign-ins, what to sign in to again,
+    /// "Did this happen?", currency requests, KIFF's held calls once read, the doors' held replies), put in Home's order where it
+    /// sends one.
+    private var parts: [Part] {
+        var drawn: [Part] = model.yourSteps.map(Part.step) + model.coachWaiting.map(Part.coach) + model.repliesWaiting.map(Part.reply)
+        drawn += model.signInNeeds.map(Part.signIn) + model.reconnects.map(Part.reconnect) + model.unproven.map(Part.unproven)
+        drawn += model.cardUnitExceptions.map(Part.cardUnit)
+        if model.heldRead == .read { drawn += model.held.map(Part.held) }
+        drawn += model.tafs.filter(\.waitsInNeedsYou).map(Part.replying)
+        return NeedsYouOrder.arrange(model.needsYouOrder, drawn.map { (refs: $0.refs, newest: $0.newest, item: $0) })
+    }
+
+    @ViewBuilder private func part(_ p: Part) -> some View {
+        switch p {
+        case .step(let s): YourStepCard(step: s).id(s.id)
+        case .coach(let c): CoachWaitingCard(waiting: c).id(c.id)
+        case .reply(let r): ReplyWaitingCard(waiting: r).id("reply|" + r.id)
+        case .signIn(let n): SignInNeedCard(need: n).id(n.id)
+        case .reconnect(let r): ReconnectCard(reconnect: r).id("reconnect|" + r.id)
+        case .unproven(let u): DidThisHappenCard(call: u)
+        case .cardUnit(let a): CardUnitExceptionPanel(ask: a).id(a.id)
+        case .held(let h): HeldCallCard(call: h).id(h.id)
+        case .replying(let t): HeldReplyRow(taf: t)
+        }
     }
 
     private func scroll(toStep reader: ScrollViewProxy) {

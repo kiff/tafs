@@ -1,4 +1,5 @@
 import type { Fired, Run } from "./agents.js";
+import { isSettled } from "./agents.js";
 import { type Lang, plural, type When, wordsIn } from "./words/index.js";
 import type { RunCredits } from "./credits.js";
 import type { DeliveryView } from "./delivery.js";
@@ -365,10 +366,10 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
       // A step handed to the owner reads as theirs to do, never as an approval: it comes first.
       const step = yourStepsOf(r, now, lang)[0];
       if (step) return { ...base, state: "waiting", line: step.words.line, your_step: step };
-      if (r.requirements?.some((q) => q.exception && !q.answered && !isYourStep(q))) return { ...base, state: "waiting", line: w.work_waiting_approval };
+      if (r.requirements?.some((q) => q.exception && !isSettled(q) && !isYourStep(q))) return { ...base, state: "waiting", line: w.work_waiting_approval };
       // An open card is the owner's to answer: it comes before any wait on the app, so an owner's question is never drawn as the app's.
-      if (r.requirements?.some((q) => q.kind === "card" && !q.answered)) return { ...base, state: "waiting", line: w.work_waiting_answer };
-      const wait = r.requirements?.find((q) => q.kind === "event" && !q.answered && q.wait)?.wait;
+      if (r.requirements?.some((q) => q.kind === "card" && !isSettled(q))) return { ...base, state: "waiting", line: w.work_waiting_answer };
+      const wait = r.requirements?.find((q) => q.kind === "event" && !isSettled(q) && q.wait)?.wait;
       if (wait) {
         const words = wait.words?.trim() || w.work_waiting_event(wait.event);
         return { ...base, state: "waiting", line: words, waiting_for: words };
@@ -411,7 +412,7 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
   // Halted stops everything, its holds included: that comes first.
   if (halted) return { status: "halted", line: w.work_halted, needs_you: 0 };
   const recent = runs.filter((r) => now.getTime() - Date.parse(r.updated) < NEEDS_YOU_DAYS * 86_400_000);
-  const needs = recent.filter((r) => r.state === "needs_you" || (r.status === "PAUSED" && r.requirements?.some((q) => q.exception && !q.answered)));
+  const needs = recent.filter((r) => r.state === "needs_you" || (r.status === "PAUSED" && r.requirements?.some((q) => q.exception && !isSettled(q))));
   const asking = needs.length + dead.length;
   if (asking) {
     const first = needs[0] ? requestOf(needs[0], zone, now, [], undefined, [], lang).line : dead[0]!;
@@ -424,7 +425,7 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
   // connection's words for the wait. A run that also needs the owner was counted above. Named apart from the
   // home item's `state: "waiting"`, which means a call held for the owner.
   const waiting = runs.find((r) => {
-    const open = (r.requirements ?? []).filter((q) => !q.answered);
+    const open = (r.requirements ?? []).filter((q) => !isSettled(q));
     return r.status === "PAUSED" && open.length > 0 && open.every((q) => q.kind === "event" && q.wait);
   });
   if (waiting) return { status: "waiting_on_app", line: requestOf(waiting, zone, now, [], undefined, [], lang).line, needs_you: 0 };

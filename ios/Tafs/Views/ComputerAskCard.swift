@@ -90,8 +90,16 @@ struct ComputerAskCard: View {
                 case nil:
                     EmptyView()
                 }
-                Text(Words.Approval.askedFromDevice(device: ask.from)).scaledFont(14).foregroundColor(Theme.soft)
-                    .fixedSize(horizontal: false, vertical: true)
+                if ask.unpaired {
+                    // A computer this phone never let in: said so, by its name and since when it's signed in.
+                    Text(Words.Approval.Unpaired.asked).scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("ask.unpaired." + ask.id)
+                    Text(ask.signedInSince.map { Words.Approval.Unpaired.computer(computer: ask.from, when: $0.shown(date: .abbreviated, time: .shortened)) } ?? ask.from)
+                        .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(Words.Approval.askedFromDevice(device: ask.from)).scaledFont(14).foregroundColor(Theme.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let error = model.askError {
                     Text(error).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
                 }
@@ -107,6 +115,12 @@ struct ComputerAskCard: View {
                 Button(Words.Coach.Approval.decline) { answer(false, reason) }
                     .buttonStyle(OutlineButtonStyle()).disabled(sending)
                     .accessibilityIdentifier("ask.decline." + ask.id)
+                if ask.unpaired {
+                    // Declines and signs that computer out, signed as a decline is.
+                    Button(Words.Approval.Unpaired.notMe) { notMe(reason) }
+                        .buttonStyle(OutlineButtonStyle()).disabled(sending)
+                        .accessibilityIdentifier("ask.not-me." + ask.id)
+                }
             }
         }
         .accessibilityIdentifier("ask." + ask.id)
@@ -139,6 +153,11 @@ struct ComputerAskCard: View {
             }
         }
         .accessibilityIdentifier("ask.frame." + ask.id)
+    }
+
+    private func notMe(_ reason: String) {
+        sending = true
+        Task { if !(await model.declineAskNotMe(ask, reason: reason)) { sending = false } }
     }
 
     private func answer(_ approve: Bool, _ reason: String) {

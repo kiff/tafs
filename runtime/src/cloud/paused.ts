@@ -1,4 +1,5 @@
 import type { Run } from "./agents.js";
+import { isSettled } from "./agents.js";
 
 /**
  * Who a paused run waits on. A run pauses on the person (a card for their answer, or a call KIFF holds for them) or on
@@ -7,6 +8,6 @@ import type { Run } from "./agents.js";
  * as waiting on the person, as tafs cloud says it everywhere else.
  */
 export function pausedOn(r: Pick<Run, "requirements">): "you" | "them" {
-  const open = (r.requirements ?? []).filter((q) => !q.answered);
+  const open = (r.requirements ?? []).filter((q) => !isSettled(q));
   return open.length && open.every((q) => q.kind === "event") ? "them" : "you";
 }

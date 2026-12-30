@@ -36,6 +36,8 @@ final class AppModel: ObservableObject {
     /// The saved sign-ins that need the person, soon or stopped, as Home lists them (docs/api.md, "Needs you, and the run
     /// that waits"), less those put off or skipped here while tafs cloud answers.
     @Published var signInNeeds: [SignInNeed] = []
+    /// Home's one order of what waits (`needs_you_order`); nil while Home leaves it out, and Needs you keeps its own order.
+    @Published private(set) var needsYouOrder: [NeedsYouRef]?
     /// Apps whose sign-in ended, for a taf this person manages, as Home lists them (`reconnects`): the brief's "Sign in
     /// again", with its row in Needs you.
     @Published var reconnects: [Reconnect] = []
@@ -589,6 +591,10 @@ final class AppModel: ObservableObject {
     var loadingList: Bool { mode == .kiff && !listLoaded }
     /// KIFF couldn't be read and no list was shown yet: "Couldn't load", never "No tafs yet".
     @Published private(set) var listUnread = false
+    /// Home's read, for Needs you's parts it lists (steps, sign-ins, replies, Coach's waiting chats): "Nothing is waiting"
+    /// only once it's read too, and before that not yet, or couldn't load.
+    /// A read that failed sets `listUnread` and then `listLoaded` too (no longer loading), so the failure is asked first.
+    var homeRead: ListRead { mode != .kiff ? .read : listUnread ? .unread : listLoaded ? .read : .reading }
 
     /// Called whenever the held calls change, so the lock screen can follow.
     var onHeldChanged: (@MainActor ([HeldCall], [Taf], [UUID: String]) -> Void)?
@@ -880,7 +886,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
-            signInNeeds = []; reconnects = []; ranOut = []; ranOutUnread = false; ranOutErrors = [:]; ranOutNote = nil; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
+            signInNeeds = []; needsYouOrder = nil; reconnects = []; ranOut = []; ranOutUnread = false; ranOutErrors = [:]; ranOutNote = nil; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -1110,7 +1116,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil
+        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil; notMeOutcome = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2313,7 +2319,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil
+        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil; notMeOutcome = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -3309,6 +3315,7 @@ final class AppModel: ObservableObject {
         repliesWaiting = home.repliesWaiting?.items ?? []
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
+        needsYouOrder = home.needsYouOrder?.refs
         reconnects = home.reconnects?.items ?? []
         ranOut = home.ranOut?.items ?? []
         ranOutUnread = home.ranOutUnread?.value ?? false
@@ -3666,6 +3673,8 @@ final class AppModel: ObservableObject {
         }
         // `-screen coach`: Coach open over the sample, empty, for the reference set; `coach-chat`, mid-conversation.
         if Screenshots.coachChat, let thread = SampleScreens.coachThread { setupThread = thread }
+        if Screenshots.coachCards { loadSampleCoachCards() }
+        if Screenshots.trialInstall { loadSampleTrial() }
         // `-talksFirst YES` with it: tafs cloud's talks-first start on a phone that holds its approval key, so Coach's box
         // is open before any tool is given (`coachTalksFirst`, unchanged). Nothing is sent: the sample's Coach never starts.
         if Screenshots.coach, Screenshots.talksFirst {
@@ -3793,6 +3802,8 @@ final class AppModel: ObservableObject {
     private(set) var askTogether: [String: TafsCloud.VersionReady] = [:]
     /// Why the last answer to an ask didn't go through, in words.
     @Published private(set) var askError: String?
+    /// What came of the last "This wasn't me": that computer signed out, or still signed in with the way to Devices.
+    @Published private(set) var notMeOutcome: String?
 
     /// The name of the taf tafs cloud knows by `cloudID`, as this phone lists it; nil for one it doesn't list.
     func askTafName(_ cloudID: String) -> String? {
@@ -4212,6 +4223,35 @@ final class AppModel: ObservableObject {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
             // Refused, most often because the ask changed or ended meanwhile: the list is read again, so a row that's gone
             // leaves and one still open stays, with what was said.
+            if gen == accountGeneration { await loadAsks() }
+            return false
+        }
+        await loadAsks()
+        return true
+    }
+
+    /// "This wasn't me" on an unpaired computer's ask: its decline with `not_me`, signed by this device's key behind a Face ID
+    /// named `reason`, as a decline is. KIFF then signs that computer out, and says whether it did; the outcome is said once
+    /// the ask has left the list.
+    func declineAskNotMe(_ ask: Ask, reason: String) async -> Bool {
+        guard ask.unpaired, mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
+        askError = nil
+        notMeOutcome = nil
+        let gen = accountGeneration
+        do {
+            _ = try await signer.sign(Data("tafs.ask.decline.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)
+        } catch { return false }
+        guard gen == accountGeneration else { return false }
+        let signer = self.signer
+        do {
+            kiff.tenant = tenant
+            let signedOut = try await kiff.declineAskNotMe(ask.id, signedBy: { try signer.signConfirmed($0) })
+            // Signed out meanwhile: the line is the last account's, and never shown on the next one.
+            guard gen == accountGeneration else { return false }
+            notMeOutcome = signedOut ? Words.Approval.Unpaired.declined : Words.Approval.Unpaired.declinedStillSignedIn
+        } catch {
+            guard gen == accountGeneration else { return false }
+            askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
             if gen == accountGeneration { await loadAsks() }
             return false
         }
@@ -5060,7 +5100,8 @@ final class AppModel: ObservableObject {
     /// Revoke and the doors' controls, each refused only once tapped).
     func manages(_ tafID: UUID) -> Bool {
         // Browser batch 2's screenshots over the sample show what someone who manages the taf sees.
-        if mode == .sample, Screenshots.browser { return true }
+        // So do the films of Coach's cards and of a try's Install: their yes and Decline are a manager's.
+        if mode == .sample, Screenshots.browser || Screenshots.coachCards || Screenshots.trialInstall { return true }
         return Self.manages(kiffAgent(for: tafID).flatMap { access[$0] })
     }
 
@@ -7062,6 +7103,7 @@ final class AppModel: ObservableObject {
     /// The open try's Card as KIFF holds it now, for the install's own question: what its yes signs is drawn there. Nil for a
     /// try with no Card, or one that can't be read.
     func trialInstallDraft(_ tafID: UUID) async -> KIFFClient.AgentDraft? {
+        if mode == .sample, Screenshots.trialInstall { return openTrials[tafID] == nil ? nil : sampleTrialDraft }
         guard mode == .kiff, let tenant = kiffTenant, let open = openTrials[tafID], !open.isCardless else { return nil }
         let gen = accountGeneration
         kiff.tenant = tenant
@@ -8225,6 +8267,9 @@ final class AppModel: ObservableObject {
         /// What a run no person's chat started found (an app's event, its timetable, Run now), at the run's start: one card,
         /// replaced in place by its id as the run goes on.
         case result(TafsCloud.RunResult)
+        /// A question of this taf's that ran out in the last week (docs/api.md, "A question that ran out"), at the time it ran out:
+        /// nothing was done, with Do it now or Leave it. Drawn in its taf's chat, never in Needs you, and counted in no number.
+        case ranOut(RanOut)
         var id: String {
             switch self {
             case .message(let m): return "m|" + m.id
@@ -8238,6 +8283,7 @@ final class AppModel: ObservableObject {
             case .loopCard(let c): return "l|" + c.id
             case .question(let c): return "q|" + c.id
             case .result(let r): return "r|" + r.id
+            case .ranOut(let r): return "o|" + r.id
             }
         }
         var at: Date {
@@ -8254,6 +8300,7 @@ final class AppModel: ObservableObject {
             case .loopCard(let c): return c.at
             case .question(let c): return c.at
             case .result(let r): return r.at
+            case .ranOut(let r): return r.ranOut
             }
         }
     }
@@ -8284,6 +8331,10 @@ final class AppModel: ObservableObject {
         // What runs no person's chat started found, each at its run's start; a done run with nothing to show has no card.
         if mode == .kiff {
             items += (chatStates[tafID]?.results ?? []).filter { TafsCloud.ResultCard($0) != nil }.map(ChatItem.result)
+        }
+        // Its questions that ran out, each at the time it ran out: in its own chat alone, by tafs cloud's id for it.
+        if mode == .kiff, let cloud = cloudTaf(for: tafID)?.id {
+            items += ranOut.filter { $0.taf.id == cloud }.map(ChatItem.ranOut)
         }
         if let first = messages.first?.at {
             // What became of a call the owner approved shows too, done or not (kiff/tafs#115).
@@ -9003,6 +9054,70 @@ final class AppModel: ObservableObject {
             other.tafID = UUID()
             held.append(other)
         }
+    }
+
+    /// `-sampleCoachCards`: Coach's chat over the sample, with what the sample has no server for. A card with Approve for
+    /// Support replies, whose KIFF draft is headed by KIFF's own title with the taf's job quoted in it (`card_title`); and a
+    /// change's card for version 8 of its dial, drawn while 7 is live, which reads version 8 live a few seconds after the card is first seen, as a yes
+    /// on another device makes it: the card then says it's live, with no yes of its own. Words of the sample's own.
+    private func loadSampleCoachCards() {
+        guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
+        let agent = "sample-support", cloudID = "tf_sample_support"
+        holderIDs[agent] = support.id
+        cloudTafs[agent] = TafsCloud.CloudTaf(id: cloudID, name: support.name, job: support.job, kiffAgent: agent, status: "live",
+                                              nextRun: nil, lastRun: nil)
+        func json(_ object: Any) -> Data { (try? JSONSerialization.data(withJSONObject: object)) ?? Data() }
+        let message: [String: Any] = ["at": "2026-12-29T08:59:00.000Z", "from": "owner", "kind": "message",
+                                      "text": Words.Sample.Chat.question, "session": "s1"]
+        // The sample's own connection for Support replies (`grants.json`), so the card reads its grant as planque lists it.
+        if let sample = SampleScreens.grants { grants = sample }
+        let card: [String: Any] = ["type": "approval", "id": "sample-card", "grant": "g_sample_gmail_support", "draft": "d_sample"]
+        let dial: [String: Any] = ["type": "knob", "id": "sample-dial-v8", "taf_id": cloudID, "version": 8]
+        let components: [Any] = [
+            ["at": "2026-12-29T09:00:00.000Z", "session": "s1", "run": "r1", "seq": 2, "component": card] as [String: Any],
+            ["at": "2026-12-29T09:01:00.000Z", "session": "s1", "run": "r1", "seq": 3, "component": dial] as [String: Any],
+        ]
+        let thread: [String: Any] = ["messages": [message] as [Any], "components": components]
+        if let read = try? TafsCloud.setupThread(decoding: json(thread)) { setupThread = read }
+        let draft: [String: Any] = ["id": "d_sample", "agent_id": agent, "status": "draft", "version": "v1", "label": support.name,
+                                    "job": support.job, "card_title": "\(support.name): \u{201C}\(support.job)\u{201D}",
+                                    // The Card it signs, in the sample taf's own rules' words: the card draws its title over these.
+                                    "cards": [["title": support.name, "lines": support.card.rules.map { "\($0.label): \($0.summary)" }] as [String: Any]] as [Any]]
+        setupDrafts["d_sample"] = try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(draft))
+        let waiting: [String: Any] = ["version": 7, "draft": ["version": 8, "wakes": ["09:00"], "what": [Any](), "results": [Any]()] as [String: Any]]
+        knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(waiting))
+        let tafID = support.id
+        sampleChangeWentLive = NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil,
+                                                                       queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, let seen = self.sampleChangeWentLive else { return }
+                NotificationCenter.default.removeObserver(seen)
+                self.knobs[tafID] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: Data(#"{"version":8,"wakes":[]}"#.utf8))
+            }
+        }
+    }
+
+    /// `-sampleCoachCards`: the change card's version went live on another device, and coming back to the app shows it, as
+    /// the app reads again then: on the first return from the background, never on a clock, so a slow runner still films
+    /// the card waiting first. Once.
+    private var sampleChangeWentLive: NSObjectProtocol?
+
+    /// `-sampleTrialInstall`'s try's Card, as KIFF's draft would carry it: one new Card, in the sample taf's own rules' words.
+    private var sampleTrialDraft: KIFFClient.AgentDraft?
+
+    /// `-sampleTrialInstall`: Support replies tries version 2 under a Card of its own, its chat open, with nothing of a server's.
+    private func loadSampleTrial() {
+        guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
+        func json(_ object: Any) -> Data { (try? JSONSerialization.data(withJSONObject: object)) ?? Data() }
+        let now = ISO8601DateFormatter().string(from: Date())
+        let open: [String: Any] = ["id": "trial_sample", "n": 2, "draft": "d_sample_trial", "started": now, "used": now]
+        guard let trial = try? KIFFClient.decoder.decode(TafsCloud.OpenTrial.self, from: json(open)) else { return }
+        let lines = support.card.rules.map { "\($0.label): \($0.summary)" }
+        let card: [String: Any] = ["title": support.name, "lines": lines]
+        let draft: [String: Any] = ["id": "d_sample_trial", "agent_id": "sample-support", "status": "draft", "version": "v2",
+                                    "label": support.name, "cards": [card] as [Any]]
+        sampleTrialDraft = try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(draft))
+        setTrial(trial, of: support.id)
     }
 
     /// The SHA-256 of the sample requests' body, `{}`: a request is read only where its body is the one its hash names
@@ -10581,7 +10696,8 @@ final class AppModel: ObservableObject {
         let gen = accountGeneration
         guard let read = try? await cloud.aiConsent(), gen == accountGeneration else { return }
         aiConsent = read
-        if !read.given, read.drawable, !aiConsentPutOff, aiConsentAsked == nil { aiConsentAsked = read }
+        // What's new for a yes still counted at an earlier version is asked once, as a yes not given is (Android's `loadAIConsent`).
+        if (!read.given && read.drawable || read.upgradeDrawable), !aiConsentPutOff, aiConsentAsked == nil { aiConsentAsked = read }
     }
 
     /// Allow, for the version of the words on the screen. An older screen's yes is refused by tafs
@@ -10612,11 +10728,19 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Not now: the screen closes, and nothing is sent to the model. Trying Coach or a chat asks again.
+    /// Not now: the screen closes, and nothing is sent to the model. Trying Coach or a chat asks again. On what's new for a yes
+    /// still counted, the yes stays as it is, and tafs cloud keeps the Not now, so what's new isn't served again for that version.
     func notNowAI() {
+        let upgrade = aiConsentAsked.flatMap { $0.upgradeDrawable ? $0 : nil }
         aiConsentPutOff = true
         aiConsentAsked = nil
         aiConsentError = nil
+        guard let upgrade, mode == .kiff else { return }
+        let gen = accountGeneration
+        Task { [weak self] in
+            guard let self, let now = try? await self.cloud.aiConsentUpgradeSeen(version: upgrade.version), gen == self.accountGeneration else { return }
+            self.aiConsent = now
+        }
     }
 
     /// Withdraw, from Account: from then on, nothing this person writes reaches the model.
@@ -14194,6 +14318,13 @@ enum Screenshots {
     /// `-sampleAsks YES`: Needs you over the sample holds a computer's two requests for a version, one drawn with what stays and
     /// one that can't be read, and a held call of a taf this device doesn't name (`AppModel.loadSampleAsks`), for their UI tests.
     static var asks: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleAsks") }
+    /// `-sampleCoachCards YES`, with `-screen coach-chat`: Coach's chat over the sample holds a card with Approve headed by KIFF's
+    /// title with the taf's job in it, and a change's card whose version goes live elsewhere a few seconds after it's drawn
+    /// (`AppModel.loadSampleCoachCards`), for their UI tests and their films.
+    static var coachCards: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleCoachCards") }
+    /// `-sampleTrialInstall YES`, with `-screen taf`: Support replies tries version 2 with a Card of its own, so its trial's Install
+    /// asks on the sheet that draws that Card (`AppModel.loadSampleTrial`), for its UI test and its film.
+    static var trialInstall: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleTrialInstall") }
     /// `-samplePlansOn solo`: the sample's account is on that plan already, so Plan & usage says Change plan and the others
     /// are its upgrades.
     static var plansOn: String? { plans ? UserDefaults.standard.string(forKey: "samplePlansOn") : nil }
