@@ -10845,6 +10845,9 @@ class AppModel(
     // Only an approval goes back to the chat that asked: Approve once and Extra room. A refusal stays on Needs you.
     val backAfter = back && (answer is Answer.ApproveOnce || answer is Answer.ExtraRoom)
     if (before.held.none { it.id == call.id }) return false
+    // A call whose taf this phone can't name takes Refuse alone, from any screen: whose it is can't be told, so nothing of it is
+    // approved (the card offers nothing else either).
+    if (before.mode == Mode.kiff && answer !is Answer.Refuse && before.holder(call.tafId) == null) return false
     // A held purchase (docs/purchases.md) is answered with Approve once or Refuse only, and every answer signs its case's line.
     // Approve once only from its own card, the case it drew being the case held ([shownPurchase]): never from another screen, a
     // presigned answer or a Card's confirm. One whose case can't be read can't be signed at all; one whose words can't be read,
