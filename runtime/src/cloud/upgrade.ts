@@ -24,6 +24,8 @@ export interface UpgradeOutcome {
   error?: string;
   /** Its Coach had been put back to the one before, and this Upgrade ended that. */
   hadGoneBack?: true;
+  /** Its Coach was marked fresh by this Upgrade (`fresh`). */
+  markedFresh?: true;
 }
 
 /** Where a pass stopped: the last taf it did. The next pass does those behind it. */
@@ -52,7 +54,7 @@ function upgradeFailure(err: unknown): string {
 
 /** Storing the skills a definition names, before it's written: Coach's, and a taf's. handler.ts has both. */
 export interface SkillStores {
-  coach(tenant: string, deps: Deps): Promise<void>;
+  coach(tenant: string, deps: Deps, fresh?: boolean): Promise<void>;
   taf(tenant: string, skills: ReadonlyArray<{ name: string; version: string }>, deps: Deps): Promise<void>;
 }
 
@@ -67,6 +69,21 @@ export function upgradeTenants(upgrade: { tenants?: unknown }): string[] | undef
     throw new Error("upgrade.tenants names the accounts to upgrade: a list of one or more ids");
   }
   return t.map((x: string) => x.trim());
+}
+
+/**
+ * The accounts whose Coach an upgrade marks fresh, when it names any: a list of one or more non-empty ids, each one it also
+ * writes. A Coach marked fresh is the fresh Coach from then on, until a way back; no other account's is touched.
+ */
+export function upgradeFresh(upgrade: { fresh?: unknown }, tenants: readonly string[] | undefined): string[] | undefined {
+  if (!("fresh" in upgrade)) return undefined;
+  const f = upgrade.fresh;
+  if (!Array.isArray(f) || f.length === 0 || !f.every((x) => typeof x === "string" && x.trim() !== "")) {
+    throw new Error("upgrade.fresh names the accounts whose Coach is marked fresh: a list of one or more ids");
+  }
+  const named = f.map((x: string) => x.trim());
+  if (tenants && !named.every((x) => tenants.includes(x))) throw new Error("upgrade.fresh names an account that upgrade.tenants doesn't");
+  return named;
 }
 
 /**
@@ -97,9 +114,11 @@ export function upgradeTenants(upgrade: { tenants?: unknown }): string[] | undef
  * One call of the function can't hold any number of tafs, so this is one pass: in the order of their ids, from behind
  * `after`, until `enough` says that the time is up. It always does one taf, so passes come to an end; the last names no `next`.
  */
-export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?: readonly string[]; back?: boolean; after?: UpgradeMark; enough?: () => boolean }, stores: SkillStores): Promise<UpgradePass> {
+export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?: readonly string[]; fresh?: readonly string[]; back?: boolean; after?: UpgradeMark; enough?: () => boolean }, stores: SkillStores): Promise<UpgradePass> {
   const out: UpgradeOutcome[] = [];
   const only = opts.tenants ? new Set(opts.tenants) : undefined;
+  const fresh = new Set(opts.fresh ?? []);
+  if (opts.back && fresh.size) throw new Error("a way back marks no Coach fresh");
   if (opts.back && !only) throw new Error(BACK_NAMES);
   if (only && only.size === 0) return { upgraded: out };
   const { after } = opts;
@@ -123,6 +142,11 @@ export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?:
           const { wentBack: _was, ...rest } = record;
           record = rest;
           one.hadGoneBack = true;
+        }
+        // Marked here, before its definition is built: from then on its Upgrades keep it fresh.
+        if (record.job === SETUP_JOB && fresh.has(tenant) && !record.freshCoach) {
+          record = { ...record, freshCoach: true };
+          one.markedFresh = true;
         }
         let stored: AgentDefinition | undefined;
         if (taf.job !== SETUP_JOB && taf.budgetCents === undefined) {
@@ -162,7 +186,7 @@ export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?:
           one.outcome = opts.dryRun ? "would write" : "written";
           if (!opts.dryRun) {
             if (record.job === SETUP_JOB) {
-              await stores.coach(tenant, deps);
+              await stores.coach(tenant, deps, record.freshCoach === true);
               await keepTheOneBefore(tenant, taf.id, deps);
             } else await stores.taf(tenant, want.skills ?? [], deps);
             await deps.agents.putAgent(tenant, taf.id, want);
@@ -214,7 +238,9 @@ async function goBack(tenant: string, taf: Taf, deps: Deps, dryRun: boolean): Pr
   if (!live || !before) throw new UpgradeError("it has no version before this one");
   if (dryRun) return "would go back";
   const { version: _n, ...definition } = (await deps.agents.getVersion(tenant, taf.id, before.n)).definition;
-  await deps.tafs.put(tenant, { ...taf, definition: digest(definition), wentBack: live.digest });
+  // Back to the one before is back to today's Coach too: a fresh mark ends with it.
+  const { freshCoach: _fresh, ...kept } = taf;
+  await deps.tafs.put(tenant, { ...kept, definition: digest(definition), wentBack: live.digest });
   await deps.agents.putAgent(tenant, taf.id, definition);
   return "back";
 }
@@ -225,7 +251,7 @@ const BACK_NAMES = "go_back names the accounts to put back: a list of one or mor
  * What the upgrade workflow asks for. `tenants` names the accounts to write; without it, every account. `after` is the last
  * pass's `next`.
  */
-export interface UpgradeAsked { dry_run?: boolean; tenants?: unknown; after?: unknown }
+export interface UpgradeAsked { dry_run?: boolean; tenants?: unknown; fresh?: unknown; after?: unknown }
 
 /**
  * Which of the two an event asks for: `upgrade`, or `go_back` for the way back of the accounts it names. The way back is a
@@ -251,11 +277,12 @@ export function upgradeAfter(asked: { after?: unknown }): UpgradeMark | undefine
 /** One pass of the upgrade as the workflow asked for it, ended before the time is up. It writes only when told `dry_run: false`. */
 export async function runUpgrade(asked: UpgradeAsked, deps: () => Deps, stores: SkillStores, remaining: () => number, back = false): Promise<UpgradePass> {
   // Checked before anything is read: a malformed list or mark is refused, never taken as every account or the beginning.
-  const tenants = upgradeTenants(asked), after = upgradeAfter(asked);
+  const tenants = upgradeTenants(asked), after = upgradeAfter(asked), fresh = upgradeFresh(asked, tenants);
   if (back && !tenants) throw new Error(BACK_NAMES);
+  if (back && fresh) throw new Error("a way back marks no Coach fresh");
   try {
     return await upgradePass(deps(), {
-      dryRun: asked.dry_run !== false, ...(tenants ? { tenants } : {}), ...(back ? { back } : {}), ...(after ? { after } : {}), enough: () => remaining() < UPGRADE_ROOM_MS,
+      dryRun: asked.dry_run !== false, ...(tenants ? { tenants } : {}), ...(fresh ? { fresh } : {}), ...(back ? { back } : {}), ...(after ? { after } : {}), enough: () => remaining() < UPGRADE_ROOM_MS,
     }, stores);
   } catch (err) {
     // Listing the accounts failed. The caller's log is public: it gets the kind, and CloudWatch the rest.

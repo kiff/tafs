@@ -11,6 +11,7 @@
  * words. Every word is tafs cloud's, in the person's language.
  */
 import type { Requirement, Run } from "./agents.js";
+import { isSettled } from "./agents.js";
 import type { AccountConnection } from "./connections.js";
 import { vendorName } from "./steps.js";
 import { stillOpen } from "./still-open.js";
@@ -149,5 +150,5 @@ export function isYourStep(q: { tool?: string }): boolean {
 /** How many of a paused run's steps are past their end, unanswered: out of Needs you, and counted for its log alone. */
 export function stepsPast(r: Run, now: Date): number {
   if (r.status !== "PAUSED") return 0;
-  return (r.requirements ?? []).filter((q) => q.tool === YOUR_STEP_TOOL && q.exception && !q.answered && !stillOpen(q.expires, now)).length;
+  return (r.requirements ?? []).filter((q) => q.tool === YOUR_STEP_TOOL && q.exception && !isSettled(q) && !stillOpen(q.expires, now)).length;
 }

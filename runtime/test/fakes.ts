@@ -886,7 +886,10 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       failing("answerCard");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       if (!r || !r.requester || r.requester.kind !== requester.kind || r.requester.id !== requester.id) throw gone();
-      const q = r.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string })?.id === card) : undefined;
+      // As kiff/agents takes it: a card its paused run waits on, or one that stands while the run is at work on its person's
+      // message; never one answered or taken back.
+      const q = (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && !x.taken_back && (x.input as { id?: string })?.id === card &&
+        (r.status === "PAUSED" || (r.status === "RUNNING" && !!x.standing)));
       if (!q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");
       const shown = q.input as { type?: string; options?: Array<{ value: string; label: string }> };
       // A taf's question is answered only from its run's own chat, as kiff/agents checks it (other_session).
@@ -897,6 +900,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const words = option?.label ?? (typeof answer === "string" ? answer : JSON.stringify(answer));
       q.answered = now().toISOString();
       q.result = { answer, words };
+      // A card that stands is kept now, and the run reads it once the turn it's at work on ends.
+      if (r.status === "RUNNING") return r;
       // As kiff/agents keeps it: the run goes on once every card of the turn is answered, and the chat hears the answers then.
       if (r.requirements!.some((x) => !x.answered)) return r;
       const list = events.get(r.session) ?? [];

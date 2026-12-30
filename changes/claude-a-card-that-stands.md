@@ -1,0 +1,1 @@
+- **A card that stands while its taf answers your message:** it can still be answered, a yes given at KIFF included, and one your taf takes back closes on every device. The fresh Coach is given only the planque operations a job that reads one app needs.

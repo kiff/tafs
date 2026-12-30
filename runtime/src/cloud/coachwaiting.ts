@@ -13,6 +13,7 @@
  * sent, the chat's run ends, and a connection it asked for a taf that doesn't exist yet is withdrawn (handler.ts).
  */
 import type { Run } from "./agents.js";
+import { isSettled } from "./agents.js";
 import { newestFirst } from "./newest-first.js";
 import { stillOpen } from "./still-open.js";
 import type { Lang } from "./words/index.js";
@@ -66,7 +67,7 @@ export interface CoachWaiting {
  */
 export function waitingCards(r: Run, now: Date, ended: ReadonlySet<string> = NONE): Array<{ id: string; type: string; grant?: string; draft?: string; whole?: true }> {
   return (r.requirements ?? []).flatMap((q) => {
-    if (q.kind !== "card" || q.answered) return [];
+    if (q.kind !== "card" || isSettled(q)) return [];
     const card = (q.input ?? {}) as { id?: unknown; type?: unknown; grant?: unknown; draft?: unknown; taf?: unknown };
     if (typeof card.type !== "string" || !WAITS_ON_YOU.has(card.type)) return [];
     if (!stillOpen(q.expires, now)) return [];
@@ -94,7 +95,7 @@ function nameOf(said: string): string {
 
 export function waitingOn(r: Run, now: Date, ended: ReadonlySet<string> = NONE): string | undefined {
   for (const q of r.requirements ?? []) {
-    if (q.kind !== "card" || q.answered) continue;
+    if (q.kind !== "card" || isSettled(q)) continue;
     const card = (q.input ?? {}) as { type?: unknown; title?: unknown; text?: unknown; questions?: unknown; grant?: unknown };
     if (typeof card.type !== "string" || !WAITS_ON_YOU.has(card.type)) continue;
     if (!stillOpen(q.expires, now)) continue;

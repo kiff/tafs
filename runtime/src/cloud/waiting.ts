@@ -4,6 +4,7 @@
  * session: its runs and its schedule's firings. Nothing is stored but the promise, on the taf.
  */
 import type { Fired, Run } from "./agents.js";
+import { isSettled } from "./agents.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
 /** Firings whose found work couldn't start and waits: for credits, for the run before it, or too late. */
@@ -38,7 +39,7 @@ export interface WaitingView {
  */
 export function oldestWaiting(runs: Run[], fired: Fired[]): Waiting | undefined {
   const held = runs
-    .filter((r) => r.state === "needs_you" || (r.status === "PAUSED" && r.requirements?.some((q) => q.exception && !q.answered)))
+    .filter((r) => r.state === "needs_you" || (r.status === "PAUSED" && r.requirements?.some((q) => q.exception && !isSettled(q))))
     .map((r) => (r.status === "PAUSED" ? r.created : r.updated))
     .filter((at) => !Number.isNaN(Date.parse(at)));
   let work: string | undefined;

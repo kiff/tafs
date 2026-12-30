@@ -31,6 +31,23 @@ final class CardLinesTests: XCTestCase {
         XCTAssertEqual(groups[0].1.map(\.category), ["read", "search"])
     }
 
+    /// KIFF's own heading for a group (`group_words`) is drawn in place of the shared words where it came, from the group's first
+    /// line that has it, as Android draws it; one that shows nothing, or of another shape, is none, and the shared words stand.
+    func testAGroupsHeadingIsKIFFsWordsWhereItSentThem() throws {
+        let d = try XCTUnwrap(draft(#"""
+        [{"group":"asks_first","category":"read","words":"Read in Outlook: asks you first","group_words":"Asks you first"},
+         {"group":"asks_first","category":"limit","words":"If you don't answer within 1 day, nothing is done."},
+         {"group":"cant","category":"closed","words":"It can't send anything.","group_words":"\u200b"},
+         {"group":"goes_ahead","category":"read","words":"Read product pages","group_words":42}]
+        """#).mayDo)
+        XCTAssertEqual(d.lines.map(\.groupWords), ["Asks you first", nil, nil, nil], "KIFF's words, and none that show nothing or aren't words")
+        let groups = d.groups
+        XCTAssertEqual(MayDoLinesView.title(.asksFirst, from: groups[1].1), "Asks you first", "KIFF's heading, from the line that has it")
+        XCTAssertEqual(MayDoLinesView.title(.cant, from: groups[2].1), MayDoLinesView.title(.cant), "none sent: the shared words")
+        XCTAssertEqual(MayDoLinesView.title(.goesAhead, from: groups[0].1), MayDoLinesView.title(.goesAhead))
+        XCTAssertEqual(d.lines.count, 4, "a heading of another shape keeps its line")
+    }
+
     /// One line that doesn't read (a group KIFF doesn't name, no category, no words, not an object) and none are kept: the
     /// approval draws the Cards' lines, never a list with a permission missing. The draft still reads.
     func testOneLineThatDoesntReadKeepsNoneAndTheDraftStillReads() throws {

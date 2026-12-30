@@ -21,6 +21,8 @@ import { EXPORT, madeAnswer, noteOf, START_TARGET, appRow, sweepBriefs, approval
 import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, upgradeAskedBy, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants, upgradeDefinitions } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
+import { freshSetupDefinition } from "../src/cloud/fresh-coach.js";
+import { FRESH_COACH_SKILLS } from "../src/fresh-coach-skills.js";
 import { COACH_CARDS, COACH_WITH_JOB, coachConnect, keys as coachKeys, listed as toolListed, TOOLS } from "../src/cloud/coach.js";
 import { consentPauseOf } from "../src/cloud/consent.js";
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
@@ -6513,6 +6515,29 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
       await expect(run({ back: true, tenants: [] })).rejects.toThrow(/one or more ids/);
       await expect(upgradePass(depsOf(w), { dryRun: false, back: true }, skillStores)).rejects.toThrow(/names the accounts/);
       expect((await run(back))[0]).toMatchObject({ outcome: "failed", error: "it has no version before this one" });
+    });
+
+    it("marks the named accounts' Coach fresh and keeps it so, and a way back ends it; no other account's is touched", async () => {
+      const { w, run, live, record } = await setUp();
+      const fresh = digest(freshSetupDefinition(SETUP));
+      expect(fresh).not.toBe(now);
+      const out = await run({ tenants: ["t_acme", "t_other"], fresh: ["t_acme"] });
+      expect(out.map((o) => [o.tenant, o.outcome, o.markedFresh])).toEqual([["t_acme", "written", true], ["t_other", "written", undefined]]);
+      expect([await live(), (await record()).freshCoach]).toEqual([fresh, true]);
+      expect([await live("t_other"), (await record("t_other")).freshCoach]).toEqual([now, undefined]);
+      expect(w.agents.calls).toContain(`putSkill setting-up-a-taf@${FRESH_COACH_SKILLS[0]!.version}`);
+      // An Upgrade that names nobody fresh keeps the mark it finds.
+      expect((await run({})).map((o) => o.outcome)).toEqual(["current", "current"]);
+      expect(await live()).toBe(fresh);
+      // The way back ends it, and the next Upgrade writes today's Coach.
+      expect((await run(back)).map((o) => o.outcome)).toEqual(["back"]);
+      expect([await live(), (await record()).freshCoach]).toEqual([was, undefined]);
+      expect((await run({})).map((o) => [o.tenant, o.outcome])).toEqual([["t_acme", "written"], ["t_other", "current"]]);
+      expect(await live()).toBe(now);
+      // Refused before anything is read: an account it doesn't write, an empty list, or a way back that marks.
+      await expect(run({ tenants: ["t_other"], fresh: ["t_acme"] })).rejects.toThrow(/doesn't/);
+      await expect(run({ fresh: [] })).rejects.toThrow(/one or more ids/);
+      await expect(run({ ...back, fresh: ["t_acme"] })).rejects.toThrow(/marks no Coach fresh/);
     });
 
     it("is asked for by a request of its own, which a server from before it doesn't take for an upgrade", () => {
@@ -21295,6 +21320,29 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     // A second tap starts nothing more.
     expect((await t.answer("start")).body.code).toBe("card_not_waiting");
     expect(t.started).toHaveLength(1);
+  });
+
+  // The engine keeps a card open while Coach answers its person's message (standing), and may take it back.
+  it("starts the taf from a Start that stands while Coach answers its person's message, and nothing from one taken back or one that doesn't stand", async () => {
+    for (const [takenBack, stands] of [[false, true], [true, true], [false, false]] as const) {
+      const t = await waiting();
+      const value = await t.start();
+      const stored = t.w.agents.runs.find((r) => r.id === t.run.id)!;
+      const q = stored.requirements!.find((x) => (x.input as { id?: string }).id === "go")!;
+      stored.status = "RUNNING";
+      if (stands) q.standing = t.w.now.toISOString();
+      if (takenBack) q.taken_back = t.w.now.toISOString();
+      const r = await t.answer(value);
+      if (takenBack || !stands) {
+        expect(r.body.code).toBe("card_not_waiting");
+        expect(t.started).toEqual([]);
+        t.nothing();
+      } else {
+        expect(r.status).toBe(200);
+        expect(t.started).toEqual(["/v1/me/agents/bo-x/start Bearer ana"]);
+        expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([`answerCard ${COACH} ${t.run.id} go "start"`]);
+      }
+    }
   });
 
   it("has no Start while its app refuses its look, and has it back as soon as the app answers", async () => {

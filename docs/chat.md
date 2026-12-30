@@ -788,11 +788,14 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   ends the requests for its connections ([coach.md](coach.md)): 409 `already_approved` when it was approved meanwhile, 503
   `no_not_kept` when KIFF didn't take the no, or planque for a card with no draft, both with `words` to show. The same `declined` sent again answers as the first;
   sign_in, `signed in`, `not now` or `failed: <why>`. The run goes on with it.
-- Writing a message instead while a card waits answers it with those words: the run that
-  waits goes on, and no second run starts beside it.
+- Writing a message while a run waits only on its person's cards (none a taf's question) is answered by that
+  run, and its cards stand: each keeps its buttons and is answered as before, while the run is at work too (a tap then
+  answers 200 and the run reads it once that turn ends; a yes KIFF tells of, a no that ends its draft and a Start take it
+  the same way). The run may take a card back when it no longer fits; nobody can answer it after that.
 - In the thread, each answered card carries `answer` `{state: answered|wrote|no_answer,
   words, at}`: what was chosen, as the card shows it; what was written instead; or that it
-  stopped waiting with no answer. Each card draws its answered state from this alone, in
+  stopped waiting with no answer. A card its run took back is `no_answer` with `taken_back: true`, read from the run's
+  own record, so every device draws it closed at its next read. Each card draws its answered state from this alone, in
   kiff/agents' words (Android: `CoachWords.answered`); the app keeps no answer of its own. Words written instead also show as the owner's message,
   with `answers` naming the card, so they never vanish from the thread.
 - An approval's or a sign-in's **outcome** comes from the stored `answer` beside `words`, which is

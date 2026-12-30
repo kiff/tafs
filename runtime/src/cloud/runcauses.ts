@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Run, RunStatus } from "./agents.js";
+import { isSettled } from "./agents.js";
 import { TOOLS } from "./coach.js";
 import { TOOL_NAMES } from "./tool-names.js";
 
@@ -75,7 +76,7 @@ export function causeOf(run: Pick<Run, "status" | "code" | "stop" | "state" | "r
   const state = known(run.state, STATES);
   if (state) parts.push(state);
   // What a waiting run waits on: each call's tool, and a card shown to the owner or a call KIFF holds.
-  const needs = (run.requirements ?? []).filter((r) => !r.answered).map((r) => `${toolName(String(r.tool))}:${r.kind === "card" ? "card" : "held"}`);
+  const needs = (run.requirements ?? []).filter((r) => !isSettled(r)).map((r) => `${toolName(String(r.tool))}:${r.kind === "card" ? "card" : "held"}`);
   if (needs.length) parts.push(`needs=${[...new Set(needs)].sort().join("+")}`);
   if (tools.length) parts.push(`at=${tools.join("+")}`);
   parts.push(`browser=${way}`);

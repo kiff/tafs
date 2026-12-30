@@ -6,6 +6,7 @@
  * nothing acts on it.
  */
 import type { Run, SessionEvent } from "./agents.js";
+import { isSettled } from "./agents.js";
 import type { RequestView } from "./work.js";
 import { ANSWER_MAX, forEveryone } from "./request.js";
 import { answerOf, line, plain } from "./plain.js";
@@ -154,7 +155,7 @@ export function cardsResult(r: Run): boolean {
  * stands ready is said to wait, and is said as done or refused once it is.
  */
 export function countedLine(run: Pick<Run, "tally" | "requirements">, lang: Lang = "en"): string | undefined {
-  const n = { sent: 0, held: (run.requirements ?? []).filter((q) => q.exception && !q.answered).length, refused: 0, failed: 0, unknown: 0 };
+  const n = { sent: 0, held: (run.requirements ?? []).filter((q) => q.exception && !isSettled(q)).length, refused: 0, failed: 0, unknown: 0 };
   for (const t of Object.values(run.tally ?? {})) {
     for (const k of Object.keys(n) as Array<keyof typeof n>) {
       const v = t?.[k];
