@@ -62,6 +62,19 @@ final class HomeSidebarTests: XCTestCase {
         XCTAssertNil(try home("7").tafs.first?.cloudTaf?.lastChange, "another shape: none, and Home still reads")
     }
 
+    /// Who may ask a taf is tafs cloud's one answer on Home (`may_ask`, KIFF's `use`): only a JSON true says so; false, none from an
+    /// older tafs cloud, or another shape says no, and never fails Home's read.
+    func testHomesMayAskIsWhoMayAskATaf() throws {
+        func mayAsk(_ field: String) throws -> Bool? {
+            let json = #"{"tafs":[{"id":"t1","name":"Rae","job":"j","kiff_agent":"rae","status":"active","next_run":null,"last_run":null,"color":0,"state":"idle","waiting":0,"card":{"ids":[],"active":true,"expires":null,"tools":[],"rules":[],"used":{},"usage_unknown":[]}\#(field)}],"others":[],"removing":[]}"#
+            return try KIFFClient.decoder.decode(TafsCloud.Home.self, from: Data(json.utf8)).tafs.first?.cloudTaf?.mayAsk
+        }
+        XCTAssertEqual(try mayAsk(#","may_ask":true"#), true)
+        XCTAssertEqual(try mayAsk(#","may_ask":false"#), false)
+        XCTAssertEqual(try mayAsk(""), false, "an older tafs cloud says nothing: no button")
+        XCTAssertEqual(try mayAsk(#","may_ask":"true""#), false, "another shape is no")
+    }
+
     /// tafs cloud's `relevant_now` (kiff/tafs#1320) decides the sidebar whenever Home sends it, both ways, so every
     /// app lists the same tafs; only a taf Home sends no flag for (an older tafs cloud) falls back to the app's rule.
     /// Anything but a true or false is no flag, and never fails Home's read.
