@@ -2007,7 +2007,7 @@
     <string name="may_do_kind_you_said_reads">Anda menyatakan hanya membaca</string>
     <string name="may_do_kind_you_say_reads">KIFF tidak mengenal %1$s. Anda menyatakan alat ini hanya membaca. KIFF tidak dapat memeriksanya, jadi panggilannya tetap dihitung sebagai panggilan yang tidak bisa dibatalkan: setiap panggilan bertanya kepada Anda lebih dulu, atau ditolak, kecuali Card ini membuka %1$s dan menghitung panggilannya; maka panggilan berjalan dalam hitungan itu. Panggilan yang menyebut jumlah uang selalu bertanya kepada Anda. Ini hanya berlaku untuk Card ini: jika Card berubah, Anda akan ditanya lagi.</string>
     <string name="may_do_one_approval">Satu persetujuan. Untuk mengubah apa yang boleh dilakukannya, beri tahu Coach dengan kata-kata Anda sendiri, kapan saja.</string>
-    <string name="may_do_signins_kept">Info masuk Anda disimpan oleh Composio, mitra masuk kami; taf tidak pernah melihatnya.</string>
+    <string name="may_do_signins_kept">Info masuk Anda disimpan terenkripsi, oleh kami atau oleh Composio, mitra masuk kami; taf tidak pernah melihatnya.</string>
     <string name="may_do_unclear_step">Jika tidak bisa memastikan apa yang akan dilakukan suatu langkah, langkah itu tidak dilakukan tanpa Anda.</string>
     <string name="mission_log">Riwayat</string>
     <string name="mission_read_only">Hanya baca · terbaru dulu</string>

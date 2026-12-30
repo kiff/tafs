@@ -2220,7 +2220,7 @@
     <string name="may_do_kind_you_said_reads">po vaše samo bere</string>
     <string name="may_do_kind_you_say_reads">KIFF ne pozna orodja %1$s. Navajate, da samo bere. KIFF tega ne more preveriti, zato njegovi klici še vedno štejejo za take, ki jih ni mogoče razveljaviti: vsak vas najprej vpraša ali je zavrnjen, razen če ta Card odpre %1$s in šteje njegove klice; takrat delujejo v okviru tega števila. Klic, ki navaja znesek, vas vedno vpraša. To velja samo za to Card: če se Card spremeni, vas bo spet vprašalo.</string>
     <string name="may_do_one_approval">Ena odobritev. Če želite spremeniti, kaj sme početi, to kadar koli povejte Coachu s svojimi besedami.</string>
-    <string name="may_do_signins_kept">Vaše prijave hrani Composio, naš partner za prijavo; taf jih nikoli ne vidi.</string>
+    <string name="may_do_signins_kept">Vaše prijave se hranijo šifrirane, pri nas ali pri Composiu, našem partnerju za prijavo; taf jih nikoli ne vidi.</string>
     <string name="may_do_unclear_step">Če ne more ugotoviti, kaj bi korak naredil, ga ne naredi brez vas.</string>
     <string name="mission_log">Dnevnik</string>
     <string name="mission_read_only">Samo za branje · najnovejše na vrhu</string>

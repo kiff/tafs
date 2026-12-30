@@ -514621,259 +514621,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحتفظ Composio، شريكتنا في تسجيل الدخول، بعمليات تسجيل دخولك؛ ولا يراها taf أبدًا."
+            "value": "تُحفَظ عمليات تسجيل دخولك مشفّرة، لدينا أو لدى Composio، شريكتنا في تسجيل الدخول؛ ولا يراها taf أبدًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Girişləriniz giriş tərəfdaşımız Composio-da saxlanılır; taf onları heç vaxt görmür."
+            "value": "Girişləriniz şifrələnmiş şəkildə bizdə və ya giriş tərəfdaşımız Composio-da saxlanılır; taf onları heç vaxt görmür."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вашите влизания се пазят от Composio, нашия партньор за влизане; taf никога не ги вижда."
+            "value": "Вашите влизания се пазят шифровани, от нас или от Composio, нашия партньор за влизане; taf никога не ги вижда."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার সাইন-ইন রাখে Composio, আমাদের সাইন-ইন অংশীদার; taf সেগুলো কখনো দেখে না।"
+            "value": "আপনার সাইন-ইন এনক্রিপ্ট করে রাখা হয়, আমাদের কাছে বা আমাদের সাইন-ইন অংশীদার Composio-র কাছে; taf সেগুলো কখনো দেখে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Composio, el nostre soci d'inici de sessió, conserva els teus inicis de sessió; el taf no els veu mai."
+            "value": "Els teus inicis de sessió es conserven xifrats, per nosaltres o per Composio, el nostre soci d'inici de sessió; el taf no els veu mai."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše přihlášení uchovává Composio, náš partner pro přihlašování; taf je nikdy nevidí."
+            "value": "Vaše přihlášení se uchovávají šifrovaně u nás nebo u Composio, našeho partnera pro přihlašování; taf je nikdy nevidí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Anmeldungen werden von Composio, unserem Anmeldepartner, aufbewahrt; der taf sieht sie nie."
+            "value": "Deine Anmeldungen werden verschlüsselt aufbewahrt, von uns oder von Composio, unserem Anmeldepartner; der taf sieht sie nie."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your sign-ins are kept by Composio, our sign-in partner; the taf never sees them."
+            "value": "Your sign-ins are kept encrypted, by us or by Composio, our sign-in partner; the taf never sees them."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Composio, nuestro socio de inicio de sesión, guarda tus inicios de sesión; el taf nunca los ve."
+            "value": "Tus inicios de sesión se guardan cifrados, por nosotros o por Composio, nuestro socio de inicio de sesión; el taf nunca los ve."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu sisselogimisi hoiab Composio, meie sisselogimispartner; taf ei näe neid kunagi."
+            "value": "Sinu sisselogimisi hoitakse krüpteeritult meie juures või meie sisselogimispartneri Composio juures; taf ei näe neid kunagi."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos connexions sont conservées par Composio, notre partenaire de connexion ; le taf ne les voit jamais."
+            "value": "Vos connexions sont conservées chiffrées, par nous ou par Composio, notre partenaire de connexion ; le taf ne les voit jamais."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "את פרטי ההתחברות שלך שומרת Composio, שותפת ההתחברות שלנו; ה-taf אף פעם לא רואה אותם."
+            "value": "פרטי ההתחברות שלך נשמרים מוצפנים, אצלנו או אצל Composio, שותפת ההתחברות שלנו; ה-taf אף פעם לא רואה אותם."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके साइन-इन हमारा साइन-इन पार्टनर Composio रखता है; taf उन्हें कभी नहीं देखता।"
+            "value": "आपके साइन-इन एन्क्रिप्ट करके रखे जाते हैं, हमारे पास या हमारे साइन-इन पार्टनर Composio के पास; taf उन्हें कभी नहीं देखता।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše prijave čuva Composio, naš partner za prijavu; taf ih nikada ne vidi."
+            "value": "Vaše se prijave čuvaju šifrirane, kod nas ili kod Composia, našeg partnera za prijavu; taf ih nikada ne vidi."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A bejelentkezéseidet a Composio, a bejelentkezési partnerünk őrzi; a taf soha nem látja őket."
+            "value": "A bejelentkezéseid titkosítva vannak tárolva, nálunk vagy a Composiónál, a bejelentkezési partnerünknél; a taf soha nem látja őket."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր մուտքերը պահում է Composio-ն՝ մուտքի մեր գործընկերը. taf-ը դրանք երբեք չի տեսնում։"
+            "value": "Ձեր մուտքերը պահվում են գաղտնագրված՝ մեզ մոտ կամ Composio-ի՝ մուտքի մեր գործընկերոջ մոտ. taf-ը դրանք երբեք չի տեսնում։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Info masuk Anda disimpan oleh Composio, mitra masuk kami; taf tidak pernah melihatnya."
+            "value": "Info masuk Anda disimpan terenkripsi, oleh kami atau oleh Composio, mitra masuk kami; taf tidak pernah melihatnya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I tuoi accessi sono custoditi da Composio, il nostro partner per l'accesso; il taf non li vede mai."
+            "value": "I tuoi accessi sono custoditi cifrati, da noi o da Composio, il nostro partner per l'accesso; il taf non li vede mai."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サインイン情報はサインインのパートナーであるComposioが保管し、tafが目にすることはありません。"
+            "value": "サインイン情報は暗号化され、当社またはサインインのパートナーであるComposioが保管します。tafが目にすることはありません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენს შესვლის მონაცემებს ინახავს Composio, ჩვენი შესვლის პარტნიორი; taf მათ ვერასდროს ხედავს."
+            "value": "თქვენი შესვლის მონაცემები დაშიფრულად ინახება ჩვენთან ან Composio-სთან, ჩვენს შესვლის პარტნიორთან; taf მათ ვერასდროს ხედავს."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការចូលគណនីរបស់អ្នកត្រូវបានរក្សាទុកដោយ Composio ដៃគូចូលគណនីរបស់យើង ហើយ taf មិនដែលឃើញវាទេ។"
+            "value": "ការចូលគណនីរបស់អ្នកត្រូវបានរក្សាទុកដោយបានអ៊ិនគ្រីប ដោយយើង ឬដោយ Composio ដៃគូចូលគណនីរបស់យើង ហើយ taf មិនដែលឃើញវាទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "로그인 정보는 로그인 파트너인 Composio가 보관하며, taf는 절대 볼 수 없습니다."
+            "value": "로그인 정보는 암호화되어 당사 또는 로그인 파트너인 Composio가 보관하며, taf는 절대 볼 수 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການເຂົ້າສູ່ລະບົບຂອງທ່ານຖືກເກັບໄວ້ໂດຍ Composio, ຄູ່ຮ່ວມງານເຂົ້າສູ່ລະບົບຂອງພວກເຮົາ; taf ບໍ່ເຄີຍເຫັນມັນ."
+            "value": "ການເຂົ້າສູ່ລະບົບຂອງທ່ານຖືກເກັບໄວ້ແບບເຂົ້າລະຫັດ ໂດຍພວກເຮົາ ຫຼື ໂດຍ Composio, ຄູ່ຮ່ວມງານເຂົ້າສູ່ລະບົບຂອງພວກເຮົາ; taf ບໍ່ເຄີຍເຫັນມັນ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų prisijungimus saugo Composio, mūsų prisijungimo partneris; taf jų niekada nemato."
+            "value": "Jūsų prisijungimai saugomi užšifruoti pas mus arba pas Composio, mūsų prisijungimo partnerį; taf jų niekada nemato."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tavus pieteikšanās datus glabā Composio, mūsu pieteikšanās partneris; taf tos nekad neredz."
+            "value": "Tavi pieteikšanās dati tiek glabāti šifrēti pie mums vai pie Composio, mūsu pieteikšanās partnera; taf tos nekad neredz."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Твоите најавувања ги чува Composio, нашиот партнер за најавување; taf никогаш не ги гледа."
+            "value": "Твоите најавувања се чуваат шифрирани, кај нас или кај Composio, нашиот партнер за најавување; taf никогаш не ги гледа."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны нэвтрэлтийг манай нэвтрэлтийн түнш Composio хадгалдаг; taf тэдгээрийг хэзээ ч хардаггүй."
+            "value": "Таны нэвтрэлтийг шифрлэн манайд эсвэл манай нэвтрэлтийн түнш Composio-д хадгалдаг; taf тэдгээрийг хэзээ ч хардаггүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंका साइन-इन हाम्रो साइन-इन साझेदार Composio ले राख्छ; taf ले ती कहिल्यै देख्दैन।"
+            "value": "तपाईंका साइन-इन इन्क्रिप्ट गरेर हामीकहाँ वा हाम्रो साइन-इन साझेदार Composio कहाँ राखिन्छ; taf ले ती कहिल्यै देख्दैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je aanmeldingen worden bewaard door Composio, onze aanmeldpartner; het taf ziet ze nooit."
+            "value": "Je aanmeldingen worden versleuteld bewaard, door ons of door Composio, onze aanmeldpartner; het taf ziet ze nooit."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoje logowania przechowuje Composio, nasz partner logowania; taf nigdy ich nie widzi."
+            "value": "Twoje logowania są przechowywane w postaci zaszyfrowanej, u nas albo w Composio, naszym partnerze logowania; taf nigdy ich nie widzi."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus inícios de sessão são guardados pela Composio, o nosso parceiro de início de sessão; o taf nunca os vê."
+            "value": "Os seus inícios de sessão são guardados cifrados, por nós ou pela Composio, o nosso parceiro de início de sessão; o taf nunca os vê."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seus logins ficam guardados com a Composio, nossa parceira de login; o taf nunca os vê."
+            "value": "Seus logins ficam guardados com criptografia, conosco ou com a Composio, nossa parceira de login; o taf nunca os vê."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autentificările dumneavoastră sunt păstrate de Composio, partenerul nostru de autentificare; taful nu le vede niciodată."
+            "value": "Autentificările dumneavoastră sunt păstrate criptat, de noi sau de Composio, partenerul nostru de autentificare; taful nu le vede niciodată."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše prihlásenia uchováva Composio, náš partner pre prihlasovanie; taf ich nikdy nevidí."
+            "value": "Vaše prihlásenia sa uchovávajú šifrovane u nás alebo v Composio, našom partnerovi pre prihlasovanie; taf ich nikdy nevidí."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše prijave hrani Composio, naš partner za prijavo; taf jih nikoli ne vidi."
+            "value": "Vaše prijave se hranijo šifrirane, pri nas ali pri Composiu, našem partnerju za prijavo; taf jih nikoli ne vidi."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hyrjet tuaja i ruan Composio, partneri ynë i hyrjes; taf-i nuk i sheh kurrë."
+            "value": "Hyrjet tuaja ruhen të enkriptuara, nga ne ose nga Composio, partneri ynë i hyrjes; taf-i nuk i sheh kurrë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše prijave čuva Composio, naš partner za prijavu; taf ih nikada ne vidi."
+            "value": "Vaše prijave se čuvaju šifrovane, kod nas ili kod Composija, našeg partnera za prijavu; taf ih nikada ne vidi."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ข้อมูลการลงชื่อเข้าใช้ของคุณเก็บไว้โดย Composio พาร์ทเนอร์ด้านการลงชื่อเข้าใช้ของเรา และ taf ไม่เคยเห็นข้อมูลนี้"
+            "value": "ข้อมูลการลงชื่อเข้าใช้ของคุณถูกเก็บแบบเข้ารหัสไว้โดยเรา หรือโดย Composio พาร์ทเนอร์ด้านการลงชื่อเข้าใช้ของเรา และ taf ไม่เคยเห็นข้อมูลนี้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giriş maglumatlaryňyzy giriş hyzmatdaşymyz Composio saklaýar; taf olary hiç haçan görmeýär."
+            "value": "Giriş maglumatlaryňyz şifrlenen görnüşde bizde ýa-da giriş hyzmatdaşymyz Composio-da saklanýar; taf olary hiç haçan görmeýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oturum açma bilgilerinizi oturum açma ortağımız Composio saklar; taf bunları asla görmez."
+            "value": "Oturum açma bilgileriniz şifrelenmiş olarak bizde ya da oturum açma ortağımız Composio'da saklanır; taf bunları asla görmez."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کے سائن اِن ہمارا سائن اِن پارٹنر Composio رکھتا ہے؛ taf انہیں کبھی نہیں دیکھتا۔"
+            "value": "آپ کے سائن اِن خفیہ کاری کے ساتھ ہمارے پاس یا ہمارے سائن اِن پارٹنر Composio کے پاس رکھے جاتے ہیں؛ taf انہیں کبھی نہیں دیکھتا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thông tin đăng nhập của bạn do Composio, đối tác đăng nhập của chúng tôi, lưu giữ; taf không bao giờ thấy chúng."
+            "value": "Thông tin đăng nhập của bạn được lưu giữ ở dạng mã hóa, bởi chúng tôi hoặc bởi Composio, đối tác đăng nhập của chúng tôi; taf không bao giờ thấy chúng."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您的登入資訊由我們的登入合作夥伴 Composio 保管；taf 永遠看不到。"
+            "value": "您的登入資訊以加密方式由我們或我們的登入合作夥伴 Composio 保管；taf 永遠看不到。"
           }
         }
       }

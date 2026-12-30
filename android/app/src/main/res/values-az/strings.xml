@@ -2078,7 +2078,7 @@
     <string name="may_do_kind_you_said_reads">yalnız oxuduğunu bildirdiniz</string>
     <string name="may_do_kind_you_say_reads">KIFF %1$s alətini tanımır. Siz onun yalnız oxuduğunu bildirirsiniz. KIFF bunu yoxlaya bilmir, ona görə də onun çağırışları yenə geri qaytarmaq olmayan çağırışlar sayılır: bu Card %1$s alətini açmırsa və ya çağırışlarını saymırsa, hər çağırış əvvəlcə sizdən soruşur və ya rədd edilir. Açıb sayırsa, çağırışlar o say daxilində işləyir. Məbləğ göstərən çağırış həmişə sizdən soruşur. Bu yalnız bu Card üçün keçərlidir: Card dəyişsə, sizdən yenidən soruşulacaq.</string>
     <string name="may_do_one_approval">Bir təsdiq. Onun nə edə biləcəyini dəyişmək üçün istənilən vaxt Coach-a öz sözlərinizlə deyin.</string>
-    <string name="may_do_signins_kept">Girişləriniz giriş tərəfdaşımız Composio-da saxlanılır; taf onları heç vaxt görmür.</string>
+    <string name="may_do_signins_kept">Girişləriniz şifrələnmiş şəkildə bizdə və ya giriş tərəfdaşımız Composio-da saxlanılır; taf onları heç vaxt görmür.</string>
     <string name="may_do_unclear_step">Bir addımın nə edəcəyini müəyyən edə bilmirsə, onu sizsiz etmir.</string>
     <string name="mission_log">Qeydlər</string>
     <string name="mission_read_only">Yalnız oxumaq üçün · yenilər birinci</string>

@@ -55,6 +55,6 @@
   "may_do.kind.you_said_reads": "bạn nói nó chỉ đọc",
   "may_do.kind.you_say_reads": "KIFF không biết {tool}. Bạn nói nó chỉ đọc. KIFF không kiểm tra được điều đó, nên các lượt gọi của nó vẫn được tính là lượt gọi không thể hoàn tác: mỗi lượt gọi sẽ hỏi bạn trước, hoặc bị từ chối, trừ khi Card này mở {tool} và đếm các lượt gọi của nó; khi đó chúng chạy trong số lượt đó. Lượt gọi nào nêu một số tiền luôn hỏi bạn. Điều này chỉ áp dụng cho Card này: nếu Card thay đổi, bạn sẽ được hỏi lại.",
   "may_do.one_approval": "Chỉ một lần phê duyệt. Để thay đổi những gì nó được làm, hãy nói với Coach bằng lời của bạn, bất cứ lúc nào.",
-  "may_do.signins_kept": "Thông tin đăng nhập của bạn do Composio, đối tác đăng nhập của chúng tôi, lưu giữ; taf không bao giờ thấy chúng.",
+  "may_do.signins_kept": "Thông tin đăng nhập của bạn được lưu giữ ở dạng mã hóa, bởi chúng tôi hoặc bởi Composio, đối tác đăng nhập của chúng tôi; taf không bao giờ thấy chúng.",
   "may_do.unclear_step": "Nếu không biết một bước sẽ làm gì, nó không làm bước đó khi chưa có bạn."
 }

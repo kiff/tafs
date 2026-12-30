@@ -2362,7 +2362,7 @@
     <string name="may_do_kind_you_said_reads">قلت إنها تقرأ فقط</string>
     <string name="may_do_kind_you_say_reads">لا يعرف KIFF الأداة %1$s. أنت تقول إنها تقرأ فقط. لا يستطيع KIFF التحقق من ذلك، لذا تبقى استدعاءاتها من النوع الذي لا يمكن التراجع عنه: كل استدعاء يسألك أولًا أو يُرفض، إلا إذا فتحت هذه Card الأداة %1$s وعدّت استدعاءاتها؛ عندها تعمل ضمن ذلك العدد. الاستدعاء الذي يذكر مبلغًا يسألك دائمًا. هذا لهذه Card فقط: إن تغيّرت Card، فسيُطلب رأيك مجددًا.</string>
     <string name="may_do_one_approval">موافقة واحدة. لتغيير ما يمكنه فعله، أخبر Coach بكلماتك الخاصة في أي وقت.</string>
-    <string name="may_do_signins_kept">تحتفظ Composio، شريكتنا في تسجيل الدخول، بعمليات تسجيل دخولك؛ ولا يراها taf أبدًا.</string>
+    <string name="may_do_signins_kept">تُحفَظ عمليات تسجيل دخولك مشفّرة، لدينا أو لدى Composio، شريكتنا في تسجيل الدخول؛ ولا يراها taf أبدًا.</string>
     <string name="may_do_unclear_step">إذا لم يستطع معرفة ما ستفعله خطوة ما، فلا يفعلها من دونك.</string>
     <string name="mission_log">السجل</string>
     <string name="mission_read_only">للقراءة فقط · الأحدث أولًا</string>

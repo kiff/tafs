@@ -2149,7 +2149,7 @@
     <string name="may_do_kind_you_said_reads">prema vama samo čita</string>
     <string name="may_do_kind_you_say_reads">KIFF ne poznaje %1$s. Navodite da samo čita. KIFF to ne može provjeriti, pa se njegovi pozivi i dalje računaju kao oni koji se ne mogu poništiti: svaki vas najprije pita ili se odbija, osim ako ovaj Card otvara %1$s i broji njegove pozive; tada rade unutar tog broja. Poziv koji navodi iznos uvijek vas pita. To vrijedi samo za ovaj Card: ako se Card promijeni, ponovno će vas pitati.</string>
     <string name="may_do_one_approval">Jedno odobrenje. Da biste promijenili što smije raditi, recite to Coachu svojim riječima, bilo kada.</string>
-    <string name="may_do_signins_kept">Vaše prijave čuva Composio, naš partner za prijavu; taf ih nikada ne vidi.</string>
+    <string name="may_do_signins_kept">Vaše se prijave čuvaju šifrirane, kod nas ili kod Composia, našeg partnera za prijavu; taf ih nikada ne vidi.</string>
     <string name="may_do_unclear_step">Ako ne može utvrditi što bi neki korak učinio, ne čini ga bez vas.</string>
     <string name="mission_log">Povijest</string>
     <string name="mission_read_only">Samo za čitanje · najnovije prvo</string>

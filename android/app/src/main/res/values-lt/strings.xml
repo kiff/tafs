@@ -2220,7 +2220,7 @@
     <string name="may_do_kind_you_said_reads">nurodėte, kad tik skaito</string>
     <string name="may_do_kind_you_say_reads">KIFF nežino įrankio %1$s. Nurodote, kad jis tik skaito. KIFF negali to patikrinti, todėl jo užklausos vis tiek laikomos tokiomis, kurių negalima atšaukti: kiekviena pirmiausia klausia jūsų arba atmetama, nebent ši Card atidaro %1$s ir skaičiuoja jo užklausas; tada jos veikia to skaičiaus ribose. Užklausa, kurioje nurodyta suma, visada klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo.</string>
     <string name="may_do_one_approval">Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.</string>
-    <string name="may_do_signins_kept">Jūsų prisijungimus saugo Composio, mūsų prisijungimo partneris; taf jų niekada nemato.</string>
+    <string name="may_do_signins_kept">Jūsų prisijungimai saugomi užšifruoti pas mus arba pas Composio, mūsų prisijungimo partnerį; taf jų niekada nemato.</string>
     <string name="may_do_unclear_step">Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro.</string>
     <string name="mission_log">Istorija</string>
     <string name="mission_read_only">Tik skaityti · naujausi viršuje</string>

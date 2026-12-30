@@ -2079,7 +2079,7 @@
     <string name="may_do_kind_you_said_reads">has dit que només llegeix</string>
     <string name="may_do_kind_you_say_reads">KIFF no coneix %1$s. Indiques que només llegeix. KIFF no ho pot comprovar, així que les seves crides compten igualment com a crides que no es poden desfer: cadascuna et pregunta primer, o es rebutja, tret que aquest Card obri %1$s i en compti les crides; llavors funcionen dins d\'aquest compte. Una crida que indiqui un import sempre et pregunta. Això val només per a aquest Card: si el Card canvia, se\'t tornarà a preguntar.</string>
     <string name="may_do_one_approval">Una sola aprovació. Per canviar què pot fer, digues-ho a Coach amb les teves paraules, quan vulguis.</string>
-    <string name="may_do_signins_kept">Composio, el nostre soci d\'inici de sessió, conserva els teus inicis de sessió; el taf no els veu mai.</string>
+    <string name="may_do_signins_kept">Els teus inicis de sessió es conserven xifrats, per nosaltres o per Composio, el nostre soci d\'inici de sessió; el taf no els veu mai.</string>
     <string name="may_do_unclear_step">Si no pot saber què faria un pas, no el fa sense tu.</string>
     <string name="mission_log">Registre</string>
     <string name="mission_read_only">Només lectura · primer el més recent</string>

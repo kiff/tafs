@@ -2149,7 +2149,7 @@
     <string name="may_do_kind_you_said_reads">tu norādīji, ka tikai lasa</string>
     <string name="may_do_kind_you_say_reads">KIFF nezina rīku %1$s. Tu norādi, ka tas tikai lasa. KIFF to nevar pārbaudīt, tāpēc tā izsaukumi joprojām skaitās tādi, kurus nevar atsaukt: katrs vispirms jautā tev vai tiek noraidīts, izņemot gadījumu, kad šī Card atver %1$s un skaita tā izsaukumus; tad tie darbojas šī skaita robežās. Izsaukums, kurā minēta summa, vienmēr jautā tev. Tas attiecas tikai uz šo Card: ja Card mainās, tev jautās vēlreiz.</string>
     <string name="may_do_one_approval">Viens apstiprinājums. Lai mainītu, ko tas drīkst darīt, jebkurā laikā pasaki to Coach saviem vārdiem.</string>
-    <string name="may_do_signins_kept">Tavus pieteikšanās datus glabā Composio, mūsu pieteikšanās partneris; taf tos nekad neredz.</string>
+    <string name="may_do_signins_kept">Tavi pieteikšanās dati tiek glabāti šifrēti pie mums vai pie Composio, mūsu pieteikšanās partnera; taf tos nekad neredz.</string>
     <string name="may_do_unclear_step">Ja tas nevar noteikt, ko darītu kāds solis, tas to nedara bez tevis.</string>
     <string name="mission_log">Vēsture</string>
     <string name="mission_read_only">Tikai lasīšanai · jaunākie vispirms</string>

@@ -2007,7 +2007,7 @@
     <string name="may_do_kind_you_said_reads">您表示只會讀取</string>
     <string name="may_do_kind_you_say_reads">KIFF 不認識 %1$s。您表示它只會讀取。KIFF 無法確認這一點，所以它的呼叫仍算作無法復原的呼叫：除非這張 Card 開啟 %1$s 並計算其呼叫次數，否則每次呼叫都會先詢問您，或遭到拒絕；開啟並計數時，則在該次數內執行。指明金額的呼叫一律會詢問您。這只適用於這張 Card：如果 Card 變更，會再次詢問您。</string>
     <string name="may_do_one_approval">只需核准一次。想更改它能做的事，隨時用您自己的話告訴 Coach。</string>
-    <string name="may_do_signins_kept">您的登入資訊由我們的登入合作夥伴 Composio 保管；taf 永遠看不到。</string>
+    <string name="may_do_signins_kept">您的登入資訊以加密方式由我們或我們的登入合作夥伴 Composio 保管；taf 永遠看不到。</string>
     <string name="may_do_unclear_step">如果無法判斷某個步驟會做什麼，沒有您就不會進行。</string>
     <string name="mission_log">日誌</string>
     <string name="mission_read_only">唯讀 · 最新在前</string>

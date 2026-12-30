@@ -3993,7 +3993,7 @@ enum Words {
         }
         /// One approval. To change what it may do, tell Coach in your own words, any time.
         static var oneApproval: String { Words.line("may_do.one_approval") }
-        /// Your sign-ins are kept by Composio, our sign-in partner; the taf never sees them.
+        /// Your sign-ins are kept encrypted, by us or by Composio, our sign-in partner; the taf never sees them.
         static var signinsKept: String { Words.line("may_do.signins_kept") }
         /// If it can't tell what a step would do, it doesn't do it without you.
         static var unclearStep: String { Words.line("may_do.unclear_step") }

@@ -2220,7 +2220,7 @@
     <string name="may_do_kind_you_said_reads">podľa vás len číta</string>
     <string name="may_do_kind_you_say_reads">KIFF nepozná %1$s. Uvádzate, že len číta. KIFF to nevie overiť, takže jeho volania sa naďalej počítajú medzi tie, ktoré sa nedajú vrátiť: každé sa vás najprv opýta alebo je odmietnuté, ak táto Card %1$s neotvorí alebo nepočíta jeho volania. Ak ho otvorí a počíta, bežia v rámci tohto počtu. Volanie, ktoré uvádza sumu, sa vás vždy opýta. Platí to len pre túto Card: keď sa Card zmení, opýta sa vás znova.</string>
     <string name="may_do_one_approval">Jedno schválenie. Ak chcete zmeniť, čo smie robiť, povedzte to kedykoľvek Coachovi vlastnými slovami.</string>
-    <string name="may_do_signins_kept">Vaše prihlásenia uchováva Composio, náš partner pre prihlasovanie; taf ich nikdy nevidí.</string>
+    <string name="may_do_signins_kept">Vaše prihlásenia sa uchovávajú šifrovane u nás alebo v Composio, našom partnerovi pre prihlasovanie; taf ich nikdy nevidí.</string>
     <string name="may_do_unclear_step">Keď nevie rozpoznať, čo by krok urobil, neurobí ho bez vás.</string>
     <string name="mission_log">Záznam</string>
     <string name="mission_read_only">Len na čítanie · najnovšie navrchu</string>

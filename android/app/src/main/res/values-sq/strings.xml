@@ -2078,7 +2078,7 @@
     <string name="may_do_kind_you_said_reads">thatë se vetëm lexon</string>
     <string name="may_do_kind_you_say_reads">KIFF nuk e njeh %1$s. Ju thoni se vetëm lexon. KIFF nuk mund ta verifikojë këtë, prandaj thirrjet e tij vazhdojnë të llogariten si thirrje që nuk mund të zhbëhen: secila ju pyet së pari ose refuzohet, përveç nëse ky Card e hap %1$s dhe ia numëron thirrjet; atëherë ato punojnë brenda këtij numri. Një thirrje që përmend një shumë ju pyet gjithmonë. Kjo vlen vetëm për këtë Card: nëse Card ndryshon, do t\'ju pyesë përsëri.</string>
     <string name="may_do_one_approval">Një miratim i vetëm. Për të ndryshuar se çfarë mund të bëjë, ia thoni Coach me fjalët tuaja, në çdo kohë.</string>
-    <string name="may_do_signins_kept">Hyrjet tuaja i ruan Composio, partneri ynë i hyrjes; taf-i nuk i sheh kurrë.</string>
+    <string name="may_do_signins_kept">Hyrjet tuaja ruhen të enkriptuara, nga ne ose nga Composio, partneri ynë i hyrjes; taf-i nuk i sheh kurrë.</string>
     <string name="may_do_unclear_step">Nëse nuk e kupton se çfarë do të bënte një hap, nuk e bën pa ju.</string>
     <string name="mission_log">Regjistri</string>
     <string name="mission_read_only">Vetëm lexim · më të rejat së pari</string>

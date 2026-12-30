@@ -2078,7 +2078,7 @@
     <string name="may_do_kind_you_said_reads">diňe okaýar diýdiňiz</string>
     <string name="may_do_kind_you_say_reads">KIFF %1$s guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz. KIFF muny barlap bilmeýär, şonuň üçin onuň çagyryşlary henizem yzyna gaýtaryp bolmaýan çagyryşlar hökmünde hasaplanýar: bu Card %1$s guralyny açmasa ýa-da çagyryşlaryny sanamasa, her çagyryş ilki sizden soraýar ýa-da ret edilýär. Açyp sanasa, çagyryşlar şol sanyň çäginde işleýär. Mukdar görkezýän çagyryş hemişe sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar.</string>
     <string name="may_do_one_approval">Bir tassyklama. Onuň näme edip biljegini üýtgetmek üçin islän wagtyňyz Coach-a öz sözleriňiz bilen aýdyň.</string>
-    <string name="may_do_signins_kept">Giriş maglumatlaryňyzy giriş hyzmatdaşymyz Composio saklaýar; taf olary hiç haçan görmeýär.</string>
+    <string name="may_do_signins_kept">Giriş maglumatlaryňyz şifrlenen görnüşde bizde ýa-da giriş hyzmatdaşymyz Composio-da saklanýar; taf olary hiç haçan görmeýär.</string>
     <string name="may_do_unclear_step">Bir ädimiň näme etjegini anyklap bilmese, ony sizsiz etmeýär.</string>
     <string name="mission_log">Žurnal</string>
     <string name="mission_read_only">Diňe okamak · täzesi ilki</string>
