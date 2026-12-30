@@ -942,6 +942,36 @@ final class PlanqueTests: XCTestCase {
         XCTAssertTrue(view.contains(".disabled(busy || !ready(grant) || (isFresh(grant) && freshMoves == nil))"), "Approve waits for the list")
     }
 
+    /// A new sign-in planque refuses over a list that moved since it was drawn (`fresh_list_changed`) is marked once, and its
+    /// sheet reads the list again before the next Approve; a computer's ask for one is never signed here, and says so.
+    func testANewSignInRefusedOverAMovedListIsReadAgainAndAComputersAskForOneCantBeApprovedHere() async throws {
+        let vendor = StubVendor()
+        vendor.cancel = true
+        let model = await model(signer: FaceIDSigner(), vendor: vendor)
+        model.planqueSetUp(for: "t_01")
+        let fresh = "{" + #""reconnect":"fresh","# + String(Self.grantJSONFor("g_01", status: "needs_reconnect").dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(fresh)]}"#)
+        await model.refreshConnections()
+
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/connect-fresh"] = (409, #"{"error":"fresh_list_changed"}"#)
+        let refused = await model.connect(grantID: "g_01", shown: Self.digest, again: true, freshMoves: [FreshMove(id: "g_01", taf: "Refunds")])
+        XCTAssertNil(refused)
+        XCTAssertTrue(model.takeFreshListMoved("g_01"), "marked: its sheet reads the list again")
+        XCTAssertFalse(model.takeFreshListMoved("g_01"), "said once")
+
+        StubProtocol.responses["GET /v1/accounts/t_01/grants?grant=g_01&digest=\(Self.digest)"] = (200, #"{"grants":[\#(fresh)]}"#)
+        StubProtocol.sent = []
+        let asked = await model.connect(grantID: "g_01", shown: Self.digest, ask: Ask(id: "ask_1", body: "{}"))
+        XCTAssertNil(asked)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.httpMethod == "POST" && $0.url?.host == "planque.test" }, "nothing sent to planque")
+        XCTAssertEqual(model.lastError, Words.Approval.askCantApproveHere)
+
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        let view = try String(contentsOf: root.appendingPathComponent("Views/ConnectAppsView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("} else if model.takeFreshListMoved(grant.id) {"), "the sheet asks after a refusal")
+        XCTAssertTrue(view.contains("freshMoves = nil\n                    freshRead = false\n                    freshMoves = await model.freshMoves(of: start.grant)"), "and reads the list again, Approve off meanwhile")
+    }
+
     /// One Face ID approves the grant; the vendor's sign-in comes back with planque's code,
     /// and the phone confirms it. A draft named with a grant not yet connected isn't read:
     /// KIFF takes a taf's Cards only once its tools are connected.

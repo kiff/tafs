@@ -9568,6 +9568,13 @@ final class AppModel: ObservableObject {
     /// (`lastError`).
     /// The connections a new sign-in of `grantID` brings back, read alone from planque for its sheet to draw before the yes,
     /// this one first. Nil when it couldn't be read: then the sheet offers no yes, since nothing says which come back.
+    /// The new sign-ins planque refused over a list that moved since it was drawn (`fresh_list_changed`): their sheet reads the
+    /// list again, so the next yes signs what it draws then (`takeFreshListMoved`).
+    private(set) var freshListMoved: Set<String> = []
+
+    /// Whether planque refused `grantID`'s last yes over a list that moved, said once.
+    func takeFreshListMoved(_ grantID: String) -> Bool { freshListMoved.remove(grantID) != nil }
+
     func freshMoves(of grantID: String) async -> [FreshMove]? {
         guard mode == .kiff, let read = try? await planque.grantAlone(grantID) else { return nil }
         // A planque that serves no list says nothing of the others: none drawn, and no hash signed, as on Android.
@@ -9845,6 +9852,11 @@ final class AppModel: ObservableObject {
         // A new sign-in brings back the account's other connections: it goes only over a list read for this yes and drawn
         // (`freshMoves`), whichever way it came in. One never read sends nothing; what was shown is out of date, and a sheet
         // then reads the list and draws it. Read with none served, it goes on with no hash.
+        // A computer's ask is never a new sign-in this phone signs: its own words, before any other check.
+        if ask != nil, fresh || grant.reconnectsFresh {
+            lastError = Words.Approval.askCantApproveHere
+            return nil
+        }
         if fresh || grant.reconnectsFresh, freshMoves == nil {
             lastError = Words.Version.outOfDateCard
             return nil
@@ -10042,6 +10054,8 @@ final class AppModel: ObservableObject {
         } catch {
             lastError = Words.Connect.notConnected(why: "\(error.localizedDescription)")
             failureIsTheRequests = Self.refusesTheRequest(error)
+            // planque refused a new sign-in over a list that moved since it was drawn: the sheet reads it again.
+            if case .server(_, "fresh_list_changed", _)? = error as? PlanqueClient.PlanqueError { freshListMoved.insert(grant.id) }
             await refreshConnections()
             return nil
         }

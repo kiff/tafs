@@ -1352,6 +1352,12 @@ struct ConnectApprovalSheet: View {
                                          freshMoves: isFresh(grant) ? freshMoves : nil) {
                     await onAgain?()
                     dismiss()
+                } else if model.takeFreshListMoved(grant.id) {
+                    // planque refused it over a list that moved: read again, and drawn, before the next Approve signs it.
+                    freshMoves = nil
+                    freshRead = false
+                    freshMoves = await model.freshMoves(of: start.grant)
+                    freshRead = true
                 } else if model.lastError == Words.Version.outOfDateCard {
                     // Out of date: the sheet now draws the request as it is, and that's what the next Approve signs.
                     drawnDigest = model.grants.first { $0.id == grant.id }?.digest
