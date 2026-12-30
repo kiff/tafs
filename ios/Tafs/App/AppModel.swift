@@ -1134,7 +1134,7 @@ final class AppModel: ObservableObject {
         forgetAIConsent()
         voice.signedOut()
         // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
-        waitingMessages = []
+        waitingMessages = []; waitingCoach = []
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
         tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; heldReadState = .reading; asksUnread = false; record = []; recordReadState = .reading; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
@@ -2340,7 +2340,7 @@ final class AppModel: ObservableObject {
         forgetAIConsent()
         voice.signedOut()
         // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
-        waitingMessages = []
+        waitingMessages = []; waitingCoach = []
         accountGeneration += 1
         kiffTenant = nil
         sessionHasKey = false
@@ -7230,6 +7230,8 @@ final class AppModel: ObservableObject {
     @Published var offline = false
     /// What waits for the internet, in the order it was written (`WaitingMessage`): in memory only, never on the disk.
     @Published var waitingMessages: [WaitingMessage] = []
+    /// What waits for the internet in Coach's conversations (`WaitingCoachMessage`), each with the one it was written in.
+    @Published var waitingCoach: [WaitingCoachMessage] = []
     /// The phone's network watch, one for the app (`watchNetwork`).
     var networkWatch: NWPathMonitor?
     /// Whether `sendWaiting` is at work: one at a time, so nothing goes twice.
@@ -10573,6 +10575,58 @@ final class AppModel: ObservableObject {
     private var setupFreshSent: Int?
     /// Where each box went when its conversation was named or moved, so words given back to a box taken at Send follow it.
     private var setupBoxMoves: [String: String] = [:]
+    /// Coach's waiting messages in the conversation on screen, in the order they were written.
+    var waitingHereInCoach: [WaitingCoachMessage] {
+        waitingCoach.filter { $0.account == accountGeneration && currentSetupBox($0.box) == setupBoxKey }
+    }
+
+    /// Don't send, under one of Coach's waiting messages: its words go back to its own box, ahead of what's there; nothing is sent.
+    func dontSendCoach(_ id: UUID) {
+        guard let i = waitingCoach.firstIndex(where: { $0.id == id }) else { return }
+        let w = waitingCoach.remove(at: i)
+        if w.account == accountGeneration { giveBackCoach(w) }
+    }
+
+    private func giveBackCoach(_ w: WaitingCoachMessage) {
+        let key = currentSetupBox(w.box)
+        setupBoxes[key] = [w.text, setupBoxes[key]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    /// Coach's waiting messages go, once each, in order, while the phone stays online, each to the conversation it was
+    /// written in: the one on screen through its own Send, any other straight to its session (or as the new conversation it
+    /// was to start), with nothing drawn on the one on screen. Lost again with no answer, it waits on, first; refused, its words
+    /// go back to its own box.
+    func sendWaitingCoach() async {
+        while !offline, let w = waitingCoach.first {
+            waitingCoach.removeFirst()
+            guard w.account == accountGeneration else { continue }
+            if currentSetupBox(w.box) == setupBoxKey {
+                let taken = await submitSetup(w.text, messageID: w.id)
+                guard w.account == accountGeneration else { return }
+                if offline, let i = setupUnsent.lastIndex(where: { $0.messageID == w.id && $0.text == w.text }) {
+                    setupUnsent.remove(at: i)
+                    waitingCoach.insert(w, at: 0)
+                    return
+                }
+                if !taken { giveBackCoach(w) }
+                continue
+            }
+            guard let s = setupTaf else { giveBackCoach(w); continue }
+            do {
+                let sent = try await cloud.sendMessage(s.id, text: w.text, to: w.target, messageID: w.id)
+                guard w.account == accountGeneration else { return }
+                if w.target.newChat { moveSetupBox(from: currentSetupBox(w.box), to: "chat:" + sent.session) }
+            } catch {
+                guard w.account == accountGeneration else { return }
+                if offline, !(error is TafsCloud.CloudError) {
+                    waitingCoach.insert(w, at: 0)
+                    return
+                }
+                giveBackCoach(w)
+            }
+        }
+    }
+
     /// A box's key now, after the moves since it was taken.
     private func currentSetupBox(_ key: String) -> String {
         var key = key
@@ -12128,6 +12182,14 @@ final class AppModel: ObservableObject {
     func submitSetup(_ text: String, files: [TafsCloud.AttachmentRef] = [], messageID: UUID? = nil) async -> Bool {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let messageID = messageID ?? UUID()
+        // No internet: words wait in this conversation and go once it's back, to this conversation, whichever is open then
+        // (`sendWaitingCoach`); one with files stays in the composer, under the line that says why.
+        if mode == .kiff, offline, setupStarted {
+            guard files.isEmpty, !text.isEmpty else { return false }
+            guard text.count <= Self.chatLimit else { return false }
+            waitingCoach.append(WaitingCoachMessage(id: messageID, text: text, box: setupBoxKey, target: setupTarget, account: accountGeneration))
+            return true
+        }
         // What the send belongs to is taken before its first wait (Coach's start): if another conversation is opened
         // meanwhile (Improve on another taf), nothing goes, and the words stay; if another account is in by then,
         // nothing comes back to its box (true: there's nothing to put back).

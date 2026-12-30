@@ -3,12 +3,13 @@ import SwiftUI
 /// A message written with no internet, in its chat until it goes (design/no-internet-mockup): the person's own bubble with a
 /// dashed edge, "Waiting to send" under it, and Don't send, which gives its words back to the box. Held in memory only.
 struct WaitingBubble: View {
-    let message: WaitingMessage
+    /// Its words, as written.
+    let text: String
     let dontSend: () -> Void
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 6) {
-            ChatBubble(message: TafsCloud.ChatMessage(at: Date(), from: .owner, text: message.text, session: "waiting"), taf: nil)
+            ChatBubble(message: TafsCloud.ChatMessage(at: Date(), from: .owner, text: text, session: "waiting"), taf: nil)
                 .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.dim, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                 .opacity(0.8)
             HStack(spacing: 12) {

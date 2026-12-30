@@ -306,7 +306,7 @@ struct TafChatView: View {
                         }
                         // Written with no internet: here until it goes, in the order it was written (`WaitingMessage`).
                         ForEach(model.waiting(in: tafID)) { w in
-                            WaitingBubble(message: w, dontSend: { model.dontSend(w.id) })
+                            WaitingBubble(text: w.text, dontSend: { model.dontSend(w.id) })
                                 .id("waiting|\(w.id.uuidString)")
                         }
                         // Talk's room, above the end the chat scrolls to: at its newest, the last message ends above Talk,

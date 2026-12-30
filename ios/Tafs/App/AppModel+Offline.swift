@@ -33,7 +33,7 @@ extension AppModel {
     func networkChanged(_ online: Bool) {
         guard offline == online else { return }
         offline = !online
-        if online { Task { await sendWaiting() } }
+        if online { Task { await sendWaiting(); await sendWaitingCoach() } }
     }
 
     /// `submitChat` with no internet: a message too long says so and stays in the composer, as a send would; any other
@@ -80,4 +80,15 @@ extension AppModel {
             if !taken { giveBackTafDraft(w.text, to: w.tafID) }
         }
     }
+}
+
+/// A message written to Coach with no internet: as `WaitingMessage`, with the conversation it was written in, so it goes there
+/// whichever conversation is open when the internet is back.
+struct WaitingCoachMessage: Identifiable, Equatable {
+    let id: UUID
+    let text: String
+    /// The conversation's box when it was written (`setupBoxKey`), followed through its moves, and where it goes (`setupTarget`).
+    let box: String
+    let target: TafsCloud.ChatTarget
+    let account: Int
 }
