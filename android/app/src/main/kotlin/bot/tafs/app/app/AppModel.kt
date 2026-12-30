@@ -9981,13 +9981,13 @@ class AppModel(
   /**
    * "Open in the taf's chat" on Coach's [ASK_TAF] card: the person's words go in that taf's message box, ahead of anything typed
    * there and not twice, and nothing is sent. The taf's local id to open, or null where there's nothing to open: sample data, a
-   * taf that isn't in the list, or one this person may not use. tafs cloud checks the taf again when they send.
+   * taf that isn't in the list, or one tafs cloud doesn't say they may ask (`may_ask`). tafs cloud checks it again when they send.
    */
   fun openTafChatWith(cloudId: String, words: String): String? {
     val s = _state.value
     if (s.mode != Mode.kiff || words.isBlank()) return null
     val taf = s.tafByCloudId(cloudId) ?: return null
-    if (s.access[taf.id]?.use != true) return null
+    if (!taf.mayAsk) return null
     val typed = s.drafts[s.chatKey(taf.id)].orEmpty()
     setDraft(taf.id, if (typed.isBlank()) words else if (typed.startsWith(words)) typed else words + "\n\n" + typed)
     return taf.id

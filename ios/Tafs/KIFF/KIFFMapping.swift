@@ -446,14 +446,23 @@ extension KIFFMapping {
     /// and a list or object written out in full below its name, each item (1, 2, …) or field on its own line, two
     /// spaces deeper each level, keys in code point order at every level (contracts/held-arguments.json). Nothing the
     /// call carries is ever folded to "…": a held browser call's `steps` are what the owner signs, and a step the line
-    /// hid could click what the taf's words never said (red-team, 27 Nov). The amount isn't repeated (it's shown
-    /// above), nor the gateway's own arguments; an empty string at the top says nothing and isn't shown.
+    /// hid could click what the taf's words never said (red-team, 27 Nov). Every argument KIFF keeps is written but the one
+    /// the amount line draws above (`amountKey`), and that one only while it carries exactly the figure drawn: its exact
+    /// name, else the first in code point order that differs in case alone. A percent or a month count KIFF also lists as a
+    /// parameter is written, or it would show nowhere, and so is any other spelling or value of the amount, which is what
+    /// goes to the vendor. Not the gateway's own arguments; an empty string at the top says nothing and isn't shown.
     static func details(of e: KIFFClient.CardException) -> [String] {
         guard let arguments = e.arguments else { return [] }
-        let shown = Set((e.parameterUnits ?? [:]).keys.map { $0.lowercased() }).union((e.parameters ?? [:]).keys.map { $0.lowercased() })
-        return arguments.keys.sorted(by: codePointOrder).flatMap { key -> [String] in
+        let sorted = arguments.keys.sorted(by: codePointOrder)
+        let drawn: String? = {
+            guard amount(of: e) != nil, let key = amountKey(of: e), let figure = e.parameters?[key] else { return nil }
+            guard let candidate = sorted.first(where: { $0 == key }) ?? sorted.first(where: { $0.lowercased() == key.lowercased() }),
+                  case .number(let n)? = arguments[candidate], HeldArgumentsReader.plainLiteral(n) == String(figure) else { return nil }
+            return candidate
+        }()
+        return sorted.flatMap { key -> [String] in
             let k = key.lowercased()
-            guard !shown.contains(k), !kiffOwnArguments.contains(k), let value = arguments[key] else { return [] }
+            guard key != drawn, !kiffOwnArguments.contains(k), let value = arguments[key] else { return [] }
             if case .text(let t) = value, t.isEmpty { return [] }
             return argumentLines(visible(key), value, depth: 0)
         }
@@ -529,6 +538,17 @@ extension KIFFMapping {
     static func betweenRuns(_ work: TafsCloud.TafWork.Summary?) -> Bool {
         guard let status = work?.status, !status.isEmpty else { return false }
         return status != "working"
+    }
+
+    /// The one parameter the amount line draws (`amount(of:)`): the first, in key order, that KIFF declares a unit for, else
+    /// the one a breach sums; else none. Details leaves out that one alone, and only while it's drawn with its figure.
+    static func amountKey(of e: KIFFClient.CardException) -> String? {
+        guard let parameters = e.parameters, !parameters.isEmpty else { return nil }
+        let units = Set((e.parameterUnits ?? [:]).keys.map { $0.lowercased() })
+        let sorted = parameters.keys.sorted()
+        if let declared = sorted.first(where: { units.contains($0.lowercased()) }) { return declared }
+        let summedNames = e.breaches.compactMap { $0.quantity.flatMap(summed) }.map { $0.lowercased() }
+        return sorted.first(where: { summedNames.contains($0.lowercased()) })
     }
 
     static func amount(of e: KIFFClient.CardException) -> Money? {
