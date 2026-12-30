@@ -16,10 +16,14 @@ import { RETENTION_NS } from "./tafdef.js";
 import { wordsIn, type Lang } from "./words/index.js";
 import { UNSEEN } from "./plain.js";
 
-export type AskState = "accepted" | "working" | "done" | "no_taf" | "failed";
+/**
+ * `named`: Coach named the one taf for it with its `ask_taf` card, and the paired phone sends the watch's own words to that
+ * taf (`POST /v1/watch/asks` with `taf_id`), which makes a request of its own; nothing more comes of this one.
+ */
+export type AskState = "accepted" | "working" | "done" | "no_taf" | "failed" | "named";
 
 /** The states nothing more comes of: only a request in one of them can be replied to. */
-export const ASK_FINAL: readonly AskState[] = ["done", "no_taf", "failed"];
+export const ASK_FINAL: readonly AskState[] = ["done", "no_taf", "failed", "named"];
 
 /** A watch request as tafs cloud keeps it. */
 export interface Ask {
@@ -194,8 +198,9 @@ export function shownAsk(ask: Ask, lang: Lang): ShownAsk {
     ...(ask.line ? { line: ask.line } : {}),
     ...(ask.more ? { more: true } : {}),
     ...(ask.held ? { held: true } : {}),
-    // {name}: who holds the request now, its taf once there's one, else Coach (the same word in every language).
-    words: wordsIn(lang).watch_ask[ask.state].replace("{name}", ask.taf?.name ?? "Coach"),
+    // {name}: who holds the request now, its taf once there's one, else Coach (the same word in every language). A named one
+    // reads as sent to that taf, which is what's happened: the phone sends the watch's words there.
+    words: wordsIn(lang).watch_ask[ask.state === "named" ? "accepted" : ask.state].replace("{name}", ask.taf?.name ?? "Coach"),
     at: ask.at, updated: ask.updated,
   };
 }

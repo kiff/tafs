@@ -369,6 +369,40 @@ describe("the watch's conversation", () => {
     expect(ask).not.toHaveProperty("line");
   });
 
+  // A Coach that opens a taf's chat starts nothing: it names the taf with its card, and the phone sends the watch's own words there.
+  it("is named for the taf Coach's card opens, of the account's own, and nothing more comes of it here", async () => {
+    const { w, id, coachRun } = await asked();
+    const run = w.agents.runs.find((r) => r.id === coachRun)!;
+    w.agents.show(run, { type: "ask_taf", id: "ask-1", taf_id: CAL, text: ASK.text });
+    Object.assign(run, { status: "COMPLETED", output: "Calendar: it's yours to send." });
+    const ref = [...w.agents.notified.entries()].find(([r]) => r === coachRun)![1].ref;
+    await w.ended(ref, coachRun, COACH, "COMPLETED");
+    expect(await w.askOf(id)).toMatchObject({ state: "named", taf: { id: CAL, name: "Calendar" }, line: "Calendar: it's yours to send." });
+    // The phone reads it as sent to that taf, which is what's happened.
+    expect((await w.call("GET", `/v1/watch/asks/${id}`, undefined, {})).body).toMatchObject({ ask: { state: "named", taf: { id: CAL }, words: "Sent · Calendar has it" } });
+    // Nothing was started for it: no run of the taf's.
+    expect(w.agents.runs.filter((r) => r.agent === CAL)).toEqual([]);
+  });
+
+  it("fails a request whose card names a taf that isn't the account's, or Coach itself, and isn't named by a card of another run", async () => {
+    for (const taf_id of ["taf-00000000000000000000", COACH]) {
+      const { w, id, coachRun } = await asked();
+      const run = w.agents.runs.find((r) => r.id === coachRun)!;
+      w.agents.show(run, { type: "ask_taf", id: "ask-1", taf_id, text: ASK.text });
+      Object.assign(run, { status: "COMPLETED", output: "Calendar: it's yours to send." });
+      const ref = [...w.agents.notified.entries()].find(([r]) => r === coachRun)![1].ref;
+      await w.ended(ref, coachRun, COACH, "COMPLETED");
+      expect(await w.askOf(id), taf_id).toMatchObject({ state: "failed" });
+    }
+    const { w, id, coachRun } = await asked();
+    const run = w.agents.runs.find((r) => r.id === coachRun)!;
+    w.agents.show({ ...run, id: "run-earlier" }, { type: "ask_taf", id: "ask-0", taf_id: CAL, text: ASK.text });
+    Object.assign(run, { status: "COMPLETED", output: "" });
+    const ref = [...w.agents.notified.entries()].find(([r]) => r === coachRun)![1].ref;
+    await w.ended(ref, coachRun, COACH, "COMPLETED");
+    expect(await w.askOf(id)).toMatchObject({ state: "no_taf" });
+  });
+
   it("refuses a hand-over that names no chat while the person's watch request chooses its taf, never sending it the ordinary way", async () => {
     // KIFF once kept taf_task's schema from before it asked for the chat, so the call came with none,
     // went to the taf's own chat, and the watch never heard its answer.

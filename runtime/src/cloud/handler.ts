@@ -23482,7 +23482,12 @@ async function watchCoachEnded(tenant: string, id: string, note: { run: string; 
     // line. No taf took it only when Coach's turn ends with nothing to show. A turn that sent a taf_task this request never
     // took (the 17:33 ask) handed work over elsewhere: its sentence ("…: working.") is no answer, so the request failed.
     const handedElsewhere = (r.tally?.taf_task?.sent ?? 0) > 0 || (r.done ?? []).some((d) => d.tool === "taf_task");
-    Object.assign(ask, r.status !== "COMPLETED" || handedElsewhere ? { state: "failed" } : line ? { state: "done", line, ...more } : { state: "no_taf" });
+    // A Coach that opens a taf's chat names it with its card (`ask_taf`), and starts nothing: the phone sends the watch's own
+    // words to it. Named only for a taf of the account; one it isn't is no answer, so the request failed.
+    const named = r.status === "COMPLETED" && !handedElsewhere ? await watchNamedTaf(tenant, ask, note.run, deps) : undefined;
+    Object.assign(ask, r.status !== "COMPLETED" || handedElsewhere || named === "not_theirs" ? { state: "failed" }
+      : named ? { state: "named", taf: named, ...(line ? { line, ...more } : {}) }
+      : line ? { state: "done", line, ...more } : { state: "no_taf" });
   } else {
     return true; // routed: the taf's run tells how it went
   }
@@ -23490,6 +23495,21 @@ async function watchCoachEnded(tenant: string, id: string, note: { run: string; 
   delete ask.next;
   await watchChanged(tenant, ask, deps);
   return true;
+}
+
+/**
+ * The taf Coach's watch turn named with its `ask_taf` card, its last one in that run: the taf, when it's the account's own and
+ * not Coach or one being removed; `not_theirs` when it names another; undefined when it showed none, or the conversation
+ * couldn't be read. Whether the person may use it is the phone's send's to check, with their session (watchTafMessage).
+ */
+async function watchNamedTaf(tenant: string, ask: Ask, run: string, deps: Deps): Promise<{ id: string; name: string } | "not_theirs" | undefined> {
+  if (!ask.session) return undefined;
+  const { events } = await deps.agents.session(tenant, ask.session).catch(() => ({ events: [] as SessionEvent[] }));
+  const card = events.filter((e) => e.run === run && e.kind === "component" && (e.body as { type?: unknown } | undefined)?.type === "ask_taf").pop();
+  if (!card) return undefined;
+  const id = str((card.body as { taf_id?: unknown }).taf_id);
+  const taf = id ? (await deps.tafs.list(tenant)).find((t) => t.id === id && t.job !== SETUP_JOB && !t.removing) : undefined;
+  return taf ? { id: taf.id, name: taf.name } : "not_theirs";
 }
 
 /**

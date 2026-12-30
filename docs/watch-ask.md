@@ -75,8 +75,8 @@ message carries.
   so the chat is named. A routing turn that sent a `taf_task` the request never took ends it `failed`, never `done` with
   Coach's own sentence (the 19 Nov 17:33 ask read "Morning inbox: working." while the taf answered in its own chat).
 - **Once.** A request is claimed once per person and `client_id`: a retry gets the same request back and starts nothing.
-- **A reply waits for its request's end.** `reply_to` goes on in that request's conversation only once it's `done`, `no_taf` or
-  `failed`, with no turn of Coach's pending; before that it's 409 `reply_too_soon`, so a hand-over made for the earlier
+- **A reply waits for its request's end.** `reply_to` goes on in that request's conversation only once it's `done`, `no_taf`,
+  `failed` or `named`, with no turn of Coach's pending; before that it's 409 `reply_too_soon`, so a hand-over made for the earlier
   request can never count as the reply's.
 - **Cut off with the phone.** Removing the phone under Settings → Devices revokes its device key, and every watch request
   through it is refused.
@@ -99,7 +99,8 @@ requests:
 | `working` | the one taf has it; `taf` names it. A call held for the owner keeps it here, with a line | {name} is answering |
 | `done` | the taf finished, `line` saying what it did; or Coach answered it itself, `line` being Coach's sentence (its answer, why none can, or which could) | Done |
 | `no_taf` | no taf took it, and Coach's turn ended with nothing to show (no `line`) | No taf took it |
-| `failed` | the taf's run failed or was stopped, or Coach couldn't route it | That didn't work |
+| `failed` | the taf's run failed or was stopped, or Coach couldn't route it, or its card named a taf that isn't the account's | That didn't work |
+| `named` | Coach named the one taf with its card that opens a taf's chat (`ask_taf`), and started nothing; `taf` names it, and the phone sends the watch's own words there (below) | Sent · {name} has it |
 
 `words` is in the request's language, in all eight (`runtime/src/cloud/words`). `{name}` is who holds the request: its taf
 once `taf` names one, else Coach (one word in every language). The watch shows `line` when there is one, else `words`.
@@ -120,6 +121,17 @@ in; if Coach's turn can't be started, the taf's own two sentences, checked the s
   the account's Coach's; anything else has no `text`.
 - **Whether a watch may send to a taf** is read before any send: `GET /v1/watch/asks` answers `{asks, taf_chat}`, where
   `taf_chat` is always `true` now. The Wear OS watch doesn't read it: Send is always offered in a taf's chat.
+
+## A taf Coach names
+
+A Coach that opens a taf's chat with its card, `ask_taf {taf_id, text}`, never starts a taf's run itself. On the watch it
+names the one taf with that card, and tafs cloud reads it when Coach's turn ends (`watchNamedTaf`): the last such card of
+that turn, for a taf of the account that isn't Coach and isn't being removed, makes the request `named` with that `taf`.
+A card for any other taf makes it `failed`. Nothing is sent from here: the paired phone, reading the request, sends the
+watch's own words, as they came and never the card's `text`, to that taf with `POST /v1/watch/asks` and `taf_id`, under a
+new `client_id` (below). That request is the taf's own, and whether this person may use the taf is checked there, with
+their session. A Coach is given `ask_taf` only by its definition (`coach_types`), which every one of its chats shares, so
+it's given once every app draws the card.
 
 ## Chatting with a taf
 
