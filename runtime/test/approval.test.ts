@@ -7417,6 +7417,16 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     }
   });
 
+  // The page about a first Card is shown until tafs cloud hears of a Card yes of theirs, from KIFF alone (welcome.ts).
+  it("marks the person KIFF says confirmed it as having given a Card yes, and nobody else", async () => {
+    const j = await setup();
+    const welcome = async () => (await j.w.call("GET", "/v1/me/welcome", undefined)).body.first_card;
+    expect(await welcome()).toEqual({ show: true });
+    expect(await j.yes()).toEqual(TAKEN);
+    expect(await welcome()).toEqual({ show: false, approved_at: NOW.toISOString() });
+    expect(await j.w.coach.get("t_acme#card-yes#u_bo")).toBeUndefined();
+  });
+
   it("for a change of a taf at work too, whose row is gone from Home with the chat never opened again", async () => {
     const j = await setup();
     j.w.tafs.held.set("t_acme#taf-c1ea0000000000000000", { id: "taf-c1ea0000000000000000", name: "Cleaning", job: "custom", kiffAgent: "cleaning-x", nameClaim: "cl", created: "2026-10-15T09:00:00Z" });

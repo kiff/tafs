@@ -1,0 +1,1 @@
+- **The page about your first Card shows until your first Card yes, on every app alike:** tafs cloud says when, from KIFF's own word of the yes.

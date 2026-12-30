@@ -112,7 +112,7 @@ import { readProduct } from "./planque-products.js";
 import { ITEM_CONNECTIONS, itemToolsGroup, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
-import { markWelcomeSeen, markYesSeen, welcomeOf, yesOf } from "./welcome.js";
+import { firstCardOf, markCardYes, markWelcomeSeen, markYesSeen, welcomeOf, yesOf } from "./welcome.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, markUpgradeSeen, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
@@ -1390,11 +1390,12 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "welcome" && (method === "GET" || method === "POST")) {
     // The first-run welcome, and what a fingerprint says before the first one we ask for, each once per person
-    // (welcome.ts): on their record, so a later sign-in or a new device doesn't show it again.
+    // (welcome.ts): on their record, so a later sign-in or a new device doesn't show it again. And the page about a first
+    // Card, shown until KIFF has told tafs cloud of a Card yes of theirs.
     const me = await person(event, deps);
     if (method === "GET") {
-      const [welcome, yes] = await Promise.all([welcomeOf(deps.coach, me.tenantID, me.subject), yesOf(deps.coach, me.tenantID, me.subject)]);
-      return { welcome, yes };
+      const [welcome, yes, first_card] = await Promise.all([welcomeOf(deps.coach, me.tenantID, me.subject), yesOf(deps.coach, me.tenantID, me.subject), firstCardOf(deps.coach, me.tenantID, me.subject)]);
+      return { welcome, yes, first_card };
     }
     const seen = event.body ? parseBody(event).seen : undefined;
     if (seen !== undefined && seen !== "yes") throw new HTTPError(400, "seen is \"yes\", or left out for the welcome");
@@ -2508,6 +2509,9 @@ async function kiffYesRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     const approved = await approvedByStep(token, tenant, draft, deps.fetch, deps.kiffBase);
     const gone = !approved || dropped(approved.status);
     if (!gone && !issued(approved.status)) throw new KIFFError(503, "the draft's Cards aren't in force yet");
+    // Whoever KIFF says confirmed it has given a Card yes: their first Card's page shows no more, on any app (welcome.ts).
+    // Best effort: a mark not kept leaves the page to show once more, and never holds up the yes.
+    if (!gone && approved.by && deps.coach) await markCardYes(deps.coach, tenant, approved.by, deps.now?.() ?? new Date()).catch(() => undefined);
     const what = gone ? "gone" : await finishApproved(tenant, draft, approved, deps);
     console.log(JSON.stringify({ event: "kiff_yes", what, signed: id }));
     return json(200, { done: true, made: what === "made" });
