@@ -1,0 +1,1 @@
+- **Who may ask a taf is one answer for every app:** Home says it for each taf, from KIFF's word on who may use it.

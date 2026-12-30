@@ -3223,6 +3223,24 @@ describe("the home list", () => {
     expect(JSON.stringify(seen.body)).not.toContain("list_invoices");
   });
 
+  // Who may ask a taf is one rule, tafs cloud's, that every app draws "ask the taf" by: KIFF's `use`, the same that a message in
+  // the taf's chat is held to. Overseeing or managing it lists it on Home, read-only.
+  it("says of each taf whether this person may ask it, by KIFF's use alone, which is what its chat lets in", async () => {
+    for (const [access, ask] of [
+      [{ use: true, oversee: false, manage: false }, true],
+      [{ use: false, oversee: true, manage: true }, false],
+      [{ use: false, oversee: true, manage: false }, false],
+    ] as const) {
+      const w = world();
+      w.account.mandates = [raeCard];
+      w.account.access = { rae: access };
+      const r = await call(w, "GET", "/v1/home", { token: "ana" });
+      expect(r.body.tafs.map((t: { id: string; may_ask: unknown }) => [t.id, t.may_ask]), JSON.stringify(access)).toEqual([[RAE, ask]]);
+      // And the chat holds to the same: a message from someone who may not ask it is refused.
+      if (!ask) expect((await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "hello" } })).status).toBe(403);
+    }
+  });
+
   it("gives each taf its state, colour and Card summary, so the app combines nothing", async () => {
     const w = world();
     w.account.mandates = [raeCard];
@@ -3243,6 +3261,8 @@ describe("the home list", () => {
       last_result: null,
       // Nothing of it waits, and it neither ran nor changed in the last 24 hours: not in a "relevant now" sidebar.
       relevant_now: false,
+      // KIFF gives Ana `use` on it: she may ask it, and every app draws "ask the taf" by this alone.
+      may_ask: true,
       // Where its work stands, in words (docs/reliability.md).
       work: { status: "idle", line: "Next run Fri 16 Oct 12:30", needs_you: 0 },
       // Its health over its recent work (health.ts): nothing against it.
