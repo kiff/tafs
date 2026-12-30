@@ -4859,6 +4859,13 @@ final class AppModel: ObservableObject {
     /// The taf tafs cloud lists by `cloudID` (a card's `taf_id`), as this phone holds it; nil while it isn't listed.
     func tafID(forCloud cloudID: String) -> UUID? { holderIDs[cloudID] }
 
+    /// Whether this person may use the taf, as KIFF says for it (use, or manage): an `ask_taf` card hands into its chat only
+    /// then. Without KIFF's answer for it, nothing is offered.
+    func uses(_ tafID: UUID) -> Bool {
+        guard let a = kiffAgent(for: tafID).flatMap({ access[$0] }) else { return false }
+        return a.use || a.manage
+    }
+
     /// The `ask_taf` cards already opened, by id: their words went into the box once, and a second tap only opens the chat.
     private var askTafOpened: Set<String> = []
 
