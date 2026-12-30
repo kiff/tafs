@@ -92,6 +92,25 @@ and its tick (`AppModel.signInFromSample`), and there is no device-code sign-in,
 terms version. A code an older version kept is deleted at start (`AppModel.PENDING_SIGN_IN`). Home with no taf is the first
 Home for whoever may use Coach, and Account › Legal opens How tafs works.
 
+**"Your fingerprint is your yes," before the first fingerprint** (the flow's `first_yes` page and its `yes` cases). Every
+fingerprint the phone asks passes `FirstYesAuthenticator`, in front of the system's prompt, whatever it's for. It goes straight on
+once tafs cloud's record says, whole, that this person read the page: `GET /v1/me/welcome` answering `yes.show` exactly `false`
+(`WelcomeAnswer.yesRead`), read with the welcome at the session's start. Otherwise the page shows first (`FirstYesPage`, the
+flow's words for a phone): **Continue** goes on to the fingerprint and sends `POST /v1/me/welcome` with `{"seen":"yes"}`, kept by
+tafs cloud for every device; **Not now**, or closing it, ends the ask as a closed prompt does, nothing approved and nothing
+sent, and it shows again at the next fingerprint. A second fingerprint asked while the page is up waits on its answer. With no
+page this build can say, the fingerprint is asked as before, and nothing is kept as read. Sample data asks nothing
+(`AppModel.askFirstYes`, `FirstYesTest`, `FirstYesPageTest`).
+
+**"This is what I may do," at the first approval of a taf's Card** (the flow's `first_card` page). Approve on Coach's approval
+card that carries KIFF's draft shows that taf's own Card first, on a page of its own (`FirstCardPage`, KIFF's lines as drafted),
+only while tafs cloud's `GET /v1/me/welcome` answers `first_card.show` exactly `true`: tafs cloud keeps the mark of a person's
+first Card yes, from KIFF's word of it, for every device, and the app never counts approved tafs from its own list. **Looks
+right** goes on to the approval, the page about the yes first where it isn't read, and the page isn't shown again in that
+session; **Change something** leaves it for Coach's box, and **Not now**, or closing it, goes back; neither approves anything.
+`show` false, no `first_card` (an older tafs cloud), or a draft not read yet: Approve goes on as before (`AppModel.startApproval`,
+`FirstCardTest`).
+
 **Signing in inside the app not on** (KIFF's `unsupported_client`, from its API or its authorize page): Continue says so, in
 KIFF's `words` when it sends them, else "Signing in inside the app isn't on yet." (`sign_in.in_app_not_on`), never "didn't work"
 (`ContinueOutcome.NotOn`, as iOS's `KIFFError.signInNotOn`).

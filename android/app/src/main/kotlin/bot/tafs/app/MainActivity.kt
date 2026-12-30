@@ -504,6 +504,25 @@ fun RootView(model: AppModel) {
     if (flow != null) bot.tafs.app.views.WelcomePages(flow, onDone = done)
     else bot.tafs.app.views.InAppSignedIn(onGo = { done(false) })
   }
+  // The page about the yes, before a fingerprint this person hasn't read about (docs/onboarding.md), or opened by "Why?": the
+  // shared flow's page, in this phone's words. With no page this app can say, the fingerprint is asked as before.
+  val firstYes by model.firstYes.collectAsState()
+  firstYes?.let { ask ->
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val yesPage = remember(context) { bot.tafs.app.model.WelcomeFlow.read(context)?.firstYes?.takeIf(bot.tafs.app.model.FlowWords::canSay) }
+    if (yesPage != null) bot.tafs.app.views.FirstYesPage(yesPage, why = ask.why, onAnswer = model::answerFirstYes)
+    else LaunchedEffect(ask) { model.firstYesUnsaid() }
+  }
+  // The first Card's page, at the first approval of a taf's Card (docs/onboarding.md): its Card, from KIFF's draft. With no page
+  // this app can say, Approve goes on as before.
+  val firstCard by model.firstCard.collectAsState()
+  firstCard?.let { ask ->
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val cardPage = remember(context) { bot.tafs.app.model.WelcomeFlow.read(context)?.firstCard?.takeIf(bot.tafs.app.model.FlowWords::canSay) }
+    val draft = ask.card.draft?.let { state.setupDrafts[it] }
+    if (cardPage != null && draft != null) bot.tafs.app.views.FirstCardPage(cardPage, draft, onAnswer = model::answerFirstCard)
+    else LaunchedEffect(ask) { model.answerFirstCard(bot.tafs.app.app.APPROVE_PAGE) }
+  }
   // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
   // Dismissed any other way, it's Cancel, and the switch it began is dropped.
   val tapInstall by model.tapInstall.collectAsState()
@@ -922,6 +941,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         // A card's route, as tafs cloud names it (a proposed phone line's doors step): Coach closes only once it opened.
         openRoute = { if (model.open(it)) coachOpen = false },
         openTaf = { coachOpen = false; openTaf = it },
+        // Coach's card naming the taf that does a job: that taf's own chat, with the words ready, and nothing sent.
+        openTafChat = { cloudId, words -> model.openTafChatWith(cloudId, words)?.let { id -> coachOpen = false; openTaf = id; openOnChat = id } },
         openVersions = { coachOpen = false; openTaf = it; versionsTaf = it },
         loadProfileWords = { model.readProfileWords(it) },
         loadDraft = model::loadDraft,

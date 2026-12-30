@@ -216,6 +216,8 @@ data class SetupComponent(
       // A taf's own cards in its chat: a setting it hands to Coach (kiff/tafs#476, gap 15), and its own question for the
       // person its run acts for (docs/chat.md "A taf's question"). A kind left out here never reaches the chat.
       "ask_coach", "ask_owner",
+      // Coach's card naming the taf that does a job: its chat opens with the person's words ready, and nothing is sent.
+      "ask_taf",
       // A phone line Coach proposed: tafs cloud's own card, which opens the taf's doors step by its route.
       "phone_line")
   }

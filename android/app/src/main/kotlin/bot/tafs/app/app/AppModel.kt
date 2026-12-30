@@ -143,6 +143,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -175,6 +176,15 @@ private const val TRIAL_SUFFIX = "#trial"
 const val COACH_CHAT = "#coach"
 /** A taf's card that hands a setting to Coach: its words, and a button that opens Coach on the taf with them written in. */
 const val ASK_COACH = "ask_coach"
+
+/**
+ * Coach's card that names the taf that does a job (`ask_taf {taf_id, text}`): the person's words, ready in that taf's own chat
+ * to send there. Coach starts no run of a taf's; the person sends it, and the taf works under its own Card.
+ */
+const val ASK_TAF = "ask_taf"
+
+/** Where the first Card's page goes on to the approval it came from (the flow's `approve`). */
+const val APPROVE_PAGE = "approve"
 /**
  * A taf's own question for the person its run acts for (kiff/agents' `ask_owner`, docs/chat.md "A taf's question"): its words and
  * choices are the taf's, and the run waits on it in its chat. A choice answers it, and so does a message typed in that chat.
@@ -2248,6 +2258,7 @@ class AppModel(
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
+    forgetFirstYes()
     talksFirstServed = false; _coachTalksFirst.value = false
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
@@ -3001,6 +3012,7 @@ class AppModel(
     accountGeneration += 1
     coachToolsReadAgain = false
     _welcome.value = Welcome.Unread
+    forgetFirstYes()
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
@@ -5004,7 +5016,15 @@ class AppModel(
     if (_state.value.mode != Mode.kiff || _welcome.value != Welcome.Unread) return null
     welcomeDecision?.takeIf { it.isActive }?.let { return it }
     val generation = accountGeneration
-    val read = scope.async { attempt { cloud.welcome() } }
+    // The same answer says whether the page about the yes was read (yesRead): kept for this session's next fingerprint.
+    val read = scope.async {
+      attempt { cloud.welcomeRead() }?.also {
+        if (generation == accountGeneration) {
+          if (it.yesRead) yesRead = true
+          firstCardShows = it.firstCardShows
+        }
+      }?.welcome?.show
+    }
     return scope.launch {
       val show = kotlinx.coroutines.withTimeoutOrNull(WELCOME_WAIT_MS) { read.await() }
       if (read.isActive) read.cancel()
@@ -5023,6 +5043,102 @@ class AppModel(
     scope.launch {
       if (attempt { cloud.welcomeSeen() } == null) bot.tafs.app.drive.DriveDiagnostics.error("welcome: Let's go not kept by tafs cloud")
     }
+  }
+
+  /**
+   * The page about the yes, asked of the person (`first_yes`): up while [firstYes] holds one. [why] when "Why?" opened it, beside a
+   * fingerprint: then it only says, and nothing is approved or kept.
+   */
+  class FirstYesAsk internal constructor(val why: Boolean, internal val answer: CompletableDeferred<Boolean?>)
+
+  private val _firstYes = MutableStateFlow<FirstYesAsk?>(null)
+
+  /** The page about the yes while it's up. Beside [state]: AppState's constructor is at the JVM's limit. */
+  val firstYes: StateFlow<FirstYesAsk?> = _firstYes.asStateFlow()
+
+  /** tafs cloud said, whole, that this person read the page, or they read it here in this session: not asked again. */
+  @Volatile private var yesRead = false
+
+  /**
+   * Before a fingerprint, every one the phone asks (`FirstYesAuthenticator`): true at once when this person has read the page
+   * about the yes; else the page, and true once they go on from it, which tafs cloud keeps for every device. False when they
+   * leave it: nothing is approved, nothing kept, and nobody was asked for a fingerprint. A second ask while the page is up waits
+   * for its answer. Sample data asks nothing: no yes there is anybody's.
+   */
+  suspend fun askFirstYes(): Boolean {
+    if (_state.value.mode != Mode.kiff || yesRead) return true
+    val generation = accountGeneration
+    val up = _firstYes.value?.takeIf { !it.why }
+    val ask = up ?: FirstYesAsk(why = false, CompletableDeferred()).also { _firstYes.value = it }
+    // true: read, and on; null: no page this app could say, so on as before, with nothing kept; false: left.
+    val go = try { ask.answer.await() } finally { if (up == null) _firstYes.update { if (it === ask) null else it } }
+    if (go == false || generation != accountGeneration) return false
+    if (go == true && up == null) {
+      yesRead = true
+      scope.launch {
+        if (attempt { cloud.yesSeen() } == null) bot.tafs.app.drive.DriveDiagnostics.error("first yes: read not kept by tafs cloud")
+      }
+    }
+    return true
+  }
+
+  /** "Why?" beside a fingerprint: the page about the yes, to read, with nothing to approve and nothing kept. */
+  fun whyFirstYes() {
+    if (_firstYes.value == null) _firstYes.value = FirstYesAsk(why = true, CompletableDeferred())
+  }
+
+  /** The page's answer: [go] for its button, false for Not now or Back. Opened by "Why?", it only closes. */
+  fun answerFirstYes(go: Boolean) {
+    val ask = _firstYes.value ?: return
+    _firstYes.value = null
+    ask.answer.complete(go && !ask.why)
+  }
+
+  /** No page about the yes this app can say (its flow unreadable): the fingerprint is asked as before, and nothing is kept as read. */
+  fun firstYesUnsaid() {
+    val ask = _firstYes.value ?: return
+    _firstYes.value = null
+    ask.answer.complete(if (ask.why) false else null)
+  }
+
+  /** Another session: what this one read is asked again, and a page that's up goes with nothing approved. */
+  private fun forgetFirstYes() {
+    yesRead = false
+    _firstYes.getAndUpdate { null }?.answer?.complete(false)
+    firstCardShows = false
+    _firstCard.value = null
+  }
+
+  /** The first Card's page, up over Coach's approval card it came from: Approve on it goes on only by its own button. */
+  class FirstCardAsk internal constructor(val card: SetupComponent, internal val digest: String?, internal val draft: String?)
+
+  private val _firstCard = MutableStateFlow<FirstCardAsk?>(null)
+
+  /** The first Card's page while it's up. Beside [state]: AppState's constructor is at the JVM's limit. */
+  val firstCard: StateFlow<FirstCardAsk?> = _firstCard.asStateFlow()
+
+  /** tafs cloud's `first_card.show` for this session, read with the welcome; once they go on from the page here, it isn't asked again. */
+  @Volatile private var firstCardShows = false
+
+  /**
+   * Whether Approve on [c] shows the first Card's page first (contracts/flows/welcome.json, `first_card`): a taf's Card from KIFF,
+   * read here to draw on it, and tafs cloud saying this person hasn't approved one yet. Not on sample data.
+   */
+  private fun firstCardFirst(c: SetupComponent): Boolean {
+    val s = _state.value
+    return s.mode == Mode.kiff && firstCardShows && c.type == "approval" && c.draft?.let { it in s.setupDrafts } == true
+  }
+
+  /**
+   * The page's answer, by the flow's buttons: `approve` (Looks right) goes on to the approval, the page about the yes first where
+   * it isn't read; `coach` (Change something) and `back` (Not now, or closing it) leave it, with nothing approved.
+   */
+  fun answerFirstCard(to: String) {
+    val ask = _firstCard.value ?: return
+    _firstCard.value = null
+    if (to != APPROVE_PAGE) return
+    firstCardShows = false
+    scope.launch { restartable({ startApproval(ask.card, ask.digest, ask.draft) }) { approveCoach(ask.card, ask.digest, ask.draft) } }
   }
 
   /** The person allows AI use, for the version of the words on their screen. Words changed since come back to read again. */
@@ -8322,6 +8438,8 @@ class AppModel(
    * (planque's confirm, the answer to Coach, reading the thread, following the run) goes on whatever happens to it.
    */
   fun startApproval(c: SetupComponent, shownDigest: String?, shownDraft: String?) {
+    // Their first taf: its own Card on a page of its own first, whatever they've read.
+    if (firstCardFirst(c)) { _firstCard.value = FirstCardAsk(c, shownDigest, shownDraft); return }
     scope.launch { restartable({ startApproval(c, shownDigest, shownDraft) }) { approveCoach(c, shownDigest, shownDraft) } }
   }
 
@@ -9858,6 +9976,21 @@ class AppModel(
     newCoachChat()
     setDraft(COACH_CHAT, words)
     _state.update { it.copy(coachRequested = true) }
+  }
+
+  /**
+   * "Open in the taf's chat" on Coach's [ASK_TAF] card: the person's words go in that taf's message box, ahead of anything typed
+   * there and not twice, and nothing is sent. The taf's local id to open, or null where there's nothing to open: sample data, a
+   * taf that isn't in the list, or one this person may not use. tafs cloud checks the taf again when they send.
+   */
+  fun openTafChatWith(cloudId: String, words: String): String? {
+    val s = _state.value
+    if (s.mode != Mode.kiff || words.isBlank()) return null
+    val taf = s.tafByCloudId(cloudId) ?: return null
+    if (s.access[taf.id]?.use != true) return null
+    val typed = s.drafts[s.chatKey(taf.id)].orEmpty()
+    setDraft(taf.id, if (typed.isBlank()) words else if (typed.startsWith(words)) typed else words + "\n\n" + typed)
+    return taf.id
   }
 
   /** The owner's answer to one of Coach's cards. */
