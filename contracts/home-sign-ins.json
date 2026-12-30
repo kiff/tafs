@@ -44,7 +44,8 @@
           "lines": []
         },
         "relevant_now": true,
-        "relevant_because": "step"
+        "relevant_because": "step",
+        "may_ask": true
       }
     ],
     "headline": {
