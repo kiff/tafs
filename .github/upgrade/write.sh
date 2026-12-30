@@ -4,6 +4,7 @@
 # Says its counts per outcome and job, and fails on any failed write. The log is public: never an account or a taf.
 #   write.sh five|every|back dry|real [function]   TEST_TENANTS: our five accounts' ids, comma-separated, from a secret
 #                                                  BACK_TENANTS: those whose Coach goes back to the one before, the same way
+#                                                  FRESH_TENANTS: those whose Coach is marked fresh, the same way; none when unset
 set -euo pipefail
 case "${1:-}" in five | every | back) who=$1 ;; *) echo "::error::write.sh: five, every or back"; exit 1 ;; esac
 case "${2:-}" in dry) dry=true ;; real) dry=false ;; *) echo "::error::write.sh: dry or real"; exit 1 ;; esac
@@ -21,6 +22,12 @@ if [ "$who" != every ]; then
   [ "$n" -gt 0 ] || { echo "::error::$says, but the $secret secret names no account"; exit 1; }
   payload=$(jq -c --arg ask "$ask" --argjson tenants "$tenants" '.[$ask].tenants = $tenants' <<<"$payload")
   echo "$says: $n" | tee -a "$summary"
+fi
+# The fresh Coach goes only to the accounts this names, each one the run writes; unset or empty, no Coach is marked.
+if [ "$who" != back ] && [ -n "$(tr -d ' ,' <<<"${FRESH_TENANTS:-}")" ]; then
+  fresh=$(jq -cn --arg s "$FRESH_TENANTS" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique')
+  payload=$(jq -c --arg ask "$ask" --argjson fresh "$fresh" '.[$ask].fresh = $fresh' <<<"$payload")
+  echo "Coaches to be fresh: $(jq length <<<"$fresh")" | tee -a "$summary"
 fi
 passes=0; after=null
 while :; do
@@ -45,5 +52,7 @@ jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .
 jq -r '.upgraded | map(select(.outcome == "failed")) | group_by(.error) | map("failed (\(length)), \(.[0].job): \(.[0].error | gsub("taf-[A-Za-z0-9]+"; "taf-…"))") | .[]' "$out"
 gone=$(jq '[.upgraded[] | select(.hadGoneBack)] | length' "$out")
 [ "$gone" = 0 ] || echo "had gone back to the one before: $gone" | tee -a "$summary"
+marked=$(jq '[.upgraded[] | select(.markedFresh)] | length' "$out")
+[ "$marked" = 0 ] || echo "marked fresh: $marked" | tee -a "$summary"
 if [ "$who" = back ] && [ "$(jq '.upgraded | length' "$out")" != "$n" ]; then echo "::error::not each account that was named has a Coach"; exit 1; fi
 if jq -e '.upgraded | any(.outcome == "failed")' "$out" >/dev/null; then exit 1; fi
