@@ -192,7 +192,9 @@ data class HomeTaf(
   /** Its labels, by id (0 to 3): Coach-managed chips the list filters by (docs/android-app.md, Labels). */
   val labels: List<String>? = null,
   /** Whether this person may ask it something in its chat: tafs cloud's word, the rule a message there is held to (docs/api.md, Home). */
-  @SerialName("may_ask") val mayAsk: Boolean? = null,
+  // Read as it comes: only a JSON true says yes, as every app reads it; a quoted "true" or another shape says no, and never
+  // costs the rest of Home its read.
+  @SerialName("may_ask") val mayAsk: JsonElement? = null,
 )
 
 /**

@@ -58,8 +58,9 @@ class AskTafTest {
   }
 
   /** Home as tafs cloud sends it: who may ask each taf is its `may_ask` ([buyerAsk], [payrollAsk]: absent when null). */
-  private fun reads(buyerAsk: Boolean? = true, payrollAsk: Boolean? = false) {
-    fun ask(v: Boolean?) = v?.let { ""","may_ask":$it""" }.orEmpty()
+  // Each value is written into Home as JSON, as given: a Boolean as true or false, a String as it stands ("\"true\"", "{}").
+  private fun reads(buyerAsk: Any? = true, payrollAsk: Any? = false) {
+    fun ask(v: Any?) = v?.let { ""","may_ask":$it""" }.orEmpty()
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme"}""")
     transport.answer(
       "GET /v1/home", 200,
@@ -132,6 +133,17 @@ class AskTafTest {
     val older = model()
     settle()
     assertNull(older.openTafChatWith("taf_1", words))
+  }
+
+  // Only a JSON true says yes, as the iPhone, iPad and Windows read it: a quoted "true" is no button, and a shape that's
+  // neither is no button too, with the rest of Home read.
+  @Test fun onlyAJsonTrueSaysThePersonMayAsk() = runTest {
+    reads(buyerAsk = "\"true\"", payrollAsk = "{}")
+    val m = model()
+    settle()
+    assertEquals(listOf("Office buyer", "Payroll"), m.state.value.tafs.map { it.name })
+    assertNull(m.openTafChatWith("taf_1", words))
+    assertNull(m.openTafChatWith("taf_2", words))
   }
 
   private val buyer = Taf(id = "buyer-1", name = "Office buyer", job = "Buy", tools = emptyList(), colorIndex = 1, card = Card(emptyList(), "You"), cloudId = "taf_1")
