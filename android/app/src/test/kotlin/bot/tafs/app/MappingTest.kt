@@ -213,6 +213,37 @@ class MappingTest {
     assertEquals(Instant.parse("2026-10-24T19:10:00Z"), KiffMapping.held(e).expiresAt)
   }
 
+  /**
+   * A held coupon's percent and months are written under Details though KIFF also lists them as parameters: the amount line
+   * draws one parameter, with its unit, and only that one is left out here; a skip of every parameter showed "50% off" nowhere.
+   */
+  @Test fun everyArgumentIsWrittenButTheAmountTheLineAboveDraws() {
+    val e = exceptions(
+      """{"exceptions":[{"id":"ce_p","subject":"a","action":"x","entity_id":"e","created_at":"2026-12-30T19:00:00Z",
+         "parameters":{"amount":500,"percent_off":50,"duration_in_months":2},"parameter_units":{"amount":{"unit":"EUR","scale":2}},
+         "arguments":{"amount":500,"duration_in_months":2,"name":"Half price","percent_off":50,"kiff_reason":"why"}}]}""",
+    )[0]
+    assertEquals(listOf("duration_in_months: 2", "name: Half price", "percent_off: 50"), KiffMapping.details(e))
+  }
+
+  // Only the one argument the amount line draws is left out: another named the same but for case is a figure of its own.
+  @Test fun onlyTheArgumentTheAmountLineDrawsIsLeftOut() {
+    fun details(params: String, args: String) = KiffMapping.details(
+      exceptions(
+        """{"exceptions":[{"id":"ce_q","subject":"a","action":"x","entity_id":"e","created_at":"2026-12-30T19:00:00Z",
+           "parameters":$params,"parameter_units":{"amount":{"unit":"EUR","scale":2}},"arguments":$args}]}""",
+      )[0],
+    )
+    assertEquals(listOf("Amount: 7"), details("""{"amount":500}""", """{"Amount":7,"amount":500}"""))
+    // KIFF names the parameter in its own case and the call in another: that one is the line's, and nothing else is left out.
+    assertEquals(listOf("tip: 3"), details("""{"amount":500}""", """{"AMOUNT":500,"tip":3}"""))
+    // An argument that carries another figure than the one drawn is what the vendor gets: it's written, by either name.
+    assertEquals(listOf("AMOUNT: 999", "tip: 3"), details("""{"amount":500}""", """{"AMOUNT":999,"tip":3}"""))
+    assertEquals(listOf("amount: 999"), details("""{"amount":500}""", """{"amount":999}"""))
+    // The same figure written as text, or with a fraction, isn't the whole number drawn: it's written, so nothing is lost.
+    assertEquals(listOf("amount: 500"), details("""{"amount":500}""", """{"amount":"500"}"""))
+  }
+
   @Test fun anArgumentIsWrittenOutAsText() {
     val e = exceptions(
       """{"exceptions":[{"id":"ce_6","subject":"a","action":"x","entity_id":"e","created_at":"2026-10-24T19:00:00Z",

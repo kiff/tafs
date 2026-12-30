@@ -1,0 +1,3 @@
+- Android: Coach's card that opens a taf's chat shows its button by tafs cloud's word on who may ask that taf, the same rule its chat holds a message to.
+- Android: a held call's Details now write every argument KIFF sends but the amount drawn above them, a percent or a month count it also lists as a parameter included.
+- **"Ask the taf" on the iPhone and iPad goes by tafs cloud's own answer** (iPhone and iPad): Coach's card offers the taf's chat only where Home says this person may send there (`may_ask`), and the app keeps no rule of its own for it ([docs/coach.md](../docs/coach.md)).
