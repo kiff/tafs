@@ -9055,7 +9055,7 @@ final class AppModel: ObservableObject {
 
     /// `-sampleCoachCards`: Coach's chat over the sample, with what the sample has no server for. A card with Approve for
     /// Support replies, whose KIFF draft is headed by KIFF's own title with the taf's job quoted in it (`card_title`); and a
-    /// change's card for version 8 of its dial, drawn while 7 is live, which some 25 seconds later reads version 8 live, as a yes
+    /// change's card for version 8 of its dial, drawn while 7 is live, which reads version 8 live a few seconds after the card is first seen, as a yes
     /// on another device makes it: the card then says it's live, with no yes of its own. Words of the sample's own.
     private func loadSampleCoachCards() {
         guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
@@ -9083,12 +9083,19 @@ final class AppModel: ObservableObject {
         setupDrafts["d_sample"] = try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(draft))
         let waiting: [String: Any] = ["version": 7, "draft": ["version": 8, "wakes": ["09:00"], "what": [Any](), "results": [Any]()] as [String: Any]]
         knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(waiting))
+    }
+
+    /// `-sampleCoachCards`: the change card's version goes live elsewhere a few seconds after its waiting card is first on
+    /// screen, never on a clock that started before Coach opened, so a slow runner still sees it wait first. Once.
+    func sampleChangeCardSeen(_ tafID: UUID) {
+        guard mode == .sample, Screenshots.coachCards, !sampleChangeWentLive else { return }
+        sampleChangeWentLive = true
         Task { @MainActor [weak self] in
-            // Long enough for Coach to open over the sample and the waiting card to be seen first, on a slow runner too.
-            try? await Task.sleep(nanoseconds: 25_000_000_000)
-            self?.knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(["version": 8, "wakes": [Any]()] as [String: Any]))
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            self?.knobs[tafID] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: Data(#"{"version":8,"wakes":[]}"#.utf8))
         }
     }
+    private var sampleChangeWentLive = false
 
     /// `-sampleTrialInstall`'s try's Card, as KIFF's draft would carry it: one new Card, in the sample taf's own rules' words.
     private var sampleTrialDraft: KIFFClient.AgentDraft?
