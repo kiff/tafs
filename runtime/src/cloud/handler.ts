@@ -18801,6 +18801,17 @@ function shortSummary(r: Run, zone: string) {
 
 /** What the words around the list's cut take, at most. */
 const OTHERS_WORDS = 800;
+/** What a taf's last run adds to its short row past the cut, at most: its id, status and start. */
+const SHORT_EXTRA = 140;
+
+/**
+ * A taf's last run as the list says it, for anyone who may see the taf: how it stands and when, never what it said; `null`
+ * where it never ran; and where it couldn't be read, that, never that it didn't run.
+ */
+function lastRunRow(latest: Run | null | "unread", zone: string): { last_run: ReturnType<typeof runMeta> | null } | { last_run_unread: string } {
+  if (latest === "unread") return { last_run_unread: "couldn't be read just now: say so, never that it hasn't run" };
+  return { last_run: latest ? runMeta(latest, zone) : null };
+}
 
 /** Keeps the task under its ref, so its run's end finds Coach (`runEnded`). */
 async function keepTask(call: CoachCall, notify: Notify, task: Task, deps: Deps): Promise<void> {
@@ -19021,6 +19032,9 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       doors: await doorsOf(store, call.tenant, t.id).catch(() => undefined) }))) : [];
     const doorsBy = new Map(neighbours.map((n) => [n.id, n.doors]));
     const signedOut = await keptSignedOut(deps.coach, call.tenant, now);
+    // Its latest run, ended or not: open_runs is only what runs this minute, so without it a run that ended yesterday had
+    // no id Coach could read with taf_run (the Coach testing's run 3, 8 Dec). One that can't be read is said so.
+    const lastRunOf = (t: Taf) => deps.agents.runs(call.tenant, t.id, false, 1).then((r) => r[0] ?? null, () => "unread" as const);
     const rowOf = async (t: Taf) => {
       const [state, schedule, runs, trial, latest, doors] = await Promise.all([
         agentsCall(() => deps.agents.versions(call.tenant, t.id)),
@@ -19030,7 +19044,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
         deps.agents.openedTrial(call.tenant, t.id).catch(() => undefined),
         // Its latest run, ended or not: open_runs is only what runs this minute, so without it a run that ended
         // yesterday had no id Coach could read with taf_run (the Coach testing's run 3, 8 Dec).
-        deps.agents.runs(call.tenant, t.id, false, 1).then((r) => r[0], () => undefined),
+        lastRunOf(t),
         // Its doors: results are where what came in through a door is answered, so a taf with none has none.
         Promise.resolve(doorsBy.get(t.id)),
       ]);
@@ -19072,7 +19086,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
         open_runs: runs.slice(0, OPEN_RUNS_SHOWN).map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? shortSummary(r, zone) : runMeta(r, zone)),
         ...(runs.length > OPEN_RUNS_SHOWN ? { open_runs_more: runs.length - OPEN_RUNS_SHOWN } : {}),
         // How it stands only, for anyone: taf_run reads it, with what the reader may see.
-        ...(latest ? { last_run: runMeta(latest, zone) } : {}),
+        ...lastRunRow(latest, zone),
       };
     };
     const about = {
@@ -19101,9 +19115,11 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       buying: await buyingKept(deps, call.tenant),
     };
     const { now: at, ...rest } = about;
-    const fit = await fitTafs(ordered, rowOf, LIST_MAX - bytesOf(about) - OTHERS_WORDS);
-    return listed({ now: at, tafs: fit.whole, ...leftOut(fit, "Look one up by its id or its name, with tafs_state {taf} or taf_check {taf}, before you say anything of it, " +
-      "and never tell a person to check which taf it is because this list was cut."), ...rest }, fit, !!one);
+    // Past the cut, each taf short: its id, its name and its last run, so the list alone says which ran when.
+    const short = { extra: SHORT_EXTRA, row: async (t: Taf) => ({ id: t.id, name: t.name, ...lastRunRow(await lastRunOf(t), zone) }) };
+    const fit = await fitTafs(ordered, rowOf, LIST_MAX - bytesOf(about) - OTHERS_WORDS, short);
+    return listed({ now: at, tafs: fit.whole, ...leftOut(fit, "Look one up by its id or its name, with tafs_state {taf} or taf_check {taf}, before you say anything else of it, " +
+      "and never tell a person to check which taf it is because this list was cut.", "short, with its id, name and last run"), ...rest }, fit, !!one);
   }
   // A new taf's estimate has no taf yet: it's read from the draft.
   if (name === "taf_estimate") return estimateTool(args, call, deps);
@@ -23343,11 +23359,11 @@ async function watchTafs(tafs: Taf[], one: boolean): Promise<ToolAnswer> {
 type Fit = Awaited<ReturnType<typeof fitTafs<Taf, unknown>>>;
 
 /** What a list of tafs that was cut says of those it left out, and how one is looked up; nothing where all are whole. */
-function leftOut({ whole, others, notShown }: Fit, how: string): Record<string, unknown> {
+function leftOut({ whole, others, notShown }: Fit, how: string, shortly = "by id and name"): Record<string, unknown> {
   if (!others.length && !notShown) return {};
   return { others: {
     ...(others.length ? { tafs: others } : {}), ...(notShown ? { not_shown: notShown } : {}),
-    reading: `The list is too long for one read: ${whole.length + others.length + notShown} tafs, ${whole.length} of them whole above${others.length ? `, ${others.length} here by id and name` : ""}` +
+    reading: `The list is too long for one read: ${whole.length + others.length + notShown} tafs, ${whole.length} of them whole above${others.length ? `, ${others.length} here ${shortly}` : ""}` +
       `${notShown ? `, and ${notShown} not shown at all, so one you don't find here may still be on the account` : ""}. ${how}`,
   } };
 }

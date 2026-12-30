@@ -19,14 +19,22 @@ export const bytesOf = (value: unknown): number => Buffer.byteLength(JSON.string
 
 interface Named { id: string; name: string }
 
+/** How much the short rows may take, where each carries more than its id and name (`Short`). */
+const SHORT_MAX = 16_000;
+
+/** A taf past the list's cut, said short: `row` reads it, and `extra` is what it adds to its id and name, at most. */
+export interface Short<T, S> { row: (t: T) => Promise<S>; extra: number }
+
 /**
- * The tafs as the list gives them: whole in their order while they fit in `room` bytes, then by id and name alone, then
- * counted. The first is always whole, so one that the chat names is there whatever its length.
+ * The tafs as the list gives them: whole in their order while they fit in `room` bytes, then short (by id and name alone,
+ * or by `short`'s row), then counted. The first is always whole, so one that the chat names is there whatever its length.
  */
-export async function fitTafs<T extends Named, R>(tafs: readonly T[], row: (t: T) => Promise<R>, room: number): Promise<{ whole: R[]; others: Named[]; notShown: number }> {
-  const names = tafs.map((t) => bytesOf({ id: t.id, name: t.name }) + 1);
-  // What the names of those not shown whole take, at most: known before any taf is read.
-  const namesFrom = (i: number): number => Math.min(NAMES_MAX, names.slice(i).reduce((a, b) => a + b, 0));
+export async function fitTafs<T extends Named, R, S extends Named = Named>(tafs: readonly T[], row: (t: T) => Promise<R>, room: number,
+  short?: Short<T, S>): Promise<{ whole: R[]; others: S[]; notShown: number }> {
+  const most = short ? SHORT_MAX : NAMES_MAX;
+  const names = tafs.map((t) => bytesOf({ id: t.id, name: t.name }) + 1 + (short?.extra ?? 0));
+  // What the short rows of those not shown whole take, at most: known before any taf is read.
+  const namesFrom = (i: number): number => Math.min(most, names.slice(i).reduce((a, b) => a + b, 0));
   const whole: R[] = [];
   let used = 0;
   reading: for (let i = 0; i < tafs.length; i += WAVE) {
@@ -37,11 +45,17 @@ export async function fitTafs<T extends Named, R>(tafs: readonly T[], row: (t: T
       used += size;
     }
   }
-  const others: Named[] = [];
-  let left = Math.min(NAMES_MAX, room - used);
-  for (let i = whole.length; i < tafs.length && names[i]! <= left; i++) {
-    others.push({ id: tafs[i]!.id, name: tafs[i]!.name });
-    left -= names[i]!;
+  const others: S[] = [];
+  let left = Math.min(most, room - used);
+  const shortOf = short?.row ?? (async (t: T) => ({ id: t.id, name: t.name }) as unknown as S);
+  // Read in waves, as the whole ones are, and only while what's read can still fit.
+  shorts: for (let i = whole.length; i < tafs.length && names[i]! <= left; i += WAVE) {
+    for (const r of await Promise.all(tafs.slice(i, i + WAVE).map(shortOf))) {
+      const size = bytesOf(r) + 1;
+      if (size > left) break shorts;
+      others.push(r);
+      left -= size;
+    }
   }
   return { whole, others, notShown: tafs.length - whole.length - others.length };
 }

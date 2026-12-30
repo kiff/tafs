@@ -20724,6 +20724,32 @@ describe("Coach's improve builds on the newest version", () => {
           expect(said.map((l) => JSON.parse(l))).toEqual([{ event: "tafs_state", one: false, tafs: 200, whole: state.tafs.length, by_name: state.others!.tafs!.length, not_shown: state.others!.not_shown, bytes: size(state) }]);
         });
 
+        // 30 December, on the desk account: "Which of my tafs ran today?" took 68 calls, since the 61 tafs past the cut came
+        // by id and name alone, and Coach asked each one when it last ran.
+        it("gives every taf past the cut short, with its last run, so one read says which ran when", async () => {
+          const { p, list, ids } = await (async () => { const m = await many("Which of my tafs ran today?", 67); return { ...m, p: m }; })();
+          const ran = ids[40]!, blind = ids[50]!;
+          const run = await p.w.agents.api.startRun("t_acme", ran, "Lis les messages");
+          const runs = p.w.agents.api.runs.bind(p.w.agents.api);
+          vi.spyOn(p.w.agents.api, "runs").mockImplementation(async (tenant, taf, ...rest) => {
+            if (taf === blind) throw new Error("down");
+            return runs(tenant, taf, ...rest);
+          });
+          const state = await list() as unknown as { tafs: Array<{ id: string; last_run?: unknown }>; others: { tafs: Array<Record<string, unknown>>; not_shown?: number; reading: string } };
+          expect(size(state)).toBeLessThan(BOUND - 2_000);
+          // All 67 are there, whole or short, none left uncounted.
+          expect(state.tafs.length + state.others.tafs.length).toBe(67);
+          expect(state.others.not_shown).toBeUndefined();
+          expect(state.others.reading).toContain("here short, with its id, name and last run");
+          const short = new Map(state.others.tafs.map((t) => [t.id as string, t]));
+          expect(short.get(ran)).toMatchObject({ id: ran, last_run: { run: run.id, status: expect.any(String), started: expect.any(String) } });
+          // One that couldn't be read says so, never that it didn't run; one that never ran says null.
+          expect(short.get(blind)).toEqual({ id: blind, name: expect.any(String), last_run_unread: expect.stringContaining("never that it hasn't run") });
+          expect(short.get(ids[60]!)).toEqual({ id: ids[60], name: expect.any(String), last_run: null });
+          // The whole ones say theirs too.
+          expect(state.tafs.every((t) => "last_run" in t)).toBe(true);
+        });
+
         it("finds each of them by its name or its id, shown in the list or not", async () => {
           const { ask, list, ids } = await many("Dis aussi qui a écrit.");
           const state = await list(), seen = new Set([...state.tafs, ...(state.others!.tafs ?? [])].map((t) => t.id));
