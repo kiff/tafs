@@ -1,0 +1,1 @@
+- **Coach is told the tool that reads an app's guide by its own name,** where a chat starts without that guide.

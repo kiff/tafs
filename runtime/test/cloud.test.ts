@@ -6932,7 +6932,7 @@ describe("improving a taf (kiff/tafs#107)", () => {
     // The guides gave way, the least used last in the list first, and Coach is told which.
     expect(sent).toContain("--- github (checked 2026-11-28) ---");
     expect(sent).not.toContain("--- stripe (checked 2026-11-28) ---");
-    expect(sent).toMatch(/Not here: the guide of [^\n]*\bstripe\b[^\n]*\. Read an app's guide from planque's catalog, by the name in brackets, before you offer or connect it\./);
+    expect(sent).toMatch(/Not here: the guide of [^\n]*\bstripe\b[^\n]*\. Read an app's guide with planque's guide, by the name in brackets, before you offer or connect it\./);
     // The taf's own context stays: its job's instructions, its owner's, its versions.
     expect(sent).toContain("Its job's own instructions");
     expect(sent).toContain("Its instructions from the owner, as its live version has them: Opens and reads pages.");
@@ -16757,7 +16757,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     const started = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "refund disputed charges", new_chat: true });
     expect(guides).toEqual([]);
     const text = (await firstMessage(w, started.session))!;
-    expect(text).toContain("Not here: the guide of Stripe (connector:composio:stripe). Read an app's guide from planque's catalog, by the name in brackets, before you offer or connect it.");
+    expect(text).toContain("Not here: the guide of Stripe (connector:composio:stripe). Read an app's guide with planque's guide, by the name in brackets, before you offer or connect it.");
     expect(text).not.toContain("# Stripe");
     expect(text).toContain("- Stripe, for Bo");
     expect(ownerWords(text)).toBe("refund disputed charges");
