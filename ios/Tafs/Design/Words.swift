@@ -267,6 +267,8 @@ enum Words {
         }
         /// KIFF's words for this Card are missing, so it can't be approved. Nothing was approved.
         static var cardWordsMissing: String { Words.line("approval.card_words_missing") }
+        /// You can change or stop it at any time.
+        static var changeOrStop: String { Words.line("approval.change_or_stop") }
         /// Check again
         static var checkAgain: String { Words.line("approval.check_again") }
         /// The fingerprint check timed out. Try again.
@@ -361,6 +363,8 @@ enum Words {
             /// Approve on KIFF
             static var approveOnKiff: String { Words.line("approval.prompt.approve_on_kiff") }
         }
+        /// Here's your taf. Read it, then approve it.
+        static var readThenApprove: String { Words.line("approval.read_then_approve") }
         /// This {device} is ready to approve with {either}.
         static func readyApprove(device: String, either: String) -> String { Words.line("approval.ready_approve", device, either, Words.demonstrative(device, capital: true)) }
         ///  The request is kept.
@@ -495,6 +499,8 @@ enum Words {
         static var why: String { Words.line("approval.why") }
         /// Without approvals you can still sign in, review, refuse and halt.
         static var withoutAllows: String { Words.line("approval.without_allows") }
+        /// It works in
+        static var worksIn: String { Words.line("approval.works_in") }
         /// your passcode
         static var yourPasscode: String { Words.line("approval.your_passcode") }
     }
@@ -3993,6 +3999,8 @@ enum Words {
         }
         /// One approval. To change what it may do, tell Coach in your own words, any time.
         static var oneApproval: String { Words.line("may_do.one_approval") }
+        /// Your sign-ins are kept encrypted, by us or by Composio, our sign-in partner; the taf never sees them.
+        static var signinsKept: String { Words.line("may_do.signins_kept") }
         /// If it can't tell what a step would do, it doesn't do it without you.
         static var unclearStep: String { Words.line("may_do.unclear_step") }
     }

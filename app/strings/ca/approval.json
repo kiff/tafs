@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "El sensor d'empremtes no es pot utilitzar ara mateix. Torna-ho a provar d'aquí a una estona.",
   "approval.cant_approve.unsupported": "Aquest telèfon no pot aprovar. Aprova des d'un altre dispositiu compatible.",
   "approval.card_words_missing": "Falten les paraules de KIFF per a aquest Card, així que no es pot aprovar. No s'ha aprovat res.",
+  "approval.change_or_stop": "Pots canviar-lo o aturar-lo quan vulguis.",
   "approval.check_again": "Torna a comprovar",
   "approval.check_timed_out": "S'ha esgotat el temps de la comprovació de l'empremta. Torna-ho a provar.",
   "approval.continue_without": "Continua sense aprovacions",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "El teu telèfon «{device}» té la sessió tancada. Torna-hi a iniciar la sessió i després torna a demanar.",
   "approval.phone_signed_out_unnamed": "Has tancat la sessió de tafs al teu telèfon. Torna-hi a iniciar la sessió i després torna a demanar.",
   "approval.prompt.approve_on_kiff": "Aprova a KIFF",
+  "approval.read_then_approve": "Aquí tens el teu taf. Llegeix-lo i després aprova'l.",
   "approval.ready_approve": "Aquest dispositiu ({device}) està a punt per aprovar amb {either}.",
   "approval.request_kept": " La sol·licitud es conserva.",
   "approval.security_key.add": "Afegeix la clau",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Aquest Mac només pot veure. Per aprovar aquí, afegeix-lo des del telèfon: Compte › Dispositius › Afegeix un dispositiu.",
   "approval.why": "Cada aprovació que dones a tafs, un Card, una connexió o un pagament per sobre d'un límit, se signa en aquest telèfon amb una clau que només la teva empremta desbloqueja. El teu PIN o patró no poden aprovar.",
   "approval.without_allows": "Sense aprovacions pots igualment iniciar la sessió, revisar, rebutjar i bloquejar.",
+  "approval.works_in": "Treballa a",
   "approval.your_passcode": "el teu codi d'accés"
 }

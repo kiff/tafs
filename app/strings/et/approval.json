@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Sõrmejäljeandurit ei saa praegu kasutada. Proovi hetke pärast uuesti.",
   "approval.cant_approve.unsupported": "See telefon ei saa kinnitada. Kinnita mõnest teisest toetatud seadmest.",
   "approval.card_words_missing": "KIFFi sõnad selle Cardi kohta puuduvad, seega ei saa seda kinnitada. Midagi ei kinnitatud.",
+  "approval.change_or_stop": "Saad seda igal ajal muuta või peatada.",
   "approval.check_again": "Kontrolli uuesti",
   "approval.check_timed_out": "Sõrmejälje kontrollimise aeg sai otsa. Proovi uuesti.",
   "approval.continue_without": "Edasi ilma kinnitusteta",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Telefon „{device}“ on välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.",
   "approval.phone_signed_out_unnamed": "Oled oma telefonis tafsist välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.",
   "approval.prompt.approve_on_kiff": "Kinnita KIFFis",
+  "approval.read_then_approve": "Siin on sinu taf. Loe see läbi ja kinnita siis.",
   "approval.ready_approve": "See {device} on valmis kinnitama ({either}).",
   "approval.request_kept": " Päring jääb alles.",
   "approval.security_key.add": "Lisa võti",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "See Mac saab ainult vaadata. Siin kinnitamiseks lisa see telefonist: Konto › Seadmed › Lisa seade.",
   "approval.why": "Iga kinnitus, mille tafsis annad, olgu Card, ühendus või limiiti ületav makse, allkirjastatakse selles telefonis võtmega, mille avab ainult sinu sõrmejälg. Sinu PIN-kood või muster ei saa kinnitada.",
   "approval.without_allows": "Ilma kinnitusteta saad ikka sisse logida, üle vaadata, keelduda ja peatada.",
+  "approval.works_in": "Töötab rakendustes",
   "approval.your_passcode": "pääsukoodi"
 }

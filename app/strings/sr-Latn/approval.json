@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Senzor otiska prsta trenutno nije moguće koristiti. Pokušajte ponovo za trenutak.",
   "approval.cant_approve.unsupported": "Ovaj telefon ne može da odobrava. Odobrite sa drugog podržanog uređaja.",
   "approval.card_words_missing": "Nedostaju KIFF-ove reči za ovu Card, pa ne može da se odobri. Ništa nije odobreno.",
+  "approval.change_or_stop": "Možete ga promeniti ili zaustaviti bilo kada.",
   "approval.check_again": "Proverite ponovo",
   "approval.check_timed_out": "Isteklo je vreme za proveru otiska prsta. Pokušajte ponovo.",
   "approval.continue_without": "Nastavite bez odobravanja",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Telefon „{device}“ je odjavljen. Tamo se ponovo prijavite, pa zatražite ponovo.",
   "approval.phone_signed_out_unnamed": "Na vašem telefonu ste odjavljeni iz tafs-a. Tamo se ponovo prijavite, pa zatražite ponovo.",
   "approval.prompt.approve_on_kiff": "Odobrite na KIFF-u",
+  "approval.read_then_approve": "Evo vašeg tafa. Pročitajte ga, pa ga odobrite.",
   "approval.ready_approve": "Ovaj uređaj ({device}) je spreman da odobrava pomoću: {either}.",
   "approval.request_kept": " Zahtev je sačuvan.",
   "approval.security_key.add": "Dodaj ključ",
@@ -166,5 +168,6 @@
   "approval.view_only_mac": "Ovaj Mac može samo da prikazuje. Da biste odobravali ovde, dodajte ga sa telefona: Nalog › Uređaji › Dodaj uređaj.",
   "approval.why": "Svako odobravanje koje date u tafsu, Card, veza ili plaćanje preko ograničenja, potpisuje se na ovom telefonu ključem koji otključava samo vaš otisak prsta. Vaš PIN ili šablon ne može da odobrava.",
   "approval.without_allows": "Bez odobravanja i dalje možete da se prijavite, pregledate, odbijate i blokirate.",
+  "approval.works_in": "Radi u",
   "approval.your_passcode": "vašu šifru"
 }

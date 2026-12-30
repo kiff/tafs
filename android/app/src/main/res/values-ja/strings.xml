@@ -123,6 +123,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">指紋センサーは現在使用できません。少し待ってからもう一度お試しください。</string>
     <string name="approval_cant_approve_unsupported">このスマートフォンでは承認できません。対応している別のデバイスから承認してください。</string>
     <string name="approval_card_words_missing">このCardに関するKIFFの説明がないため、承認できません。何も承認されていません。</string>
+    <string name="approval_change_or_stop">いつでも変更や停止ができます。</string>
     <string name="approval_check_again">もう一度確認</string>
     <string name="approval_check_timed_out">指紋の確認がタイムアウトしました。もう一度お試しください。</string>
     <string name="approval_continue_without">承認なしで続ける</string>
@@ -167,6 +168,7 @@
     <string name="approval_phone_signed_out">スマートフォン「%1$s」はサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。</string>
     <string name="approval_phone_signed_out_unnamed">スマートフォンで tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。</string>
     <string name="approval_prompt_approve_on_kiff">KIFFで承認</string>
+    <string name="approval_read_then_approve">tafの準備ができました。読んでから承認してください。</string>
     <string name="approval_ready_approve">この%1$sは%2$sで承認できます。</string>
     <string name="approval_request_kept">リクエストは保持されています。</string>
     <string name="approval_security_key_add">キーを追加</string>
@@ -234,6 +236,7 @@
     <string name="approval_view_only_mac">Macは表示のみ可能です。ここで承認するには、スマートフォンから追加してください：アカウント › デバイス › デバイスを追加。</string>
     <string name="approval_why">Card、接続、上限を超える支払いなど、tafsで行うすべての承認は、あなたの指紋でしか解除できないキーでこのスマートフォン上で署名されます。PINやパターンでは承認できません。</string>
     <string name="approval_without_allows">承認なしでも、サインイン、確認、拒否、遮断はできます。</string>
+    <string name="approval_works_in">使うアプリ</string>
     <string name="approval_your_passcode">パスコード</string>
     <string name="attachment_cant_attach">%1$sは添付できません。</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2007,6 +2010,7 @@
     <string name="may_do_kind_you_said_reads">あなたが読み取りのみと指定</string>
     <string name="may_do_kind_you_say_reads">KIFFは%1$sを把握していません。読み取りのみだと指定しています。KIFFはそれを確認できないため、その呼び出しは元に戻せない操作として扱われます。このCardが%1$sを開き、呼び出し回数を数えていない限り、各呼び出しは先に確認するか、拒否されます。開いて数えている場合は、その回数の範囲内で実行されます。金額を含む呼び出しは常に確認します。これはこのCardだけに適用されます。Cardが変わると、もう一度確認します。</string>
     <string name="may_do_one_approval">承認は一度だけです。できることを変えたいときは、いつでもあなたの言葉でCoachに伝えてください。</string>
+    <string name="may_do_signins_kept">サインイン情報は暗号化され、当社またはサインインのパートナーであるComposioが保管します。tafが目にすることはありません。</string>
     <string name="may_do_unclear_step">ステップの結果を判断できないときは、あなたなしでは行いません。</string>
     <string name="mission_log">ログ</string>
     <string name="mission_read_only">読み取り専用・新しい順</string>

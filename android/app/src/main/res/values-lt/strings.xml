@@ -126,6 +126,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Piršto atspaudo jutiklio šiuo metu naudoti negalima. Netrukus bandykite dar kartą.</string>
     <string name="approval_cant_approve_unsupported">Šis telefonas negali tvirtinti. Tvirtinkite kitame palaikomame įrenginyje.</string>
     <string name="approval_card_words_missing">Trūksta KIFF formuluotės šiai Card, todėl jos negalima patvirtinti. Niekas nepatvirtinta.</string>
+    <string name="approval_change_or_stop">Galite jį bet kada pakeisti arba sustabdyti.</string>
     <string name="approval_check_again">Tikrinti dar kartą</string>
     <string name="approval_check_timed_out">Baigėsi piršto atspaudo patikros laikas. Bandykite dar kartą.</string>
     <string name="approval_continue_without">Tęsti be patvirtinimų</string>
@@ -170,6 +171,7 @@
     <string name="approval_phone_signed_out">Telefone „%1$s“ esate atsijungę. Ten vėl prisijunkite, tada paprašykite dar kartą.</string>
     <string name="approval_phone_signed_out_unnamed">Savo telefone esate atsijungę nuo tafs. Ten vėl prisijunkite, tada paprašykite dar kartą.</string>
     <string name="approval_prompt_approve_on_kiff">Patvirtinti KIFF</string>
+    <string name="approval_read_then_approve">Štai jūsų taf. Perskaitykite, tada patvirtinkite.</string>
     <string name="approval_ready_approve">Šis įrenginys (%1$s) pasirengęs tvirtinti: %2$s.</string>
     <string name="approval_request_kept">" Užklausa išsaugota."</string>
     <string name="approval_security_key_add">Pridėti raktą</string>
@@ -243,6 +245,7 @@
     <string name="approval_view_only_mac">Šis Mac gali tik peržiūrėti. Kad galėtumėte tvirtinti čia, pridėkite jį iš telefono: Paskyra › Įrenginiai › Pridėti įrenginį.</string>
     <string name="approval_why">Kiekvienas jūsų patvirtinimas tafs – Card, ryšys ar mokėjimas virš limito – pasirašomas šiame telefone raktu, kurį atrakina tik jūsų piršto atspaudas. PIN kodu ar atrakinimo piešiniu patvirtinti negalima.</string>
     <string name="approval_without_allows">Be patvirtinimų vis tiek galite prisijungti, peržiūrėti, atmesti ir sustabdyti.</string>
+    <string name="approval_works_in">Veikia</string>
     <string name="approval_your_passcode">jūsų prieigos kodas</string>
     <string name="attachment_cant_attach">%1$s negalima pridėti.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2220,6 +2223,7 @@
     <string name="may_do_kind_you_said_reads">nurodėte, kad tik skaito</string>
     <string name="may_do_kind_you_say_reads">KIFF nežino įrankio %1$s. Nurodote, kad jis tik skaito. KIFF negali to patikrinti, todėl jo užklausos vis tiek laikomos tokiomis, kurių negalima atšaukti: kiekviena pirmiausia klausia jūsų arba atmetama, nebent ši Card atidaro %1$s ir skaičiuoja jo užklausas; tada jos veikia to skaičiaus ribose. Užklausa, kurioje nurodyta suma, visada klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo.</string>
     <string name="may_do_one_approval">Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.</string>
+    <string name="may_do_signins_kept">Jūsų prisijungimai saugomi užšifruoti pas mus arba pas Composio, mūsų prisijungimo partnerį; taf jų niekada nemato.</string>
     <string name="may_do_unclear_step">Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro.</string>
     <string name="mission_log">Istorija</string>
     <string name="mission_read_only">Tik skaityti · naujausi viršuje</string>

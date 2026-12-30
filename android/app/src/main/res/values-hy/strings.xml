@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Մատնահետքի սենսորը հիմա հնարավոր չէ օգտագործել։ Փորձեք մի պահ անց։</string>
     <string name="approval_cant_approve_unsupported">Այս հեռախոսը չի կարող հաստատել։ Հաստատեք մեկ այլ աջակցվող սարքից։</string>
     <string name="approval_card_words_missing">KIFF-ի բառերը այս Card-ի համար բացակայում են, ուստի այն չի կարող հաստատվել։ Ոչինչ չհաստատվեց։</string>
+    <string name="approval_change_or_stop">Կարող եք ցանկացած պահի փոխել կամ դադարեցնել այն։</string>
     <string name="approval_check_again">Ստուգեք նորից</string>
     <string name="approval_check_timed_out">Մատնահետքի ստուգման ժամանակը սպառվեց։ Փորձեք նորից։</string>
     <string name="approval_continue_without">Շարունակեք առանց հաստատումների</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">«%1$s» հեռախոսում դուրս եք եկել հաշվից։ Կրկին մուտք գործեք այնտեղ, ապա կրկին խնդրեք։</string>
     <string name="approval_phone_signed_out_unnamed">Ձեր հեռախոսում դուք դուրս եք եկել tafs-ից։ Կրկին մուտք գործեք այնտեղ, ապա կրկին խնդրեք։</string>
     <string name="approval_prompt_approve_on_kiff">Հաստատեք KIFF-ում</string>
+    <string name="approval_read_then_approve">Ահա ձեր taf-ը։ Կարդացեք այն, ապա հաստատեք։</string>
     <string name="approval_ready_approve">Այս սարքը (%1$s) պատրաստ է հաստատել՝ %2$s։</string>
     <string name="approval_request_kept">" Հարցումը պահպանվել է։"</string>
     <string name="approval_security_key_add">Ավելացնել բանալի</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">Այս Mac-ը կարող է միայն դիտել։ Այստեղ հաստատելու համար ավելացրեք այն ձեր հեռախոսից․ Հաշիվ › Սարքեր › Ավելացնել սարք։</string>
     <string name="approval_why">Յուրաքանչյուր հաստատում, որ տալիս եք tafs-ում՝ Card, կապ կամ վճարում՝ սահմանաչափից ավելի, ստորագրվում է այս հեռախոսում բանալիով, որը բացում է միայն ձեր մատնահետքը։ Ձեր PIN-ը կամ նախշը չի կարող հաստատել։</string>
     <string name="approval_without_allows">Առանց հաստատումների դեռ կարող եք մուտք գործել, դիտել, մերժել և կանգնեցնել։</string>
+    <string name="approval_works_in">Աշխատում է</string>
     <string name="approval_your_passcode">ձեր կոդը</string>
     <string name="attachment_cant_attach">%1$s-ը հնարավոր չէ կցել։</string>
     <string name="attachment_kilobytes">%1$s ԿԲ</string>
@@ -2078,6 +2081,7 @@
     <string name="may_do_kind_you_said_reads">դուք նշեցիք, որ միայն կարդում է</string>
     <string name="may_do_kind_you_say_reads">KIFF-ը չի ճանաչում %1$s-ը։ Դուք նշում եք, որ այն միայն կարդում է։ KIFF-ը չի կարող դա ստուգել, ուստի դրա կանչերը դեռ համարվում են այնպիսիք, որոնք հնարավոր չէ հետարկել․ յուրաքանչյուրը նախ հարցնում է ձեզ կամ մերժվում է, եթե այս Card-ը չի բացում %1$s-ը կամ չի հաշվում դրա կանչերը։ Եթե բացում և հաշվում է, կանչերն աշխատում են այդ քանակի սահմաններում։ Կանչը, որը նշում է գումար, միշտ հարցնում է ձեզ։ Սա վերաբերում է միայն այս Card-ին․ եթե Card-ը փոխվի, ձեզ նորից կհարցնեն։</string>
     <string name="may_do_one_approval">Մեկ հաստատում։ Որպեսզի փոխեք, թե ինչ կարող է անել, ցանկացած պահի ասեք Coach-ին ձեր բառերով։</string>
+    <string name="may_do_signins_kept">Ձեր մուտքերը պահվում են գաղտնագրված՝ մեզ մոտ կամ Composio-ի՝ մուտքի մեր գործընկերոջ մոտ. taf-ը դրանք երբեք չի տեսնում։</string>
     <string name="may_do_unclear_step">Եթե չի կարող հասկանալ, թե ինչ կանի քայլը, առանց ձեզ այն չի անում։</string>
     <string name="mission_log">Գրանցամատյան</string>
     <string name="mission_read_only">Միայն կարդալու համար · նորերը առաջինը</string>

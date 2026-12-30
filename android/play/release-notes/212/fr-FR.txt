@@ -1,0 +1,6 @@
+Nouveautés :
+• Une carte de Coach pour un taf qui n'existe plus le dit, avec « Réessayer ».
+• Pendant qu'une conversation se charge, Coach le dit au lieu de ressembler à une nouvelle.
+• Après la connexion, les premières pages montrent ce qu'est un taf et comment commence une conversation avec Coach.
+• Ouvrir ce qu'une page voulait envoyer demande votre empreinte comme « Voir ce qui est envoyé ».
+• Sans internet, une conversation le dit, et ce que vous envoyez part dès son retour.

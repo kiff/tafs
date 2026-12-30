@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Le capteur d'empreintes ne peut pas être utilisé pour le moment. Réessayez dans un instant.",
   "approval.cant_approve.unsupported": "Ce téléphone ne peut pas approuver. Approuvez depuis un autre appareil compatible.",
   "approval.card_words_missing": "Les textes de KIFF pour cette Card sont manquants, elle ne peut donc pas être approuvée. Rien n'a été approuvé.",
+  "approval.change_or_stop": "Vous pouvez le modifier ou l'arrêter à tout moment.",
   "approval.check_again": "Vérifier à nouveau",
   "approval.check_timed_out": "La vérification de l'empreinte a expiré. Réessayez.",
   "approval.continue_without": "Continuer sans approbations",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "La session est fermée sur votre téléphone « {device} ». Reconnectez-vous-y, puis redemandez.",
   "approval.phone_signed_out_unnamed": "La session tafs est fermée sur votre téléphone. Reconnectez-vous-y, puis redemandez.",
   "approval.prompt.approve_on_kiff": "Approuver sur KIFF",
+  "approval.read_then_approve": "Voici votre taf. Lisez-le, puis approuvez-le.",
   "approval.ready_approve": "{device|This} est prêt à approuver avec {either}.",
   "approval.request_kept": " La demande est conservée.",
   "approval.security_key.add": "Ajouter la clé",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Ce Mac peut seulement consulter. Pour approuver ici, ajoutez-le depuis votre téléphone : Compte › Appareils › Ajouter un appareil.",
   "approval.why": "Chaque approbation que vous donnez dans tafs, une Card, une connexion ou un paiement au-delà d'une limite, est signée sur ce téléphone avec une clé que seule votre empreinte déverrouille. Votre code PIN ou votre schéma ne peut pas approuver.",
   "approval.without_allows": "Sans approbations, vous pouvez toujours vous connecter, consulter, refuser et bloquer.",
+  "approval.works_in": "Il travaille dans",
   "approval.your_passcode": "votre code"
 }

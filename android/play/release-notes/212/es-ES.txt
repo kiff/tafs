@@ -1,0 +1,6 @@
+Novedades:
+• Una tarjeta de Coach de un taf que ya no existe lo dice, con «Reintentar».
+• Mientras se carga una conversación, Coach lo dice en lugar de parecer una nueva.
+• Tras iniciar sesión, las primeras páginas muestran qué es un taf y cómo empieza un chat con Coach.
+• Abrir lo que una página quería enviar pide tu huella como «Ver lo que envía».
+• Sin internet, un chat dice “Sin internet. Puedes seguir escribiendo.”, y lo que envíes sale en cuanto vuelva.

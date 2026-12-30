@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Barmak yzy datçigi häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.</string>
     <string name="approval_cant_approve_unsupported">Bu telefon tassyklap bilmeýär. Goldanýan başga enjamdan tassyklaň.</string>
     <string name="approval_card_words_missing">Bu Card üçin KIFF-iň sözleri ýok, şonuň üçin ony tassyklap bolmaýar. Hiç zat tassyklanmady.</string>
+    <string name="approval_change_or_stop">Ony islän wagtyňyz üýtgedip ýa-da togtadyp bilersiňiz.</string>
     <string name="approval_check_again">Täzeden barlaň</string>
     <string name="approval_check_timed_out">Barmak yzy barlagynyň wagty gutardy. Täzeden synanyşyň.</string>
     <string name="approval_continue_without">Tassyklamasyz dowam ediň</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">“%1$s” telefonyňyzda hasapdan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.</string>
     <string name="approval_phone_signed_out_unnamed">Telefonyňyzda tafs-dan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-de tassyklaň</string>
+    <string name="approval_read_then_approve">Ine, siziň taf-yňyz. Okaň, soňra tassyklaň.</string>
     <string name="approval_ready_approve">Bu %1$s %2$s bilen tassyklamaga taýýar.</string>
     <string name="approval_request_kept">" Haýyş saklanýar."</string>
     <string name="approval_security_key_add">Açar goşuň</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">Bu Mac diňe görüp bilýär. Bu ýerde tassyklamak üçin ony telefonyňyzdan goşuň: Hasap › Enjamlar › Enjam goşuň.</string>
     <string name="approval_why">tafs-da berýän her tassyklamaňyz, Card, birikme ýa-da çäkden geçýän töleg, bu telefonda diňe barmak yzyňyzyň açýan açary bilen gol çekilýär. PIN-iňiz ýa-da şekiliňiz tassyklap bilmeýär.</string>
     <string name="approval_without_allows">Tassyklamasyz hem giriş edip, gözden geçirip, ret edip we togtadyp bilersiňiz.</string>
+    <string name="approval_works_in">Işleýän ýerleri</string>
     <string name="approval_your_passcode">paroluňyz</string>
     <string name="attachment_cant_attach">%1$s goşulyp bilinmeýär.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2078,6 +2081,7 @@
     <string name="may_do_kind_you_said_reads">diňe okaýar diýdiňiz</string>
     <string name="may_do_kind_you_say_reads">KIFF %1$s guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz. KIFF muny barlap bilmeýär, şonuň üçin onuň çagyryşlary henizem yzyna gaýtaryp bolmaýan çagyryşlar hökmünde hasaplanýar: bu Card %1$s guralyny açmasa ýa-da çagyryşlaryny sanamasa, her çagyryş ilki sizden soraýar ýa-da ret edilýär. Açyp sanasa, çagyryşlar şol sanyň çäginde işleýär. Mukdar görkezýän çagyryş hemişe sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar.</string>
     <string name="may_do_one_approval">Bir tassyklama. Onuň näme edip biljegini üýtgetmek üçin islän wagtyňyz Coach-a öz sözleriňiz bilen aýdyň.</string>
+    <string name="may_do_signins_kept">Giriş maglumatlaryňyz şifrlenen görnüşde bizde ýa-da giriş hyzmatdaşymyz Composio-da saklanýar; taf olary hiç haçan görmeýär.</string>
     <string name="may_do_unclear_step">Bir ädimiň näme etjegini anyklap bilmese, ony sizsiz etmeýär.</string>
     <string name="mission_log">Žurnal</string>
     <string name="mission_read_only">Diňe okamak · täzesi ilki</string>

@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Não é possível usar o sensor de impressões digitais neste momento. Tente novamente daqui a pouco.",
   "approval.cant_approve.unsupported": "Este telefone não pode aprovar. Aprove a partir de outro dispositivo compatível.",
   "approval.card_words_missing": "Faltam as palavras do KIFF para este Card, por isso não pode ser aprovado. Nada foi aprovado.",
+  "approval.change_or_stop": "Pode alterá-lo ou pará-lo a qualquer momento.",
   "approval.check_again": "Verificar novamente",
   "approval.check_timed_out": "A verificação da impressão digital esgotou o tempo. Tente novamente.",
   "approval.continue_without": "Continuar sem aprovações",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "O seu telemóvel «{device}» tem a sessão terminada. Inicie sessão lá novamente e depois peça de novo.",
   "approval.phone_signed_out_unnamed": "Terminou a sessão do tafs no seu telefone. Inicie sessão lá novamente e depois peça de novo.",
   "approval.prompt.approve_on_kiff": "Aprovar no KIFF",
+  "approval.read_then_approve": "Aqui está o seu taf. Leia-o e depois aprove-o.",
   "approval.ready_approve": "Este {device} está pronto para aprovar com {either}.",
   "approval.request_kept": " O pedido fica guardado.",
   "approval.security_key.add": "Adicionar chave",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Este Mac só pode ver. Para aprovar aqui, adicione-o a partir do seu telefone: Conta › Dispositivos › Adicionar um dispositivo.",
   "approval.why": "Cada aprovação que dá no tafs, seja um Card, uma ligação ou um pagamento acima de um limite, é assinada neste telefone com uma chave que só a sua impressão digital desbloqueia. O seu PIN ou padrão não pode aprovar.",
   "approval.without_allows": "Sem aprovações, pode continuar a iniciar sessão, rever, recusar e bloquear.",
+  "approval.works_in": "Funciona em",
   "approval.your_passcode": "o seu código"
 }

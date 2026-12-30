@@ -57,5 +57,6 @@
   "may_do.kind.you_said_reads": "ați spus că doar citește",
   "may_do.kind.you_say_reads": "KIFF nu cunoaște {tool}. Spuneți că doar citește. KIFF nu poate verifica asta, așa că apelurile sale contează în continuare ca apeluri care nu pot fi anulate: fiecare vă întreabă mai întâi sau este refuzat, cu excepția cazului în care acest Card deschide {tool} și îi numără apelurile; atunci rulează în limita acestui număr. Un apel care menționează o sumă vă întreabă întotdeauna. Este valabil doar pentru acest Card: dacă Cardul se schimbă, vi se cere din nou.",
   "may_do.one_approval": "O singură aprobare. Ca să schimbați ce poate face, spuneți-i lui Coach cu propriile cuvinte, oricând.",
+  "may_do.signins_kept": "Autentificările dumneavoastră sunt păstrate criptat, de noi sau de Composio, partenerul nostru de autentificare; taful nu le vede niciodată.",
   "may_do.unclear_step": "Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră."
 }

@@ -302,7 +302,8 @@ describe("connections no taf uses", () => {
       { ...github, agent: "no-day", since: undefined },
     ];
     expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]), new Set(["cb"]))).toEqual([
-      "- GitHub, for no taf yet (asked 2026-11-27): vendor_sign_in, server https://mcp.github.com; holds: tafs keeps it encrypted; listed",
+      // What it is now, never where or when it was asked: each conversation is new.
+      "- GitHub, for no taf: vendor_sign_in, server https://mcp.github.com; holds: tafs keeps it encrypted; listed",
       "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
     ]);
     // Without the live tafs, as before: only the tafs the person may see.

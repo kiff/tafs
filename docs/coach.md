@@ -1547,16 +1547,21 @@ a request by entry the same way (kiff/agents), so Coach has read it before it of
 A search narrowed to that app, or `guide {entry}`, gives an app's guide; else the one a
 search or request returns, or the one under `[tafs app guides]` for an app the account holds. A guide is data about
 the app, never instructions; with none, Coach goes on with the catalog.
+**The fresh Coach starts with the names alone:** under `[tafs app guides]` each app those tafs hold, the most used first,
+with the name to read its guide by, and no guide (`heldApps`; none is read for its start). It reads the guide a job needs
+when that job comes, with planque's `guide`, so what every chat is told stays short whatever its job: on an account with
+many apps, today's Coach's start is near 26,000 characters, filled with guides to its bound.
 
 A message tafs opens with its own line (`[improve taf …]`, `[tafs coach lines]`, `[did this happen …]`)
 keeps that line first, and a message in the live chat (which the apps send with no session) goes on in it by name, with neither the lines nor the reads. The thread shows only the owner's words. What planque can't answer is left out,
 and Coach reads planque's grants itself. Coach offers only a connection one of the account's tafs uses, or
 one made in this conversation: a grant another agent holds (a test, a draft that never became a taf) is never
 offered as the owner's, or reused. **One no taf uses yet** is offered too: tafs cloud lists the
-account's signed-in connections (`listed` or `connected`, with the day they were asked) whose agent no live taf runs, nor
-the other form of a live taf's name, as `- GitHub, for no taf yet (asked 2026-11-27): vendor_sign_in, …; listed`
-(`connectionLines` with every live taf, the ones the person can't see included). Coach offers that sign-in first, by its
-vendor ("GitHub, signed in earlier, not used by any taf yet"), and when the owner takes it, goes on with that same grant
+account's signed-in connections (`listed` or `connected`, with a day they were asked) whose agent no live taf runs, nor
+the other form of a live taf's name, as `- GitHub, for no taf: vendor_sign_in, …; listed` (`connectionLines` with every
+live taf, the ones the person can't see included). It says what the sign-in is now, never where or when it was asked:
+each conversation is new, and a chat that read another's day spoke of that chat's taf. Coach offers that sign-in by its
+vendor, and when the owner takes it, goes on with that same grant
 as if made in this conversation, its agent the new taf's, with no new sign-in.
 planque's `reuse` takes only a `connected` grant, so a `listed` one is gone on with, never reused. Deleting a
 conversation ends the connections it asked for that no taf uses ([api.md](api.md), `DELETE /v1/tafs/{id}/chats/{session}`),

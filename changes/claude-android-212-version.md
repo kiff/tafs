@@ -1,0 +1,1 @@
+- Android 212 (1.112.0), with its Play notes: a Coach card for a taf that's gone says so, with Try again; Coach says it's loading a conversation instead of looking like a new one; the first pages after a sign-in show what a taf is and how a chat with Coach starts; and opening what a page wanted to send asks for the fingerprint as See what it sends.

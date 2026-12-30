@@ -1,0 +1,6 @@
+Nieuw:
+• Een Coach-kaart voor een taf die niet meer bestaat, zegt dat, met „Opnieuw proberen”.
+• Terwijl een gesprek laadt, zegt Coach dat in plaats van er als een nieuw uit te zien.
+• Na het inloggen tonen de eerste pagina's wat een taf is en hoe een chat met Coach begint.
+• Openen wat een pagina wilde versturen vraagt om je vingerafdruk als „Bekijk wat er wordt verstuurd”.
+• Zonder internet zegt een chat het, en wat je verstuurt gaat zodra het terug is.

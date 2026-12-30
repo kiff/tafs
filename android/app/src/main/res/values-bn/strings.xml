@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">আঙুলের ছাপ সেন্সর এখন ব্যবহার করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="approval_cant_approve_unsupported">এই ফোন অনুমোদন করতে পারে না। অন্য কোনো সমর্থিত ডিভাইস থেকে অনুমোদন করুন।</string>
     <string name="approval_card_words_missing">এই Card-এর জন্য KIFF-এর কথা নেই, তাই এটি অনুমোদন করা যাবে না। কিছু অনুমোদিত হয়নি।</string>
+    <string name="approval_change_or_stop">আপনি যেকোনো সময় এটি বদলাতে বা থামাতে পারেন।</string>
     <string name="approval_check_again">আবার যাচাই করুন</string>
     <string name="approval_check_timed_out">আঙুলের ছাপ যাচাইয়ের সময় শেষ হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="approval_continue_without">অনুমোদন ছাড়া চালিয়ে যান</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">আপনার ফোন “%1$s” সাইন আউট হয়ে আছে। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।</string>
     <string name="approval_phone_signed_out_unnamed">আপনার ফোনে আপনি tafs থেকে সাইন আউট হয়ে গেছেন। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-এ অনুমোদন করুন</string>
+    <string name="approval_read_then_approve">এই আপনার taf। পড়ুন, তারপর অনুমোদন দিন।</string>
     <string name="approval_ready_approve">এই %1$s %2$s দিয়ে অনুমোদন করতে প্রস্তুত।</string>
     <string name="approval_request_kept">" অনুরোধটি রাখা আছে।"</string>
     <string name="approval_security_key_add">কী যোগ করুন</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">এই Mac শুধু দেখতে পারে। এখানে অনুমোদন করতে আপনার ফোন থেকে এটি যোগ করুন: অ্যাকাউন্ট › ডিভাইস › ডিভাইস যোগ করুন।</string>
     <string name="approval_why">tafs-এ আপনার দেওয়া প্রতিটি অনুমোদন, Card, সংযোগ বা সীমার বেশি অর্থপ্রদান, এই ফোনে এমন একটি কী দিয়ে সই হয় যা শুধু আপনার আঙুলের ছাপ খোলে। আপনার PIN বা প্যাটার্ন অনুমোদন করতে পারে না।</string>
     <string name="approval_without_allows">অনুমোদন ছাড়াও আপনি সাইন ইন, পর্যালোচনা, প্রত্যাখ্যান ও থামাতে পারেন।</string>
+    <string name="approval_works_in">যেখানে কাজ করে</string>
     <string name="approval_your_passcode">আপনার পাসকোড</string>
     <string name="attachment_cant_attach">%1$s সংযুক্ত করা যায় না।</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2078,6 +2081,7 @@
     <string name="may_do_kind_you_said_reads">আপনি বলেছেন শুধু পড়ে</string>
     <string name="may_do_kind_you_say_reads">KIFF %1$s চেনে না। আপনি বলছেন এটি শুধু পড়ে। KIFF এটি যাচাই করতে পারে না, তাই এর কলগুলো এখনও এমন কল হিসেবে গণ্য হয় যা ফেরানো যায় না: এই Card যদি %1$s না খোলে বা এর কলগুলো না গোনে, তাহলে প্রতিটি কল আগে আপনাকে জিজ্ঞেস করে বা প্রত্যাখ্যাত হয়। খুললে ও গুনলে, কলগুলো সেই সংখ্যার মধ্যে চলে। যে কল কোনো টাকার অঙ্ক উল্লেখ করে, সেটি সবসময় আপনাকে জিজ্ঞেস করে। এটি শুধু এই Card-এর জন্য: Card বদলালে আপনাকে আবার জিজ্ঞেস করা হবে।</string>
     <string name="may_do_one_approval">একবারের অনুমোদন। এটি কী করতে পারে তা বদলাতে, যেকোনো সময় নিজের ভাষায় Coach-কে বলুন।</string>
+    <string name="may_do_signins_kept">আপনার সাইন-ইন এনক্রিপ্ট করে রাখা হয়, আমাদের কাছে বা আমাদের সাইন-ইন অংশীদার Composio-র কাছে; taf সেগুলো কখনো দেখে না।</string>
     <string name="may_do_unclear_step">কোনো ধাপ কী করবে তা বুঝতে না পারলে, আপনাকে ছাড়া সেটি করে না।</string>
     <string name="mission_log">লগ</string>
     <string name="mission_read_only">শুধু পড়ার জন্য · নতুনটি আগে</string>
