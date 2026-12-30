@@ -912,6 +912,7 @@ export const th: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `เปลี่ยน ${taf}: ` : ""}${what} ล้มเหลว${said ? ` แอปบอกว่า: "${said}"` : ""}`,
   refused_conn: (why: string) => `การเชื่อมต่อปฏิเสธ: ${why} ไม่ได้ส่งอะไรเลย`,
   refused_conn_none: "การเชื่อมต่อปฏิเสธก่อนส่ง ไม่ได้ส่งอะไรเลย",
+  stopped_conn: "การเชื่อมต่อหยุดไว้กลางทาง ขั้นตอนก่อนหน้าทำไปแล้ว และไม่มีอะไรทำต่อหลังจากนั้น",
   rw_halt_unknown: "มันตรวจสอบไม่ได้ว่า taf ถูกหยุดหรือไม่",
   rw_halted: "taf หรือบัญชีของมันถูกหยุด",
   rw_halted_before: "การเรียกได้รับอนุมัติก่อนการหยุดล่าสุด",

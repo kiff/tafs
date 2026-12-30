@@ -916,6 +916,7 @@ export const ko: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `${taf} 변경: ` : ""}${what}이(가) 실패했습니다.${said ? ` 앱의 응답: "${said}"` : ""}`,
   refused_conn: (why: string) => `연결이 거절했습니다: ${why}. 보낸 것은 없습니다.`,
   refused_conn_none: "보내기 전에 연결이 거절했습니다. 보낸 것은 없습니다.",
+  stopped_conn: "연결이 중간에 멈췄습니다. 그 전 단계는 실행되었고, 그 뒤로는 아무것도 실행되지 않았습니다.",
   rw_halt_unknown: "taf가 차단되었는지 확인할 수 없었습니다",
   rw_halted: "taf 또는 계정이 차단되었습니다",
   rw_halted_before: "가장 최근 차단 전에 승인된 호출입니다",

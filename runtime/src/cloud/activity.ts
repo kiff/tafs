@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { type Fetch, KIFF_API, KIFFError } from "./kiff.js";
 import { dayIn } from "./knob.js";
 import { dayOf, standing, timeIn } from "./work.js";
-import { connectionRefusalWords } from "./refusal.js";
+import { connectionRefusalWords, connectionStoppedWords } from "./refusal.js";
 import { cardUnitExceptions, cardUnitNotice, collapsedCurrencyDecision, type CardUnitException } from "./card-unit.js";
 import { type Lang, wordsIn } from "./words/index.js";
 import { vendorKind } from "./health.js";
@@ -34,7 +34,7 @@ export class ActivityError extends Error {
 export interface ActivityCall {
   proposal_id: string; actor_id?: string | null; action_name: string; title?: string | null;
   outcome: string; created_at: string; held?: boolean;
-  tool_outcome?: { status: string; message?: string | null; refused_by?: string; code?: string } | null;
+  tool_outcome?: { status: string; message?: string | null; refused_by?: string; stopped_by?: string; code?: string } | null;
   detail?: string;
   amount?: { value: string; unit?: string | null } | null;
   read_only?: boolean; entity_id?: string; on_hash?: string; on_arg?: string;
@@ -173,6 +173,8 @@ export function nextStep(c: ActivityCall, taf?: string, lang: Lang = "en"): Next
   const ask: NextStep = { kind: "ask_coach", words: w.next_ask_coach, ...base, message: askCoach(taf, title, said, lang) };
   if (o.status === "not_sent") return later;
   if (o.status !== "refused_by_tool") return;
+  // Stopped part of the way: what the taf asked for can be asked again, as it is, and Coach can say what it needs first.
+  if (connectionStoppedWords(o)) return ask;
   if (o.refused_by === "connection") {
     switch (o.code) {
       case "operation_changed": return reconnect;
@@ -300,7 +302,7 @@ function reportOf(c: ActivityCall, reports: boolean): { report?: ReportOffer; re
 export function activityEntry(c: ActivityCall, zone: string, now: Date, taf?: string, lang: Lang = "en", manages = false, reports = false): ActivityEntry {
   const kind = kindOf(c);
   const w = wordsIn(lang);
-  const connection = connectionRefusalWords(c.tool_outcome, lang);
+  const connection = connectionRefusalWords(c.tool_outcome, lang) ?? connectionStoppedWords(c.tool_outcome, lang);
   // The app's own words for why, as KIFF recorded them, quoted as the app's only when they're a short plain sentence and the
   // reader manages the taf: never read for whether anything was done, which the outcome says (kiff/tafs#476, gap 10).
   const details = { done: w.act_done, approved: w.act_approved, held: w.act_held,

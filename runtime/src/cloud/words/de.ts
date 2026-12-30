@@ -918,6 +918,7 @@ export const de: Words = {
   next_ask_message: (taf, what, said) => `${taf ? `Ändere ${taf}: ` : ""}${what} ist fehlgeschlagen.${said ? ` Die App sagte: „${said}“` : ""}`,
   refused_conn: (why) => `Die Verbindung hat es abgelehnt: ${why}. Es wurde nichts gesendet.`,
   refused_conn_none: "Die Verbindung hat es vor dem Senden abgelehnt. Es wurde nichts gesendet.",
+  stopped_conn: "Die Verbindung hat es auf halbem Weg angehalten: Die Schritte davor liefen, danach nichts mehr.",
   rw_halt_unknown: "es konnte nicht prüfen, ob der taf angehalten war",
   rw_halted: "der taf oder sein Konto ist angehalten",
   rw_halted_before: "der Aufruf wurde vor dem letzten Anhalten genehmigt",

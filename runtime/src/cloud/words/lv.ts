@@ -912,6 +912,7 @@ export const lv: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Maini ${taf}: ` : ""}${what} neizdevās.${said ? ` Lietotne teica: “${said}”` : ""}`,
   refused_conn: (why: string) => `Savienojums atteica: ${why}. Nekas netika nosūtīts.`,
   refused_conn_none: "Savienojums atteica pirms sūtīšanas. Nekas netika nosūtīts.",
+  stopped_conn: "Savienojums to apturēja pusceļā: iepriekšējie soļi notika, pēc tam nekas.",
   rw_halt_unknown: "tas nevarēja pārbaudīt, vai taf bija apturēts",
   rw_halted: "taf vai tā konts ir apturēts",
   rw_halted_before: "izsaukums tika apstiprināts pirms pēdējās apturēšanas",
