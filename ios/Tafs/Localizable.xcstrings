@@ -32719,6 +32719,269 @@
         }
       }
     },
+    "approval.change_or_stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك تغييره أو إيقافه في أي وقت."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onu istənilən vaxt dəyişə və ya dayandıra bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можете да го промените или спрете по всяко време."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি যেকোনো সময় এটি বদলাতে বা থামাতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pots canviar-lo o aturar-lo quan vulguis."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kdykoli ho můžete změnit nebo zastavit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst ihn jederzeit ändern oder stoppen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can change or stop it at any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes cambiarlo o detenerlo cuando quieras."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saad seda igal ajal muuta või peatada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez le modifier ou l'arrêter à tout moment."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפשר לשנות או לעצור אותו בכל עת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप इसे कभी भी बदल या रोक सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Možete ga promijeniti ili zaustaviti bilo kada."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bármikor módosíthatod vagy leállíthatod."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կարող եք ցանկացած պահի փոխել կամ դադարեցնել այն։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda bisa mengubah atau menghentikannya kapan saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi modificarlo o fermarlo quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつでも変更や停止ができます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეგიძლიათ ნებისმიერ დროს შეცვალოთ ან გააჩეროთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកអាចប្តូរ ឬបញ្ឈប់វាបាននៅពេលណាក៏បាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "언제든 바꾸거나 멈출 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທ່ານສາມາດປ່ຽນ ຫຼື ຢຸດມັນໄດ້ທຸກເວລາ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galite jį bet kada pakeisti arba sustabdyti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vari to jebkurā laikā mainīt vai apturēt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можеш да го смениш или запреш во секое време."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та үүнийг хүссэн үедээ өөрчлөх эсвэл зогсоож болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईं यसलाई जुनसुकै बेला बदल्न वा रोक्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt het op elk moment wijzigen of stoppen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Możesz go w każdej chwili zmienić lub zatrzymać."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pode alterá-lo ou pará-lo a qualquer momento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode mudá-lo ou pará-lo quando quiser."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Îl puteți schimba sau opri oricând."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kedykoľvek ho môžete zmeniť alebo zastaviť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kadar koli ga lahko spremenite ali ustavite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mund ta ndryshoni ose ta ndalni në çdo kohë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Možete ga promeniti ili zaustaviti bilo kada."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณเปลี่ยนหรือหยุดได้ทุกเมื่อ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ony islän wagtyňyz üýtgedip ýa-da togtadyp bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstediğiniz zaman değiştirebilir veya durdurabilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ اسے کسی بھی وقت بدل یا روک سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có thể thay đổi hoặc dừng nó bất cứ lúc nào."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您隨時可以變更或停止它。"
+          }
+        }
+      }
+    },
     "approval.check_again": {
       "extractionState": "manual",
       "localizations": {
@@ -44287,6 +44550,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 KIFF 上核准"
+          }
+        }
+      }
+    },
+    "approval.read_then_approve": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا هو taf الخاص بك. اقرأه، ثم وافق عليه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budur taf-ınız. Oxuyun, sonra təsdiqləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ето вашия taf. Прочетете го, после го одобрете."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই আপনার taf। পড়ুন, তারপর অনুমোদন দিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí tens el teu taf. Llegeix-lo i després aprova'l."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tady je váš taf. Přečtěte si ho a pak ho schvalte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ist dein taf. Lies ihn, dann genehmige ihn."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here's your taf. Read it, then approve it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí tienes tu taf. Léelo y luego apruébalo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siin on sinu taf. Loe see läbi ja kinnita siis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voici votre taf. Lisez-le, puis approuvez-le."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנה ה-taf שלך. קרא אותו, ואז אשר אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह रहा आपका taf। इसे पढ़ें, फिर मंज़ूरी दें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evo vašeg tafa. Pročitajte ga, zatim ga odobrite."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itt a tafod. Olvasd el, aztán hagyd jóvá."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ահա ձեր taf-ը։ Կարդացեք այն, ապա հաստատեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini taf Anda. Baca dulu, lalu setujui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ecco il tuo taf. Leggilo, poi approvalo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafの準備ができました。読んでから承認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აი თქვენი taf. წაიკითხეთ, შემდეგ დაადასტურეთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នេះគឺជា taf របស់អ្នក។ សូមអានវា រួចយល់ព្រម។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf가 준비되었습니다. 읽어 보고 승인해 주세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ນີ້ແມ່ນ taf ຂອງທ່ານ. ອ່ານມັນ, ແລ້ວອະນຸມັດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Štai jūsų taf. Perskaitykite, tada patvirtinkite."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lūk, tavs taf. Izlasi to un tad apstiprini."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Еве го твојот taf. Прочитај го, па одобри го."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ бол таны taf. Уншаад, дараа нь зөвшөөрнө үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो तपाईंको taf हो। पढ्नुहोस्, अनि स्वीकृति दिनुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier is je taf. Lees het en keur het dan goed."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oto Twój taf. Przeczytaj go, a potem zatwierdź."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqui está o seu taf. Leia-o e depois aprove-o."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqui está seu taf. Leia e depois aprove."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iată taful dumneavoastră. Citiți-l, apoi aprobați-l."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu je váš taf. Prečítajte si ho a potom ho schváľte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tukaj je vaš taf. Preberite ga, nato ga odobrite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja taf-i juaj. Lexojeni, pastaj miratojeni."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evo vašeg tafa. Pročitajte ga, pa ga odobrite."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นี่คือ taf ของคุณ อ่านก่อน แล้วจึงอนุมัติ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ine, siziň taf-yňyz. Okaň, soňra tassyklaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşte taf'ınız. Okuyun, ardından onaylayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ رہا آپ کا taf۔ اسے پڑھیں، پھر منظوری دیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là taf của bạn. Hãy đọc, rồi phê duyệt."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是您的 taf。請先閱讀，再核准。"
           }
         }
       }
@@ -61518,6 +62044,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有核准功能，您仍可登入、檢視、拒絕和凍結。"
+          }
+        }
+      }
+    },
+    "approval.works_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل في"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşlədiyi tətbiqlər"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работи в"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যেখানে কাজ করে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treballa a"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pracuje v"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er arbeitet in"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It works in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabaja en"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Töötab rakendustes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il travaille dans"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עובד עם"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह इनमें काम करता है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radi u"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itt dolgozik"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Աշխատում է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekerja di"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavora in"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使うアプリ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მუშაობს"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ធ្វើការនៅក្នុង"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용하는 앱"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເຮັດວຽກໃນ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veikia"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darbojas"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работи во"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ажилладаг апп"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ काम गर्छ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het werkt in"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa w"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona em"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona em"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funcționează în"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pracuje v"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deluje v"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punon në"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radi u"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทำงานใน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Işleýän ýerleri"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalıştığı yerler"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہاں کام کرتا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoạt động trong"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用的應用程式"
           }
         }
       }
@@ -514611,6 +515400,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "只需核准一次。想更改它能做的事，隨時用您自己的話告訴 Coach。"
+          }
+        }
+      }
+    },
+    "may_do.signins_kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحفَظ عمليات تسجيل دخولك مشفّرة، لدينا أو لدى Composio، شريكتنا في تسجيل الدخول؛ ولا يراها taf أبدًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişləriniz şifrələnmiş şəkildə bizdə və ya giriş tərəfdaşımız Composio-da saxlanılır; taf onları heç vaxt görmür."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашите влизания се пазят шифровани, от нас или от Composio, нашия партньор за влизане; taf никога не ги вижда."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার সাইন-ইন এনক্রিপ্ট করে রাখা হয়, আমাদের কাছে বা আমাদের সাইন-ইন অংশীদার Composio-র কাছে; taf সেগুলো কখনো দেখে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Els teus inicis de sessió es conserven xifrats, per nosaltres o per Composio, el nostre soci d'inici de sessió; el taf no els veu mai."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše přihlášení se uchovávají šifrovaně u nás nebo u Composio, našeho partnera pro přihlašování; taf je nikdy nevidí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Anmeldungen werden verschlüsselt aufbewahrt, von uns oder von Composio, unserem Anmeldepartner; der taf sieht sie nie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your sign-ins are kept encrypted, by us or by Composio, our sign-in partner; the taf never sees them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus inicios de sesión se guardan cifrados, por nosotros o por Composio, nuestro socio de inicio de sesión; el taf nunca los ve."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu sisselogimisi hoitakse krüpteeritult meie juures või meie sisselogimispartneri Composio juures; taf ei näe neid kunagi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos connexions sont conservées chiffrées, par nous ou par Composio, notre partenaire de connexion ; le taf ne les voit jamais."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פרטי ההתחברות שלך נשמרים מוצפנים, אצלנו או אצל Composio, שותפת ההתחברות שלנו; ה-taf אף פעם לא רואה אותם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके साइन-इन एन्क्रिप्ट करके रखे जाते हैं, हमारे पास या हमारे साइन-इन पार्टनर Composio के पास; taf उन्हें कभी नहीं देखता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše se prijave čuvaju šifrirane, kod nas ili kod Composia, našeg partnera za prijavu; taf ih nikada ne vidi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bejelentkezéseid titkosítva vannak tárolva, nálunk vagy a Composiónál, a bejelentkezési partnerünknél; a taf soha nem látja őket."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր մուտքերը պահվում են գաղտնագրված՝ մեզ մոտ կամ Composio-ի՝ մուտքի մեր գործընկերոջ մոտ. taf-ը դրանք երբեք չի տեսնում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info masuk Anda disimpan terenkripsi, oleh kami atau oleh Composio, mitra masuk kami; taf tidak pernah melihatnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi accessi sono custoditi cifrati, da noi o da Composio, il nostro partner per l'accesso; il taf non li vede mai."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン情報は暗号化され、当社またはサインインのパートナーであるComposioが保管します。tafが目にすることはありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი შესვლის მონაცემები დაშიფრულად ინახება ჩვენთან ან Composio-სთან, ჩვენს შესვლის პარტნიორთან; taf მათ ვერასდროს ხედავს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចូលគណនីរបស់អ្នកត្រូវបានរក្សាទុកដោយបានអ៊ិនគ្រីប ដោយយើង ឬដោយ Composio ដៃគូចូលគណនីរបស់យើង ហើយ taf មិនដែលឃើញវាទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 정보는 암호화되어 당사 또는 로그인 파트너인 Composio가 보관하며, taf는 절대 볼 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຂົ້າສູ່ລະບົບຂອງທ່ານຖືກເກັບໄວ້ແບບເຂົ້າລະຫັດ ໂດຍພວກເຮົາ ຫຼື ໂດຍ Composio, ຄູ່ຮ່ວມງານເຂົ້າສູ່ລະບົບຂອງພວກເຮົາ; taf ບໍ່ເຄີຍເຫັນມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų prisijungimai saugomi užšifruoti pas mus arba pas Composio, mūsų prisijungimo partnerį; taf jų niekada nemato."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavi pieteikšanās dati tiek glabāti šifrēti pie mums vai pie Composio, mūsu pieteikšanās partnera; taf tos nekad neredz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоите најавувања се чуваат шифрирани, кај нас или кај Composio, нашиот партнер за најавување; taf никогаш не ги гледа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны нэвтрэлтийг шифрлэн манайд эсвэл манай нэвтрэлтийн түнш Composio-д хадгалдаг; taf тэдгээрийг хэзээ ч хардаггүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंका साइन-इन इन्क्रिप्ट गरेर हामीकहाँ वा हाम्रो साइन-इन साझेदार Composio कहाँ राखिन्छ; taf ले ती कहिल्यै देख्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je aanmeldingen worden versleuteld bewaard, door ons of door Composio, onze aanmeldpartner; het taf ziet ze nooit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje logowania są przechowywane w postaci zaszyfrowanej, u nas albo w Composio, naszym partnerze logowania; taf nigdy ich nie widzi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus inícios de sessão são guardados cifrados, por nós ou pela Composio, o nosso parceiro de início de sessão; o taf nunca os vê."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus logins ficam guardados com criptografia, conosco ou com a Composio, nossa parceira de login; o taf nunca os vê."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentificările dumneavoastră sunt păstrate criptat, de noi sau de Composio, partenerul nostru de autentificare; taful nu le vede niciodată."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše prihlásenia sa uchovávajú šifrovane u nás alebo v Composio, našom partnerovi pre prihlasovanie; taf ich nikdy nevidí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše prijave se hranijo šifrirane, pri nas ali pri Composiu, našem partnerju za prijavo; taf jih nikoli ne vidi."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hyrjet tuaja ruhen të enkriptuara, nga ne ose nga Composio, partneri ynë i hyrjes; taf-i nuk i sheh kurrë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše prijave se čuvaju šifrovane, kod nas ili kod Composija, našeg partnera za prijavu; taf ih nikada ne vidi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อมูลการลงชื่อเข้าใช้ของคุณถูกเก็บแบบเข้ารหัสไว้โดยเรา หรือโดย Composio พาร์ทเนอร์ด้านการลงชื่อเข้าใช้ของเรา และ taf ไม่เคยเห็นข้อมูลนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş maglumatlaryňyz şifrlenen görnüşde bizde ýa-da giriş hyzmatdaşymyz Composio-da saklanýar; taf olary hiç haçan görmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum açma bilgileriniz şifrelenmiş olarak bizde ya da oturum açma ortağımız Composio'da saklanır; taf bunları asla görmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے سائن اِن خفیہ کاری کے ساتھ ہمارے پاس یا ہمارے سائن اِن پارٹنر Composio کے پاس رکھے جاتے ہیں؛ taf انہیں کبھی نہیں دیکھتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông tin đăng nhập của bạn được lưu giữ ở dạng mã hóa, bởi chúng tôi hoặc bởi Composio, đối tác đăng nhập của chúng tôi; taf không bao giờ thấy chúng."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的登入資訊以加密方式由我們或我們的登入合作夥伴 Composio 保管；taf 永遠看不到。"
           }
         }
       }

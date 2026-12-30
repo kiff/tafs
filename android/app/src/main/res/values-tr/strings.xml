@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Parmak izi sensörü şu anda kullanılamıyor. Biraz sonra tekrar deneyin.</string>
     <string name="approval_cant_approve_unsupported">Bu telefon onay veremez. Desteklenen başka bir cihazdan onaylayın.</string>
     <string name="approval_card_words_missing">Bu Card için KIFF\'in sözleri eksik, bu yüzden onaylanamaz. Hiçbir şey onaylanmadı.</string>
+    <string name="approval_change_or_stop">İstediğiniz zaman değiştirebilir veya durdurabilirsiniz.</string>
     <string name="approval_check_again">Tekrar kontrol et</string>
     <string name="approval_check_timed_out">Parmak izi kontrolü zaman aşımına uğradı. Tekrar deneyin.</string>
     <string name="approval_continue_without">Onaysız devam et</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">“%1$s” telefonunuzda oturum kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_phone_signed_out_unnamed">Telefonunuzda tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF\'te onayla</string>
+    <string name="approval_read_then_approve">İşte taf\'ınız. Okuyun, ardından onaylayın.</string>
     <string name="approval_ready_approve">Bu %1$s şununla onay vermeye hazır: %2$s.</string>
     <string name="approval_request_kept">" İstek korunuyor."</string>
     <string name="approval_security_key_add">Anahtarı ekle</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">Bu Mac yalnızca görüntüleyebilir. Burada onaylamak için telefonunuzdan ekleyin: Hesap › Cihazlar › Cihaz ekle.</string>
     <string name="approval_why">tafs\'ta verdiğiniz her onay (bir Card, bir bağlantı veya bir limiti aşan bir ödeme), bu telefonda yalnızca parmak izinizin açtığı bir anahtarla imzalanır. PIN\'iniz veya deseniniz onay veremez.</string>
     <string name="approval_without_allows">Onaysız da oturum açabilir, inceleyebilir, reddedebilir ve dondurabilirsiniz.</string>
+    <string name="approval_works_in">Çalıştığı yerler</string>
     <string name="approval_your_passcode">parolanız</string>
     <string name="attachment_cant_attach">%1$s eklenemiyor.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2078,6 +2081,7 @@
     <string name="may_do_kind_you_said_reads">yalnızca okuduğunu belirttiniz</string>
     <string name="may_do_kind_you_say_reads">KIFF %1$s aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz. KIFF bunu doğrulayamaz, bu yüzden çağrıları yine geri alınamaz çağrılar sayılır: bu Card %1$s aracını açıp çağrılarını saymadıkça, her çağrı önce size sorar ya da reddedilir. Açıp sayıyorsa, çağrılar o sayı içinde çalışır. Bir tutar belirten çağrı size her zaman sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur.</string>
     <string name="may_do_one_approval">Tek bir onay. Neler yapabileceğini değiştirmek için istediğiniz zaman Coach\'a kendi sözlerinizle söyleyin.</string>
+    <string name="may_do_signins_kept">Oturum açma bilgileriniz şifrelenmiş olarak bizde ya da oturum açma ortağımız Composio\'da saklanır; taf bunları asla görmez.</string>
     <string name="may_do_unclear_step">Bir adımın ne yapacağını anlayamazsa, onu sizsiz yapmaz.</string>
     <string name="mission_log">Geçmiş</string>
     <string name="mission_read_only">Salt okunur · en yeni önce</string>

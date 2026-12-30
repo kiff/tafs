@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Il sensore di impronte non può essere usato ora. Riprova tra un attimo.",
   "approval.cant_approve.unsupported": "Questo telefono non può approvare. Approva da un altro dispositivo supportato.",
   "approval.card_words_missing": "Mancano le parole di KIFF per questa Card, quindi non può essere approvata. Non è stato approvato nulla.",
+  "approval.change_or_stop": "Puoi modificarlo o fermarlo quando vuoi.",
   "approval.check_again": "Controlla di nuovo",
   "approval.check_timed_out": "Il controllo dell'impronta è scaduto. Riprova.",
   "approval.continue_without": "Continua senza approvazioni",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Sul tuo telefono «{device}» la sessione è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.",
   "approval.phone_signed_out_unnamed": "La sessione di tafs sul tuo telefono è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.",
   "approval.prompt.approve_on_kiff": "Approva su KIFF",
+  "approval.read_then_approve": "Ecco il tuo taf. Leggilo, poi approvalo.",
   "approval.ready_approve": "Questo {device} è pronto ad approvare con {either}.",
   "approval.request_kept": " La richiesta resta.",
   "approval.security_key.add": "Aggiungi chiave",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Questo Mac può solo visualizzare. Per approvare qui, aggiungilo dal tuo telefono: Account › Dispositivi › Aggiungi un dispositivo.",
   "approval.why": "Ogni approvazione che dai in tafs, una Card, un collegamento o un pagamento oltre un limite, viene firmata su questo telefono con una chiave che solo la tua impronta sblocca. Il PIN o la sequenza non possono approvare.",
   "approval.without_allows": "Senza approvazioni puoi comunque accedere, controllare, rifiutare e bloccare.",
+  "approval.works_in": "Lavora in",
   "approval.your_passcode": "il tuo codice"
 }

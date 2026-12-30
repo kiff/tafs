@@ -123,6 +123,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">មិនអាចប្រើឧបករណ៍ចាប់ស្នាមម្រាមដៃបានឥឡូវនេះទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។</string>
     <string name="approval_cant_approve_unsupported">ទូរសព្ទនេះមិនអាចអនុម័តបានទេ។ អនុម័តពីឧបករណ៍ផ្សេងដែលគាំទ្រ។</string>
     <string name="approval_card_words_missing">មិនមានពាក្យរបស់ KIFF សម្រាប់ Card នេះទេ ដូច្នេះមិនអាចអនុម័តបានទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
+    <string name="approval_change_or_stop">អ្នកអាចប្តូរ ឬបញ្ឈប់វាបាននៅពេលណាក៏បាន។</string>
     <string name="approval_check_again">ពិនិត្យម្តងទៀត</string>
     <string name="approval_check_timed_out">ការពិនិត្យស្នាមម្រាមដៃអស់ពេល។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="approval_continue_without">បន្តដោយគ្មានការអនុម័ត</string>
@@ -167,6 +168,7 @@
     <string name="approval_phone_signed_out">ទូរសព្ទ “%1$s” របស់អ្នកបានចាកចេញ។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។</string>
     <string name="approval_phone_signed_out_unnamed">អ្នកបានចាកចេញពី tafs នៅលើទូរសព្ទរបស់អ្នក។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។</string>
     <string name="approval_prompt_approve_on_kiff">អនុម័តនៅលើ KIFF</string>
+    <string name="approval_read_then_approve">នេះគឺជា taf របស់អ្នក។ សូមអានវា រួចយល់ព្រម។</string>
     <string name="approval_ready_approve">%1$s នេះរួចរាល់ដើម្បីអនុម័តដោយ %2$s។</string>
     <string name="approval_request_kept">" សំណើត្រូវបានរក្សាទុក។"</string>
     <string name="approval_security_key_add">បន្ថែមកូនសោ</string>
@@ -234,6 +236,7 @@
     <string name="approval_view_only_mac">Mac នេះអាចមើលបានតែប៉ុណ្ណោះ។ ដើម្បីអនុម័តនៅទីនេះ សូមបន្ថែមវាពីទូរសព្ទរបស់អ្នក៖ គណនី › ឧបករណ៍ › បន្ថែមឧបករណ៍។</string>
     <string name="approval_why">រាល់ការអនុម័តដែលអ្នកផ្តល់ក្នុង tafs, Card, ការតភ្ជាប់ ឬការទូទាត់លើសដែនកំណត់ ត្រូវបានចុះហត្ថលេខានៅលើទូរសព្ទនេះ ដោយកូនសោដែលមានតែស្នាមម្រាមដៃរបស់អ្នកដោះសោបាន។ PIN ឬលំនាំរបស់អ្នកមិនអាចអនុម័តបានទេ។</string>
     <string name="approval_without_allows">ដោយគ្មានការអនុម័ត អ្នកនៅតែអាចចូល ពិនិត្យ បដិសេធ និងបញ្ឈប់បាន។</string>
+    <string name="approval_works_in">ធ្វើការនៅក្នុង</string>
     <string name="approval_your_passcode">លេខសម្ងាត់របស់អ្នក</string>
     <string name="attachment_cant_attach">មិនអាចភ្ជាប់ %1$s បានទេ។</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2007,6 +2010,7 @@
     <string name="may_do_kind_you_said_reads">អ្នកបាននិយាយថាគ្រាន់តែអាន</string>
     <string name="may_do_kind_you_say_reads">KIFF មិនស្គាល់ %1$s ទេ។ អ្នកប្រាប់ថាវាគ្រាន់តែអាន។ KIFF មិនអាចពិនិត្យរឿងនេះបានទេ ដូច្នេះការហៅរបស់វានៅតែរាប់ថាជាការហៅដែលមិនអាចត្រឡប់វិញបាន៖ ការហៅនីមួយៗសួរអ្នកជាមុន ឬត្រូវបានបដិសេធ លុះត្រាតែ Card នេះបើក %1$s និងរាប់ការហៅរបស់វា។ ពេលនោះ ការហៅដំណើរការក្នុងចំនួននោះ។ ការហៅដែលបញ្ជាក់ចំនួនទឹកប្រាក់តែងតែសួរអ្នក។ នេះសម្រាប់តែ Card នេះប៉ុណ្ណោះ៖ ប្រសិនបើ Card ប្ដូរ អ្នកនឹងត្រូវបានសួរម្ដងទៀត។</string>
     <string name="may_do_one_approval">ការយល់ព្រមតែម្តង។ ដើម្បីប្តូរអ្វីដែលវាអាចធ្វើបាន សូមប្រាប់ Coach ជាពាក្យរបស់អ្នកផ្ទាល់ នៅពេលណាក៏បាន។</string>
+    <string name="may_do_signins_kept">ការចូលគណនីរបស់អ្នកត្រូវបានរក្សាទុកដោយបានអ៊ិនគ្រីប ដោយយើង ឬដោយ Composio ដៃគូចូលគណនីរបស់យើង ហើយ taf មិនដែលឃើញវាទេ។</string>
     <string name="may_do_unclear_step">បើវាមិនអាចដឹងថាជំហានមួយនឹងធ្វើអ្វី វាមិនធ្វើវាដោយគ្មានអ្នកទេ។</string>
     <string name="mission_log">កំណត់ហេតុ</string>
     <string name="mission_read_only">អានតែប៉ុណ្ណោះ · ថ្មីបំផុតមុន</string>

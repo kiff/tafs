@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Der Fingerabdrucksensor kann gerade nicht verwendet werden. Versuch es gleich noch einmal.",
   "approval.cant_approve.unsupported": "Dieses Telefon kann nicht genehmigen. Genehmige auf einem anderen unterstützten Gerät.",
   "approval.card_words_missing": "KIFFs Worte zu dieser Card fehlen, deshalb kann sie nicht genehmigt werden. Es wurde nichts genehmigt.",
+  "approval.change_or_stop": "Du kannst ihn jederzeit ändern oder stoppen.",
   "approval.check_again": "Erneut prüfen",
   "approval.check_timed_out": "Zeitüberschreitung bei der Fingerabdruckprüfung. Versuch es erneut.",
   "approval.continue_without": "Ohne Genehmigungen fortfahren",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Dein Telefon „{device}“ ist abgemeldet. Melde dich dort wieder an und frag dann erneut.",
   "approval.phone_signed_out_unnamed": "Auf deinem Telefon bist du von tafs abgemeldet. Melde dich dort wieder an und frag dann erneut.",
   "approval.prompt.approve_on_kiff": "Bei KIFF genehmigen",
+  "approval.read_then_approve": "Hier ist dein taf. Lies ihn, dann genehmige ihn.",
   "approval.ready_approve": "Dieses {device} ist bereit, mit {either} zu genehmigen.",
   "approval.request_kept": " Die Anfrage bleibt erhalten.",
   "approval.security_key.add": "Schlüssel hinzufügen",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Dieser Mac kann nur ansehen. Um hier zu genehmigen, füge ihn auf deinem Telefon hinzu: Konto › Geräte › Gerät hinzufügen.",
   "approval.why": "Jede Genehmigung, die du in tafs gibst, ob für eine Card, eine Verbindung oder eine Zahlung über einem Limit, wird auf diesem Telefon mit einem Schlüssel signiert, den nur dein Fingerabdruck entsperrt. Deine PIN oder dein Muster kann nicht genehmigen.",
   "approval.without_allows": "Ohne Genehmigungen kannst du dich weiterhin anmelden, prüfen, ablehnen und anhalten.",
+  "approval.works_in": "Er arbeitet in",
   "approval.your_passcode": "deinen Code"
 }

@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "لا يمكن استخدام مستشعر البصمة الآن. حاول مرة أخرى بعد قليل.",
   "approval.cant_approve.unsupported": "لا يستطيع هذا الهاتف الموافقة. وافق من جهاز آخر مدعوم.",
   "approval.card_words_missing": "كلمات KIFF لهذه Card مفقودة، لذا لا يمكن الموافقة عليها. لم تتم الموافقة على شيء.",
+  "approval.change_or_stop": "يمكنك تغييره أو إيقافه في أي وقت.",
   "approval.check_again": "التحقق مرة أخرى",
   "approval.check_timed_out": "انتهت مهلة التحقق من البصمة. حاول مرة أخرى.",
   "approval.continue_without": "المتابعة بدون موافقات",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "تم تسجيل خروجك على هاتفك «{device}». سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.",
   "approval.phone_signed_out_unnamed": "تم تسجيل خروجك من tafs على هاتفك. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.",
   "approval.prompt.approve_on_kiff": "الموافقة على KIFF",
+  "approval.read_then_approve": "هذا هو taf الخاص بك. اقرأه، ثم وافق عليه.",
   "approval.ready_approve": "هذا الجهاز ({device}) جاهز للموافقة بـ {either}.",
   "approval.request_kept": " الطلب محفوظ.",
   "approval.security_key.add": "إضافة المفتاح",
@@ -172,5 +174,6 @@
   "approval.view_only_mac": "هذا الـ Mac للعرض فقط. لتوافق هنا، أضفه من هاتفك: الحساب › الأجهزة › إضافة جهاز.",
   "approval.why": "كل موافقة تمنحها في tafs، سواء على Card أو اتصال أو دفعة تتجاوز حدًا، تُوقَّع على هذا الهاتف بمفتاح لا يفتحه إلا بصمتك. لا يمكن لرمز PIN أو النمط أن يوافق.",
   "approval.without_allows": "بدون موافقات ما زال بإمكانك تسجيل الدخول والمراجعة والرفض والتجميد.",
+  "approval.works_in": "يعمل في",
   "approval.your_passcode": "رمز المرور"
 }

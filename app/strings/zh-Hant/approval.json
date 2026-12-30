@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "目前無法使用指紋感應器。請稍後再試。",
   "approval.cant_approve.unsupported": "這部手機無法核准。請從另一部支援的裝置核准。",
   "approval.card_words_missing": "缺少 KIFF 針對此 Card 的文字，因此無法核准。未核准任何項目。",
+  "approval.change_or_stop": "您隨時可以變更或停止它。",
   "approval.check_again": "再次檢查",
   "approval.check_timed_out": "指紋檢查逾時。請再試一次。",
   "approval.continue_without": "不使用核准功能，繼續",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "您的手機「{device}」已登出。請在那裡重新登入，然後再次請求。",
   "approval.phone_signed_out_unnamed": "您已在手機上登出 tafs。請在那裡重新登入，然後再次請求。",
   "approval.prompt.approve_on_kiff": "在 KIFF 上核准",
+  "approval.read_then_approve": "這是您的 taf。請先閱讀，再核准。",
   "approval.ready_approve": "這部{device}已可用{either}核准。",
   "approval.request_kept": " 請求仍保留。",
   "approval.security_key.add": "新增金鑰",
@@ -162,5 +164,6 @@
   "approval.view_only_mac": "這部 Mac 僅供檢視。若要在此核准，請從您的手機新增它：帳號 ›「裝置」›「新增裝置」。",
   "approval.why": "您在 tafs 中給出的每一項核准，不論是 Card、連線，或超過上限的付款，都會在這部手機上以只有您的指紋才能解鎖的金鑰簽署。您的 PIN 或圖形無法核准。",
   "approval.without_allows": "沒有核准功能，您仍可登入、檢視、拒絕和凍結。",
+  "approval.works_in": "使用的應用程式",
   "approval.your_passcode": "您的密碼"
 }

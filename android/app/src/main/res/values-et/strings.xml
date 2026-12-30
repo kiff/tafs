@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Sõrmejäljeandurit ei saa praegu kasutada. Proovi hetke pärast uuesti.</string>
     <string name="approval_cant_approve_unsupported">See telefon ei saa kinnitada. Kinnita mõnest teisest toetatud seadmest.</string>
     <string name="approval_card_words_missing">KIFFi sõnad selle Cardi kohta puuduvad, seega ei saa seda kinnitada. Midagi ei kinnitatud.</string>
+    <string name="approval_change_or_stop">Saad seda igal ajal muuta või peatada.</string>
     <string name="approval_check_again">Kontrolli uuesti</string>
     <string name="approval_check_timed_out">Sõrmejälje kontrollimise aeg sai otsa. Proovi uuesti.</string>
     <string name="approval_continue_without">Edasi ilma kinnitusteta</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">Telefon „%1$s“ on välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.</string>
     <string name="approval_phone_signed_out_unnamed">Oled oma telefonis tafsist välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.</string>
     <string name="approval_prompt_approve_on_kiff">Kinnita KIFFis</string>
+    <string name="approval_read_then_approve">Siin on sinu taf. Loe see läbi ja kinnita siis.</string>
     <string name="approval_ready_approve">See %1$s on valmis kinnitama (%2$s).</string>
     <string name="approval_request_kept">" Päring jääb alles."</string>
     <string name="approval_security_key_add">Lisa võti</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">See Mac saab ainult vaadata. Siin kinnitamiseks lisa see telefonist: Konto › Seadmed › Lisa seade.</string>
     <string name="approval_why">Iga kinnitus, mille tafsis annad, olgu Card, ühendus või limiiti ületav makse, allkirjastatakse selles telefonis võtmega, mille avab ainult sinu sõrmejälg. Sinu PIN-kood või muster ei saa kinnitada.</string>
     <string name="approval_without_allows">Ilma kinnitusteta saad ikka sisse logida, üle vaadata, keelduda ja peatada.</string>
+    <string name="approval_works_in">Töötab rakendustes</string>
     <string name="approval_your_passcode">pääsukoodi</string>
     <string name="attachment_cant_attach">Faili %1$s ei saa lisada.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2078,6 +2081,7 @@
     <string name="may_do_kind_you_said_reads">sina ütlesid, et ainult loeb</string>
     <string name="may_do_kind_you_say_reads">KIFF ei tunne tööriista %1$s. Ütled, et see ainult loeb. KIFF ei saa seda kontrollida, seega loetakse selle päringuid endiselt selliseks, mida ei saa tagasi võtta: iga päring küsib sinult enne või lükatakse tagasi, välja arvatud juhul, kui see Card avab tööriista %1$s ja loendab selle päringuid; siis töötavad need selle arvu piires. Päring, mis nimetab summat, küsib sinult alati. See kehtib ainult selle Cardi kohta: kui Card muutub, küsitakse sinult uuesti.</string>
     <string name="may_do_one_approval">Üks kinnitus. Et muuta, mida ta teha tohib, ütle seda Coachile oma sõnadega, millal tahes.</string>
+    <string name="may_do_signins_kept">Sinu sisselogimisi hoitakse krüpteeritult meie juures või meie sisselogimispartneri Composio juures; taf ei näe neid kunagi.</string>
     <string name="may_do_unclear_step">Kui ta ei tea, mida mingi samm teeks, ei tee ta seda ilma sinuta.</string>
     <string name="mission_log">Ajalugu</string>
     <string name="mission_read_only">Ainult lugemiseks · uusimad eespool</string>

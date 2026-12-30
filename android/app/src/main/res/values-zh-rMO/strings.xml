@@ -123,6 +123,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">目前無法使用指紋感應器。請稍後再試。</string>
     <string name="approval_cant_approve_unsupported">這部手機無法核准。請從另一部支援的裝置核准。</string>
     <string name="approval_card_words_missing">缺少 KIFF 針對此 Card 的文字，因此無法核准。未核准任何項目。</string>
+    <string name="approval_change_or_stop">您隨時可以變更或停止它。</string>
     <string name="approval_check_again">再次檢查</string>
     <string name="approval_check_timed_out">指紋檢查逾時。請再試一次。</string>
     <string name="approval_continue_without">不使用核准功能，繼續</string>
@@ -167,6 +168,7 @@
     <string name="approval_phone_signed_out">您的手機「%1$s」已登出。請在那裡重新登入，然後再次請求。</string>
     <string name="approval_phone_signed_out_unnamed">您已在手機上登出 tafs。請在那裡重新登入，然後再次請求。</string>
     <string name="approval_prompt_approve_on_kiff">在 KIFF 上核准</string>
+    <string name="approval_read_then_approve">這是您的 taf。請先閱讀，再核准。</string>
     <string name="approval_ready_approve">這部%1$s已可用%2$s核准。</string>
     <string name="approval_request_kept">" 請求仍保留。"</string>
     <string name="approval_security_key_add">新增金鑰</string>
@@ -234,6 +236,7 @@
     <string name="approval_view_only_mac">這部 Mac 僅供檢視。若要在此核准，請從您的手機新增它：帳號 ›「裝置」›「新增裝置」。</string>
     <string name="approval_why">您在 tafs 中給出的每一項核准，不論是 Card、連線，或超過上限的付款，都會在這部手機上以只有您的指紋才能解鎖的金鑰簽署。您的 PIN 或圖形無法核准。</string>
     <string name="approval_without_allows">沒有核准功能，您仍可登入、檢視、拒絕和凍結。</string>
+    <string name="approval_works_in">使用的應用程式</string>
     <string name="approval_your_passcode">您的密碼</string>
     <string name="attachment_cant_attach">無法附加 %1$s。</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2007,6 +2010,7 @@
     <string name="may_do_kind_you_said_reads">您表示只會讀取</string>
     <string name="may_do_kind_you_say_reads">KIFF 不認識 %1$s。您表示它只會讀取。KIFF 無法確認這一點，所以它的呼叫仍算作無法復原的呼叫：除非這張 Card 開啟 %1$s 並計算其呼叫次數，否則每次呼叫都會先詢問您，或遭到拒絕；開啟並計數時，則在該次數內執行。指明金額的呼叫一律會詢問您。這只適用於這張 Card：如果 Card 變更，會再次詢問您。</string>
     <string name="may_do_one_approval">只需核准一次。想更改它能做的事，隨時用您自己的話告訴 Coach。</string>
+    <string name="may_do_signins_kept">您的登入資訊以加密方式由我們或我們的登入合作夥伴 Composio 保管；taf 永遠看不到。</string>
     <string name="may_do_unclear_step">如果無法判斷某個步驟會做什麼，沒有您就不會進行。</string>
     <string name="mission_log">日誌</string>
     <string name="mission_read_only">唯讀 · 最新在前</string>

@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Sensor sidik jari tidak dapat digunakan saat ini. Coba lagi sebentar lagi.",
   "approval.cant_approve.unsupported": "Ponsel ini tidak dapat menyetujui. Setujui dari perangkat lain yang didukung.",
   "approval.card_words_missing": "Kata-kata KIFF untuk Card ini tidak ada, jadi Card ini tidak dapat disetujui. Tidak ada yang disetujui.",
+  "approval.change_or_stop": "Anda bisa mengubah atau menghentikannya kapan saja.",
   "approval.check_again": "Periksa lagi",
   "approval.check_timed_out": "Pemeriksaan sidik jari kehabisan waktu. Coba lagi.",
   "approval.continue_without": "Lanjutkan tanpa persetujuan",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Ponsel “{device}” Anda sudah keluar. Masuk lagi di sana, lalu minta lagi.",
   "approval.phone_signed_out_unnamed": "Anda sudah keluar dari tafs di ponsel Anda. Masuk lagi di sana, lalu minta lagi.",
   "approval.prompt.approve_on_kiff": "Setujui di KIFF",
+  "approval.read_then_approve": "Ini taf Anda. Baca dulu, lalu setujui.",
   "approval.ready_approve": "{device} ini siap menyetujui dengan {either}.",
   "approval.request_kept": " Permintaan tetap disimpan.",
   "approval.security_key.add": "Tambahkan kunci",
@@ -162,5 +164,6 @@
   "approval.view_only_mac": "Mac ini hanya dapat melihat. Untuk menyetujui di sini, tambahkan dari ponsel Anda: Akun › Perangkat › Tambah perangkat.",
   "approval.why": "Setiap persetujuan yang Anda berikan di tafs, baik Card, koneksi, atau pembayaran di atas batas, ditandatangani di ponsel ini dengan kunci yang hanya dibuka oleh sidik jari Anda. PIN atau pola Anda tidak dapat menyetujui.",
   "approval.without_allows": "Tanpa persetujuan Anda tetap dapat masuk, meninjau, menolak, dan membekukan.",
+  "approval.works_in": "Bekerja di",
   "approval.your_passcode": "kode sandi Anda"
 }

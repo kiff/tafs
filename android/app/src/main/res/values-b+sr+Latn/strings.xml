@@ -125,6 +125,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">Senzor otiska prsta trenutno nije moguće koristiti. Pokušajte ponovo za trenutak.</string>
     <string name="approval_cant_approve_unsupported">Ovaj telefon ne može da odobrava. Odobrite sa drugog podržanog uređaja.</string>
     <string name="approval_card_words_missing">Nedostaju KIFF-ove reči za ovu Card, pa ne može da se odobri. Ništa nije odobreno.</string>
+    <string name="approval_change_or_stop">Možete ga promeniti ili zaustaviti bilo kada.</string>
     <string name="approval_check_again">Proverite ponovo</string>
     <string name="approval_check_timed_out">Isteklo je vreme za proveru otiska prsta. Pokušajte ponovo.</string>
     <string name="approval_continue_without">Nastavite bez odobravanja</string>
@@ -169,6 +170,7 @@
     <string name="approval_phone_signed_out">Telefon „%1$s“ je odjavljen. Tamo se ponovo prijavite, pa zatražite ponovo.</string>
     <string name="approval_phone_signed_out_unnamed">Na vašem telefonu ste odjavljeni iz tafs-a. Tamo se ponovo prijavite, pa zatražite ponovo.</string>
     <string name="approval_prompt_approve_on_kiff">Odobrite na KIFF-u</string>
+    <string name="approval_read_then_approve">Evo vašeg tafa. Pročitajte ga, pa ga odobrite.</string>
     <string name="approval_ready_approve">Ovaj uređaj (%1$s) je spreman da odobrava pomoću: %2$s.</string>
     <string name="approval_request_kept">" Zahtev je sačuvan."</string>
     <string name="approval_security_key_add">Dodaj ključ</string>
@@ -240,6 +242,7 @@
     <string name="approval_view_only_mac">Ovaj Mac može samo da prikazuje. Da biste odobravali ovde, dodajte ga sa telefona: Nalog › Uređaji › Dodaj uređaj.</string>
     <string name="approval_why">Svako odobravanje koje date u tafsu, Card, veza ili plaćanje preko ograničenja, potpisuje se na ovom telefonu ključem koji otključava samo vaš otisak prsta. Vaš PIN ili šablon ne može da odobrava.</string>
     <string name="approval_without_allows">Bez odobravanja i dalje možete da se prijavite, pregledate, odbijate i blokirate.</string>
+    <string name="approval_works_in">Radi u</string>
     <string name="approval_your_passcode">vašu šifru</string>
     <string name="attachment_cant_attach">%1$s ne može da se priloži.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2149,6 +2152,7 @@
     <string name="may_do_kind_you_said_reads">prema vama samo čita</string>
     <string name="may_do_kind_you_say_reads">KIFF ne poznaje %1$s. Navodite da samo čita. KIFF to ne može da proveri, pa se njegovi pozivi i dalje računaju kao oni koji se ne mogu poništiti: svaki vas prvo pita ili se odbija, osim ako ovaj Card otvara %1$s i broji njegove pozive; tada rade u okviru tog broja. Poziv koji navodi iznos uvek vas pita. To važi samo za ovaj Card: ako se Card promeni, ponovo će vas pitati.</string>
     <string name="may_do_one_approval">Jedno odobrenje. Da biste promenili šta sme da radi, recite to Coachu svojim rečima, bilo kada.</string>
+    <string name="may_do_signins_kept">Vaše prijave se čuvaju šifrovane, kod nas ili kod Composija, našeg partnera za prijavu; taf ih nikada ne vidi.</string>
     <string name="may_do_unclear_step">Ako ne može da utvrdi šta bi neki korak uradio, ne radi ga bez vas.</string>
     <string name="mission_log">Istorija</string>
     <string name="mission_read_only">Samo za čitanje · najnovije prvo</string>

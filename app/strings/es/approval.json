@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Ahora mismo no se puede usar el sensor de huellas. Vuelve a intentarlo en un momento.",
   "approval.cant_approve.unsupported": "Este teléfono no puede aprobar. Aprueba desde otro dispositivo compatible.",
   "approval.card_words_missing": "Faltan las palabras de KIFF para esta Card, así que no se puede aprobar. No se aprobó nada.",
+  "approval.change_or_stop": "Puedes cambiarlo o detenerlo cuando quieras.",
   "approval.check_again": "Comprobar de nuevo",
   "approval.check_timed_out": "Se agotó el tiempo de la comprobación de huella. Vuelve a intentarlo.",
   "approval.continue_without": "Continuar sin aprobaciones",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Tu teléfono «{device}» tiene la sesión cerrada. Vuelve a iniciar sesión allí y luego vuelve a pedirlo.",
   "approval.phone_signed_out_unnamed": "Has cerrado sesión en tafs en tu teléfono. Vuelve a iniciar sesión allí y luego vuelve a pedirlo.",
   "approval.prompt.approve_on_kiff": "Aprobar en KIFF",
+  "approval.read_then_approve": "Aquí tienes tu taf. Léelo y luego apruébalo.",
   "approval.ready_approve": "Este {device} está listo para aprobar con {either}.",
   "approval.request_kept": " La solicitud se conserva.",
   "approval.security_key.add": "Añadir llave",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Este Mac solo puede ver. Para aprobar aquí, añádelo desde tu teléfono: Cuenta › Dispositivos › Añadir un dispositivo.",
   "approval.why": "Cada aprobación que das en tafs, una Card, una conexión o un pago por encima de un límite, se firma en este teléfono con una clave que solo tu huella desbloquea. Tu PIN o patrón no pueden aprobar.",
   "approval.without_allows": "Sin aprobaciones aún puedes iniciar sesión, revisar, rechazar y bloquear.",
+  "approval.works_in": "Trabaja en",
   "approval.your_passcode": "tu código"
 }

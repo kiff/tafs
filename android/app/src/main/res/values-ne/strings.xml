@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">फिंगरप्रिन्ट सेन्सर अहिले प्रयोग गर्न सकिँदैन। केही बेरमा फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_cant_approve_unsupported">यो फोनले स्वीकृत गर्न सक्दैन। अर्को समर्थित उपकरणबाट स्वीकृत गर्नुहोस्।</string>
     <string name="approval_card_words_missing">यो Card का लागि KIFF का शब्द छैनन्, त्यसैले यसलाई स्वीकृत गर्न सकिँदैन। केही स्वीकृत भएन।</string>
+    <string name="approval_change_or_stop">तपाईं यसलाई जुनसुकै बेला बदल्न वा रोक्न सक्नुहुन्छ।</string>
     <string name="approval_check_again">फेरि जाँच्नुहोस्</string>
     <string name="approval_check_timed_out">फिंगरप्रिन्ट जाँचको समय सकियो। फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_continue_without">स्वीकृतिविना जारी राख्नुहोस्</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">तपाईंको फोन “%1$s” साइन आउट छ। त्यहाँ फेरि साइन इन गर्नुहोस्, अनि फेरि माग्नुहोस्।</string>
     <string name="approval_phone_signed_out_unnamed">तपाईंको फोनमा तपाईं tafs बाट साइन आउट हुनुहुन्छ। त्यहाँ फेरि साइन इन गर्नुहोस्, अनि फेरि माग्नुहोस्।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF मा स्वीकृत गर्नुहोस्</string>
+    <string name="approval_read_then_approve">यो तपाईंको taf हो। पढ्नुहोस्, अनि स्वीकृति दिनुहोस्।</string>
     <string name="approval_ready_approve">यो %1$s %2$s ले स्वीकृत गर्न तयार छ।</string>
     <string name="approval_request_kept">" अनुरोध राखिएको छ।"</string>
     <string name="approval_security_key_add">कुञ्जी थप्नुहोस्</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">यो Mac ले हेर्न मात्र मिल्छ। यहाँ स्वीकृत गर्न आफ्नो फोनबाट थप्नुहोस्: खाता › उपकरणहरू › उपकरण थप्नुहोस्।</string>
     <string name="approval_why">tafs मा तपाईंले दिने हरेक स्वीकृति, Card, जडान वा सीमाभन्दा बढीको भुक्तानी, यो फोनमा तपाईंको फिंगरप्रिन्टले मात्र खुल्ने कुञ्जीले हस्ताक्षर गरिन्छ। तपाईंको PIN वा प्याटर्नले स्वीकृत गर्न सक्दैन।</string>
     <string name="approval_without_allows">स्वीकृतिविना पनि तपाईं साइन इन गर्न, समीक्षा गर्न, अस्वीकार गर्न र रोक्न सक्नुहुन्छ।</string>
+    <string name="approval_works_in">यहाँ काम गर्छ</string>
     <string name="approval_your_passcode">तपाईंको पासकोड</string>
     <string name="attachment_cant_attach">%1$s संलग्न गर्न सकिँदैन।</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2078,6 +2081,7 @@
     <string name="may_do_kind_you_said_reads">तपाईंले पढ्छ मात्र भन्नुभयो</string>
     <string name="may_do_kind_you_say_reads">KIFF ले %1$s लाई चिन्दैन। तपाईं यसले पढ्छ मात्र भन्दै हुनुहुन्छ। KIFF ले यो जाँच गर्न सक्दैन, त्यसैले यसका कलहरू अझै फिर्ता गर्न नसकिने कलका रूपमा गनिन्छन्: यो Card ले %1$s खोल्दैन वा यसका कलहरू गन्दैन भने, हरेक कलले पहिले तपाईंलाई सोध्छ वा अस्वीकार हुन्छ। खोलेर गन्छ भने, कलहरू त्यही सङ्ख्याभित्र चल्छन्। रकम उल्लेख गर्ने कलले सधैँ तपाईंलाई सोध्छ। यो यही Card का लागि मात्र हो: Card बदलियो भने, तपाईंलाई फेरि सोधिनेछ।</string>
     <string name="may_do_one_approval">एक पटकको स्वीकृति। यसले के गर्न सक्छ भन्ने बदल्न, जुनसुकै बेला Coach लाई आफ्नै शब्दमा भन्नुहोस्।</string>
+    <string name="may_do_signins_kept">तपाईंका साइन-इन इन्क्रिप्ट गरेर हामीकहाँ वा हाम्रो साइन-इन साझेदार Composio कहाँ राखिन्छ; taf ले ती कहिल्यै देख्दैन।</string>
     <string name="may_do_unclear_step">कुनै चरणले के गर्छ भन्ने थाहा पाउन सकेन भने, तपाईंबिना त्यो गर्दैन।</string>
     <string name="mission_log">लग</string>
     <string name="mission_read_only">पढ्न मात्र · नयाँ पहिले</string>

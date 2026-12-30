@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "De vingerafdruksensor kan nu niet worden gebruikt. Probeer het zo opnieuw.",
   "approval.cant_approve.unsupported": "Deze telefoon kan niet goedkeuren. Keur goed vanaf een ander ondersteund apparaat.",
   "approval.card_words_missing": "De woorden van KIFF voor deze Card ontbreken, dus hij kan niet worden goedgekeurd. Er is niets goedgekeurd.",
+  "approval.change_or_stop": "Je kunt het op elk moment wijzigen of stoppen.",
   "approval.check_again": "Opnieuw controleren",
   "approval.check_timed_out": "De vingerafdrukcontrole is verlopen. Probeer het opnieuw.",
   "approval.continue_without": "Doorgaan zonder goedkeuringen",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Je telefoon ‘{device}’ is afgemeld. Meld je daar opnieuw aan en vraag het dan opnieuw.",
   "approval.phone_signed_out_unnamed": "Je bent afgemeld bij tafs op je telefoon. Meld je daar opnieuw aan en vraag het dan opnieuw.",
   "approval.prompt.approve_on_kiff": "Goedkeuren op KIFF",
+  "approval.read_then_approve": "Hier is je taf. Lees het en keur het dan goed.",
   "approval.ready_approve": "Deze {device} is klaar om goed te keuren met {either}.",
   "approval.request_kept": " Het verzoek blijft bewaard.",
   "approval.security_key.add": "Sleutel toevoegen",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Deze Mac kan alleen bekijken. Om hier goed te keuren, voeg je hem toe vanaf je telefoon: Account › Apparaten › Apparaat toevoegen.",
   "approval.why": "Elke goedkeuring die je in tafs geeft, een Card, een koppeling of een betaling boven een limiet, wordt op deze telefoon ondertekend met een sleutel die alleen je vingerafdruk ontgrendelt. Je pincode of patroon kan niet goedkeuren.",
   "approval.without_allows": "Zonder goedkeuringen kun je nog steeds inloggen, bekijken, weigeren en stilzetten.",
+  "approval.works_in": "Het werkt in",
   "approval.your_passcode": "je toegangscode"
 }

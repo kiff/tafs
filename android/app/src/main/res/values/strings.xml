@@ -124,6 +124,7 @@
     <string name="approval_cant_approve_temporarily_unavailable">The fingerprint sensor can\'t be used just now. Try again in a moment.</string>
     <string name="approval_cant_approve_unsupported">This phone can\'t approve. Approve from another supported device.</string>
     <string name="approval_card_words_missing">KIFF\'s words for this Card are missing, so it can\'t be approved. Nothing was approved.</string>
+    <string name="approval_change_or_stop">You can change or stop it at any time.</string>
     <string name="approval_check_again">Check again</string>
     <string name="approval_check_timed_out">The fingerprint check timed out. Try again.</string>
     <string name="approval_continue_without">Continue without approvals</string>
@@ -168,6 +169,7 @@
     <string name="approval_phone_signed_out">Your phone “%1$s” is signed out. Sign in there again, then ask again.</string>
     <string name="approval_phone_signed_out_unnamed">You\'re signed out of tafs on your phone. Sign in there again, then ask again.</string>
     <string name="approval_prompt_approve_on_kiff">Approve on KIFF</string>
+    <string name="approval_read_then_approve">Here\'s your taf. Read it, then approve it.</string>
     <string name="approval_ready_approve">This %1$s is ready to approve with %2$s.</string>
     <string name="approval_request_kept">" The request is kept."</string>
     <string name="approval_security_key_add">Add key</string>
@@ -237,6 +239,7 @@
     <string name="approval_view_only_mac">This Mac can only view. To approve here, add it from your phone: Account › Devices › Add a device.</string>
     <string name="approval_why">Every approval you give in tafs, a Card, a connection or a payment over a limit, is signed on this phone with a key only your fingerprint unlocks. Your PIN or pattern can\'t approve.</string>
     <string name="approval_without_allows">Without approvals you can still sign in, review, refuse and halt.</string>
+    <string name="approval_works_in">It works in</string>
     <string name="approval_your_passcode">your passcode</string>
     <string name="attachment_cant_attach">%1$s can\'t be attached.</string>
     <string name="attachment_kilobytes">%1$s KB</string>
@@ -2078,6 +2081,7 @@
     <string name="may_do_kind_you_said_reads">you said it only reads</string>
     <string name="may_do_kind_you_say_reads">KIFF doesn\'t know %1$s. You\'re saying it only reads. KIFF can\'t check that, so its calls still count as ones that can\'t be undone: each one asks you first, or is refused, unless this Card opens %1$s and counts its calls; then they run within that count. A call that names an amount always asks you. This is for this Card only: if the Card changes, you\'ll be asked again.</string>
     <string name="may_do_one_approval">One approval. To change what it may do, tell Coach in your own words, any time.</string>
+    <string name="may_do_signins_kept">Your sign-ins are kept encrypted, by us or by Composio, our sign-in partner; the taf never sees them.</string>
     <string name="may_do_unclear_step">If it can\'t tell what a step would do, it doesn\'t do it without you.</string>
     <string name="mission_log">Log</string>
     <string name="mission_read_only">Read only · newest first</string>

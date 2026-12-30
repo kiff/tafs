@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Čtečku otisků teď nelze použít. Zkuste to za chvíli.",
   "approval.cant_approve.unsupported": "Tento telefon nemůže schvalovat. Schvalte z jiného podporovaného zařízení.",
   "approval.card_words_missing": "Slova KIFF k této Card chybí, takže ji nelze schválit. Nic se neschválilo.",
+  "approval.change_or_stop": "Kdykoli ho můžete změnit nebo zastavit.",
   "approval.check_again": "Zkontrolovat znovu",
   "approval.check_timed_out": "Čas na ověření otisku vypršel. Zkuste to znovu.",
   "approval.continue_without": "Pokračovat bez schvalování",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Telefon „{device}“ je odhlášený. Přihlaste se tam znovu a pak požádejte znovu.",
   "approval.phone_signed_out_unnamed": "Ve vašem telefonu jste odhlášeni z tafs. Přihlaste se tam znovu a pak požádejte znovu.",
   "approval.prompt.approve_on_kiff": "Schválit v KIFF",
+  "approval.read_then_approve": "Tady je váš taf. Přečtěte si ho a pak ho schvalte.",
   "approval.ready_approve": "Tento {device} je připravený schvalovat přes {either}.",
   "approval.request_kept": " Žádost zůstává.",
   "approval.security_key.add": "Přidat klíč",
@@ -166,5 +168,6 @@
   "approval.view_only_mac": "Tento Mac může jen prohlížet. Chcete-li tady schvalovat, přidejte ho z telefonu: Účet › Zařízení › Přidat zařízení.",
   "approval.why": "Každé schválení, které v tafs dáte, ať jde o Card, připojení nebo platbu nad limit, se podepisuje v tomto telefonu klíčem, který odemkne jen váš otisk prstu. PIN ani gesto schvalovat nemohou.",
   "approval.without_allows": "Bez schvalování se můžete dál přihlašovat, kontrolovat, odmítat a zastavovat.",
+  "approval.works_in": "Pracuje v",
   "approval.your_passcode": "váš kód"
 }

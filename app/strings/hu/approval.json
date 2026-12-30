@@ -51,6 +51,7 @@
   "approval.cant_approve.temporarily_unavailable": "Az ujjlenyomat-érzékelő most nem használható. Próbáld újra egy pillanat múlva.",
   "approval.cant_approve.unsupported": "Ez a telefon nem tud jóváhagyni. Hagyd jóvá egy másik támogatott eszközről.",
   "approval.card_words_missing": "Hiányzik a KIFF szövege ehhez a Cardhoz, ezért nem hagyható jóvá. Semmi sem lett jóváhagyva.",
+  "approval.change_or_stop": "Bármikor módosíthatod vagy leállíthatod.",
   "approval.check_again": "Ellenőrzés újra",
   "approval.check_timed_out": "Az ujjlenyomat-ellenőrzés időtúllépés miatt megszakadt. Próbáld újra.",
   "approval.continue_without": "Folytatás jóváhagyások nélkül",
@@ -95,6 +96,7 @@
   "approval.phone_signed_out": "Ki vagy jelentkezve ezen a telefonon: „{device}”. Jelentkezz be ott újra, aztán kérd újra.",
   "approval.phone_signed_out_unnamed": "A telefonodon ki vagy jelentkezve a tafsból. Jelentkezz be ott újra, aztán kérd újra.",
   "approval.prompt.approve_on_kiff": "Jóváhagyás a KIFF-en",
+  "approval.read_then_approve": "Itt a tafod. Olvasd el, aztán hagyd jóvá.",
   "approval.ready_approve": "Ez az eszköz ({device}) készen áll a jóváhagyásra ezzel: {either}.",
   "approval.request_kept": " A kérés megmarad.",
   "approval.security_key.add": "Kulcs hozzáadása",
@@ -164,5 +166,6 @@
   "approval.view_only_mac": "Ez a Mac csak megtekinteni tud. Ha itt akarsz jóváhagyni, add hozzá a telefonodról: Fiók › Eszközök › Eszköz hozzáadása.",
   "approval.why": "Minden jóváhagyásodat a tafsben, legyen az Card, kapcsolat vagy limit feletti fizetés, ezen a telefonon írod alá egy kulccsal, amelyet csak az ujjlenyomatod old fel. A PIN-kódod vagy mintád nem tud jóváhagyni.",
   "approval.without_allows": "Jóváhagyások nélkül is bejelentkezhetsz, áttekinthetsz, elutasíthatsz és leállíthatsz.",
+  "approval.works_in": "Itt dolgozik",
   "approval.your_passcode": "a jelkódod"
 }
