@@ -4864,12 +4864,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// The tafs cloud taf behind a taf, when there is one.
-    /// Whether this person may use the taf, as KIFF says for it (use, or manage): an `ask_taf` card hands into its chat only
-    /// then. Without KIFF's answer for it, nothing is offered.
+    /// Whether this person may send in the taf's chat: KIFF's `use` for it, the one tafs cloud holds a message to (`manage` alone is
+    /// refused there, as `oversee` is). An `ask_taf` card hands into its chat only then. Without KIFF's answer for it, nothing is offered.
     func uses(_ tafID: UUID) -> Bool {
-        guard let a = kiffAgent(for: tafID).flatMap({ access[$0] }) else { return false }
-        return a.use || a.manage
+        kiffAgent(for: tafID).flatMap({ access[$0] })?.use == true
     }
 
     /// The `ask_taf` cards already opened, by id: their words went into the box once, and a second tap only opens the chat.
@@ -4882,6 +4880,7 @@ final class AppModel: ObservableObject {
         requestedTaf = tafID
     }
 
+    /// The tafs cloud taf behind a taf, when there is one.
     func cloudTaf(for tafID: UUID) -> TafsCloud.CloudTaf? {
         // A trial's chat is its taf's, on tafs cloud (kiff/tafs#173).
         let tafID = trialChats[tafID] ?? tafID
