@@ -101,7 +101,8 @@ jobs:
       - name: What would change
         env:
           TEST_TENANTS: ${{ secrets.UPGRADE_TEST_TENANTS }}
-          FRESH_TENANTS: ${{ secrets.UPGRADE_FRESH_TENANTS }}
+          # The fresh list only where the run it previews writes it, the five's; every account's run names none.
+          FRESH_TENANTS: ${{ inputs.test_accounts_only && secrets.UPGRADE_FRESH_TENANTS || '' }}
           WHO: ${{ inputs.test_accounts_only && 'five' || 'every' }}
         run: bash .github/upgrade/write.sh "$WHO" dry
 

@@ -885,6 +885,93 @@ final class PlanqueTests: XCTestCase {
         XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/accounts/t_01/grants" && $0.url?.query == nil })
     }
 
+    /// A new sign-in goes only over a list read for that yes, whichever way it came in: `connect` reached for a connection
+    /// planque marks to sign in anew, with no list read, sends nothing to planque and asks no Face ID; read with none served,
+    /// it goes on with no hash. Fails when the stop in `connect` is taken out.
+    func testANewSignInWithNoListReadForItSendsNothing() async throws {
+        let signer = FaceIDSigner()
+        // The vendor's page isn't this test's: left at once, so nothing past planque's answer is asked.
+        let vendor = StubVendor()
+        vendor.cancel = true
+        let model = await model(signer: signer, vendor: vendor)
+        model.planqueSetUp(for: "t_01")
+        let fresh = "{" + #""reconnect":"fresh","# + String(Self.grantJSONFor("g_01", status: "needs_reconnect").dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(fresh)]}"#)
+        await model.refreshConnections()
+        StubProtocol.sent = []
+        let none = await model.connect(grantID: "g_01", shown: Self.digest, again: true)
+        XCTAssertNil(none)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.httpMethod == "POST" && $0.url?.host == "planque.test" }, "nothing sent to planque")
+        XCTAssertTrue(signer.prompts.isEmpty, "no Face ID asked")
+        XCTAssertEqual(model.lastError, Words.Version.outOfDateCard)
+
+        StubProtocol.sent = []
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/connect-fresh"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1"}"#)
+        _ = await model.connect(grantID: "g_01", shown: Self.digest, again: true, freshMoves: [])
+        let sent = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/accounts/t_01/grants/g_01/connect-fresh" })
+        XCTAssertNil(body(sent)["with_sha256"], "read with none served: no hash")
+    }
+
+    /// A connection planque marks as a new sign-in after its sheet was drawn: the sheet's grant is the live one, so its
+    /// freshness reads anew on the next read of the connections, the sheet's read of the list is keyed on it and runs then,
+    /// and Approve waits for that list.
+    func testASheetDrawnBeforeItsConnectionTurnedFreshReadsItsListThen() async throws {
+        let model = await model(signer: FaceIDSigner(), vendor: StubVendor())
+        model.planqueSetUp(for: "t_01")
+        let plain = Self.grantJSONFor("g_01", status: "needs_reconnect")
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(plain)]}"#)
+        await model.refreshConnections()
+        XCTAssertEqual(model.grants.first { $0.id == "g_01" }?.reconnectsFresh, false, "drawn as a sign-in again")
+
+        let fresh = "{" + #""reconnect":"fresh","# + String(plain.dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(fresh)]}"#)
+        await model.refreshConnections()
+        XCTAssertEqual(model.grants.first { $0.id == "g_01" }?.reconnectsFresh, true, "the live grant turns fresh")
+        let alone = "{" + #""fresh_moves":[{"id":"g_01","taf":"Refunds"}],"# + String(fresh.dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, alone)
+        StubProtocol.sent = []
+        let moves = await model.freshMoves(of: "g_01")
+        XCTAssertEqual(moves, [FreshMove(id: "g_01", taf: "Refunds")])
+        XCTAssertTrue(StubProtocol.sent.contains { $0.httpMethod == "GET" && $0.url?.path == "/v1/accounts/t_01/grants/g_01" }, "read from planque then")
+
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        let view = try String(contentsOf: root.appendingPathComponent("Views/ConnectAppsView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("private var grant: PlanqueClient.Grant? { model.grants.first { $0.id == start.grant } }"), "the live grant")
+        XCTAssertTrue(view.contains("private func isFresh(_ grant: PlanqueClient.Grant) -> Bool { start.fresh || grant.reconnectsFresh }"))
+        XCTAssertTrue(view.contains(".task(id: isFresh(grant)) {\n            guard isFresh(grant), freshMoves == nil else { return }\n            freshMoves = await model.freshMoves(of: start.grant)"), "read again once it turns fresh")
+        XCTAssertTrue(view.contains(".disabled(busy || !ready(grant) || (isFresh(grant) && freshMoves == nil))"), "Approve waits for the list")
+    }
+
+    /// A new sign-in planque refuses over a list that moved since it was drawn (`fresh_list_changed`) is marked once, and its
+    /// sheet reads the list again before the next Approve; a computer's ask for one is never signed here, and says so.
+    func testANewSignInRefusedOverAMovedListIsReadAgainAndAComputersAskForOneCantBeApprovedHere() async throws {
+        let vendor = StubVendor()
+        vendor.cancel = true
+        let model = await model(signer: FaceIDSigner(), vendor: vendor)
+        model.planqueSetUp(for: "t_01")
+        let fresh = "{" + #""reconnect":"fresh","# + String(Self.grantJSONFor("g_01", status: "needs_reconnect").dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(fresh)]}"#)
+        await model.refreshConnections()
+
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/connect-fresh"] = (409, #"{"error":"fresh_list_changed"}"#)
+        let refused = await model.connect(grantID: "g_01", shown: Self.digest, again: true, freshMoves: [FreshMove(id: "g_01", taf: "Refunds")])
+        XCTAssertNil(refused)
+        XCTAssertTrue(model.takeFreshListMoved("g_01"), "marked: its sheet reads the list again")
+        XCTAssertFalse(model.takeFreshListMoved("g_01"), "said once")
+
+        StubProtocol.responses["GET /v1/accounts/t_01/grants?grant=g_01&digest=\(Self.digest)"] = (200, #"{"grants":[\#(fresh)]}"#)
+        StubProtocol.sent = []
+        let asked = await model.connect(grantID: "g_01", shown: Self.digest, ask: Ask(id: "ask_1", body: "{}"))
+        XCTAssertNil(asked)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.httpMethod == "POST" && $0.url?.host == "planque.test" }, "nothing sent to planque")
+        XCTAssertEqual(model.lastError, Words.Approval.askCantApproveHere)
+
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        let view = try String(contentsOf: root.appendingPathComponent("Views/ConnectAppsView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("} else if model.takeFreshListMoved(grant.id) {"), "the sheet asks after a refusal")
+        XCTAssertTrue(view.contains("freshMoves = nil\n                    freshRead = false\n                    freshMoves = await model.freshMoves(of: start.grant)"), "and reads the list again, Approve off meanwhile")
+    }
+
     /// One Face ID approves the grant; the vendor's sign-in comes back with planque's code,
     /// and the phone confirms it. A draft named with a grant not yet connected isn't read:
     /// KIFF takes a taf's Cards only once its tools are connected.
@@ -2008,5 +2095,50 @@ extension PlanqueTests {
                 }
             }
         }
+    }
+
+    // MARK: A new sign-in's list
+
+    /// The hash a new sign-in's yes signs, by the shared cases (vectors/fresh-moves.json), as Android's `FreshMoves`.
+    func testAFreshSignInsHashIsTheSharedVectors() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let vector = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("vectors/fresh-moves.json"))) as? [String: Any])
+        let cases = try XCTUnwrap(vector["cases"] as? [[String: Any]])
+        XCTAssertFalse(cases.isEmpty)
+        for c in cases {
+            let moves = (c["moves"] as? [[String: String]] ?? []).map { FreshMove(id: $0["id"] ?? "", taf: $0["taf"] ?? "") }
+            XCTAssertEqual(FreshMoves.sha256(moves), c["sha256"] as? String, c["name"] as? String ?? "")
+        }
+    }
+
+    /// The grant read alone carries the list, outside what its digest covers; the yes over it sends this phone's own hash of
+    /// it, on `connect-fresh` alone, and none where no list was drawn.
+    func testAFreshYesSendsTheHashOfTheListItDrewOnConnectFreshAlone() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        let alone = "{" + #""fresh_moves":[{"id":"g_01","taf":"Refunds"},{"id":"g_02","taf":""}],"# + String(grantJSON().dropFirst())
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, alone)
+        let read = try await planque.grantAlone("g_01")
+        let grant = try XCTUnwrap(read)
+        XCTAssertTrue(grant.digestMatches, "the list is outside what the digest covers")
+        let moves = try XCTUnwrap(grant.freshMoves)
+        XCTAssertEqual(moves, [FreshMove(id: "g_01", taf: "Refunds"), FreshMove(id: "g_02", taf: "")])
+        let hash = FreshMoves.sha256(moves)
+        let approved = #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1"}"#
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/connect-fresh"] = (200, approved)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, approved)
+        _ = try await planque.connectFresh(grant, withSHA256: hash)
+        XCTAssertEqual(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/connect-fresh").last)["with_sha256"] as? String, hash)
+        _ = try await planque.approve(grant)
+        XCTAssertNil(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").last)["with_sha256"], "never on an approve")
+        _ = try await planque.connectFresh(grant)
+        XCTAssertNil(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/connect-fresh").last)["with_sha256"], "none where no list was drawn")
+        // A grant read alone with no list says nothing of the others.
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, grantJSON())
+        let readPlain = try await planque.grantAlone("g_01")
+        let plain = try XCTUnwrap(readPlain)
+        XCTAssertNil(plain.freshMoves)
     }
 }
