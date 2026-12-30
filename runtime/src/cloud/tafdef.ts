@@ -5,6 +5,7 @@ import { ownWordsField, ownWordsPart } from "./own-words.js";
 import { ACTION_PLACES_INTRO, placesInstructions, type VendorPlace } from "./places.js";
 import { type AgentDefinition, type Effort, EVENT_KINDS, type EventKind, KEEP, type KeepRule } from "./agents.js";
 import { TAF_WORDING } from "./taf-wording.js";
+import { KIFF_GATEWAY_API } from "./kiff.js";
 
 /**
  * A taf as kiff/agents runs it: one stored agent definition per taf, built
@@ -40,7 +41,8 @@ export const EFFORT: Effort = "medium";
  * it the live line's words (noteWords). It changes what is shown, not what is billed.
  */
 export const THINKING = "updates" as const;
-export const KIFF_GATEWAY = "https://mcp.kiff.dev/mcp";
+/** KIFF's MCP endpoint, which every taf and Coach calls their tools through: this stack's own gateway (kiff.ts KIFF_GATEWAY_API). */
+export const KIFF_GATEWAY = `${KIFF_GATEWAY_API}/mcp`;
 /**
  * Finished runs of a session the model gets before a new one: the thread it
  * remembers. The most kiff/agents gives (its runner's MaxHistory). Every

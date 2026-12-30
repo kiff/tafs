@@ -133,6 +133,12 @@ if [ "$STACK" = test ]; then
   TAFS_PUSH=off
   PLANQUE_URL=${PLANQUE_URL:?set PLANQUE_URL to the planque of the test stack}
   test_host_ok PLANQUE_URL "$PLANQUE_URL" || exit 1
+  # Its own KIFF, the API and the gateway its tafs call their tools through: never production's, so no try of the test
+  # stack signs, holds or decides a call on production's KIFF.
+  KIFF_API_URL=${KIFF_API_URL:?set KIFF_API_URL to the KIFF of the test stack}
+  test_host_ok KIFF_API_URL "$KIFF_API_URL" || exit 1
+  KIFF_GATEWAY_URL=${KIFF_GATEWAY_URL:?set KIFF_GATEWAY_URL to the gateway of the test KIFF}
+  test_host_ok KIFF_GATEWAY_URL "$KIFF_GATEWAY_URL" || exit 1
   # Given, or kept from the function below; a first run takes the function's own URL once it exists.
   TAFS_PUBLIC_URL=${TAFS_PUBLIC_URL:-}
   [ -z "$TAFS_PUBLIC_URL" ] || test_host_ok TAFS_PUBLIC_URL "$TAFS_PUBLIC_URL" || exit 1
@@ -406,7 +412,7 @@ esac
 # What the code reads beside them, kept the same way: a run writes the functions' whole environment, so one that isn't named
 # in this script would be gone after it.
 KEPT_ENV=""
-for v in AGENTS_HANDS_URL APNS_MAC_TOPIC KIFF_API_URL; do
+for v in AGENTS_HANDS_URL APNS_MAC_TOPIC KIFF_API_URL KIFF_GATEWAY_URL; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""

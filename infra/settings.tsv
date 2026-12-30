@@ -27,7 +27,8 @@ FCM_SECRET_ID	own	the test server sends no phone an alert
 FRONT_DOOR_SECRET_ID	own	the test server has no front door
 FRONT_DOOR_SECRET_REGION	own	the test server has no front door
 KIFF_ACCOUNTS_PREFIX	own	where its kiff/agents reads an account's secret; production goes by the code's own
-KIFF_API_URL	same
+KIFF_API_URL	own	its own KIFF; production goes by the code's own
+KIFF_GATEWAY_URL	own	its own KIFF's gateway; production goes by the code's own
 NAMES_TABLE	each	its own table
 NODE_OPTIONS	same
 PLANQUE_URL	own	its own planque; production goes by the code's own
