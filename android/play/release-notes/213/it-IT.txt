@@ -1,0 +1,6 @@
+Novità:
+• Prima della tua prima impronta, una pagina spiega a cosa serve e che resta sul tuo telefono.
+• Approvando il tuo primo taf, vedi prima la sua Card in una pagina a sé.
+• Quando Coach indica il taf per un lavoro, la sua scheda apre la chat di quel taf con le tue parole pronte da inviare.
+• Un passaggio che attende il tuo sì mostra ogni cifra che invia, come una percentuale o un numero di mesi.
+• “Apri nella chat del taf” compare solo per un taf a cui puoi chiedere.

@@ -1,0 +1,6 @@
+New:
+• Before your first fingerprint, one page says what it does, and that it stays on your phone.
+• Approving your first taf shows its Card on a page of its own first.
+• When Coach names the taf for a job, its card opens that taf's chat with your words ready to send.
+• A step waiting for your yes shows every figure it sends, such as a percent or a number of months.
+• “Open in the taf's chat” shows only for a taf you may ask.
