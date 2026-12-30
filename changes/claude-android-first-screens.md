@@ -1,1 +1,0 @@
-- **Android's first pages after a sign-in are the shared ones** (Android): what a taf is, then Coach with an example of a first chat, in the shared flow's order and words, each with its way to Coach; where Android showed one page saying it was connected ([docs/onboarding.md](../docs/onboarding.md)).
