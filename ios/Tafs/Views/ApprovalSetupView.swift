@@ -34,7 +34,7 @@ struct ApprovalGate<Approve: View>: View {
         // An approval confirms: a drive's touch on it is refused (docs/drive.md).
         if model.mode != .kiff {
             button().confirming()
-        } else if model.offline {
+        } else if false, model.offline {
             // No internet: a yes can't reach KIFF, so Approve waits, dimmed, with why, and comes back by itself (as the Mac's
             // and Windows'); nothing is signed meanwhile.
             VStack(alignment: .leading, spacing: 6) {

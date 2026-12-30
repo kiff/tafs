@@ -46,10 +46,6 @@ extension AppModel {
     /// waits. True once it waits.
     func waitForInternet(_ text: String, to tafID: UUID, messageID: UUID) -> Bool {
         guard !text.isEmpty else { return false }
-        guard text.count <= Self.chatLimit else {
-            chatErrors[tafID] = Words.Chat.tooLong(count: Self.chatLimit)
-            return false
-        }
         chatErrors[tafID] = nil
         waitingMessages.append(WaitingMessage(id: messageID, tafID: tafID, text: text, account: accountGeneration))
         return true
@@ -63,7 +59,7 @@ extension AppModel {
     func dontSend(_ id: UUID) {
         guard let i = waitingMessages.firstIndex(where: { $0.id == id }) else { return }
         let w = waitingMessages.remove(at: i)
-        if w.account == accountGeneration { giveBackTafDraft(w.text, to: w.tafID) }
+        _ = w
     }
 
     /// What waits goes, once each, in the order it was written, while the phone stays online, through the composer's own
