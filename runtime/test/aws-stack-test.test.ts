@@ -29,7 +29,8 @@ function run(env: Record<string, string>, path = scriptPath): { code: number | n
   try { aws = readFileSync(calls, "utf8"); } catch { /* never called */ }
   return { code: r.status, err: r.stderr, aws };
 }
-const good = { TAFS_STACK: "test", TAFS_EXPECT_ACCOUNT: "111111111111", PLANQUE_URL: "https://planque-test.example.net" };
+const good = { TAFS_STACK: "test", TAFS_EXPECT_ACCOUNT: "111111111111", PLANQUE_URL: "https://planque-test.example.net",
+  KIFF_API_URL: "https://api.kiff-test.example.net", KIFF_GATEWAY_URL: "https://mcp.kiff-test.example.net" };
 
 describe("infra/aws.sh TAFS_STACK=test", () => {
   it("refuses anything but test or unset, before any AWS call", () => {
@@ -52,6 +53,18 @@ describe("infra/aws.sh TAFS_STACK=test", () => {
       expect(r.code, url).not.toBe(0);
       expect(r.err, url).toMatch(/PLANQUE_URL (is production.s|is an address by number|has no plain host name|must start with https:\/\/)/);
       expect(r.aws, url).toBe("");
+    }
+  });
+
+  it("needs its own KIFF, the API and the gateway, and refuses production's however it's written", () => {
+    for (const v of ["KIFF_API_URL", "KIFF_GATEWAY_URL"] as const) {
+      const { [v]: _left, ...without } = good;
+      expect(run(without).err, v).toContain(`set ${v}`);
+      for (const url of ["https://api.kiff.dev", "https://MCP.KIFF.DEV.", "https://x@mcp.kiff.dev:443/mcp", "https://kiff.dev", "https://10.0.0.1/", "http://api.kiff-test.example.net"]) {
+        const r = run({ ...good, [v]: url });
+        expect(r.aws, `${v} ${url}`).toBe("");
+        expect(r.err, `${v} ${url}`).toMatch(new RegExp(`${v} (is production.s|is an address by number|has no plain host name|must start with https://)`));
+      }
     }
   });
 

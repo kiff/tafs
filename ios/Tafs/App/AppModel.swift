@@ -692,6 +692,9 @@ final class AppModel: ObservableObject {
         cloud.token = token
         kiffTenant = tenant
         sessionHasKey = keyed
+        // Whether the phone is online, as on a fresh sign-in: a launch with a kept session watches the network too, or the chats
+        // would never learn they're offline after the first launch.
+        watchNetwork()
         // The approval key counts only while it's the one KIFF registered: a key made anew
         // since (the passcode turned off and on, the Keychain item lost) registers again,
         // and KIFF's answer says whether it may.
@@ -1098,6 +1101,8 @@ final class AppModel: ObservableObject {
         kiffTenant = tenant
         sessionHasKey = tenant != nil
         Keychain.delete(Self.approvalKeyedAccount)
+        // Whether the phone is online, for the chats: no internet, and a chat says so and holds what's sent until it's back.
+        watchNetwork()
         forgetApprovalKey()
         if viewOnly {
             // As KIFF's `403 view_only` to the approval key does: say so, and ask nothing more of it.
@@ -1131,6 +1136,8 @@ final class AppModel: ObservableObject {
         planque.deviceID = nil
         forgetAIConsent()
         voice.signedOut()
+        // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
+        waitingMessages = []; waitingCoach = []
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
         tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; heldReadState = .reading; asksUnread = false; record = []; recordReadState = .reading; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
@@ -2335,6 +2342,8 @@ final class AppModel: ObservableObject {
         planque.deviceID = nil
         forgetAIConsent()
         voice.signedOut()
+        // What waited for the internet was the account's that wrote it: it goes with it, never sent for another.
+        waitingMessages = []; waitingCoach = []
         accountGeneration += 1
         kiffTenant = nil
         sessionHasKey = false
@@ -4855,6 +4864,22 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Whether this person may send in the taf's chat: KIFF's `use` for it, the one tafs cloud holds a message to (`manage` alone is
+    /// refused there, as `oversee` is). An `ask_taf` card hands into its chat only then. Without KIFF's answer for it, nothing is offered.
+    func uses(_ tafID: UUID) -> Bool {
+        kiffAgent(for: tafID).flatMap({ access[$0] })?.use == true
+    }
+
+    /// The `ask_taf` cards already opened, by id: their words went into the box once, and a second tap only opens the chat.
+    private var askTafOpened: Set<String> = []
+
+    /// `ask_taf`'s button: the taf's own chat opens with Coach's handed words in its box, ahead of what's typed there, once for
+    /// each card; nothing is sent, and the person sends it.
+    func openTafChat(_ tafID: UUID, with words: String, card: String) {
+        if askTafOpened.insert(card).inserted { giveBackTafDraft(words, to: tafID) }
+        requestedTaf = tafID
+    }
+
     /// The tafs cloud taf behind a taf, when there is one.
     func cloudTaf(for tafID: UUID) -> TafsCloud.CloudTaf? {
         // A trial's chat is its taf's, on tafs cloud (kiff/tafs#173).
@@ -7219,6 +7244,19 @@ final class AppModel: ObservableObject {
     @Published private(set) var chats: [UUID: [TafsCloud.ChatMessage]] = [:]
     /// The tafs a message is on its way to, so one is sent at a time.
     @Published private(set) var chatSending: Set<UUID> = []
+    /// No internet, as the phone says (`watchNetwork`): a chat says so above its box, and what's sent waits
+    /// (design/no-internet-mockup).
+    @Published var offline = false
+    /// What waits for the internet, in the order it was written (`WaitingMessage`): in memory only, never on the disk.
+    @Published var waitingMessages: [WaitingMessage] = []
+    /// What waits for the internet in Coach's conversations (`WaitingCoachMessage`), each with the one it was written in.
+    @Published var waitingCoach: [WaitingCoachMessage] = []
+    /// The phone's network watch, one for the app (`watchNetwork`).
+    var networkWatch: NWPathMonitor?
+    /// Whether `sendWaiting` is at work: one at a time, so nothing goes twice.
+    var sendingWaiting = false
+    /// Coach's waiting messages are on their way (`sendWaitingCoach`): one loop at a time, so they go in order.
+    var sendingWaitingCoach = false
     @Published var chatErrors: [UUID: String] = [:]
     /// A taf chat's refusal for want of a plan, kept while it's the chat's line (`planPrompt`, kiff/tafs#2190).
     @Published var chatPlanNeeded: [UUID: String] = [:]
@@ -8002,6 +8040,9 @@ final class AppModel: ObservableObject {
     func submitChat(_ text: String, to tafID: UUID, files: [TafsCloud.AttachmentRef] = [], messageID: UUID? = nil) async -> Bool {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let messageID = messageID ?? UUID()
+        // No internet: words wait in their chat and go once it's back (`waitForInternet`); one with files stays in the
+        // composer, under the line that says why.
+        if mode == .kiff, offline { return files.isEmpty && waitForInternet(text, to: tafID, messageID: messageID) }
         // A message with files goes as a message of its own, never into the run at work
         // (kiff/tafs#209): the composer sends it once the taf is done.
         if !files.isEmpty { return await deliverChat(text, to: tafID, files: files, messageID: messageID) == .sent }
@@ -10552,6 +10593,14 @@ final class AppModel: ObservableObject {
     func tafDraft(_ tafID: UUID) -> String { setupBoxes[Self.tafBoxKey(tafID)] ?? "" }
     func setTafDraft(_ words: String, for tafID: UUID) { setupBoxes[Self.tafBoxKey(tafID)] = words.isEmpty ? nil : words }
     /// A message that didn't go comes back to its taf's box, before whatever was typed there since, as Coach's give-back.
+    /// A send kept as Not sent under `messageID` taken back out of its chat (`sendWaiting`): it waits for the internet again.
+    /// False when there's none.
+    func takeBackUnsent(_ tafID: UUID, messageID: UUID, text: String) -> Bool {
+        guard let i = chatStates[tafID]?.unsent.lastIndex(where: { $0.messageID == messageID && $0.text == text }) else { return false }
+        chatStates[tafID]?.unsent.remove(at: i)
+        return true
+    }
+
     func giveBackTafDraft(_ words: String, to tafID: UUID) {
         guard !words.isEmpty else { return }
         let key = Self.tafBoxKey(tafID)
@@ -10581,6 +10630,63 @@ final class AppModel: ObservableObject {
     private var setupFreshSent: Int?
     /// Where each box went when its conversation was named or moved, so words given back to a box taken at Send follow it.
     private var setupBoxMoves: [String: String] = [:]
+    /// Coach's waiting messages in the conversation on screen, in the order they were written.
+    var waitingHereInCoach: [WaitingCoachMessage] {
+        waitingCoach.filter { $0.account == accountGeneration && currentSetupBox($0.box) == setupBoxKey }
+    }
+
+    /// Don't send, under one of Coach's waiting messages: its words go back to its own box, ahead of what's there; nothing is sent.
+    func dontSendCoach(_ id: UUID) {
+        guard let i = waitingCoach.firstIndex(where: { $0.id == id }) else { return }
+        let w = waitingCoach.remove(at: i)
+        if w.account == accountGeneration { giveBackCoach(w) }
+    }
+
+    private func giveBackCoach(_ w: WaitingCoachMessage) {
+        let key = currentSetupBox(w.box)
+        setupBoxes[key] = [w.text, setupBoxes[key]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    /// Coach's waiting messages go, once each, in order, while the phone stays online, each to the conversation it was
+    /// written in: the one on screen through its own Send, any other straight to its session (or as the new conversation it
+    /// was to start), with nothing drawn on the one on screen. Lost again with no answer, it waits on, first; refused, its words
+    /// go back to its own box.
+    func sendWaitingCoach() async {
+        // One loop at a time: a network that drops and comes back quickly would start a second, which would send the next
+        // message while the first is still on its way.
+        guard !sendingWaitingCoach else { return }
+        sendingWaitingCoach = true
+        defer { sendingWaitingCoach = false }
+        while !offline, let w = waitingCoach.first {
+            waitingCoach.removeFirst()
+            guard w.account == accountGeneration else { continue }
+            if currentSetupBox(w.box) == setupBoxKey {
+                let taken = await submitSetup(w.text, messageID: w.id)
+                guard w.account == accountGeneration else { return }
+                if offline, let i = setupUnsent.lastIndex(where: { $0.messageID == w.id && $0.text == w.text }) {
+                    setupUnsent.remove(at: i)
+                    waitingCoach.insert(w, at: 0)
+                    return
+                }
+                if !taken { giveBackCoach(w) }
+                continue
+            }
+            guard let s = setupTaf else { giveBackCoach(w); continue }
+            do {
+                let sent = try await cloud.sendMessage(s.id, text: w.text, to: w.target, messageID: w.id)
+                guard w.account == accountGeneration else { return }
+                if w.target.newChat { moveSetupBox(from: currentSetupBox(w.box), to: "chat:" + sent.session) }
+            } catch {
+                guard w.account == accountGeneration else { return }
+                if offline, !(error is TafsCloud.CloudError) {
+                    waitingCoach.insert(w, at: 0)
+                    return
+                }
+                giveBackCoach(w)
+            }
+        }
+    }
+
     /// A box's key now, after the moves since it was taken.
     private func currentSetupBox(_ key: String) -> String {
         var key = key
@@ -12136,6 +12242,15 @@ final class AppModel: ObservableObject {
     func submitSetup(_ text: String, files: [TafsCloud.AttachmentRef] = [], messageID: UUID? = nil) async -> Bool {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let messageID = messageID ?? UUID()
+        // No internet: words wait in this conversation and go once it's back, to this conversation, whichever is open then
+        // (`sendWaitingCoach`); one with files stays in the composer, under the line that says why.
+        if mode == .kiff, offline, setupStarted {
+            guard files.isEmpty, !text.isEmpty else { return false }
+            // Too long says so, as a taf's chat does (`waitForInternet`), and stays in the box.
+            guard text.count <= Self.chatLimit else { setupError = Words.Chat.tooLong(count: Self.chatLimit); return false }
+            waitingCoach.append(WaitingCoachMessage(id: messageID, text: text, box: setupBoxKey, target: setupTarget, account: accountGeneration))
+            return true
+        }
         // What the send belongs to is taken before its first wait (Coach's start): if another conversation is opened
         // meanwhile (Improve on another taf), nothing goes, and the words stay; if another account is in by then,
         // nothing comes back to its box (true: there's nothing to put back).

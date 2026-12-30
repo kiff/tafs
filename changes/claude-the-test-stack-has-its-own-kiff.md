@@ -1,0 +1,1 @@
+- **The test server can have its own KIFF:** what tafs cloud sends KIFF and the gateway every taf calls through are the stack's own, and the test stack refuses production's.

@@ -16953,7 +16953,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // the taf's doors list, never in Needs you, so it doesn't make the taf relevant now either.
     const why = relevantNow({ held: (waiting.get(t.kiffAgent) ?? 0) > 0, step: stepTafs.has(t.id), knock: false,
       lastRun: v.last_run, lastChange: (v as { last_change?: string }).last_change }, now);
-    return { ...v, relevant_now: why !== undefined, ...(why ? { relevant_because: why } : {}) };
+    // Whether this person may ask the taf, the one rule every app draws its "ask the taf" by and none works out: KIFF's `use`,
+    // the same that a message in the taf's chat is held to (startsWork); overseeing or managing it alone is read-only there.
+    return { ...v, relevant_now: why !== undefined, ...(why ? { relevant_because: why } : {}), may_ask: access.get(t.kiffAgent)?.use === true };
   });
   // One line for each answer that isn't whole, so how often it happens, and where, is read from our log.
   if (unread.size) console.error(JSON.stringify({ event: "home_unread", tenant: me.tenantID, tafs: tafs.length, fields: Object.fromEntries(unread) }));
