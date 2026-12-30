@@ -181,4 +181,42 @@ class FreshSignInTest {
     assertTrue(transport.requestsTo(connectFresh).isEmpty())
     assertNull(m.freshAsk.value)
   }
+
+  /**
+   * A caller that goes to [AppModel.connect] for a new sign-in without its list read sends nothing: the stop is where the yes is
+   * sent, so a way in added later can't skip the list. Fails with that stop taken out.
+   */
+  @Test fun aNewSignInWhoseListWasntReadSendsNothing() = runTest {
+    reads()
+    transport.answer(alone, 200, grant("needs_reconnect", ""","fresh_moves":$movesJson"""))
+    val m = model()
+    val result = m.connect("card_1", "g1", digestOf(request))
+    assertTrue("stopped: $result", result is AppModel.Connected.Failed)
+    assertTrue("nothing sent", transport.requestsTo(connectFresh).isEmpty())
+    assertNull("no sheet", m.freshAsk.value)
+  }
+
+  /**
+   * The phone's list says the connection signs in again as before, and planque's read for the yes says it needs a new sign-in:
+   * nothing is sent, the card says it changed, and the next tap shows the list first. Fails with the stop in [AppModel.connect]
+   * taken out.
+   */
+  @Test fun aConnectionThatTurnedToANewSignInSendsNothingThenShowsTheList() = runTest {
+    reads()
+    val same = grant("needs_reconnect").replace(""","reconnect":"fresh"""", "")
+    transport.answer(grants, 200, """{"grants":[$same]}""")
+    transport.answer(alone, 200, grant("needs_reconnect", ""","fresh_moves":$movesJson"""))
+    val m = model()
+    assertFalse("listed as signing in as before", m.state.value.grants.single { it.id == "g1" }.reconnectsFresh)
+    transport.answer(grants, 200, """{"grants":[${grant("needs_reconnect")}]}""")
+    val first = m.connect("card_1", "g1", digestOf(request))
+    assertTrue("stopped: $first", first is AppModel.Connected.Failed)
+    assertTrue("nothing sent", transport.requestsTo(connectFresh).isEmpty())
+    assertTrue("the list now says a new sign-in", m.state.value.grants.single { it.id == "g1" }.reconnectsFresh)
+    val going = launch { m.signInAgain(coachSignInCard()) }
+    assertEquals(moves, sheetOf(m).moves)
+    m.answerFreshAsk(false)
+    going.join()
+    assertTrue("Not now sends nothing", transport.requestsTo(connectFresh).isEmpty())
+  }
 }

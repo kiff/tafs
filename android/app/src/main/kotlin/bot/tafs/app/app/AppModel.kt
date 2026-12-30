@@ -5636,12 +5636,15 @@ class AppModel(
     return when (val yes = freshYes(grantId, accountGeneration)) {
       is FreshYes.Stop -> yes.result
       is FreshYes.Go -> {
-        val sha = yes.withSha256 ?: return connect(cardId, grantId, shownDigest, again = again, fresh = fresh)
-        freshListSigned[grantId] = sha
+        // Read for this yes, served or not ([freshListRead]): "read, and none served" goes on with no hash, "never read" stops.
+        val sha = yes.withSha256
+        freshListRead.add(grantId)
+        if (sha != null) freshListSigned[grantId] = sha
         try {
           connect(cardId, grantId, shownDigest, again = again, fresh = fresh)
         } finally {
-          freshListSigned.remove(grantId, sha)
+          freshListRead.remove(grantId)
+          if (sha != null) freshListSigned.remove(grantId, sha)
         }
       }
     }
@@ -5653,6 +5656,26 @@ class AppModel(
    * and its code is at the size the JVM allows a method.
    */
   private val freshListSigned = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+  /**
+   * The grants whose new sign-in's list was read for the yes now on its way, served or not: [connect] sends a new sign-in only
+   * for one of these ([freshListCheck]). Apart from [freshListSigned], which holds only a hash that was drawn.
+   */
+  private val freshListRead: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+  /**
+   * Where [connect] is asked for a new sign-in whose list wasn't read for this yes ([connectAfterFreshList], or a computer's ask
+   * drawn over it): it sends nothing, whoever called it, and says it changed. That's so too where planque's read marks it to sign
+   * in afresh and this phone's list didn't yet: the list takes planque's read, so the next tap shows what it brings back. It
+   * throws, so [connect] answers it at its read of the grant ("Couldn't read what to approve. It changed in the meantime."), and
+   * has no return of its own for it: each return there copies its `finally`, and its code is at the size the JVM allows a method.
+   */
+  private fun freshListCheck(ask: bot.tafs.app.kiff.Ask?, fresh: Boolean, grant: Grant, again: Boolean) {
+    val freshly = fresh || (ask == null && grant.reconnectsFresh && (!grant.connected || again))
+    if (!freshly || grant.id in freshListRead) return
+    _state.update { s -> s.copy(grants = s.grants.map { if (it.id == grant.id) grant else it }) }
+    throw bot.tafs.app.model.OwnWords(Words.Error.changed)
+  }
 
   /** What a connection's approval came to. */
   sealed interface Connected {
@@ -6869,7 +6892,12 @@ class AppModel(
     if (act.fresh && moves == null) return false
     val sha = moves?.let(bot.tafs.app.kiff.FreshMoves::sha256)
     if (sha != null) freshListSigned[act.grant] = sha
-    val result = try { connect(key, act.grant, drawn.digest, ask = ask, fresh = act.fresh) } finally { if (sha != null) freshListSigned.remove(act.grant, sha) }
+    // The list was drawn for this ask: read for its yes ([freshListRead]).
+    if (act.fresh) freshListRead.add(act.grant)
+    val result = try { connect(key, act.grant, drawn.digest, ask = ask, fresh = act.fresh) } finally {
+      if (act.fresh) freshListRead.remove(act.grant)
+      if (sha != null) freshListSigned.remove(act.grant, sha)
+    }
     val done = when (val c = result) {
       is Connected.Done, is Connected.AlreadyApproved -> true
       is Connected.Failed -> { _askError.value = c.why; false }
@@ -8072,6 +8100,8 @@ class AppModel(
         // below hold it as they hold the list's: its digest worked out again here, the one drawn, and the approve body the ask's.
         val read = if (ask != null && shownDigest != null) planque.grant(grantId, shownDigest) else planque.grants().firstOrNull { it.id == grantId }
         grant = read ?: return Connected.Failed(Words.Connect.noSuchConnection, told = "There's no connection with that id.")
+        // A new sign-in brings back other connections: it goes only on a list its person read for this yes, never with none.
+        freshListCheck(ask, fresh, grant, again)
         if (draftId != null && grant.connected) draft = kiff.draft(draftId)
       } catch (e: CancellationException) {
         throw e

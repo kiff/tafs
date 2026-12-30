@@ -1009,7 +1009,10 @@ connection no taf uses" for one with none) and says the account signed in to can
 `with_sha256`, the app's own hash of the list it drew (sha256, lowercase hex, of each `id`, a tab, its `taf` and a line
 break, in order, as UTF-8; the shared cases are `vectors/fresh-moves.json`), and the server refuses a yes over a list that
 moved since (`fresh_list_changed`). A grant that can't be read alone stops there, nothing sent; one with no list goes on as
-before, with no hash. On Android: `AppModel.connect`, `FreshSignInSheet`, `FreshMoves.sha256`.
+before, with no hash. On Android every way in reads it first (a taf's Connect again, Sign in again on Connect apps,
+Coach's own sign-in card, the list's Approve), and a new sign-in whose list wasn't read for that yes sends nothing, whoever
+asked for it: `AppModel.connectAfterFreshList`, `AppModel.connect` (`freshListCheck`), `FreshSignInSheet`,
+`FreshMoves.sha256`.
 Once the fresh sign-in is connected, the app reads the Setup page again with `?connected_again=<grant>`. When planque
 names the account it's on now (the grant's `account_name`) and the tafs that use it (`used_by`), the page answers
 `connected_again: {grant, words}`, for example "Gmail is connected again as name@example.com. These tafs use it now: …".
