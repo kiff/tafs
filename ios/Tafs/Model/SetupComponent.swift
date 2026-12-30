@@ -7,6 +7,9 @@ import Foundation
 struct SetupComponent: Decodable, Equatable {
     enum Kind: String, Decodable {
         case steps, notice, confirm, questions, approval, signIn = "sign_in", result, knob, drive, door, appEvent = "app_event"
+        /// Coach handing the person's words to one taf (`ask_taf {taf_id, text}`): it opens that taf's chat with them in its box,
+        /// and sends nothing. It waits on nobody.
+        case askTaf = "ask_taf"
         /// A kind this app doesn't draw (a newer tafs cloud's): kept, so the chat says to open it elsewhere, never left
         /// out in silence (as Android's `UnknownCard`). Its raw value is never one tafs cloud serves.
         case other = "_other"

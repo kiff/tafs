@@ -239,7 +239,7 @@ struct SettingsView: View {
             }
             .onAppear { take(model.requestedAccountPage) }
             .onChange(of: model.requestedAccountPage) { take($0) }
-            .confirmingSignOut($confirming) { _ in
+            .confirmingSignOut($confirming, waiting: model.anyWaiting) { _ in
                 Task { if await model.signOut() { dismiss() } }
             }
             // Alerts that couldn't be taken back: ask before signing out (Try again, Sign out anyway).
