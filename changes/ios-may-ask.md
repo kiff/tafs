@@ -1,0 +1,1 @@
+- **"Ask the taf" on the iPhone and iPad goes by tafs cloud's own answer** (iPhone and iPad): Coach's card offers the taf's chat only where Home says this person may send there (`may_ask`), and the app keeps no rule of its own for it ([docs/coach.md](../docs/coach.md)).
