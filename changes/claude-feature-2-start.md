@@ -1,0 +1,1 @@
+- **A taf made from its approval can be started:** where it waits for its Start, because there is no plan yet, its chat has the Start to tap.
