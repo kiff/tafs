@@ -2425,7 +2425,6 @@ struct KnobDraftCard: View {
                     Button(Words.Coach.Approval.decline) { decline(tafID, draft.version) }
                         .buttonStyle(OutlineButtonStyle()).disabled(busy)
                         .accessibilityIdentifier("knob.decline")
-                        .onAppear { model.sampleChangeCardSeen(tafID) }
                     Text(Words.Knob.oneConfirmation).scaledFont(12).foregroundColor(Theme.dim)
                 }
             } else if draft != nil || live != nil {

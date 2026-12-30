@@ -9083,19 +9083,21 @@ final class AppModel: ObservableObject {
         setupDrafts["d_sample"] = try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(draft))
         let waiting: [String: Any] = ["version": 7, "draft": ["version": 8, "wakes": ["09:00"], "what": [Any](), "results": [Any]()] as [String: Any]]
         knobs[support.id] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: json(waiting))
-    }
-
-    /// `-sampleCoachCards`: the change card's version goes live elsewhere a few seconds after its waiting card is first on
-    /// screen, never on a clock that started before Coach opened, so a slow runner still sees it wait first. Once.
-    func sampleChangeCardSeen(_ tafID: UUID) {
-        guard mode == .sample, Screenshots.coachCards, !sampleChangeWentLive else { return }
-        sampleChangeWentLive = true
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 8_000_000_000)
-            self?.knobs[tafID] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: Data(#"{"version":8,"wakes":[]}"#.utf8))
+        let tafID = support.id
+        sampleChangeWentLive = NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil,
+                                                                       queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, let seen = self.sampleChangeWentLive else { return }
+                NotificationCenter.default.removeObserver(seen)
+                self.knobs[tafID] = try? KIFFClient.decoder.decode(TafsCloud.Knob.self, from: Data(#"{"version":8,"wakes":[]}"#.utf8))
+            }
         }
     }
-    private var sampleChangeWentLive = false
+
+    /// `-sampleCoachCards`: the change card's version went live on another device, and coming back to the app shows it, as
+    /// the app reads again then: on the first return from the background, never on a clock, so a slow runner still films
+    /// the card waiting first. Once.
+    private var sampleChangeWentLive: NSObjectProtocol?
 
     /// `-sampleTrialInstall`'s try's Card, as KIFF's draft would carry it: one new Card, in the sample taf's own rules' words.
     private var sampleTrialDraft: KIFFClient.AgentDraft?

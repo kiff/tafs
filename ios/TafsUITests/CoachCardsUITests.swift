@@ -59,6 +59,9 @@ final class CoachCardsUITests: TafsUITestCase {
         XCTAssertTrue(reach(decline, in: app), "the waiting card on screen")
         shot("a change's card, waiting", app)
 
+        // The yes is given on another device; back in the app, the card reads it (the sample does so on the return).
+        XCUIDevice.shared.press(.home)
+        app.activate()
         let on = app.staticTexts["It's on."]
         XCTAssertTrue(on.waitForExistence(timeout: 45), "the version went live elsewhere: the card says it's on")
         XCTAssertFalse(app.buttons["knob.decline"].exists, "nothing left to answer on it")
