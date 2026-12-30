@@ -1,0 +1,1 @@
+- **Coach's tab no longer looks new while a conversation is still loading** (Android): it says "Loading…" until the conversation is read, so what you type no longer goes into an earlier chat behind an empty-looking page ([docs/coach.md](../docs/coach.md)).
