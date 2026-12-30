@@ -429,6 +429,8 @@ data class Taf(
   val finish: bot.tafs.app.kiff.HomeFinish? = null,
   /** Its labels, by id, as tafs cloud lists them on Home. */
   val labels: List<String> = emptyList(),
+  /** Whether this person may ask it something in its chat, as tafs cloud says (`may_ask`); never worked out here. */
+  val mayAsk: Boolean = false,
   /** A taf being set up that the person who started it may drop: tafs cloud's words, and its Cards in [kiffCardIds]. */
   val discard: bot.tafs.app.kiff.HomeDiscard? = null,
   /** Its schedule is paused on tafs cloud: no run starts. Its Cards aren't touched. */

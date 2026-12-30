@@ -30,9 +30,10 @@ final class AskTafTests: XCTestCase {
         let card = try String(contentsOf: root.appendingPathComponent("Views/AskTafCard.swift"), encoding: .utf8)
         XCTAssertTrue(card.contains("if let tafID, let name = model.taf(tafID)?.name {"), "the name from the list, never Coach's")
         XCTAssertTrue(card.contains("if let tafID, model.canChat(tafID), model.uses(tafID) {"), "a button only where its chat opens, for someone who may use it")
-        // Only KIFF's `use`: tafs cloud refuses a message from anyone without it, whatever their `manage`.
+        // tafs cloud's one answer on Home (`may_ask`), and no rule of the app's own.
         let model = try String(contentsOf: root.appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(model.contains("kiffAgent(for: tafID).flatMap({ access[$0] })?.use == true"), "the button goes by use alone")
+        XCTAssertTrue(model.contains("cloudTaf(for: tafID)?.mayAsk == true"), "the button goes by Home's may_ask")
+        XCTAssertFalse(model.contains("flatMap({ access[$0] })?.use == true"), "no rule of the app's own")
         XCTAssertFalse(model.contains("return a.use || a.manage"), "manage alone hands into a chat that refuses its send")
         XCTAssertTrue(card.contains("} else if tafID == nil, component.tafID == nil || model.homeRead == .read {\n                Text(Words.Taf.gone)"), "gone once the list is read, or at once with no taf named")
         let chat = try String(contentsOf: root.appendingPathComponent("Views/SetupChatView.swift"), encoding: .utf8)
