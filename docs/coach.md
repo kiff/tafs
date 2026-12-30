@@ -1056,8 +1056,10 @@ it: a tool asked for one by name says that there are two, with each one's id and
 <a id="a-long-list-of-tafs"></a>
 **A long list of tafs** (`tafslist.ts`). kiff/agents cuts a tool's answer at 32 KB, so `tafs_state` holds itself to 28,000
 bytes, whatever the account has, and says what it left out:
-- The tafs this chat names come first, whole. Then the others while they fit, then those left by id and name, then a count
-  (`others: {tafs, not_shown, reading}`). The tafs past the cut aren't read.
+- The tafs this chat names come first, whole. Then the others while they fit, then those left short (their id, name and
+  `last_run`, how it stands and when it started, so one read says which ran when), then a count (`others: {tafs, not_shown,
+  reading}`). A last run that can't be read is said so (`last_run_unread`), and one that never ran is `null`. The tafs past
+  the short rows aren't read.
 - Each taf has the versions a change needs: the live one and the one before it, the newest, the one that waits for its yes,
   the one being tried and the last one declined. `versions_made` says how many there are where some are left out. It
   names five open runs at most, and leaves a held call's long arguments to `taf_run`.

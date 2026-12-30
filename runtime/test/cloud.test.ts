@@ -14803,6 +14803,26 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(home.coach_waiting_clear).toBeUndefined();
   });
 
+  // The desk account's Coach had 352 sessions, and the list read the newest 50: two setups Home counted waiting, from more
+  // than a day before, weren't in it, and the Mac said "No conversations yet".
+  it("lists every Coach chat that Home counts as waiting, however many newer sessions there are", async () => {
+    const { w, run, deps } = await paused({ id: "approve-card-2", type: "approval", grant: "g1" });
+    w.account.unsure = 0;
+    const waiting = w.agents.runs.find((r) => r.id === run)!.session;
+    const kept = w.agents.sessions.find((x) => x.id === waiting)!;
+    Object.assign(kept, { owner: "member:u_ana", updated: "2026-10-01T09:00:00.000Z" });
+    // Sixty newer sessions of Coach's, none of them a chat to list: the window the list reads is full before it.
+    for (let i = 0; i < 60; i++) {
+      w.agents.sessions.push({ ...kept, id: `ses_newer${i}`, kind: "run", started: `2026-10-1${i % 10}T10:00:00.000Z`, updated: `2026-10-1${i % 10}T10:${String(i).padStart(2, "0")}:00.000Z` });
+    }
+    const get = async (path: string) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body);
+    const home = await get("/v1/home") as { coach_waiting?: Array<{ session: string }> };
+    expect(home.coach_waiting?.map((x) => x.session)).toEqual([waiting]);
+    const listed = await get(`/v1/tafs/${COACH}/chats`) as { chats: Array<{ session: string; title: string }> };
+    expect(listed.chats.map((c) => c.session)).toEqual([waiting]);
+    expect(listed.chats[0]!.title).toBe("Set up refunds");
+  });
+
   it("sets a waiting chat aside as \"not now\": its run ends, nothing is answered or approved, and Home drops it in the same read", async () => {
     const { w, run, deps } = await paused({ id: "approve-card-2", type: "approval", grant: "g1", draft: "drf_s1" });
     w.account.unsure = 0;
@@ -20722,6 +20742,32 @@ describe("Coach's improve builds on the newest version", () => {
           expect(state.others!.reading).toContain("taf_check {taf}");
           // The log says how long it was and what it left out, and nothing of what's in it.
           expect(said.map((l) => JSON.parse(l))).toEqual([{ event: "tafs_state", one: false, tafs: 200, whole: state.tafs.length, by_name: state.others!.tafs!.length, not_shown: state.others!.not_shown, bytes: size(state) }]);
+        });
+
+        // 30 December, on the desk account: "Which of my tafs ran today?" took 68 calls, since the 61 tafs past the cut came
+        // by id and name alone, and Coach asked each one when it last ran.
+        it("gives every taf past the cut short, with its last run, so one read says which ran when", async () => {
+          const { p, list, ids } = await (async () => { const m = await many("Which of my tafs ran today?", 67); return { ...m, p: m }; })();
+          const ran = ids[40]!, blind = ids[50]!;
+          const run = await p.w.agents.api.startRun("t_acme", ran, "Lis les messages");
+          const runs = p.w.agents.api.runs.bind(p.w.agents.api);
+          vi.spyOn(p.w.agents.api, "runs").mockImplementation(async (tenant, taf, ...rest) => {
+            if (taf === blind) throw new Error("down");
+            return runs(tenant, taf, ...rest);
+          });
+          const state = await list() as unknown as { tafs: Array<{ id: string; last_run?: unknown }>; others: { tafs: Array<Record<string, unknown>>; not_shown?: number; reading: string } };
+          expect(size(state)).toBeLessThan(BOUND - 2_000);
+          // All 67 are there, whole or short, none left uncounted.
+          expect(state.tafs.length + state.others.tafs.length).toBe(67);
+          expect(state.others.not_shown).toBeUndefined();
+          expect(state.others.reading).toContain("here short, with its id, name and last run");
+          const short = new Map(state.others.tafs.map((t) => [t.id as string, t]));
+          expect(short.get(ran)).toMatchObject({ id: ran, last_run: { run: run.id, status: expect.any(String), started: expect.any(String) } });
+          // One that couldn't be read says so, never that it didn't run; one that never ran says null.
+          expect(short.get(blind)).toEqual({ id: blind, name: expect.any(String), last_run_unread: expect.stringContaining("never that it hasn't run") });
+          expect(short.get(ids[60]!)).toEqual({ id: ids[60], name: expect.any(String), last_run: null });
+          // The whole ones say theirs too.
+          expect(state.tafs.every((t) => "last_run" in t)).toBe(true);
         });
 
         it("finds each of them by its name or its id, shown in the list or not", async () => {
