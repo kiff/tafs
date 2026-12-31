@@ -989,6 +989,44 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(JSON.stringify(first)).not.toContain("Weekend");
   });
 
+  // 31 Dec: on a read with no planque proof, or whose planque read fails, the waiting card kept the model's title and text.
+  // Each way a read can end drops them first; only a read of its grant titles it.
+  describe("a waiting connect card on a read that can't name its taf: no word of the model's, ever", () => {
+    const STALE = { title: "Connect Stripe", text: "Approve to connect Stripe for Friday call-back list." };
+    const card = (body: Record<string, unknown>) => (body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    const listed = () => {
+      const s = services();
+      s.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, { agent: "refunds-x" })];
+      return s;
+    };
+
+    it("a read with no planque proof: no title and none of the model's words", async () => {
+      const w = await world(listed(), { ...STALE });
+      const bare = card((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "planque-device-signature": "" }, "can=signs")).body);
+      expect(bare).not.toHaveProperty("title");
+      expect(bare).not.toHaveProperty("text");
+    });
+
+    it("a read whose planque read fails, by the list and by the grant's id: no title and none of the model's words", async () => {
+      const s = listed();
+      const w = await world(s, { ...STALE });
+      s.grantsDown = 503;
+      s.grantsByID = { g_1: { status: 503 } };
+      const bare = card((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body);
+      expect(bare).not.toHaveProperty("title");
+      expect(bare).not.toHaveProperty("text");
+    });
+
+    it("an answered card keeps the words it was answered with", async () => {
+      const w = await world(listed(), { ...STALE });
+      const list = w.agents.events.get(w.stored.session)!;
+      list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered",
+        body: { id: "a1", type: "approval", answer: "approve", words: "Approved" } } as never);
+      const done = card((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body);
+      expect(done).toMatchObject(STALE);
+    });
+  });
+
   it("a setup's hand-off: read in the card's words, kept by Approve exactly, and refused when it names no live taf", async () => {
     const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
     const REFUNDS = "taf-rrrr0000000000000000";
@@ -7147,6 +7185,7 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     const down = services();
     down.drafts.drf_door = { ...DOOR };
     down.grantsDown = 503;
+    down.grantsByID = { g_1: { status: 503 } };
     expect((await asked(down)).r.body).toMatchObject({ outcome: "read_again" });
     // The draft is the tapped card's own, on a card with no grant: another card's draft, a card with a grant, or another
     // conversation's draft is never signed, whatever KIFF holds for it.
