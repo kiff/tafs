@@ -291,6 +291,7 @@ export const hi: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `हर महीने की ${day} तारीख़ को ${t} बजे`,
   dial_last_day_at: (t: string) => `हर महीने के आख़िरी दिन ${t} बजे`,
   dial_times_a_day: (times: string[]) => `हर दिन ${times.join(", ")} बजे`,
+  dial_hourly_at: (mm: string) => `हर घंटे :${mm} पर`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from} से ${between.to} तक` : ""}${codes.length ? `, ${list(days(codes))} को` : ""}`,
   dial_once_on: (day: string, time: string) => `एक बार, ${day} को ${time} बजे`,
@@ -299,7 +300,7 @@ export const hi: Partial<Words> = {
   card_reads_all: "हर बार चलने पर यह वहाँ मौजूद सब कुछ देखता है, सिर्फ़ नया नहीं",
   card_reads_new_after_first: "पहली बार के बाद, हर बार सिर्फ़ नया देखता है",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from} से ${to} तक हर ${n} मिनट में${weekdays ? ", कार्यदिवसों में" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} को ${t} बजे`,
+  dial_days_at: (ds: number[], t: string) => `हर हफ़्ते: ${list(days(nums(ds)))} को ${t} बजे`,
   dial_next: (t: string) => `, अगली बार ${t}`,
   dial_paused_after: ", रुका हुआ",
   dial_checks_first: "पहले नए काम की जाँच होती है",

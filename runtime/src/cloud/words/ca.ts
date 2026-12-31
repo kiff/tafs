@@ -292,6 +292,7 @@ export const ca: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `El dia ${day} de cada mes a les ${t}`,
   dial_last_day_at: (t: string) => `L'últim dia de cada mes a les ${t}`,
   dial_times_a_day: (times: string[]) => `Cada dia a les ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Cada hora al minut ${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` de ${between.from} a ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Una vegada, el ${day} a les ${time}`,
@@ -300,7 +301,7 @@ export const ca: Partial<Words> = {
   card_reads_all: "Cada execució mira tot el que hi ha, no només el que és nou",
   card_reads_new_after_first: "Després de la primera execució, cada execució només mira el que és nou",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Cada ${n} minuts de ${from} a ${to}${weekdays ? " els dies feiners" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} a les ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Cada setmana: ${list(days(nums(ds)))} a les ${t}`,
   dial_next: (t: string) => `, propera ${t}`,
   dial_paused_after: ", en pausa",
   dial_checks_first: "primer comprova si hi ha feina nova",

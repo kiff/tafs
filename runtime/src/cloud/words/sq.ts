@@ -292,6 +292,7 @@ export const sq: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Më ${day} të çdo muaji në ${t}`,
   dial_last_day_at: (t: string) => `Ditën e fundit të çdo muaji në ${t}`,
   dial_times_a_day: (times: string[]) => `Çdo ditë në ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Çdo orë në minutën ${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` nga ${between.from} deri në ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Një herë, më ${day} në ${time}`,
@@ -300,7 +301,7 @@ export const sq: Partial<Words> = {
   card_reads_all: "Çdo ekzekutim shikon gjithçka që është aty, jo vetëm atë që është e re",
   card_reads_new_after_first: "Pas ekzekutimit të parë, çdo ekzekutim shikon vetëm atë që është e re",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Çdo ${n} minuta nga ${from} deri në ${to}${weekdays ? " ditëve të punës" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} në ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Çdo javë: ${list(days(nums(ds)))} në ${t}`,
   dial_next: (t: string) => `, e radhës ${t}`,
   dial_paused_after: ", në pauzë",
   dial_checks_first: "kontrollon fillimisht për punë të re",

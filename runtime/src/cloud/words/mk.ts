@@ -292,6 +292,7 @@ export const mk: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `На ${day}-иот ден од секој месец во ${t}`,
   dial_last_day_at: (t: string) => `Последниот ден од секој месец во ${t}`,
   dial_times_a_day: (times: string[]) => `Секој ден во ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Секој час во :${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` од ${between.from} до ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Еднаш, на ${day} во ${time}`,
@@ -300,7 +301,7 @@ export const mk: Partial<Words> = {
   card_reads_all: "Секое извршување гледа сè што има таму, не само новото",
   card_reads_new_after_first: "По првото извршување, секое извршување гледа само што е ново",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Секои ${n} минути од ${from} до ${to}${weekdays ? " во работните денови" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} во ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Секоја недела: ${list(days(nums(ds)))} во ${t}`,
   dial_next: (t: string) => `, следно ${t}`,
   dial_paused_after: ", паузирано",
   dial_checks_first: "прво проверува дали има нова работа",

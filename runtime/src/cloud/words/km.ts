@@ -291,6 +291,7 @@ export const km: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `ថ្ងៃទី ${day} នៃខែនីមួយៗ ម៉ោង ${t}`,
   dial_last_day_at: (t: string) => `ថ្ងៃចុងក្រោយនៃខែនីមួយៗ ម៉ោង ${t}`,
   dial_times_a_day: (times: string[]) => `រៀងរាល់ថ្ងៃ ម៉ោង ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `រៀងរាល់ម៉ោង នៅនាទីទី ${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ពី ${between.from} ដល់ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ម្តង នៅ ${day} ម៉ោង ${time}`,
@@ -299,7 +300,7 @@ export const km: Partial<Words> = {
   card_reads_all: "ការដំណើរការនីមួយៗមើលអ្វីៗទាំងអស់ដែលមាននៅទីនោះ មិនមែនតែអ្វីដែលថ្មីទេ",
   card_reads_new_after_first: "ក្រោយការដំណើរការលើកដំបូង ការដំណើរការនីមួយៗមើលតែអ្វីដែលថ្មី",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `រៀងរាល់ ${n} នាទី ពី ${from} ដល់ ${to}${weekdays ? " នៅថ្ងៃធ្វើការ" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ម៉ោង ${t}`,
+  dial_days_at: (ds: number[], t: string) => `រៀងរាល់សប្តាហ៍ ${list(days(nums(ds)))} ម៉ោង ${t}`,
   dial_next: (t: string) => `, បន្ទាប់ ${t}`,
   dial_paused_after: ", បានផ្អាក",
   dial_checks_first: "ពិនិត្យរកការងារថ្មីជាមុនសិន",

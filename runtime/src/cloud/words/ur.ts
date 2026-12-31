@@ -976,6 +976,7 @@ export const ur: Partial<Words> = {
   dial_monthly_at: (dayOf, t) => `ہر مہینے کے دن ${dayOf} کو ${t} پر`,
   dial_last_day_at: (t) => `ہر مہینے کے آخری دن ${t} پر`,
   dial_times_a_day: (times) => `ہر روز ${times.join("، ")} پر`,
+  dial_hourly_at: (mm: string) => `ہر گھنٹے :${mm} پر`,
   dial_n_a_day: (n) => `روزانہ ${n}`,
   dial_weekly_at: (codes, t) => `ہر ${list(codes.map((c) => day(code(c))))} کو ${t} پر`,
   dial_every_on: (every, between, codes) => `${every}${between ? ` ${between.from} سے ${between.to} تک` : ""}${codes.length ? ` ${list(codes.map((c) => day(code(c))))} کو` : ""}`,

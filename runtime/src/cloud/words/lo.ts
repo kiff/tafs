@@ -291,6 +291,7 @@ export const lo: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `ວັນທີ ${day} ຂອງທຸກເດືອນ ເວລາ ${t}`,
   dial_last_day_at: (t: string) => `ວັນສຸດທ້າຍຂອງທຸກເດືອນ ເວລາ ${t}`,
   dial_times_a_day: (times: string[]) => `ທຸກມື້ ເວລາ ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `ທຸກຊົ່ວໂມງ ນາທີທີ ${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ຈາກ ${between.from} ຫາ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ເທື່ອດຽວ, ${day} ເວລາ ${time}`,
@@ -299,7 +300,7 @@ export const lo: Partial<Words> = {
   card_reads_all: "ການແລ່ນແຕ່ລະເທື່ອເບິ່ງທຸກຢ່າງທີ່ມີຢູ່ ບໍ່ແມ່ນສະເພາະສິ່ງທີ່ໃໝ່",
   card_reads_new_after_first: "ຫຼັງການແລ່ນເທື່ອທຳອິດ ການແລ່ນແຕ່ລະເທື່ອເບິ່ງສະເພາະສິ່ງທີ່ໃໝ່",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `ທຸກ ${n} ນາທີ ຈາກ ${from} ຫາ ${to}${weekdays ? " ໃນວັນເຮັດວຽກ" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ເວລາ ${t}`,
+  dial_days_at: (ds: number[], t: string) => `ທຸກອາທິດ ${list(days(nums(ds)))} ເວລາ ${t}`,
   dial_next: (t: string) => `, ຄັ້ງຕໍ່ໄປ ${t}`,
   dial_paused_after: ", ຢຸດຊົ່ວຄາວ",
   dial_checks_first: "ກວດຫາວຽກໃໝ່ກ່ອນ",
