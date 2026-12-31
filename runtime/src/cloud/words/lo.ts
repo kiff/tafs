@@ -210,6 +210,7 @@ export const lo: Partial<Words> = {
   approval_answer_approved: "ອະນຸມັດແລ້ວ",
   approval_answer_approved_by_colleague: "ເພື່ອນຮ່ວມງານອະນຸມັດແລ້ວ",
   approval_answer_declined: "ປະຕິເສດແລ້ວ",
+  approval_answer_taken_back: "Coach ຖອນຄືນແລ້ວ",
   approval_no_not_kept: "ຄຳວ່າ \"ບໍ່\" ຂອງທ່ານຍັງບໍ່ທັນຖືກເກັບໄວ້, ສະນັ້ນອັນນີ້ຍັງອາດຖືກອະນຸມັດໄດ້. ກະລຸນາລອງອີກໃນອີກບໍ່ດົນ.",
   approval_replaced: "ບັດທີ່ໃໝ່ກວ່າໄດ້ແທນບັດນີ້ແລ້ວ.",
   approval_said_no: "ທ່ານໄດ້ບອກວ່າ \"ບໍ່\" ກັບອັນນີ້, ສະນັ້ນມັນບໍ່ສາມາດອະນຸມັດໄດ້ອີກແລ້ວ. ກະລຸນາຂໍອັນໃໝ່ຈາກ Coach.",

@@ -813,7 +813,10 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(no.still_waits).toBe(3);
     // What Coach reads of the taf says it, and its install answers that nothing of it is installed.
     const state = (await w.tool("tafs_state", {})).json as { tafs: Array<{ id: string; versions?: Array<{ n: number; declined?: string }> }> };
-    expect(state.tafs.find((t) => t.id === RAE)?.versions?.find((v) => v.n === 2)?.declined).toContain("the owner said no to it");
+    // Coach ended it on the person's words: kept and read as taken back, never as their own no on its card.
+    expect(w.tafs.held.get(`${T}#${RAE}`)!.declined).toEqual([{ n: 2, by: expect.any(String), at: expect.any(String), taken_back: true }]);
+    expect(state.tafs.find((t) => t.id === RAE)?.versions?.find((v) => v.n === 2)?.declined).toContain("taken back on the owner's words");
+    expect(state.tafs.find((t) => t.id === RAE)?.versions?.find((v) => v.n === 2)?.declined).not.toContain("said no");
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ declined: true, installed: false });
   });
 

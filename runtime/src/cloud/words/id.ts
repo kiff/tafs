@@ -329,6 +329,7 @@ export const id: Words = {
   approval_answer_approved: "Disetujui",
   approval_answer_approved_by_colleague: "Disetujui oleh rekan kerja",
   approval_answer_declined: "Ditolak",
+  approval_answer_taken_back: "Ditarik oleh Coach",
   approval_no_not_kept: "Penolakan Anda belum tersimpan, jadi ini masih bisa disetujui. Coba lagi sebentar lagi.",
   approval_replaced: "Kartu yang lebih baru menggantikan kartu ini.",
   approval_said_no: "Anda menolak ini, jadi tidak bisa disetujui lagi. Minta yang baru kepada Coach.",

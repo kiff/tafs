@@ -329,6 +329,7 @@ export const hr: Words = {
   approval_answer_approved: "Odobreno",
   approval_answer_approved_by_colleague: "Odobrio je netko drugi iz tima",
   approval_answer_declined: "Odbijeno",
+  approval_answer_taken_back: "Povukao Coach",
   approval_no_not_kept: "Vaše odbijanje još nije spremljeno, pa bi se ovo još moglo odobriti. Pokušajte ponovno za trenutak.",
   approval_replaced: "Novija kartica zamijenila je ovu.",
   approval_said_no: "Ovo ste odbili, pa se više ne može odobriti. Zatražite novo od Coacha.",

@@ -210,6 +210,7 @@ export const mn: Partial<Words> = {
   approval_answer_approved: "Зөвшөөрсөн",
   approval_answer_approved_by_colleague: "Багийн өөр гишүүн зөвшөөрсөн",
   approval_answer_declined: "Татгалзсан",
+  approval_answer_taken_back: "Coach буцаан авсан",
   approval_no_not_kept: "Таны \"үгүй\" хараахан хадгалагдаагүй тул үүнийг одоо ч зөвшөөрч болзошгүй. Хэсэг хугацааны дараа дахин оролдоно уу.",
   approval_replaced: "Илүү шинэ карт үүнийг орлосон.",
   approval_said_no: "Та үүнд \"үгүй\" гэж хариулсан тул цаашид зөвшөөрөх боломжгүй. Coach-оос шинийг хүснэ үү.",

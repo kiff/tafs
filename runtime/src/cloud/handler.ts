@@ -747,7 +747,8 @@ export interface Taf {
    * Versions their person turned down, with who and when (declineVersion): listed as declined, never waiting for a yes,
    * never tried, switched to or installed, and never what the next change is built on.
    */
-  declined?: Array<{ n: number; by: string; at: string }>;
+  // taken_back: Coach ended it on its person's words (taf_dial declines), never their own Decline on its card.
+  declined?: Array<{ n: number; by: string; at: string; taken_back?: true }>;
   /**
    * By version, the chat with Coach it was made in and whose chat that is: once it's live, that chat says so, and no
    * other (tellCoachLive). A version made elsewhere, or from before this was kept, isn't listed.
@@ -6188,6 +6189,8 @@ const ranBefore = (taf: Taf, v: AgentVersion) => !!v.cards?.length || taf.knobs?
 
 /** Whether a taf's person turned version n down (declineVersion): it waits for nothing, and nothing of it is installed. */
 const isDeclined = (taf: Pick<Taf, "declined">, n: number) => !!taf.declined?.some((d) => d.n === n);
+/** Whether Coach took version n back on its person's words, rather than their Decline: said as that, never as their no. */
+const isTakenBack = (taf: Pick<Taf, "declined">, n: number) => !!taf.declined?.some((d) => d.n === n && d.taken_back);
 
 /** Whether a version newer than the live one does what that one does, by its dial alone: a change that its person took back. */
 function putsBack(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
@@ -8523,7 +8526,7 @@ function declinedAlready(event: HTTPEvent, n: number): HTTPError {
  */
 async function declineOf(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, n: number, deps: Deps, lang: Lang,
   withdraw?: (draft: string) => Promise<Awaited<ReturnType<typeof withdrawDraft>>>,
-  endTry?: (draft: string) => ReturnType<typeof endTrialIn>): Promise<{ declined: number[]; newer?: number }> {
+  endTry?: (draft: string) => ReturnType<typeof endTrialIn>, takenBack = false): Promise<{ declined: number[]; newer?: number }> {
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   const of = (k: number) => state.versions.find((v) => v.n === k);
   const live = state.versions.find((v) => v.live)?.n;
@@ -8573,11 +8576,11 @@ async function declineOf(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Ta
   for (let attempt = 0; attempt < 2 && !written; attempt++) {
     const cur = (await deps.tafs.get(me.tenantID, taf.id)) ?? taf;
     const kept = (cur.declined ?? []).filter((d) => !ends.includes(d.n));
-    written = await deps.tafs.putIf(me.tenantID, { ...cur, declined: [...kept, ...ends.map((k) => ({ n: k, by: me.subject, at }))] }, cur);
+    written = await deps.tafs.putIf(me.tenantID, { ...cur, declined: [...kept, ...ends.map((k) => ({ n: k, by: me.subject, at, ...(takenBack ? { taken_back: true as const } : {}) }))] }, cur);
   }
   if (!written) throw new HTTPError(503, "the no isn't kept: try again", { code: "no_not_kept", words: wordsIn(lang).approval_no_not_kept });
   console.log(JSON.stringify({ event: "version_declined", taf: taf.id, versions: ends }));
-  await tellCoachDeclined(me, taf, ends, deps);
+  await tellCoachDeclined(me, taf, ends, deps, takenBack);
   await Promise.all([tellOwnChange(me.tenantID, me.subject, taf.id, deps), tellChange(me.tenantID, "taf", taf.id, deps)]);
   return said(ends.sort((a, b) => a - b));
 }
@@ -8590,11 +8593,12 @@ async function declineVersion(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: n
 }
 
 /** What Coach reads of a no: nothing of those versions is installed, and the next change is built on the live one. */
-async function tellCoachDeclined(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, ns: number[], deps: Deps): Promise<void> {
+async function tellCoachDeclined(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, ns: number[], deps: Deps, takenBack = false): Promise<void> {
   if (!deps.coach || !ns.length) return;
   const at = deps.now?.() ?? new Date();
   const which = ns.length === 1 ? `version ${ns[0]}` : `versions ${ns.join(", ")}`;
-  const line = `[taf ${taf.name} ${which} declined] The owner said no to ${which}: nothing of it is installed, and ${taf.name} runs as before. ` +
+  const line = (takenBack ? `[taf ${taf.name} ${which} taken back] ${which} was taken back on the owner's words`
+    : `[taf ${taf.name} ${which} declined] The owner said no to ${which}`) + `: nothing of it is installed, and ${taf.name} runs as before. ` +
     "Show its card no more; a change they ask for now is built on the live version.";
   await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id },
     new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} declined:`, errorKind(err)));
@@ -10795,7 +10799,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       const built = builtOnOf(v.n, taf, listedNs, w);
       return { ...v, created, note: versionNote(noteOf(v, w), v.n, taf, v.live === true, langOf(event), deps, stands), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}),
         // Turned down by its person: listed, with the word, and never offered to install.
-        ...(isDeclined(taf, v.n) ? { declined: true, declined_words: w.approval_answer_declined } : {}) };
+        ...(isDeclined(taf, v.n) ? { declined: true, declined_words: isTakenBack(taf, v.n) ? w.approval_answer_taken_back : w.approval_answer_declined } : {}) };
     });
     // Going back is picked here, among the versions as they stand: what this person read of an older one before no longer counts.
     if (live !== undefined && listedNs.some((n) => n !== live)) await keepShown(versionsShownKey(me, taf.id), live, taf.id, deps);
@@ -12599,7 +12603,9 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const asked = new URLSearchParams(event.rawQueryString ?? "").get("version");
   const shown = asked !== null ? Number(asked) : undefined;
   // A change its person said no to: its card says so, and offers nothing to install.
-  if (shown !== undefined && Number.isInteger(shown) && isDeclined(taf, shown)) return { version: shown, declined: true, words: wordsIn(lang).approval_answer_declined };
+  if (shown !== undefined && Number.isInteger(shown) && isDeclined(taf, shown)) {
+    return { version: shown, declined: true, words: isTakenBack(taf, shown) ? wordsIn(lang).approval_answer_taken_back : wordsIn(lang).approval_answer_declined };
+  }
   if (shown !== undefined && (!Number.isInteger(shown) || !taf.knobs?.[String(shown)] || taf.knobs[String(shown)]!.kept || (live !== undefined && shown <= live))) {
     throw new HTTPError(404, "that version isn't a dial change waiting to go live");
   }
@@ -13898,7 +13904,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
       const t = triggerOf(s, zone);
       return { when: t ? triggerWords(t, "en", deps.now?.()) : `cron "${s.cron ?? ""}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
     }), () => "unread" as const);
-  const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: noteOf(v), live: v.live, ...(isDeclined(taf, v.n) ? { declined: true } : {}) }));
+  const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: noteOf(v), live: v.live, ...(isDeclined(taf, v.n) ? { declined: isTakenBack(taf, v.n) ? "taken back" as const : true } : {}) }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
   // The versions made since the live one and not live, the last NEWER_SHOWN, each with its own job instructions and
   // owner's instructions, so Coach builds on the one the owner names, never only on the live one, nor on the newest when
@@ -19081,7 +19087,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
         ...(shownVersions.length < made.length ? { versions_made: made.length } : {}),
         versions: shownVersions
           .map((v) => ({ n: v.n, note: noteOf(v), live: v.live, created: zoned(v.created, zone), ...(v.n === pending ? { yes_on_its_card: true } : {}), ...(trial?.n === v.n ? { trying: true } : {}),
-            ...(isDeclined(t, v.n) ? { declined: "the owner said no to it: nothing of it is installed, and the next change is built on the live version" } : {}) })),
+            ...(isDeclined(t, v.n) ? { declined: `${isTakenBack(t, v.n) ? "taken back on the owner's words" : "the owner said no to it"}: nothing of it is installed, and the next change is built on the live version` } : {}) })),
         ...(trial && !t.withdrawn?.includes(trial.n) ? { trying: trial.n } : {}),
         ...(state.switching ? { switching: { to: state.switching.n, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
         // Another person's runs show only how they stand, never what they said or used.
@@ -19383,7 +19389,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       const k = typeof args.declines === "number" ? args.declines : NaN;
       if (!Number.isInteger(k) || k < 1) throw new ToolRefusal("declines is the number of the version its person said no to, from tafs_state");
       try {
-        const out = await declineOf({ tenantID: call.tenant, subject: call.person?.subject ?? call.coach }, taf, k, deps, "en");
+        const out = await declineOf({ tenantID: call.tenant, subject: call.person?.subject ?? call.coach }, taf, k, deps, "en", undefined, undefined, true);
         return {
           taf: taf.name, taf_id: taf.id, declined: out.declined,
           say: `Nothing of version ${out.declined.join(", ")} is installed, and ${taf.name} runs as before.`,

@@ -337,6 +337,7 @@ export const ja: Words = {
   approval_answer_approved: "承認済み",
   approval_answer_approved_by_colleague: "同僚が承認済み",
   approval_answer_declined: "辞退",
+  approval_answer_taken_back: "Coach が取り下げ",
   approval_no_not_kept: "「いいえ」はまだ保存されていないため、これはまだ承認される可能性があります。少し待ってからもう一度お試しください。",
   approval_replaced: "新しいカードに置き換えられました。",
   approval_said_no: "これには「いいえ」と答えたため、もう承認できません。新しいものをCoachに頼んでください。",

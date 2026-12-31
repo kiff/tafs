@@ -336,6 +336,7 @@ export const pt: Words = {
   approval_answer_approved: "Aprovado",
   approval_answer_approved_by_colleague: "Aprovado por outra pessoa da equipa",
   approval_answer_declined: "Recusado",
+  approval_answer_taken_back: "Retirado pelo Coach",
   approval_no_not_kept: "Seu não ainda não foi salvo, por isso isto ainda pode ser aprovado. Tente novamente daqui a pouco.",
   approval_replaced: "Um cartão mais recente substituiu este.",
   approval_said_no: "Você disse não a isto, por isso já não pode ser aprovado. Peça um novo ao Coach.",

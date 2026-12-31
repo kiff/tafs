@@ -210,6 +210,7 @@ export const ne: Partial<Words> = {
   approval_answer_approved: "स्वीकृत",
   approval_answer_approved_by_colleague: "एक सहकर्मीले स्वीकृत गर्नुभयो",
   approval_answer_declined: "अस्वीकृत",
+  approval_answer_taken_back: "Coach ले फिर्ता लियो",
   approval_no_not_kept: "तपाईंको \"होइन\" अझै राखिएको छैन, त्यसैले यो अझै स्वीकृत हुन सक्छ। केही बेरमा फेरि प्रयास गर्नुहोस्।",
   approval_replaced: "नयाँ कार्डले यसको ठाउँ लियो।",
   approval_said_no: "तपाईंले यसलाई \"होइन\" भन्नुभयो, त्यसैले यो अब स्वीकृत गर्न सकिँदैन। Coach सँग नयाँ माग्नुहोस्।",

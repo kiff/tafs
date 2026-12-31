@@ -7587,6 +7587,19 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       return { asked, deps: { ...base, fetch: (async (url: string, init?: RequestInit) => { if (init?.method === "DELETE") asked.push(String(url)); return was(url, init); }) as typeof fetch } };
     };
 
+    // A change Coach took back on its person's words (taf_dial declines) is said as that, in their language, never as their no.
+    it("says a version Coach took back as taken back, on the list and on its card, and its person's own Decline as declined", async () => {
+      const w = twoVersions();
+      w.agents.versions.get(`t_acme|${RAE}`)!.push({ n: 3, note: "Refunds a second charge too", by: "setup", created: "2026-10-21T09:00:00Z", digest: "d3", live: false });
+      const at = w.now.toISOString();
+      w.tafs.held.set(`t_acme#${RAE}`, { ...record(w), declined: [{ n: 2, by: "u_ana", at, taken_back: true }, { n: 3, by: "u_ana", at }] });
+      const listed = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions as Array<{ n: number; declined?: true; declined_words?: string }>;
+      expect(listed.find((v) => v.n === 2)).toMatchObject({ declined: true, declined_words: "Taken back by Coach" });
+      expect(listed.find((v) => v.n === 3)).toMatchObject({ declined: true, declined_words: "Declined" });
+      const fr = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", headers: { "accept-language": "fr" } })).body.versions as Array<{ n: number; declined_words?: string }>;
+      expect(fr.find((v) => v.n === 2)?.declined_words).toBe("Retiré par Coach");
+    });
+
     it("ends the version pressed, withdraws its draft at KIFF first, and every yes to it after is refused", async () => {
       const w = twoVersions();
       w.account.drafts = { drf_v2: "draft" };

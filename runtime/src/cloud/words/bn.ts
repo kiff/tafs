@@ -210,6 +210,7 @@ export const bn: Partial<Words> = {
   approval_answer_approved: "অনুমোদিত",
   approval_answer_approved_by_colleague: "একজন সহকর্মী অনুমোদন করেছেন",
   approval_answer_declined: "প্রত্যাখ্যাত",
+  approval_answer_taken_back: "Coach ফিরিয়ে নিয়েছে",
   approval_no_not_kept: "আপনার \"না\" এখনও রাখা হয়নি, তাই এটি এখনও অনুমোদিত হতে পারে। একটু পরে আবার চেষ্টা করুন।",
   approval_replaced: "একটি নতুন কার্ড এটির জায়গা নিয়েছে।",
   approval_said_no: "আপনি এটিকে \"না\" বলেছেন, তাই এটি আর অনুমোদন করা যায় না। Coach-এর কাছে নতুন একটি চান।",
