@@ -6,7 +6,7 @@ import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_J
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { keepSignedOut, SIGNED_OUT_KEPT_MS } from "../src/cloud/signed-out.js";
-import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced, quotedForCoach, CUT_SAID, taskEndedInKey, NO_TOOLS_SAID } from "../src/cloud/handler.js";
+import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced, quotedForCoach, CUT_SAID, taskEndedInKey, NO_TOOLS_SAID, WHOLE_SAID_NO_TOOLS, coachLine } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
 import { readMissions } from "../src/cloud/missions.js";
@@ -1432,6 +1432,29 @@ describe("Coach's tools (kiff/tafs#206)", () => {
 
   // 31 December: the taf's answer held a tracking link in its third sentence of eight, and Coach told its person the taf had
   // found none, from the two it was quoted.
+  // A turn with no tools can call nothing: every line it can be given says the taf's words whole and names no tool to read with.
+  it("gives a turn with no tools no line that names taf_run, on any way a run ends, and a turn with tools keeps the cut mark", () => {
+    const long = "Found the mail. It's from Colissimo. Its tracking page is https://example.test/t?code=48213. Done.";
+    const run = (over: Record<string, unknown>) => ({ id: "run_1", status: "COMPLETED", output: long, ...over }) as never;
+    const task = (over: Record<string, unknown> = {}) => ({ what: "Track it", ...over }) as never;
+    const shapes = [
+      ["answered", task(), run({})],
+      ["asked whole", task({ whole: true }), run({})],
+      ["a trial", task({ trial: true }), run({})],
+      ["stopped at its limit", task(), run({ stop: "turn_cap" })],
+    ] as const;
+    for (const [what, t, r] of shapes) {
+      const { line } = coachLine("Order tracking", t, r, "en", { noTools: true });
+      expect(line, what).not.toContain("taf_run");
+      expect(line, what).not.toContain(CUT_SAID);
+      expect(line, what).toContain(JSON.stringify(long));
+      expect(line, what).toContain(what === "asked whole" ? WHOLE_SAID_NO_TOOLS : NO_TOOLS_SAID);
+    }
+    // With tools, as before: the cut mark on an answer and on a stopped run's last words.
+    expect(coachLine("Order tracking", task(), run({})).line).toContain(CUT_SAID);
+    expect(coachLine("Order tracking", task(), run({ stop: "turn_cap" })).line).toContain(CUT_SAID);
+  });
+
   it("quotes a taf's words to Coach in two sentences, and says when there's more and where to read it", () => {
     expect(quotedForCoach("Refunded order 42. It was 30 EUR.")).toEqual({ text: "Refunded order 42. It was 30 EUR.", cut: false });
     expect(quotedForCoach("One line, no stop")).toEqual({ text: "One line, no stop", cut: false });
@@ -1732,6 +1755,20 @@ describe("Coach's tools (kiff/tafs#206)", () => {
       // What the person is shown of it is ours, never the taf's words.
       const chat = (await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body as { messages?: Array<{ text: string }> };
       expect(JSON.stringify(chat.messages ?? [])).not.toContain("example.test");
+    });
+
+    it("gives a turn with no tools a stopped run's last words whole, and no tool to read more with", async () => {
+      const w = world();
+      w.agents.grants.required = true;
+      const said = "Found the mail. It's from Colissimo. Its tracking page is https://example.test/t?code=48213. Then the limit.";
+      const { task, ref } = await handedOver(w, said);
+      Object.assign(w.agents.runs.find((r) => r.id === task)!, { stop: "turn_cap" });
+      await w.send("POST", "/v1/runs/ended", { run: task, agent: RAE, status: "COMPLETED", ref });
+      const next = coachRuns(w).at(-1)!;
+      expect(w.agents.toolless.has(next.id)).toBe(true);
+      const input = (w.agents.events.get(next.session)!.at(-1)!.body as { text: string }).text;
+      expect(input).toContain(`last words: ${JSON.stringify(said)} ${NO_TOOLS_SAID}`);
+      expect(input).not.toContain("taf_run");
     });
 
     // A mail's text in a taf's answer, planted or not: in a turn that can call nothing, it's quoted as the taf's words alone.
