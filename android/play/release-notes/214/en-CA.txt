@@ -1,0 +1,2 @@
+New:
+• A question Coach took back now says so, instead of saying it stopped waiting with no answer.

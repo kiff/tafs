@@ -1,0 +1,2 @@
+Novità:
+• Una domanda ritirata da Coach ora lo dice, invece di indicare che ha smesso di aspettare senza risposta.

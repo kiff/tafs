@@ -1,0 +1,2 @@
+Novidades:
+• Uma pergunta que o Coach retirou agora indica-o, em vez de dizer que deixou de esperar sem resposta.
