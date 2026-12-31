@@ -1,2 +1,2 @@
-- **"Save a customer who cancels" is offered on Home again:** a taf on Stripe makes the coupon and keeps the subscription, each on its person's yes.
+- **"Save a customer who cancels" is offered on Home again:** its tools on Stripe are served, the coupon and the kept subscription each on its person's yes, and a held coupon shows its percent and months.
 - **The test stack's setup says its KIFF is its own:** a comment that still called it production's is mended.
