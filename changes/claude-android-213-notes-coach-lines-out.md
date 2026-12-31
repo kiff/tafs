@@ -1,0 +1,1 @@
+- **Android 213's Play notes say only what a person can meet today:** the two lines about Coach naming a taf come out, until the card they describe is offered.

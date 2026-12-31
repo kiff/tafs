@@ -1,6 +1,4 @@
 Novedades:
 • Antes de tu primera huella, una página explica para qué sirve y que se queda en tu teléfono.
 • Al aprobar tu primer taf, ves primero su Card en una página propia.
-• Cuando Coach nombra el taf para un trabajo, su tarjeta abre el chat de ese taf con tus palabras listas para enviar.
 • Un paso que espera tu sí muestra cada cifra que envía, como un porcentaje o un número de meses.
-• «Abrir en el chat del taf» solo aparece para un taf al que puedes pedir algo.
