@@ -276,8 +276,11 @@ export function cronWords(cron: string, lang: Lang = "en"): { label: string; wor
   const plain = (s: string) => /^\d{1,2}$/.test(s);
   const every = /^\*\/(\d+)$/.exec(min);
   if (every && hour === "*" && dom === "*" && mon === "*" && dow === "*") return { label: everyLabel(lang, Number(every[1])), words: everyWords(lang, Number(every[1])) };
-  // On the hour, every hour: a timed taf's commonest hour. Another minute past each hour has no words of its own yet, and says so.
+  // Every hour: on the hour, a timed taf's commonest, or at a minute past it.
   if (min === "0" && hour === "*" && dom === "*" && mon === "*" && dow === "*") return { label: everyLabel(lang, 60), words: everyWords(lang, 60) };
+  if (plain(min) && Number(min) < 60 && hour === "*" && dom === "*" && mon === "*" && dow === "*") return { label: everyLabel(lang, 60), words: w.dial_hourly_at(min.padStart(2, "0")) };
+  // Several hours a day at one minute, every day.
+  if (plain(min) && /^\d{1,2}(,\d{1,2})+$/.test(hour) && dom === "*" && mon === "*" && dow === "*") return { label: w.dial_schedule, words: w.dial_times_a_day(hour.split(",").map((h) => at(h, min))) };
   const between = /^(\d{1,2})-(\d{1,2})$/.exec(hour);
   if (every && between && dom === "*" && mon === "*") {
     if (dow === "1-5" || dow === "*") return { label: everyLabel(lang, Number(every[1])), words: w.dial_every_between(Number(every[1]), at(between[1]!, "0"), at(String(Number(between[2]) + 1), "0"), dow === "1-5") };
