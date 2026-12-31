@@ -700,6 +700,9 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     code point order at every level, an empty string below the top as `""`, and a line break or control character
     as a space, so a held browser call's `steps` are what the owner reads before approving. Every app writes the
     same lines, from `contracts/held-arguments.json` (`ContractTests`).
+  - The one argument left out is the one the amount line draws above (`KIFFMapping.amountKey`), and only while it carries
+    exactly the figure drawn: a percent or a month count KIFF also lists as a parameter, such as a coupon's, is written,
+    and so is an `Amount` beside an `amount`, or an amount of another value, since that's what goes to the vendor.
   - The arguments are read from KIFF's own bytes (`HeldArgumentsReader`, the Mac's reader), never through `Double`:
     a number is written from the text sent, every digit kept, with no exponent and no trailing zero after the point
     (`plainLiteral`). One whose plain form would pass 100 written digits is written as sent (`1e400`), so a taf's
@@ -1567,6 +1570,13 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
   refuses (`404 digest_not_this`), or one that doesn't check here, is never drawn: the card says it couldn't be checked
   (`approval.digest_unchecked`), and offers Decline only. Its Approve reads the grant by that same digest again
   (`connect(…, ask:)`), never planque's list, which is in the phone's language, so what's signed is what was drawn.
+  A new sign-in of a connection that signed out (`…/grants/{id}/connect-fresh`, `AskAct.planqueFresh`) carries the same body
+  with `with_sha256`, the hash of the list of connections it brings back as the computer drew it. The phone reads the grant
+  by the ask's own digest, as a connection's approve is read, so in the computer's language, and the list alone from the
+  grant read alone (`PlanqueClient.grantAlone`), the one read that carries it. It draws the ask only for a grant planque
+  signs in again fresh, its approve body byte for byte the ask's, and the list non-empty with this phone's own hash of it
+  (`FreshMoves.sha256`) the ask's (`AppModel.freshAskFrame`); the card lists what it brings back as the phone's own sheet does. Its Approve is the
+  phone's own new sign-in over that list (`connect(…, fresh: true, freshMoves:, ask:)`). Anything else is Decline only.
   "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
   approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes

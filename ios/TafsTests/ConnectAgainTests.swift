@@ -42,7 +42,8 @@ final class ConnectAgainTests: XCTestCase {
         let client = try String(contentsOf: root.appendingPathComponent("KIFF/PlanqueClient.swift"), encoding: .utf8)
         XCTAssertTrue(client.contains(#"try await send("POST", "grants/\(escaped(grant.id))/connect-fresh", body: try Self.freshBody(grant, words: words, withSHA256: withSHA256))"#))
         let app = try String(contentsOf: root.appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(app.contains("if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }) }"))
+        XCTAssertTrue(app.contains("let listed = freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }"))
+        XCTAssertTrue(app.contains("if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: listed) }"))
         XCTAssertTrue(app.contains("return TafsCloud.ConnectStart(grant: grant.id, again: true, fresh: fresh || grant.reconnectsFresh)"))
         XCTAssertTrue(app.contains("let done = await connect(grantID: grantID, shown: shown, again: true, fresh: fresh, freshMoves: freshMoves)"))
     }

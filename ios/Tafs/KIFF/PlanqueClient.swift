@@ -711,10 +711,14 @@ final class PlanqueClient {
 
     /// Approves `grant` for a computer's ask (3.1): this phone's own full approve body (with KIFF's words for a profile, as
     /// shown here), in JCS bytes, naming the ask (`Kiff-Ask`), so planque has KIFF close that ask when it checks the
-    /// signature. Signed with the approval key, never in a window.
-    func approveAsked(_ grant: Grant, ask: String, words: ProfileWords? = nil) async throws -> Approved {
-        let body = try JCS.canonical(try JSONEncoder().encode(try Self.approveBody(grant, words: words)))
-        let data = try await raw("POST", "grants/\(escaped(grant.id))/approve", body: body, headers: [Asks.header: ask])
+    /// signature. Signed with the approval key, never in a window. With `withSHA256`, the hash of the list this phone drew
+    /// for a new sign-in the computer asked for, it goes as that new sign-in (`connect-fresh`), its body the approve's with
+    /// the hash, as Android's `approveAsked`.
+    func approveAsked(_ grant: Grant, ask: String, words: ProfileWords? = nil, withSHA256: String? = nil) async throws -> Approved {
+        let fields = withSHA256 == nil ? try Self.approveBody(grant, words: words) : try Self.freshBody(grant, words: words, withSHA256: withSHA256)
+        let body = try JCS.canonical(try JSONEncoder().encode(fields))
+        let step = withSHA256 == nil ? "approve" : "connect-fresh"
+        let data = try await raw("POST", "grants/\(escaped(grant.id))/\(step)", body: body, headers: [Asks.header: ask])
         return try KIFFClient.decoder.decode(Approved.self, from: data)
     }
 

@@ -1,0 +1,1 @@
+- Android 213 (1.113.0), with its Play notes: before the first fingerprint one page says what it does and that it stays on the phone; the first taf's Card on a page of its own before it's approved; Coach's card that opens a taf's own chat with the person's words; a held step's every figure under Details; and Open in the taf's chat only for a taf the person may ask.

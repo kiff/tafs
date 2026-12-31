@@ -106,7 +106,7 @@ final class AsksTests: XCTestCase {
 
     /// A Coach connection's approve, asked by a computer (3.1): drawn only on planque's own host, only as its approve route,
     /// only with a body of hashes in exactly its JCS bytes (KIFF's `GrantApproveAskable`). As Android's AsksTest.
-    func testAConnectionsApproveIsPlanquesRouteWithItsJCSHashesOnly() {
+    func testAConnectionsApproveIsPlanquesRouteWithItsJCSHashesOnly() throws {
         let kiff = URL(string: "https://api.kiff.dev")!, tafs = URL(string: "https://cloud.tafs.kiff.dev")!
         let planque = URL(string: "https://planque.kiff.dev")!
         let d = String(repeating: "a", count: 64), h = String(repeating: "b", count: 64), w = String(repeating: "c", count: 64)
@@ -122,6 +122,26 @@ final class AsksTests: XCTestCase {
                                 kiff: kiff, tafs: tafs, planque: planque), .planqueGrant(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
         XCTAssertFalse(AskAct.planqueGrant(tenant: "t1", grant: "g").onKIFF)
         XCTAssertTrue(AskAct.planqueGrant(tenant: "t1", grant: "g").onPlanque)
+        // A new sign-in (`connect-fresh`): the same body with the hash of the list it brings back, never on an approve, and an
+        // approve's body without the hash is never a new sign-in.
+        let fresh = "https://planque.kiff.dev/v1/accounts/t1/grants/grt_AbCdEfGhIjKlMnOp/connect-fresh"
+        let list = String(repeating: "e", count: 64)
+        XCTAssertEqual(Asks.act(ask(fresh, #"{"digest":"\#(d)","with_sha256":"\#(list)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                       .planqueFresh(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
+        XCTAssertEqual(Asks.act(ask(fresh, #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)"},"with_sha256":"\#(list)"}"#),
+                                kiff: kiff, tafs: tafs, planque: planque), .planqueFresh(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
+        XCTAssertNil(Asks.act(ask(fresh, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque), "a new sign-in with no list")
+        XCTAssertNil(Asks.act(ask(url, #"{"digest":"\#(d)","with_sha256":"\#(list)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                     "an approve with a list")
+        XCTAssertNil(Asks.act(ask(fresh, #"{"digest":"\#(d)","with_sha256":"\#(list.uppercased())"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                     "a hash that isn't one")
+        XCTAssertNil(Asks.act(ask(fresh, #"{"with_sha256":"\#(list)","digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                     "not in JCS bytes")
+        XCTAssertTrue(AskAct.planqueFresh(tenant: "t1", grant: "g").onPlanque)
+        XCTAssertFalse(AskAct.planqueFresh(tenant: "t1", grant: "g").onKIFF)
+        let parts = try XCTUnwrap(Asks.freshParts(#"{"digest":"\#(d)","with_sha256":"\#(list)"}"#))
+        XCTAssertEqual(String(decoding: parts.approve, as: UTF8.self), #"{"digest":"\#(d)"}"#)
+        XCTAssertEqual(parts.with, list)
         // Not planque's host, or no planque named: never drawn.
         XCTAssertNil(Asks.act(ask(url, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs))
         XCTAssertNil(Asks.act(ask("https://api.kiff.dev/v1/accounts/t1/grants/g/approve", #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque))

@@ -194,6 +194,8 @@ object KiffMapping {
       relevantNow = h.relevantNow,
       labels = h.labels.orEmpty().filter { it.isNotBlank() },
       cloudId = h.id,
+      // Who may ask it is tafs cloud's word alone: with none, no one is offered to.
+      mayAsk = (h.mayAsk as? JsonPrimitive)?.let { !it.isString && it.content == "true" } == true,
       paused = h.status == "paused",
       nextRun = h.nextRun,
       nextRunWords = h.nextRunWords?.takeIf { it.isNotBlank() && !taf.attention }?.let(::visible),
@@ -609,16 +611,25 @@ object KiffMapping {
    * list or object written out in full below its name, each item on its own line in the order sent, each field in its
    * key's order at every level (a dictionary can't keep the order sent), indented.
    * Nothing the call carries is ever folded to "…": a held browser call's `steps` are what the owner signs, and a step
-   * the line hid could click what the taf's words never said (red-team, 27 Nov). The amount isn't repeated (it's shown
-   * above), nor the gateway's own arguments; an empty string at the top says nothing and isn't shown.
+   * the line hid could click what the taf's words never said (red-team, 27 Nov). Every argument KIFF sends is written but
+   * the one the amount line draws above, with its unit ([amountKey]): another KIFF also lists in `parameters`, a percent or
+   * a month count, would otherwise show nowhere. The gateway's own arguments are left out too, and an empty string at the
+   * top, which says nothing.
    */
   fun details(e: CardException): List<String> {
     val arguments = e.arguments ?: return emptyList()
-    val shown = (e.parameterUnits?.keys.orEmpty() + e.parameters?.keys.orEmpty()).map { it.lowercase() }.toSet()
-    return arguments.keys.sortedWith(CODE_POINT_ORDER).flatMap { key ->
+    val sorted = arguments.keys.sortedWith(CODE_POINT_ORDER)
+    // One argument is the amount line's: the one named as the drawn parameter, else the first that differs from it in case
+    // alone, and only while it carries exactly the figure drawn, a whole number equal to it. One that carries another figure
+    // is what goes to the vendor, so it's written, by either name; another that differs in case only is written too.
+    val key = amountKey(e)
+    val figure = key?.let { e.parameters?.get(it) }
+    val named = key?.let { d -> sorted.firstOrNull { it == d } ?: sorted.firstOrNull { it.lowercase() == d.lowercase() } }
+    val drawn = named?.takeIf { figure != null && (arguments[it] as? JsonPrimitive)?.let { v -> !v.isString && v.content.toLongOrNull() == figure } == true }
+    return sorted.flatMap { key ->
       val k = key.lowercase()
       // The gateway's own arguments: the operation's id, and the taf's words, which show under "The taf says".
-      if (k in shown || k == "kiff_operation_id" || k == "kiff_reason" || k == "kiff_about") return@flatMap emptyList()
+      if (key == drawn || k == "kiff_operation_id" || k == "kiff_reason" || k == "kiff_about") return@flatMap emptyList()
       val value = arguments[key]
       if ((value as? JsonPrimitive)?.let { it.isString && it.content.isEmpty() } == true) return@flatMap emptyList()
       argumentLines(visible(key), value, 0)
@@ -691,16 +702,20 @@ object KiffMapping {
    * parameter a breach sums, as a bare number; otherwise none.
    */
   fun amountOf(e: CardException): Money? {
+    val key = amountKey(e) ?: return null
+    val value = e.parameters?.get(key) ?: return null
+    val unit = (e.parameterUnits ?: emptyMap()).entries.firstOrNull { it.key.lowercase() == key.lowercase() }?.value
+    return if (unit != null) Money.of(value, unit.unit, unit.scale) else Money.bare(value)
+  }
+
+  /** The parameter the amount line draws: the first KIFF declares a unit for, else the one a breach sums; else none. */
+  fun amountKey(e: CardException): String? {
     val parameters = e.parameters?.takeIf { it.isNotEmpty() } ?: return null
     val units = (e.parameterUnits ?: emptyMap()).mapKeys { it.key.lowercase() }
-    val sorted = parameters.entries.sortedBy { it.key }
-    sorted.firstOrNull { units[it.key.lowercase()] != null }?.let { declared ->
-      val unit = units.getValue(declared.key.lowercase())
-      return Money.of(declared.value, unit.unit, unit.scale)
-    }
+    val sorted = parameters.keys.sorted()
+    sorted.firstOrNull { units[it.lowercase()] != null }?.let { return it }
     val summedNames = e.breaches.mapNotNull { it.quantity?.let(::summed) }.map { it.lowercase() }
-    sorted.firstOrNull { it.key.lowercase() in summedNames }?.let { return Money.bare(it.value) }
-    return null
+    return sorted.firstOrNull { it.lowercase() in summedNames }
   }
 
   fun outcomeText(outcome: String?): String = when (outcome) {

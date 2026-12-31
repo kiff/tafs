@@ -107,20 +107,27 @@ enum AskAct: Equatable {
     /// body the computer showed, hashes only, in JCS bytes. The phone reads the grant itself from planque, builds its own
     /// approve body, and signs only when its bytes are the ask's (3.1, the owner's P1). As Android's `AskAct.PlanqueGrant`.
     case planqueGrant(tenant: String, grant: String)
+    /// A fresh sign-in of a connection that signed out, at planque (`…/grants/{id}/connect-fresh`): the approve body with
+    /// `with_sha256`, the hash of the list of connections it brings back as the computer drew it. The phone reads the grant
+    /// alone, draws its own list, and signs only when its own hash of that list is the ask's. As Android's
+    /// `AskAct.PlanqueGrant(fresh = true)`.
+    case planqueFresh(tenant: String, grant: String)
 
     /// KIFF's own routes (its gateway's included): sent to KIFF. planque's grant approve goes to planque; the rest are tafs
     /// cloud's.
     var onKIFF: Bool {
         switch self {
         case .confirmDraft, .newCard, .extraRoom, .approveOnce, .coachTools: return true
-        case .switchTo, .live, .trialInstall, .planqueGrant: return false
+        case .switchTo, .live, .trialInstall, .planqueGrant, .planqueFresh: return false
         }
     }
 
     /// planque's grant approve: sent to planque, never to KIFF or tafs cloud.
     var onPlanque: Bool {
-        if case .planqueGrant = self { return true }
-        return false
+        switch self {
+        case .planqueGrant, .planqueFresh: return true
+        default: return false
+        }
     }
 }
 
@@ -171,8 +178,11 @@ enum Asks {
         guard seg.allSatisfy({ isSegment($0) && $0 != "." && $0 != ".." }) else { return nil }
         if onGateway, seg == ["connections", "batch"] { return batchAskable(ask.body) ? .coachTools : nil }
         if onPlanque {
-            guard seg.count == 5, seg[0] == "accounts", seg[2] == "grants", seg[4] == "approve", grantApproveAskable(ask.body) else { return nil }
-            return .planqueGrant(tenant: seg[1], grant: seg[3])
+            guard seg.count == 5, seg[0] == "accounts", seg[2] == "grants" else { return nil }
+            if seg[4] == "approve", grantApproveAskable(ask.body) { return .planqueGrant(tenant: seg[1], grant: seg[3]) }
+            // A new sign-in: the same body with the hash of the list it brings back, as the computer drew it.
+            if seg[4] == "connect-fresh", grantFreshAskable(ask.body) { return .planqueFresh(tenant: seg[1], grant: seg[3]) }
+            return nil
         }
         if onKIFF {
             if seg.count == 4, seg[0] == "me", seg[1] == "agent-drafts", seg[3] == "confirm" { return .confirmDraft(draft: seg[2]) }
@@ -298,6 +308,31 @@ enum Asks {
         // A profile is named by its own hash alone: KIFF's words for it are this phone's to read and sign.
         guard let p = profile as? [String: Any], p.count == 1, let ps = p["profile_sha256"] as? String, isHex64(ps) else { return false }
         return true
+    }
+
+    /// Whether `body` is a new sign-in's ask (`connect-fresh`): its own JCS bytes, `with_sha256` (64 lower-case hex) beside the
+    /// approve's own fields, and those fields alone a body `grantApproveAskable` takes. Hashes only, as KIFF's `grantApprove`
+    /// reads it with `fresh`.
+    static func grantFreshAskable(_ body: String) -> Bool {
+        let bytes = Data(body.utf8)
+        var keys = KeysOnce(Array(body.utf8))
+        guard keys.wholeValue(), let value = try? JCS.parse(bytes), let canonical = try? JCS.canonical(value), canonical == bytes,
+              var fields = (try? JSONSerialization.jsonObject(with: bytes)) as? [String: Any],
+              let with = fields.removeValue(forKey: "with_sha256") as? String, isHex64(with),
+              let rest = try? JSONSerialization.data(withJSONObject: fields), let restValue = try? JCS.parse(rest),
+              let restCanonical = try? JCS.canonical(restValue), let restBody = String(data: restCanonical, encoding: .utf8)
+        else { return false }
+        return grantApproveAskable(restBody)
+    }
+
+    /// A new sign-in ask's two halves: the approve body it carries (its fields but `with_sha256`, in JCS bytes) and the list's
+    /// hash. Nil for a body `grantFreshAskable` refuses.
+    static func freshParts(_ body: String) -> (approve: Data, with: String)? {
+        guard grantFreshAskable(body), var fields = (try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any],
+              let with = fields.removeValue(forKey: "with_sha256") as? String,
+              let rest = try? JSONSerialization.data(withJSONObject: fields), let value = try? JCS.parse(rest),
+              let approve = try? JCS.canonical(value) else { return nil }
+        return (approve, with)
     }
 
     /// A SHA-256 as KIFF takes one in an ask: 64 lower-case hex digits.
