@@ -17,7 +17,7 @@ import { AgentsError, type Looked, type Requirement, type SessionEvent } from ".
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, WHOLE_SAID_NO_TOOLS, spokeAfterTaskEnded, taskEndedInKey, madeAnswer, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords, sweepSenders } from "../src/cloud/handler.js";
+import { EXPORT, WHOLE_SAID_NO_TOOLS, spokeAfterTaskEnded, taskEndedInKey, goOnRunKey, madeAnswer, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords, sweepSenders } from "../src/cloud/handler.js";
 import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, upgradeAskedBy, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants, upgradeDefinitions } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -15416,6 +15416,41 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(await send("Another job: count my invoices")).toBe(false);
   });
 
+  // 31 December, Look 2 again: Coach's turn had ended, so tafs cloud's go-on turn told the person how the taf's run went and
+  // offered the next step; their "Yes." went to a new chat, where Coach had no question.
+  it("keeps a handed-over Coach chat going where tafs cloud's go-on turn spoke for Coach after its taf's first run ended", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const first = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Track my latest parcel", new_chat: true }, deps });
+    const chat = first.body.session as string;
+    const add = (run: string, kind: string, time: string, body: unknown) => {
+      const list = w.agents.events.get(chat) ?? [];
+      list.push({ session: chat, run, seq: list.length + 1, time, kind, body } as never);
+      w.agents.events.set(chat, list);
+    };
+    const send = async (text: string) => {
+      const r = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text, session: chat, new_chat_after_handover: true }, deps });
+      return r.body.session === chat;
+    };
+    add("r_made", "answered", "2026-12-31T19:12:50Z", { id: "res1", type: "result", answer: { taf_id: "taf_9" }, answered_by: "tafs cloud" });
+    add("r_made", "agent_message", "2026-12-31T19:13:30Z", { text: "It's set up." });
+    // The go-on turn: our input, then Coach's words to its person.
+    add("r_goon", "owner_message", "2026-12-31T19:22:25Z", { text: "[taf Where's my order run r_t ended: Track it] It finished." });
+    add("r_goon", "agent_message", "2026-12-31T19:22:54Z", { text: "Shall the taf open the carrier's tracking site?" });
+    // Not kept as Coach's turn: the chat reads as finished, as it did.
+    expect(await send("Yes.")).toBe(false);
+    // Kept, as goOnAfterTask keeps it: the answer stays in this chat.
+    await coach.put(taskEndedInKey("t_acme", "r_made"), "2026-12-31T19:22:25Z", new Date("2027-03-31T00:00:00Z"));
+    await coach.put(goOnRunKey("t_acme", "r_made"), "r_goon", new Date("2027-03-31T00:00:00Z"));
+    expect(await send("Yes.")).toBe(true);
+    // Another run's words, kept for another hand-over, keep nothing here.
+    await coach.put(goOnRunKey("t_acme", "r_made"), "r_other", new Date("2027-03-31T00:00:00Z"));
+    expect(await send("Yes.")).toBe(false);
+  });
+
   it("reads whose turn it is in the hand-over's run by when its taf's end reached it, never by the words", () => {
     const at = (run: string, kind: string, time: string) => ({ run, kind, time, body: {} });
     const made = { run: "r", kind: "answered", time: "2026-12-31T16:00:00Z", body: { type: "result", answer: { taf_id: "taf_9" } } };
@@ -15424,6 +15459,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(spokeAfterTaskEnded([made, at("r", "agent_message", "2026-12-31T16:00:30Z")], "2026-12-31T16:01:00Z")).toBe(false);
     expect(spokeAfterTaskEnded([made, at("r", "agent_message", "2026-12-31T16:02:00Z"), at("r", "owner_message", "2026-12-31T16:03:00Z")], "2026-12-31T16:01:00Z")).toBe(false);
     expect(spokeAfterTaskEnded([made, at("r2", "agent_message", "2026-12-31T16:02:00Z")], "2026-12-31T16:01:00Z")).toBe(false);
+    // The go-on turn tafs cloud started for that hand-over speaks for Coach; any other run doesn't.
+    expect(spokeAfterTaskEnded([made, at("r2", "owner_message", "2026-12-31T16:01:30Z"), at("r2", "agent_message", "2026-12-31T16:02:00Z")], "2026-12-31T16:01:00Z", ["r2"])).toBe(true);
+    expect(spokeAfterTaskEnded([made, at("r3", "agent_message", "2026-12-31T16:02:00Z")], "2026-12-31T16:01:00Z", ["r2"])).toBe(false);
     expect(spokeAfterTaskEnded([made, at("r", "agent_message", "")], "2026-12-31T16:01:00Z")).toBe(false);
     expect(spokeAfterTaskEnded([made, at("r", "agent_message", "2026-12-31T16:02:00Z")], "not a time")).toBe(false);
   });

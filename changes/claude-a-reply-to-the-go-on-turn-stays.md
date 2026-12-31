@@ -1,0 +1,1 @@
+- **A reply to what Coach asks after a new taf's first run stays in its chat** (all languages), also where Coach's turn had ended first and tafs cloud's own turn told you how the run went.
