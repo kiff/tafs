@@ -301,7 +301,7 @@ export const ca: Partial<Words> = {
   card_reads_all: "Cada execució mira tot el que hi ha, no només el que és nou",
   card_reads_new_after_first: "Després de la primera execució, cada execució només mira el que és nou",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Cada ${n} minuts de ${from} a ${to}${weekdays ? " els dies feiners" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} a les ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Cada setmana: ${list(days(nums(ds)))} a les ${t}`,
   dial_next: (t: string) => `, propera ${t}`,
   dial_paused_after: ", en pausa",
   dial_checks_first: "primer comprova si hi ha feina nova",

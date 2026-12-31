@@ -300,7 +300,7 @@ export const bn: Partial<Words> = {
   card_reads_all: "প্রতিবার চলার সময় যা আছে সবই দেখে, শুধু নতুনগুলো নয়",
   card_reads_new_after_first: "প্রথমবার চলার পর থেকে প্রতিবার শুধু নতুনগুলো দেখে",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from} থেকে ${to} পর্যন্ত প্রতি ${n} মিনিটে${weekdays ? ", কাজের দিনগুলোতে" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t}-এ`,
+  dial_days_at: (ds: number[], t: string) => `প্রতি সপ্তাহে: ${list(days(nums(ds)))} ${t}-এ`,
   dial_next: (t: string) => `, পরবর্তী ${t}`,
   dial_paused_after: ", বিরতিতে",
   dial_checks_first: "আগে নতুন কাজ আছে কি না দেখে",

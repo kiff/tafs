@@ -945,7 +945,7 @@ export const bg: Words = {
   dial_weekdays: "Работни дни",
   dial_weekdays_at: (t: string) => `В работните дни в ${t}`,
   dial_weekly: "Всяка седмица",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} в ${t}`,
+  dial_days_at: (days: number[], t: string) => `Всяка седмица: ${list(days.map((d) => day(d, "long")))} в ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "Всеки месец",
   dial_monthly_at: (day: number | string, t: string) => `На ${day}-и ден от всеки месец в ${t}`,

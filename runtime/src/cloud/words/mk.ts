@@ -301,7 +301,7 @@ export const mk: Partial<Words> = {
   card_reads_all: "Секое извршување гледа сè што има таму, не само новото",
   card_reads_new_after_first: "По првото извршување, секое извршување гледа само што е ново",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Секои ${n} минути од ${from} до ${to}${weekdays ? " во работните денови" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} во ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Секоја недела: ${list(days(nums(ds)))} во ${t}`,
   dial_next: (t: string) => `, следно ${t}`,
   dial_paused_after: ", паузирано",
   dial_checks_first: "прво проверува дали има нова работа",

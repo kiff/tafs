@@ -67,8 +67,10 @@ describe("the dial", () => {
     expect(fr.what[0]).toMatchObject({ label: "Demander à Coach", state: "Demander" });
     // The setting each stop sends back is the same in every language: only words change.
     expect(fr.setting).toEqual(knobOf(base).setting);
-    // A schedule read back from cron, in German and Polish, with the weekday in the language.
-    expect(cronWords("0 9 * * 1,5", "de").words).toBe(`${new Intl.ListFormat("de", { type: "conjunction" }).format(["Montag", "Freitag"])} um 09:00`);
+    // A schedule read back from cron, in German and Polish, with the weekday in the language, and said to come every week:
+    // a day's name alone can read as that one day.
+    expect(cronWords("0 9 * * 1,5", "de").words).toBe(`Jede Woche: ${new Intl.ListFormat("de", { type: "conjunction" }).format(["Montag", "Freitag"])} um 09:00`);
+    expect(cronWords("0 15 * * 4", "pl").words).toBe("Co tydzień: czwartek o 15:00");
     expect(cronWords("*/15 8-17 * * 1-5", "pl")).toEqual({ label: "Co 15 min", words: "Co 15 minut od 08:00 do 18:00 w dni robocze" });
     expect(cronWords("0 9 1 * *", "es")).toEqual({ label: "Mensual", words: "El día 1 de cada mes a las 09:00" });
     // On the hour, every hour, as a timed taf's is: every hour, in each language's own words; at another minute, that minute.

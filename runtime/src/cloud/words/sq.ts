@@ -301,7 +301,7 @@ export const sq: Partial<Words> = {
   card_reads_all: "Çdo ekzekutim shikon gjithçka që është aty, jo vetëm atë që është e re",
   card_reads_new_after_first: "Pas ekzekutimit të parë, çdo ekzekutim shikon vetëm atë që është e re",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Çdo ${n} minuta nga ${from} deri në ${to}${weekdays ? " ditëve të punës" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} në ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Çdo javë: ${list(days(nums(ds)))} në ${t}`,
   dial_next: (t: string) => `, e radhës ${t}`,
   dial_paused_after: ", në pauzë",
   dial_checks_first: "kontrollon fillimisht për punë të re",

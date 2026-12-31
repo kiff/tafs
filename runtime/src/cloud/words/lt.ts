@@ -945,7 +945,7 @@ export const lt: Words = {
   dial_weekdays: "Darbo dienos",
   dial_weekdays_at: (t: string) => `Darbo dienomis ${t}`,
   dial_weekly: "Kas savaitę",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} ${t}`,
+  dial_days_at: (days: number[], t: string) => `Kas savaitę: ${list(days.map((d) => day(d, "long")))} ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "Kas mėnesį",
   dial_monthly_at: (day: number | string, t: string) => `Kiekvieno mėnesio ${day} dieną ${t}`,

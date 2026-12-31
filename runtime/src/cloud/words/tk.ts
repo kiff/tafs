@@ -301,7 +301,7 @@ export const tk: Partial<Words> = {
   card_reads_all: "Her işledilende diňe täzeleri däl, şol ýerdäki ähli zady görýär",
   card_reads_new_after_first: "Ilkinji gezekden soň her gezek diňe täzeleri görýär",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} aralygynda her ${n} minutdan${weekdays ? ", iş günleri" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} sagat ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Her hepde: ${list(days(nums(ds)))} sagat ${t}`,
   dial_next: (t: string) => `, indiki ${t}`,
   dial_paused_after: ", saklanan",
   dial_checks_first: "ilki täze işi barlaýar",

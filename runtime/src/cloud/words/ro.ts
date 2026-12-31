@@ -945,7 +945,7 @@ export const ro: Words = {
   dial_weekdays: "Zile lucrătoare",
   dial_weekdays_at: (t: string) => `În zilele lucrătoare la ${t}`,
   dial_weekly: "În fiecare săptămână",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} la ${t}`,
+  dial_days_at: (days: number[], t: string) => `În fiecare săptămână: ${list(days.map((d) => day(d, "long")))} la ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "În fiecare lună",
   dial_monthly_at: (day: number | string, t: string) => `În ziua ${day} a fiecărei luni la ${t}`,

@@ -945,7 +945,7 @@ export const zhHant: Words = {
   dial_weekdays: "平日",
   dial_weekdays_at: (t: string) => `平日 ${t}`,
   dial_weekly: "每週",
-  dial_days_at: (days: number[], t: string) => `${list(days.map((d) => day(d, "long")))} ${t}`,
+  dial_days_at: (days: number[], t: string) => `每週${list(days.map((d) => day(d, "long")))} ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "每月",
   dial_monthly_at: (day: number | string, t: string) => `每月 ${day} 日 ${t}`,

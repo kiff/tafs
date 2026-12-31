@@ -945,7 +945,7 @@ export const th: Words = {
   dial_weekdays: "วันทำการ",
   dial_weekdays_at: (t: string) => `วันทำการเวลา ${t}`,
   dial_weekly: "ทุกสัปดาห์",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} เวลา ${t}`,
+  dial_days_at: (days: number[], t: string) => `ทุกสัปดาห์ ${list(days.map((d) => day(d, "long")))} เวลา ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "ทุกเดือน",
   dial_monthly_at: (day: number | string, t: string) => `วันที่ ${day} ของทุกเดือน เวลา ${t}`,

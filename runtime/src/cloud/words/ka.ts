@@ -300,7 +300,7 @@ export const ka: Partial<Words> = {
   card_reads_all: "ყოველი გაშვება უყურებს ყველაფერს, რაც იქ არის, არა მხოლოდ ახალს",
   card_reads_new_after_first: "პირველი გაშვების შემდეგ ყოველი გაშვება მხოლოდ ახალს უყურებს",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `ყოველ ${n} წუთში, ${from}-დან ${to}-მდე${weekdays ? ", სამუშაო დღეებში" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t}-ზე`,
+  dial_days_at: (ds: number[], t: string) => `ყოველ კვირას: ${list(days(nums(ds)))} ${t}-ზე`,
   dial_next: (t: string) => `, შემდეგი ${t}`,
   dial_paused_after: ", შეჩერებულია",
   dial_checks_first: "ჯერ ამოწმებს ახალ სამუშაოს",

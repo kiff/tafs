@@ -945,7 +945,7 @@ export const cs: Words = {
   dial_weekdays: "Pracovní dny",
   dial_weekdays_at: (t: string) => `V pracovní dny v ${t}`,
   dial_weekly: "Každý týden",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} v ${t}`,
+  dial_days_at: (days: number[], t: string) => `Každý týden: ${list(days.map((d) => day(d, "long")))} v ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "Každý měsíc",
   dial_monthly_at: (day: number | string, t: string) => `${day}. den každého měsíce v ${t}`,

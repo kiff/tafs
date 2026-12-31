@@ -945,7 +945,7 @@ export const tr: Words = {
   dial_weekdays: "Hafta içi",
   dial_weekdays_at: (t: string) => `Hafta içi saat ${t}`,
   dial_weekly: "Her hafta",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} saat ${t}`,
+  dial_days_at: (days: number[], t: string) => `Her hafta: ${list(days.map((d) => day(d, "long")))} saat ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "Her ay",
   dial_monthly_at: (day: number | string, t: string) => `Her ayın ${day}. günü saat ${t}`,

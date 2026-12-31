@@ -945,7 +945,7 @@ export const hr: Words = {
   dial_weekdays: "Radni dani",
   dial_weekdays_at: (t: string) => `Radnim danima u ${t}`,
   dial_weekly: "Svaki tjedan",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} u ${t}`,
+  dial_days_at: (days: number[], t: string) => `Svaki tjedan: ${list(days.map((d) => day(d, "long")))} u ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "Svaki mjesec",
   dial_monthly_at: (day: number | string, t: string) => `${day}. dana svakog mjeseca u ${t}`,

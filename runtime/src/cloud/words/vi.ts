@@ -945,7 +945,7 @@ export const vi: Words = {
   dial_weekdays: "Các ngày trong tuần",
   dial_weekdays_at: (t: string) => `Các ngày trong tuần lúc ${t}`,
   dial_weekly: "Mỗi tuần",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} lúc ${t}`,
+  dial_days_at: (days: number[], t: string) => `Hằng tuần: ${list(days.map((d) => day(d, "long")))} lúc ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "Mỗi tháng",
   dial_monthly_at: (day: number | string, t: string) => `Ngày ${day} của mỗi tháng lúc ${t}`,

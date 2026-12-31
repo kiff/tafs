@@ -945,7 +945,7 @@ export const et: Words = {
   dial_weekdays: "Tööpäevad",
   dial_weekdays_at: (t: string) => `Tööpäevadel kell ${t}`,
   dial_weekly: "Iga nädal",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} kell ${t}`,
+  dial_days_at: (days: number[], t: string) => `Iga nädal: ${list(days.map((d) => day(d, "long")))} kell ${t}`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "Iga kuu",
   dial_monthly_at: (day: number | string, t: string) => `Iga kuu ${day}. päeval kell ${t}`,

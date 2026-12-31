@@ -951,7 +951,7 @@ export const pt: Words = {
   dial_weekdays: "Dias úteis",
   dial_weekdays_at: (t) => `Nos dias úteis ${at({ hm: t })}`,
   dial_weekly: "Semanal",
-  dial_days_at: (days, t) => `${cap(list(days.map((d) => day(d, "long"))))} ${at({ hm: t })}`,
+  dial_days_at: (days, t) => `Todas as semanas: ${list(days.map((d) => day(d, "long")))} ${at({ hm: t })}`,
   dial_day_short: (d) => day(d, "short"),
   dial_monthly: "Mensal",
   dial_monthly_at: (d, t) => `No dia ${d} de cada mês ${at({ hm: t })}`,

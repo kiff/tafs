@@ -300,7 +300,7 @@ export const ne: Partial<Words> = {
   card_reads_all: "हरेक पटक चल्दा त्यहाँ भएका सबै हेर्छ, नयाँ मात्र होइन",
   card_reads_new_after_first: "पहिलो पटकपछि, हरेक पटक नयाँ मात्र हेर्छ",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from} देखि ${to} सम्म हरेक ${n} मिनेटमा${weekdays ? ", कार्यदिनहरूमा" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t} बजे`,
+  dial_days_at: (ds: number[], t: string) => `हरेक हप्ता: ${list(days(nums(ds)))} ${t} बजे`,
   dial_next: (t: string) => `, अर्को ${t}`,
   dial_paused_after: ", रोकिएको",
   dial_checks_first: "पहिले नयाँ काम छ कि छैन जाँच्छ",

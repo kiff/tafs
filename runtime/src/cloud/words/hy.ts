@@ -301,7 +301,7 @@ export const hy: Partial<Words> = {
   card_reads_all: "Յուրաքանչյուր գործարկում նայում է այնտեղ եղած ամեն ինչին, ոչ միայն նորին",
   card_reads_new_after_first: "Առաջին գործարկումից հետո յուրաքանչյուր գործարկում նայում է միայն նորին",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Ամեն ${n} րոպեն մեկ՝ ${from}-ից մինչև ${to}${weekdays ? ", աշխատանքային օրերին" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} ժամը ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Ամեն շաբաթ՝ ${list(days(nums(ds)))} ժամը ${t}`,
   dial_next: (t: string) => `, հաջորդը՝ ${t}`,
   dial_paused_after: ", դադարեցված",
   dial_checks_first: "նախ ստուգում է նոր աշխատանքը",

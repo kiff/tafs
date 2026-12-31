@@ -301,7 +301,7 @@ export const srLatn: Partial<Words> = {
   card_reads_all: "Svako pokretanje gleda sve što je tamo, ne samo novo",
   card_reads_new_after_first: "Posle prvog pokretanja svako pokretanje gleda samo novo",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Svakih ${n} minuta od ${from} do ${to}${weekdays ? " radnim danima" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} u ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Svake nedelje: ${list(days(nums(ds)))} u ${t}`,
   dial_next: (t: string) => `, sledeće ${t}`,
   dial_paused_after: ", pauzirano",
   dial_checks_first: "prvo proverava ima li novog posla",

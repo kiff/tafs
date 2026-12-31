@@ -300,7 +300,7 @@ export const el: Partial<Words> = {
   card_reads_all: "Κάθε εκτέλεση κοιτά ό,τι υπάρχει, όχι μόνο τα νέα",
   card_reads_new_after_first: "Μετά την πρώτη εκτέλεση, κάθε εκτέλεση κοιτά μόνο τα νέα",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Κάθε ${n} λεπτά από ${from} έως ${to}${weekdays ? " τις καθημερινές" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} στις ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Κάθε εβδομάδα: ${list(days(nums(ds)))} στις ${t}`,
   dial_next: (t: string) => `, επόμενη ${t}`,
   dial_paused_after: ", σε παύση",
   dial_checks_first: "ελέγχει πρώτα για νέα δουλειά",

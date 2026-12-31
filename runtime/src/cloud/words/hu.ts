@@ -945,7 +945,7 @@ export const hu: Words = {
   dial_weekdays: "Munkanapok",
   dial_weekdays_at: (t: string) => `Munkanapokon ${t}-kor`,
   dial_weekly: "Hetente",
-  dial_days_at: (days: number[], t: string) => `${cap(list(days.map((d) => day(d, "long"))))} ${t}-kor`,
+  dial_days_at: (days: number[], t: string) => `Hetente: ${list(days.map((d) => day(d, "long")))} ${t}-kor`,
   dial_day_short: (d: number) => day(d, "short"),
   dial_monthly: "Havonta",
   dial_monthly_at: (day: number | string, t: string) => `Minden hónap ${day}. napján ${t}-kor`,

@@ -301,7 +301,7 @@ export const az: Partial<Words> = {
   card_reads_all: "Hər işə düşmə orada olan hər şeyə baxır, təkcə yenilərə yox",
   card_reads_new_after_first: "İlk işə düşmədən sonra hər işə düşmə yalnız yeniliklərə baxır",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} arası hər ${n} dəqiqədən bir${weekdays ? ", iş günləri" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} saat ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Hər həftə: ${list(days(nums(ds)))} saat ${t}`,
   dial_next: (t: string) => `, növbəti: ${t}`,
   dial_paused_after: ", dayandırılıb",
   dial_checks_first: "əvvəlcə yeni iş olub-olmadığını yoxlayır",

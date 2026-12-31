@@ -300,7 +300,7 @@ export const mn: Partial<Words> = {
   card_reads_all: "Ажиллах бүртээ зөвхөн шинийг биш, тэнд байгаа бүхнийг хардаг",
   card_reads_new_after_first: "Эхний ажиллагааны дараа ажиллах бүртээ зөвхөн шинийг хардаг",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} хооронд ${n} минут тутам${weekdays ? ", ажлын өдрүүдэд" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t} цагт`,
+  dial_days_at: (ds: number[], t: string) => `Долоо хоног бүр: ${list(days(nums(ds)))} ${t} цагт`,
   dial_next: (t: string) => `, дараагийнх ${t}`,
   dial_paused_after: ", түр зогссон",
   dial_checks_first: "эхлээд шинэ ажил байгаа эсэхийг шалгана",
