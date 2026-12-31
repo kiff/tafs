@@ -1,0 +1,1 @@
+- **The Upgrade counts a Security read across a clean main-in** (no change for people): a change read at an earlier head and merged after main was merged in by git alone no longer stops the Upgrade.
