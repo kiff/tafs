@@ -1,0 +1,1 @@
+- **A taf that waits for your Start works only on what arrives after it, unless its card said it works as soon as it's set up** (all languages), as one that starts at once does.

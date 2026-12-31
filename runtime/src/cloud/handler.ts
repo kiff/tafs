@@ -2843,9 +2843,10 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     : await keptPlan(me.tenantID, deps).then((p) => p?.kind === "none"));
   if (noPlan) waits = planWait = true;
 
-  // The queue that's there is the first check's to hand over only where the taf works now, or at its Start's tap; else that
-  // check notes where the list ends, and the taf works on what comes after.
-  if (workCheck) workCheck = { ...workCheck, first: !draftID || waits ? workCheck.first ?? "all" : worksNow ? "all" : "new" };
+  // The queue that's there is the first check's to hand over only where its approval said the taf works as soon as it's set
+  // up, whether that's now or at its Start's tap; else that check notes where the list ends, and the taf works on what comes
+  // after. A taf that waits for its Start keeps what its approval said: "from now on" isn't the whole queue at the tap.
+  if (workCheck) workCheck = { ...workCheck, first: !draftID ? workCheck.first ?? "all" : worksNow ? "all" : "new" };
   // A read that asks its person each time opens a card, and the check of a schedule has no run that waits for the yes: such a
   // taf has none. Its run starts at its hour and asks there. With no check to keep it quiet, that's at most once an hour.
   const asked = looks === "asks" ? workCheck : undefined;

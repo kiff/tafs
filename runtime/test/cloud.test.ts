@@ -11609,6 +11609,22 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }
   });
 
+  // 31 Dec: a job said "from now on" by somebody with no plan would have worked on the whole queue at their Start's tap, since a
+  // taf that waits took its check's first run as "all" whatever its approval said. Its approval says it, waiting or not.
+  it("hands a taf that waits for its Start only what comes after, unless its card said it works as soon as it's set up", async () => {
+    const made = async (over: Record<string, unknown> = {}) => {
+      const { w, note } = await paused({ type: "result", id: "done", text: "Ready.", tools: [WORK_CHECK.tool], taf: { agent: "refunds-x", name: "Refunds", draft: "drf_s1", kickoff: "Answer the new refund requests.", cron: "*/30 * * * *", check: WORK_CHECK, ...over } });
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      await note();
+      expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true });
+      return w.agents.schedules.get(`t_acme|${NEW}`)?.check;
+    };
+    expect(await made()).toMatchObject({ first: "new" });
+    // A first run Coach asked for in the result alone isn't the card's: still only what comes after.
+    expect(await made({ check: { ...WORK_CHECK, first: "all" } })).toMatchObject({ first: "new" });
+  });
+
   it("makes the taf Coach hands over for one date once, and tells Coach when that date has passed", async () => {
     const made = async (once: string) => {
       const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", taf: { agent: "refunds-x", name: "Greeting", draft: "drf_s1", kickoff: "Write the greeting.", once } });
