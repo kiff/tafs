@@ -969,10 +969,10 @@ export const RECIPES = [
     "title": "Save a customer who cancels",
     "category": "money",
     "order": 4,
-    "line": "When a subscriber cancels, offers a free month or a small discount, within the Card, and records the outcome.",
+    "line": "When a subscriber cancels, offers them 20% off for three months, applies it only on your yes, and records the outcome.",
     "headline": "Keep the customer who's about to leave.",
     "today": "A subscriber who cancels is gone before anyone notices.",
-    "say": "When a customer cancels their subscription at my payment provider, offer them one free month or up to 20% off for three months by email, and apply it if they accept. At most 10 offers a day. Anything more waits for me. Never refund here.",
+    "say": "When a customer cancels their subscription at my payment provider, offer them 20% off for three months by email. If they accept, ask me before you apply it. At most 10 offers a day. Never refund here.",
     "connections": [
       [
         "stripe"
@@ -985,11 +985,10 @@ export const RECIPES = [
     ],
     "card": {
       "allows": [
-        "A coupon up to 20% off, up to 10 a day",
         "Messages to the customer, up to 10 a day"
       ],
       "holds": [
-        "A coupon past 10 in a day"
+        "Each coupon, until you say yes"
       ],
       "never": [
         "A refund",
@@ -1001,15 +1000,14 @@ export const RECIPES = [
         "title": "Kunden halten, die kündigen",
         "headline": "Halte den Kunden, der gerade gehen will.",
         "today": "Ein Abonnent, der kündigt, ist weg, bevor es jemand merkt.",
-        "line": "Bietet einem Abonnenten, der kündigt, einen Gratismonat oder einen kleinen Rabatt an, innerhalb der Card, und hält das Ergebnis fest.",
-        "say": "Wenn ein Kunde sein Abo bei meinem Zahlungsanbieter kündigt, biete ihm per E-Mail einen Gratismonat oder bis zu 20 % Rabatt für drei Monate an und wende es an, wenn er annimmt. Höchstens 10 Angebote am Tag. Alles Weitere wartet auf mich. Erstatte hier nie etwas.",
+        "line": "Bietet einem Abonnenten, der kündigt, drei Monate lang 20 % Rabatt an, wendet ihn erst nach deinem Ja an und hält das Ergebnis fest.",
+        "say": "Wenn ein Kunde sein Abo bei meinem Zahlungsanbieter kündigt, biete ihm per E-Mail drei Monate lang 20 % Rabatt an. Wenn er annimmt, frag mich, bevor du ihn anwendest. Höchstens 10 Angebote am Tag. Erstatte hier nie etwas.",
         "card": {
           "allows": [
-            "Ein Gutschein bis 20 % Rabatt, bis zu 10 am Tag",
             "Nachrichten an den Kunden, bis zu 10 am Tag"
           ],
           "holds": [
-            "Ein Gutschein über 10 an einem Tag"
+            "Jeder Gutschein, bis du Ja sagst"
           ],
           "never": [
             "Eine Erstattung",
@@ -1021,15 +1019,14 @@ export const RECIPES = [
         "title": "Retenir un client qui résilie",
         "headline": "Gardez le client sur le point de partir.",
         "today": "Un abonné qui résilie est parti avant que quelqu'un ne s'en aperçoive.",
-        "line": "Quand un abonné résilie, propose un mois offert ou une petite remise, dans les limites de la Card, et note le résultat.",
-        "say": "Quand un client résilie son abonnement chez mon prestataire de paiement, propose-lui par e-mail un mois offert ou jusqu'à 20 % de remise pendant trois mois, et applique-le s'il accepte. Au plus 10 offres par jour. Le reste attend mon accord. Ne rembourse jamais ici.",
+        "line": "Quand un abonné résilie, lui propose 20 % de remise pendant trois mois, ne l'applique qu'après votre oui, et note le résultat.",
+        "say": "Quand un client résilie son abonnement chez mon prestataire de paiement, propose-lui par e-mail 20 % de remise pendant trois mois. S'il accepte, demande-moi avant de l'appliquer. Au plus 10 offres par jour. Ne rembourse jamais ici.",
         "card": {
           "allows": [
-            "Un code promo jusqu'à 20 % de remise, jusqu'à 10 par jour",
             "Des messages au client, jusqu'à 10 par jour"
           ],
           "holds": [
-            "Un code promo au-delà de 10 dans la journée"
+            "Chaque code promo, jusqu'à votre oui"
           ],
           "never": [
             "Un remboursement",
@@ -1041,15 +1038,14 @@ export const RECIPES = [
         "title": "Retener a un cliente que cancela",
         "headline": "Quédate con el cliente que está a punto de irse.",
         "today": "Un suscriptor que cancela se ha ido antes de que nadie se dé cuenta.",
-        "line": "Cuando un suscriptor cancela, le ofrece un mes gratis o un pequeño descuento, dentro de la Card, y anota el resultado.",
-        "say": "Cuando un cliente cancele su suscripción en mi proveedor de pagos, ofrécele por correo un mes gratis o hasta un 20 % de descuento durante tres meses, y aplícalo si acepta. Como mucho 10 ofertas al día. Lo demás me espera. Nunca reembolses aquí.",
+        "line": "Cuando un suscriptor cancela, le ofrece un 20 % de descuento durante tres meses, lo aplica solo con tu sí y anota el resultado.",
+        "say": "Cuando un cliente cancele su suscripción en mi proveedor de pagos, ofrécele por correo un 20 % de descuento durante tres meses. Si acepta, pregúntame antes de aplicarlo. Como mucho 10 ofertas al día. Nunca reembolses aquí.",
         "card": {
           "allows": [
-            "Un cupón de hasta un 20 % de descuento, hasta 10 al día",
             "Mensajes al cliente, hasta 10 al día"
           ],
           "holds": [
-            "Un cupón por encima de 10 en un día"
+            "Cada cupón, hasta que digas que sí"
           ],
           "never": [
             "Un reembolso",
@@ -1061,15 +1057,14 @@ export const RECIPES = [
         "title": "Trattenere un cliente che disdice",
         "headline": "Tieni il cliente che sta per andarsene.",
         "today": "Un abbonato che disdice se n'è già andato prima che qualcuno se ne accorga.",
-        "line": "Quando un abbonato disdice, offre un mese gratis o un piccolo sconto, nei limiti della Card, e registra l'esito.",
-        "say": "Quando un cliente disdice il suo abbonamento nel mio fornitore di pagamenti, offrigli via email un mese gratis o fino al 20% di sconto per tre mesi, e applicalo se accetta. Al massimo 10 offerte al giorno. Il resto aspetta me. Non rimborsare mai qui.",
+        "line": "Quando un abbonato disdice, offre il 20% di sconto per tre mesi, lo applica solo dopo il tuo sì e registra l'esito.",
+        "say": "Quando un cliente disdice il suo abbonamento nel mio fornitore di pagamenti, offrigli via email il 20% di sconto per tre mesi. Se accetta, chiedimi prima di applicarlo. Al massimo 10 offerte al giorno. Non rimborsare mai qui.",
         "card": {
           "allows": [
-            "Un coupon fino al 20% di sconto, fino a 10 al giorno",
             "Messaggi al cliente, fino a 10 al giorno"
           ],
           "holds": [
-            "Un coupon oltre 10 in un giorno"
+            "Ogni coupon, finché non dici di sì"
           ],
           "never": [
             "Un rimborso",
@@ -1081,15 +1076,14 @@ export const RECIPES = [
         "title": "Reter um cliente que cancela",
         "headline": "Fique com o cliente que está prestes a sair.",
         "today": "Um assinante que cancela já foi embora antes de alguém reparar.",
-        "line": "Quando um assinante cancela, oferece um mês grátis ou um pequeno desconto, dentro da Card, e regista o resultado.",
-        "say": "Quando um cliente cancelar a sua assinatura no meu fornecedor de pagamentos, oferece-lhe por email um mês grátis ou até 20% de desconto durante três meses, e aplica-o se aceitar. No máximo 10 ofertas por dia. O resto espera por mim. Nunca reembolses aqui.",
+        "line": "Quando um assinante cancela, oferece 20% de desconto durante três meses, só o aplica depois do seu sim, e regista o resultado.",
+        "say": "Quando um cliente cancelar a sua assinatura no meu fornecedor de pagamentos, oferece-lhe por email 20% de desconto durante três meses. Se aceitar, pergunta-me antes de o aplicar. No máximo 10 ofertas por dia. Nunca reembolses aqui.",
         "card": {
           "allows": [
-            "Um cupão até 20% de desconto, até 10 por dia",
             "Mensagens ao cliente, até 10 por dia"
           ],
           "holds": [
-            "Um cupão acima de 10 num dia"
+            "Cada cupão, até dizer que sim"
           ],
           "never": [
             "Um reembolso",
@@ -1101,15 +1095,14 @@ export const RECIPES = [
         "title": "Een klant behouden die opzegt",
         "headline": "Houd de klant die op het punt staat te vertrekken.",
         "today": "Een abonnee die opzegt, is weg voordat iemand het merkt.",
-        "line": "Biedt een abonnee die opzegt een gratis maand of een kleine korting aan, binnen de Card, en noteert de uitkomst.",
-        "say": "Als een klant het abonnement opzegt bij mijn betaalprovider, bied dan per e-mail een gratis maand of tot 20% korting voor drie maanden aan, en pas die toe als de klant accepteert. Hoogstens 10 aanbiedingen per dag. De rest wacht op mij. Betaal hier nooit iets terug.",
+        "line": "Biedt een abonnee die opzegt drie maanden 20% korting aan, past die pas toe na jouw ja, en noteert de uitkomst.",
+        "say": "Als een klant het abonnement opzegt bij mijn betaalprovider, bied dan per e-mail drie maanden 20% korting aan. Als de klant accepteert, vraag het mij voordat je die toepast. Hoogstens 10 aanbiedingen per dag. Betaal hier nooit iets terug.",
         "card": {
           "allows": [
-            "Een kortingscode tot 20% korting, tot 10 per dag",
             "Berichten aan de klant, tot 10 per dag"
           ],
           "holds": [
-            "Een kortingscode boven 10 op één dag"
+            "Elke kortingscode, tot je ja zegt"
           ],
           "never": [
             "Een terugbetaling",
@@ -1121,15 +1114,14 @@ export const RECIPES = [
         "title": "Zatrzymanie klienta, który rezygnuje",
         "headline": "Zatrzymaj klienta, który właśnie odchodzi.",
         "today": "Subskrybent, który rezygnuje, odchodzi, zanim ktokolwiek to zauważy.",
-        "line": "Gdy subskrybent rezygnuje, proponuje darmowy miesiąc lub mały rabat, w ramach Card, i zapisuje wynik.",
-        "say": "Gdy klient anuluje subskrypcję u mojego operatora płatności, zaproponuj mu e-mailem darmowy miesiąc lub do 20% rabatu na trzy miesiące i zastosuj go, jeśli się zgodzi. Najwyżej 10 ofert dziennie. Reszta czeka na mnie. Nigdy nie zwracaj tu pieniędzy.",
+        "line": "Gdy subskrybent rezygnuje, proponuje mu 20% rabatu na trzy miesiące, stosuje go dopiero po Twoim „tak” i zapisuje wynik.",
+        "say": "Gdy klient anuluje subskrypcję u mojego operatora płatności, zaproponuj mu e-mailem 20% rabatu na trzy miesiące. Jeśli się zgodzi, zapytaj mnie, zanim go zastosujesz. Najwyżej 10 ofert dziennie. Nigdy nie zwracaj tu pieniędzy.",
         "card": {
           "allows": [
-            "Kupon do 20% rabatu, do 10 dziennie",
             "Wiadomości do klienta, do 10 dziennie"
           ],
           "holds": [
-            "Kupon powyżej 10 w ciągu dnia"
+            "Każdy kupon, dopóki nie powiesz „tak”"
           ],
           "never": [
             "Zwrot pieniędzy",
@@ -1141,15 +1133,14 @@ export const RECIPES = [
         "title": "استبقاء العميل الذي يلغي اشتراكه",
         "headline": "احتفظ بالعميل الذي يوشك على الرحيل.",
         "today": "المشترك الذي يلغي اشتراكه يرحل قبل أن ينتبه أحد.",
-        "line": "عندما يلغي مشترك اشتراكه، يعرض عليه شهرًا مجانيًا أو خصمًا بسيطًا، ضمن حدود الـ Card، ويسجّل النتيجة.",
-        "say": "عندما يلغي عميل اشتراكه لدى مزوّد الدفع الخاص بي، اعرض عليه بالبريد الإلكتروني شهرًا مجانيًا واحدًا أو خصمًا حتى 20% لمدة ثلاثة أشهر، وطبّقه إن قبل. 10 عروض في اليوم على الأكثر. وما زاد على ذلك ينتظرني. لا تسترد أي مبلغ هنا أبدًا.",
+        "line": "عندما يلغي مشترك اشتراكه، يعرض عليه خصمًا بنسبة 20% لمدة ثلاثة أشهر، ولا يطبّقه إلا بعد موافقتك، ويسجّل النتيجة.",
+        "say": "عندما يلغي عميل اشتراكه لدى مزوّد الدفع الخاص بي، اعرض عليه بالبريد الإلكتروني خصمًا بنسبة 20% لمدة ثلاثة أشهر. إن قبل، فاسألني قبل أن تطبّقه. 10 عروض في اليوم على الأكثر. لا تسترد أي مبلغ هنا أبدًا.",
         "card": {
           "allows": [
-            "قسيمة خصم حتى 20%، حتى 10 في اليوم",
             "رسائل إلى العميل، حتى 10 في اليوم"
           ],
           "holds": [
-            "قسيمة بعد 10 في اليوم"
+            "كل قسيمة، إلى أن توافق"
           ],
           "never": [
             "استرداد مبلغ",
@@ -1161,15 +1152,14 @@ export const RECIPES = [
         "title": "שימור לקוח שמבטל",
         "headline": "לשמור את הלקוח שעומד לעזוב.",
         "today": "מנוי שמבטל נעלם לפני שמישהו שם לב.",
-        "line": "כשמנוי מבטל, מציע לו חודש חינם או הנחה קטנה, במסגרת ה-Card, ורושם את התוצאה.",
-        "say": "כשלקוח מבטל את המנוי שלו אצל ספק התשלומים שלי, להציע לו במייל חודש אחד חינם או עד 20% הנחה לשלושה חודשים, ולהחיל את ההצעה אם הוא מסכים. לכל היותר 10 הצעות ביום. כל מה שמעבר לזה ממתין לי. לעולם לא להחזיר כסף כאן.",
+        "line": "כשמנוי מבטל, מציע לו 20% הנחה לשלושה חודשים, מחיל אותה רק אחרי האישור שלך, ורושם את התוצאה.",
+        "say": "כשלקוח מבטל את המנוי שלו אצל ספק התשלומים שלי, להציע לו במייל 20% הנחה לשלושה חודשים. אם הוא מסכים, לשאול אותי לפני שמחילים אותה. לכל היותר 10 הצעות ביום. לעולם לא להחזיר כסף כאן.",
         "card": {
           "allows": [
-            "קופון של עד 20% הנחה, עד 10 ביום",
             "הודעות ללקוח, עד 10 ביום"
           ],
           "holds": [
-            "קופון מעבר ל-10 ביום"
+            "כל קופון, עד לאישור שלך"
           ],
           "never": [
             "החזר כספי",
@@ -1181,15 +1171,14 @@ export const RECIPES = [
         "title": "منسوخ کرنے والے گاہک کو روکیں",
         "headline": "جانے والے گاہک کو برقرار رکھیں۔",
         "today": "منسوخ کرنے والا سبسکرائبر کسی کے نوٹس کرنے سے پہلے جا چکا ہوتا ہے۔",
-        "line": "جب کوئی سبسکرائبر منسوخ کرے تو Card کی حدود میں ایک مفت مہینہ یا چھوٹی رعایت پیش کرتا ہے، اور نتیجہ درج کرتا ہے۔",
-        "say": "جب کوئی گاہک میرے پیمنٹ پرووائیڈر پر اپنی سبسکرپشن منسوخ کرے تو اسے ای میل کے ذریعے ایک مفت مہینہ یا تین مہینوں کے لیے 20% تک رعایت پیش کریں، اور اگر وہ قبول کرے تو اسے لاگو کریں۔ دن میں زیادہ سے زیادہ 10 پیشکشیں۔ اس سے زیادہ کچھ بھی میرا انتظار کرے گا۔ یہاں کبھی رقم واپس نہ کریں۔",
+        "line": "جب کوئی سبسکرائبر منسوخ کرے تو اسے تین مہینوں کے لیے 20% رعایت پیش کرتا ہے، آپ کی ہاں کے بعد ہی لاگو کرتا ہے، اور نتیجہ درج کرتا ہے۔",
+        "say": "جب کوئی گاہک میرے پیمنٹ پرووائیڈر پر اپنی سبسکرپشن منسوخ کرے تو اسے ای میل کے ذریعے تین مہینوں کے لیے 20% رعایت پیش کریں۔ اگر وہ قبول کرے تو لاگو کرنے سے پہلے مجھ سے پوچھیں۔ دن میں زیادہ سے زیادہ 10 پیشکشیں۔ یہاں کبھی رقم واپس نہ کریں۔",
         "card": {
           "allows": [
-            "20% تک رعایت کا کوپن، دن میں 10 تک",
             "گاہک کو پیغامات، دن میں 10 تک"
           ],
           "holds": [
-            "دن میں 10 کے بعد کوئی کوپن"
+            "ہر کوپن، جب تک آپ ہاں نہ کہیں"
           ],
           "never": [
             "رقم کی واپسی",
