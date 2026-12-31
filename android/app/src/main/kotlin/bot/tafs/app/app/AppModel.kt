@@ -5122,11 +5122,13 @@ class AppModel(
 
   /**
    * Whether Approve on [c] shows the first Card's page first (contracts/flows/welcome.json, `first_card`): a taf's Card from KIFF,
-   * read here to draw on it, and tafs cloud saying this person hasn't approved one yet. Not on sample data.
+   * read here to draw on it, and tafs cloud saying this person hasn't approved one yet. Not on sample data, and not for a draft
+   * KIFF reads with no Card to issue (its `no_tools`, the flow's `no_card`): the page would show a Card with nothing in it.
    */
   private fun firstCardFirst(c: SetupComponent): Boolean {
     val s = _state.value
-    return s.mode == Mode.kiff && firstCardShows && c.type == "approval" && c.draft?.let { it in s.setupDrafts } == true
+    val draft = c.draft?.let { s.setupDrafts[it] } ?: return false
+    return s.mode == Mode.kiff && firstCardShows && c.type == "approval" && draft.noTools != true
   }
 
   /**

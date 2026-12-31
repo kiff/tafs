@@ -1,0 +1,1 @@
+- On Android, a first taf with no app no longer opens "This is what I may do" over an empty Card: its approval, which already says it has no Card, goes on as for a later taf.

@@ -127,6 +127,24 @@ class FirstCardTest {
     assertNull("shown once", m.firstCard.value)
   }
 
+  /**
+   * A first taf whose draft KIFF reads with no Card to issue (`no_tools`, the flow's `no_card`): no page, since it would show a
+   * Card with nothing in it under an approval that says there's none (plant: no `noTools` in firstCardFirst).
+   */
+  @Test fun aFirstTafWithNoCardShowsNoPage() = runTest {
+    val m = model(noneYet)
+    transport.answer("GET /v1/me/agent-drafts/dr_2", 200, """{"id":"dr_2","agent_id":"brief-1","status":"draft","version":"v1","cards":[],"no_tools":true}""")
+    m.loadDraft("dr_2")
+    runCurrent()
+    m.startApproval(SetupComponent(type = "approval", id = "approve-2", draft = "dr_2"), null, "v1")
+    runCurrent()
+    assertNull(m.firstCard.value)
+    // The page still shows for a taf that has a Card: this person hasn't approved one yet.
+    m.startApproval(card, null, "v3")
+    runCurrent()
+    assertNotNull(m.firstCard.value)
+  }
+
   /** tafs cloud says one was approved, or says nothing (an older one): no page. */
   @Test fun noPageUnlessTafsCloudSaysNoneWasApproved() = runTest {
     // An older tafs cloud says nothing of it.
