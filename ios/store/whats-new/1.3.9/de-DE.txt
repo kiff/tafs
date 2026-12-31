@@ -23,11 +23,12 @@ NEU IN 1.3.9
 • Ein Foto im Chat erscheint als Bild. Ein Tippen öffnet es groß, zum Zoomen, Sichern in „Fotos“ oder Teilen.
 • Du kannst eine Änderung ablehnen, die Coach für einen taf vorschlägt: Auf ihrer Karte steht „Ablehnen“, und danach wird diese Version als abgelehnt angezeigt.
 • „Dein Briefing“ bleibt, wie du es gerade liest: Solange es offen ist, tritt nichts Neues an seine Stelle, und schlägt eine Aktualisierung fehl, bleibt das Angezeigte stehen.
+• Eine neue Version eines taf sagt in KIFFs eigenen Worten, was sich ändert und was bleibt. Eine Version, die das nicht sagen kann, lässt sich nicht freigeben.
+• „Braucht dich“ listet alles Wartende in einer Reihenfolge, das Neueste zuerst. Eine abgelaufene Frage steht dann im eigenen Chat ihres taf.
+• Meldest du dich neu an, siehst du vor deinem Ja, welche Verbindungen das zurückbringt, und dein Ja gilt genau für diese Liste.
+• Ohne Internet wartet, was du im Chat schreibst, und geht von selbst raus, sobald du wieder online bist.
+• Ein Schritt, der auf dein Ja wartet, zeigt jede Zahl, die er senden würde, etwa einen Prozentsatz oder eine Anzahl Monate.
 
 NEU IN 1.3.8
 • Auch der Chat jedes tafs hat sein eigenes Eingabefeld: Was du dort geschrieben und angehängt hast, wartet, während du ein anderes Gespräch öffnest, und ist noch da, wenn du zurückkommst.
 • Ein Foto oder eine Datei, die nicht hochgeladen wurde, sagt, warum, lässt sich erneut versuchen und wird von selbst hochgeladen, sobald das Netz wieder da ist. Eine Nachricht geht nicht mehr ohne sie los.
-
-NEU IN 1.3.7
-• Jedes Gespräch mit Coach hat sein eigenes Eingabefeld: Was du dort geschrieben und angehängt hast, wartet, während du ein anderes öffnest, und ist noch da, wenn du zurückkommst.
-• Eine Nachricht an Coach geht nur in das Gespräch, in dem du sie geschrieben hast, und nur einmal. Kann sie nicht gesendet werden, bleibt sie in diesem Gespräch, damit du sie erneut senden kannst.

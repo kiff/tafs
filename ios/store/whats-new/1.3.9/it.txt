@@ -23,11 +23,12 @@ NOVITÀ DELLA 1.3.9
 • Una foto in una chat appare come immagine. Con un tocco si apre in grande, per ingrandirla, salvarla in Foto o condividerla.
 • Puoi dire di no a una modifica che Coach propone per un taf: la sua scheda ha il pulsante «Rifiuta» e, dopo averlo premuto, quella versione risulta rifiutata.
 • «Il tuo riepilogo» resta come lo stai leggendo: niente di nuovo prende il suo posto finché è aperto e, se un aggiornamento non riesce, resta ciò che è mostrato.
+• Una nuova versione di un taf dice cosa cambia e cosa resta, con le parole di KIFF. Una versione che non può dirlo non si può approvare.
+• «Ti aspetta» elenca tutto ciò che è in attesa in un solo ordine, dal più recente. Una domanda scaduta passa nella chat del suo taf.
+• Quando accedi di nuovo, vedi quali connessioni ripristina prima di dire sì, e il tuo sì vale solo per quell'elenco.
+• Senza internet, ciò che scrivi in una chat aspetta, e parte da solo appena torni online.
+• Un passaggio che attende il tuo sì mostra ogni cifra che invierebbe, come una percentuale o un numero di mesi.
 
 NOVITÀ DELLA 1.3.8
 • Anche la chat di ogni taf ha la sua casella: ciò che hai scritto e allegato ti aspetta lì quando apri un'altra conversazione, ed è ancora lì quando torni.
 • Una foto o un file che non è stato caricato dice perché e si può riprovare, e si carica da solo appena torna la rete. Un messaggio non parte più senza.
-
-NOVITÀ DELLA 1.3.7
-• Ogni conversazione con Coach ha la sua casella: ciò che hai scritto e allegato ti aspetta lì quando ne apri un'altra, ed è ancora lì quando torni.
-• Un messaggio a Coach va solo nella conversazione in cui l'hai scritto, e una sola volta. Se non può essere inviato, resta in quella conversazione, per inviarlo di nuovo.

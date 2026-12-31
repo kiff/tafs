@@ -23,11 +23,12 @@ NELER GÖRÜRSÜNÜZ
 • Sohbetteki fotoğraf resim olarak görünür. Bir dokunuşla büyük açılır; yakınlaştırmak, Fotoğraflar'a kaydetmek ya da paylaşmak için.
 • Coach'un bir taf için önerdiği bir değişikliğe hayır diyebilirsiniz: kartında “Reddet” düğmesi var ve ona bastıktan sonra o sürüm reddedilmiş olarak görünür.
 • “Özetiniz” okuduğunuz gibi kalır: açık olduğu sürece yerine yeni bir şey gelmez ve bir yenileme başarısız olursa gösterilen kalır.
+• Bir tafın yeni sürümü, neyin değişip neyin kaldığını KIFF'in kendi sözleriyle söyler. Bunu söyleyemeyen bir sürüm onaylanamaz.
+• “Sizi bekliyor”, bekleyen her şeyi tek bir sırada, en yenisi önce gösterir. Süresi dolan bir soru, tafın kendi sohbetine geçer.
+• Yeniden oturum açtığınızda, evet demeden önce bunun hangi bağlantıları geri getirdiğini görürsünüz ve evetiniz yalnızca o listeyi kapsar.
+• İnternet yokken bir sohbete yazdıklarınız bekler ve yeniden çevrimiçi olduğunuz anda kendiliğinden gider.
+• Evetinizi bekleyen bir adım, göndereceği her rakamı gösterir; örneğin bir yüzde ya da ay sayısı.
 
 1.3.8'DEKİ YENİLİKLER
 • Her taf'ın sohbetinin de kendi kutusu var: yazdıklarınız ve eklediğiniz dosyalar, başka bir sohbet açtığınızda orada bekler ve geri döndüğünüzde hâlâ oradadır.
 • Yüklenemeyen bir fotoğraf veya dosya nedenini söyler ve yeniden denenebilir; ağ geri geldiğinde kendiliğinden yüklenir. Mesaj artık onsuz gitmez.
-
-1.3.7'DEKİ YENİLİKLER
-• Coach ile her sohbetin kendi kutusu var: yazdıklarınız ve eklediğiniz dosyalar, başka bir sohbet açtığınızda orada bekler ve geri döndüğünüzde hâlâ oradadır.
-• Coach'a gönderilen bir mesaj yalnızca yazıldığı sohbete ve yalnızca bir kez gider. Gönderilemezse, yeniden göndermek için o sohbette kalır.
