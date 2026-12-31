@@ -873,6 +873,8 @@ struct VersionsPanel: View {
     /// drafted again, or a restore when going back), which is read first, now → after
     /// (kiff/tafs#107, #122). With no Card to change, one Face ID makes it live.
     private func use(_ v: TafsCloud.Version, redraft: Bool = false, stopBlocking: Bool = false) {
+        // The sample's versions (`-sampleVersionSheet`) begin no switch: Install opens the sheet on the version's own draft.
+        if model.mode == .sample, Screenshots.versionSheet { reading = v; return }
         Task {
             guard let sw = await model.prepareSwitch(v, of: tafID, redraft: redraft, stopBlocking: stopBlocking) else { return }
             if sw.draft == nil { await model.useVersion(v, of: tafID) } else { reading = v }

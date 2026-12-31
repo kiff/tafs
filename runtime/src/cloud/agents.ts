@@ -748,9 +748,10 @@ export interface SessionEvent {
    * a `call_ref`: what a call through KIFF acted on, kept like messages (kiff/tafs#167), or
    * `answered`: the owner's answer to a card, as data ({id, type, answer?, words?, wrote?, unanswered?}), or a
    * `called`: a call to a tool outside the agent and what came of it ({tool, input?, outcome, reason?}), kept
-   * like messages after the run drops its results; reason is the result's words when it wasn't done.
+   * like messages after the run drops its results; reason is the result's words when it wasn't done, or
+   * `taken_back`: a card the run took back ({id, type}), kept like an answer and never as one.
    */
-  kind: EventKind | "component" | "call_ref" | "answered" | "called";
+  kind: EventKind | "component" | "call_ref" | "answered" | "called" | "taken_back";
   body: unknown;
 }
 

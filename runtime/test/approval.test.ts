@@ -10396,11 +10396,36 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     const w = await two(s);
     standing(w, true);
     // Two devices, each reading the chat: the chat records nothing of a take-back, so the run's own record says it.
-    for (const device of ["phone", "computer"]) expect((await drawn(w))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true });
+    for (const device of ["phone", "computer"]) expect((await drawn(w))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true, words: "Taken back by Coach" });
     expect((await drawn(w, "q1"))?.answer).toBeUndefined();
     await w.call("POST", ANSWER, { answer: "declined" });
     expect(s.withdrawn).toBeUndefined();
     expect(w.told()).toBeUndefined();
+  });
+
+  it("draws a card the chat records as taken back closed once the run has moved on, with tafs cloud's words, and an answer first stands", async () => {
+    const w = await two(waits());
+    // The run took q1 back and paused again on a1: its requirements no longer hold q1, so only the chat's record says it.
+    w.stored.requirements = w.stored.requirements!.filter((x) => (x.input as { id?: string }).id !== "q1");
+    const list = w.agents.events.get(w.stored.session)!;
+    const record = (kind: "taken_back" | "answered", body: Record<string, unknown>) =>
+      list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind, body });
+    expect((await drawn(w, "q1"))?.answer).toBeUndefined();
+    record("taken_back", { id: "q1", type: "questions" });
+    for (const device of ["phone", "computer"]) expect((await drawn(w, "q1"))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true, words: "Taken back by Coach" });
+    expect((await drawn(w))?.answer).toBeUndefined();
+    // Another run's take-back of the same id is no record of this card's.
+    const other = await two(waits());
+    other.stored.requirements = other.stored.requirements!.filter((x) => (x.input as { id?: string }).id !== "q1");
+    const elsewhere = other.agents.events.get(other.stored.session)!;
+    elsewhere.push({ session: other.stored.session, run: "run_other", seq: elsewhere.length + 1, time: NOW.toISOString(), kind: "taken_back", body: { id: "q1", type: "questions" } });
+    expect((await drawn(other, "q1"))?.answer).toBeUndefined();
+    // Answered before it was taken back: the answer stands.
+    const first = await two(waits());
+    const firstList = first.agents.events.get(first.stored.session)!;
+    for (const [kind, body] of [["answered", { id: "q1", type: "questions", words: "Monday" }], ["taken_back", { id: "q1", type: "questions" }]] as const)
+      firstList.push({ session: first.stored.session, run: first.stored.id, seq: firstList.length + 1, time: NOW.toISOString(), kind, body });
+    expect((await drawn(first, "q1"))?.answer).toMatchObject({ state: "answered", words: "Monday" });
   });
 
   it("refuses Approve after the no, in words, and nothing is signed or asked of KIFF", async () => {

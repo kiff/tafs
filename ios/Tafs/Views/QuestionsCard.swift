@@ -16,6 +16,14 @@ struct QuestionsCard: View {
     var body: some View {
         if let answer = model.setupThread.answer(to: component.id) {
             OutcomeLine(text: Words.Coach.Questions.yourAnswers + (answer.words ?? QuestionAnswers.words(answer.text, questions: questions) ?? answer.text), tone: Theme.ok)
+        } else if let recorded = model.setupThread.recorded(component.id), recorded.takenBack {
+            // Coach took it back: tafs cloud's own words for that, or that Coach changed the request where it sends none, and
+            // never that the person answered it. Nothing left to tap.
+            let said = recorded.words.trimmingCharacters(in: .whitespacesAndNewlines)
+            OutcomeLine(text: said.isEmpty ? Words.Coach.setupChangedRequestSeeBelow : said, tone: Theme.dim, mark: "arrow.uturn.backward.circle")
+        } else if model.setupThread.recorded(component.id)?.state == "wrote" {
+            // Answered by a message the person typed while it waited: folded, and no choice left to give a second answer.
+            OutcomeLine(text: Words.Coach.Answer.wrote, tone: Theme.ok)
         } else if chatting {
             HStack(spacing: 8) {
                 Text(Words.Coach.Questions.talking).scaledFont(13).foregroundColor(Theme.soft)
