@@ -53,4 +53,14 @@ final class QuestionCardFoldTests: XCTestCase {
         XCTAssertLessThan(back.lowerBound, live.lowerBound, "taken back folds before the live card")
         XCTAssertLessThan(wrote.lowerBound, live.lowerBound, "written past folds before the live card")
     }
+
+    /// Your brief's next move offers Start only to somebody who may use Coach, or the sample: Start opens Coach with its
+    /// words, and for anybody else it only dismissed the card. Dismiss is always there.
+    func testTheBriefsStartIsOfferedOnlyWhereCoachCanBeUsed() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let brief = try String(contentsOf: views.appendingPathComponent("BriefView.swift"), encoding: .utf8)
+        guard let gate = brief.range(of: "if model.mayUseCoach || model.mode == .sample {\n                        Button(move.start)"),
+              let dismiss = brief.range(of: "Button(move.dismiss)") else { return XCTFail("the next move's buttons") }
+        XCTAssertLessThan(gate.lowerBound, dismiss.lowerBound, "Start sits under the check; Dismiss after it, outside")
+    }
 }
