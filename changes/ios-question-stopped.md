@@ -1,0 +1,1 @@
+- **On the iPhone and iPad, a question from Coach that stopped waiting with no answer closes**, with "It stopped waiting, with no answer.", and no longer offers its choices ([docs/ios-app.md](../docs/ios-app.md)).

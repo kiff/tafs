@@ -20,6 +20,7 @@ final class QuestionCardFoldTests: XCTestCase {
         XCTAssertTrue(bare.takenBack, "taken back, with none of its words")
         let stopped = try answer(#"{"state":"no_answer","words":""}"#)
         XCTAssertFalse(stopped.takenBack, "a card that only stopped waiting isn't taken back")
+        XCTAssertEqual(stopped.state, "no_answer")
     }
 
     func testTheCardFoldsBeforeItAsks() throws {
@@ -32,5 +33,11 @@ final class QuestionCardFoldTests: XCTestCase {
         XCTAssertLessThan(wrote.lowerBound, live.lowerBound, "written past folds before the card asks")
         XCTAssertTrue(card.contains("said.isEmpty ? Words.Coach.setupChangedRequestSeeBelow : said"), "taken back never reads as answered")
         XCTAssertTrue(card.contains("OutcomeLine(text: Words.Coach.Answer.wrote, tone: Theme.ok)"), "written past says so")
+        guard let stopped = card.range(of: "} else if model.setupThread.recorded(component.id)?.state == \"no_answer\" {") else {
+            return XCTFail("the stopped card's way")
+        }
+        XCTAssertLessThan(back.lowerBound, stopped.lowerBound, "taken back is read before the state it comes with")
+        XCTAssertLessThan(stopped.lowerBound, live.lowerBound, "one that only stopped waiting folds before the card asks")
+        XCTAssertTrue(card.contains("OutcomeLine(text: Words.Coach.Answer.noAnswer, tone: Theme.dim, mark: \"clock\")"), "one that stopped waiting says so")
     }
 }

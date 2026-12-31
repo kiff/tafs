@@ -24,6 +24,10 @@ struct QuestionsCard: View {
         } else if model.setupThread.recorded(component.id)?.state == "wrote" {
             // Answered by a message the person typed while it waited: folded, and no choice left to give a second answer.
             OutcomeLine(text: Words.Coach.Answer.wrote, tone: Theme.ok)
+        } else if model.setupThread.recorded(component.id)?.state == "no_answer" {
+            // It stopped waiting with no answer, and Coach didn't take it back: tafs cloud's word for that, as the other apps draw
+            // it, and nothing left to tap on a card that no longer waits.
+            OutcomeLine(text: Words.Coach.Answer.noAnswer, tone: Theme.dim, mark: "clock")
         } else if chatting {
             HStack(spacing: 8) {
                 Text(Words.Coach.Questions.talking).scaledFont(13).foregroundColor(Theme.soft)
