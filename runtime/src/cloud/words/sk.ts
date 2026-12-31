@@ -951,6 +951,7 @@ export const sk: Words = {
   dial_monthly_at: (day: number | string, t: string) => `${day}. deň každého mesiaca o ${t}`,
   dial_last_day_at: (t: string) => `Posledný deň každého mesiaca o ${t}`,
   dial_times_a_day: (times: string[]) => `Každý deň o ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Každú hodinu o :${mm}`,
   dial_n_a_day: (n: number) => `${n}-krát denne`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} o ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` od ${between.from} do ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

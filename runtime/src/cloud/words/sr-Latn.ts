@@ -292,6 +292,7 @@ export const srLatn: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `${day}. dana svakog meseca u ${t}`,
   dial_last_day_at: (t: string) => `Poslednjeg dana svakog meseca u ${t}`,
   dial_times_a_day: (times: string[]) => `Svakog dana u ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Svakog sata u :${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` od ${between.from} do ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Jednom, ${day} u ${time}`,

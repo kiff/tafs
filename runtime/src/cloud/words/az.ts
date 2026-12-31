@@ -292,6 +292,7 @@ export const az: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Hər ay, ${day} tarixində saat ${t}`,
   dial_last_day_at: (t: string) => `Hər ayın son günü saat ${t}`,
   dial_times_a_day: (times: string[]) => `Hər gün saat ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Hər saat, ${mm}-ci dəqiqədə`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} arası` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Bir dəfə, ${day} saat ${time}`,

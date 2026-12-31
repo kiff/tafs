@@ -291,6 +291,7 @@ export const bn: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `প্রতি মাসের ${day} তারিখে ${t}-এ`,
   dial_last_day_at: (t: string) => `প্রতি মাসের শেষ দিনে ${t}-এ`,
   dial_times_a_day: (times: string[]) => `প্রতিদিন ${times.join(", ")}-এ`,
+  dial_hourly_at: (mm: string) => `প্রতি ঘণ্টায় :${mm}-এ`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from} থেকে ${between.to} পর্যন্ত` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `একবার, ${day} ${time}-এ`,

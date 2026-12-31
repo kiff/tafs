@@ -951,6 +951,7 @@ export const lv: Words = {
   dial_monthly_at: (day: number | string, t: string) => `Katra mēneša ${day}. dienā plkst. ${t}`,
   dial_last_day_at: (t: string) => `Katra mēneša pēdējā dienā plkst. ${t}`,
   dial_times_a_day: (times: string[]) => `Katru dienu plkst. ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Katru stundu :${mm}`,
   dial_n_a_day: (n: number) => `${n} reizes dienā`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} plkst. ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` no ${between.from} līdz ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

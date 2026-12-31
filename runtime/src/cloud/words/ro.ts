@@ -951,6 +951,7 @@ export const ro: Words = {
   dial_monthly_at: (day: number | string, t: string) => `În ziua ${day} a fiecărei luni la ${t}`,
   dial_last_day_at: (t: string) => `În ultima zi a fiecărei luni la ${t}`,
   dial_times_a_day: (times: string[]) => `În fiecare zi la ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `În fiecare oră la minutul ${mm}`,
   dial_n_a_day: (n: number) => `${n} pe zi`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} la ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` între ${between.from} și ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

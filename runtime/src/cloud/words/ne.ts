@@ -291,6 +291,7 @@ export const ne: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `हरेक महिनाको ${day} गते ${t} बजे`,
   dial_last_day_at: (t: string) => `हरेक महिनाको अन्तिम दिन ${t} बजे`,
   dial_times_a_day: (times: string[]) => `हरेक दिन ${times.join(", ")} बजे`,
+  dial_hourly_at: (mm: string) => `हरेक घण्टा :${mm} मा`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from} देखि ${between.to} सम्म` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `एक पटक, ${day}, ${time} बजे`,

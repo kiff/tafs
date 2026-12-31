@@ -951,6 +951,7 @@ export const bg: Words = {
   dial_monthly_at: (day: number | string, t: string) => `На ${day}-и ден от всеки месец в ${t}`,
   dial_last_day_at: (t: string) => `В последния ден на всеки месец в ${t}`,
   dial_times_a_day: (times: string[]) => `Всеки ден в ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Всеки час в :${mm}`,
   dial_n_a_day: (n: number) => `${n} пъти на ден`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} в ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` от ${between.from} до ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

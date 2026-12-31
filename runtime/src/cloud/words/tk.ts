@@ -292,6 +292,7 @@ export const tk: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Her aý, ${day} senesinde sagat ${t}`,
   dial_last_day_at: (t: string) => `Her aýyň soňky güni sagat ${t}`,
   dial_times_a_day: (times: string[]) => `Her gün sagat ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Her sagatda, ${mm}-nji minutda`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} aralygynda` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Bir gezek, ${day} sagat ${time}`,

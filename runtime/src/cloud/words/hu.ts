@@ -951,6 +951,7 @@ export const hu: Words = {
   dial_monthly_at: (day: number | string, t: string) => `Minden hónap ${day}. napján ${t}-kor`,
   dial_last_day_at: (t: string) => `Minden hónap utolsó napján ${t}-kor`,
   dial_times_a_day: (times: string[]) => `Minden nap ${times.join(", ")}-kor`,
+  dial_hourly_at: (mm: string) => `Óránként a(z) ${mm}. percben`,
   dial_n_a_day: (n: number) => `naponta ${n} alkalommal`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} ${t}-kor`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` ${between.from} és ${between.to} között` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

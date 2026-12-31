@@ -951,6 +951,7 @@ export const zhHant: Words = {
   dial_monthly_at: (day: number | string, t: string) => `每月 ${day} 日 ${t}`,
   dial_last_day_at: (t: string) => `每月最後一天 ${t}`,
   dial_times_a_day: (times: string[]) => `每天 ${times.join("、")}`,
+  dial_hourly_at: (mm: string) => `每小時的第 ${mm} 分`,
   dial_n_a_day: (n: number) => `每天 ${n} 次`,
   dial_weekly_at: (codes: string[], t: string) => `${list(codes.map((c) => day(code(c), "long")))} ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? `，${between.from} 至 ${between.to}` : ""}${codes.length ? `，${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

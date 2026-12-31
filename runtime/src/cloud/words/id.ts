@@ -951,6 +951,7 @@ export const id: Words = {
   dial_monthly_at: (day: number | string, t: string) => `Setiap tanggal ${day} tiap bulan pukul ${t}`,
   dial_last_day_at: (t: string) => `Setiap hari terakhir tiap bulan pukul ${t}`,
   dial_times_a_day: (times: string[]) => `Setiap hari pukul ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Setiap jam pada menit ke-${mm}`,
   dial_n_a_day: (n: number) => `${n} kali sehari`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} pukul ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` dari ${between.from} sampai ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

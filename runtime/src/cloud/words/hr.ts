@@ -951,6 +951,7 @@ export const hr: Words = {
   dial_monthly_at: (day: number | string, t: string) => `${day}. dana svakog mjeseca u ${t}`,
   dial_last_day_at: (t: string) => `Zadnjeg dana svakog mjeseca u ${t}`,
   dial_times_a_day: (times: string[]) => `Svaki dan u ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Svaki sat u :${mm}`,
   dial_n_a_day: (n: number) => `${n} puta dnevno`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} u ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` od ${between.from} do ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

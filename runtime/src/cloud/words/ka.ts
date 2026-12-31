@@ -291,6 +291,7 @@ export const ka: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `ყოველი თვის ${day} რიცხვში ${t}-ზე`,
   dial_last_day_at: (t: string) => `ყოველი თვის ბოლო დღეს ${t}-ზე`,
   dial_times_a_day: (times: string[]) => `ყოველდღე ${times.join(", ")}-ზე`,
+  dial_hourly_at: (mm: string) => `ყოველ საათში, :${mm}-ზე`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}-დან ${between.to}-მდე` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ერთხელ, ${day}, ${time}-ზე`,

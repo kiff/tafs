@@ -292,6 +292,7 @@ export const mk: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `На ${day}-иот ден од секој месец во ${t}`,
   dial_last_day_at: (t: string) => `Последниот ден од секој месец во ${t}`,
   dial_times_a_day: (times: string[]) => `Секој ден во ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Секој час во :${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` од ${between.from} до ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Еднаш, на ${day} во ${time}`,

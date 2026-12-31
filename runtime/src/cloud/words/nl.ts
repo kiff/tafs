@@ -957,6 +957,7 @@ export const nl: Words = {
   dial_monthly_at: (d, t) => `Op dag ${d} van elke maand ${at({ hm: t })}`,
   dial_last_day_at: (t) => `Op de laatste dag van elke maand ${at({ hm: t })}`,
   dial_times_a_day: (times) => `Elke dag ${times.map((t) => at({ hm: t })).join(", ")}`,
+  dial_hourly_at: (mm: string) => `Elk uur om :${mm}`,
   dial_n_a_day: (n) => `${n} keer per dag`,
   dial_weekly_at: (codes, t) => `${cap(list(codes.map((c) => day(code(c), "long"))))} ${at({ hm: t })}`,
   dial_every_on: (every, between, codes) => `${every}${between ? ` van ${between.from} tot ${between.to}` : ""}${codes.length ? ` op ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

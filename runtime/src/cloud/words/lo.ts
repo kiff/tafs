@@ -291,6 +291,7 @@ export const lo: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `ວັນທີ ${day} ຂອງທຸກເດືອນ ເວລາ ${t}`,
   dial_last_day_at: (t: string) => `ວັນສຸດທ້າຍຂອງທຸກເດືອນ ເວລາ ${t}`,
   dial_times_a_day: (times: string[]) => `ທຸກມື້ ເວລາ ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `ທຸກຊົ່ວໂມງ ນາທີທີ ${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ຈາກ ${between.from} ຫາ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ເທື່ອດຽວ, ${day} ເວລາ ${time}`,

@@ -291,6 +291,7 @@ export const km: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `ថ្ងៃទី ${day} នៃខែនីមួយៗ ម៉ោង ${t}`,
   dial_last_day_at: (t: string) => `ថ្ងៃចុងក្រោយនៃខែនីមួយៗ ម៉ោង ${t}`,
   dial_times_a_day: (times: string[]) => `រៀងរាល់ថ្ងៃ ម៉ោង ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `រៀងរាល់ម៉ោង នៅនាទីទី ${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ពី ${between.from} ដល់ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ម្តង នៅ ${day} ម៉ោង ${time}`,

@@ -292,6 +292,7 @@ export const hy: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Ամեն ամսվա ${day}-ին ժամը ${t}`,
   dial_last_day_at: (t: string) => `Ամեն ամսվա վերջին օրը ժամը ${t}`,
   dial_times_a_day: (times: string[]) => `Ամեն օր ժամը ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Ամեն ժամ՝ :${mm}-ին`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}-ից մինչև ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Մեկ անգամ, ${day}, ժամը ${time}`,

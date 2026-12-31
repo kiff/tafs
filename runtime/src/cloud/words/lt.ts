@@ -951,6 +951,7 @@ export const lt: Words = {
   dial_monthly_at: (day: number | string, t: string) => `Kiekvieno mėnesio ${day} dieną ${t}`,
   dial_last_day_at: (t: string) => `Paskutinę kiekvieno mėnesio dieną ${t}`,
   dial_times_a_day: (times: string[]) => `Kasdien ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Kas valandą :${mm}`,
   dial_n_a_day: (n: number) => `${n} kartus per dieną`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` nuo ${between.from} iki ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

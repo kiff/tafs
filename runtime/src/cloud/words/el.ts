@@ -291,6 +291,7 @@ export const el: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Στις ${day} κάθε μήνα, στις ${t}`,
   dial_last_day_at: (t: string) => `Την τελευταία μέρα κάθε μήνα στις ${t}`,
   dial_times_a_day: (times: string[]) => `Κάθε μέρα στις ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Κάθε ώρα στο :${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` από ${between.from} έως ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Μία φορά, ${day}, στις ${time}`,

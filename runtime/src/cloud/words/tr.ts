@@ -951,6 +951,7 @@ export const tr: Words = {
   dial_monthly_at: (day: number | string, t: string) => `Her ayın ${day}. günü saat ${t}`,
   dial_last_day_at: (t: string) => `Her ayın son günü saat ${t}`,
   dial_times_a_day: (times: string[]) => `Her gün saat ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Her saat, ${mm}. dakikada`,
   dial_n_a_day: (n: number) => `günde ${n} kez`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} saat ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? `, ${between.from} ile ${between.to} arasında` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

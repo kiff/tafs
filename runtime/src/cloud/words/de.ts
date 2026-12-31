@@ -957,6 +957,7 @@ export const de: Words = {
   dial_monthly_at: (d, t) => `Am ${d}. jedes Monats ${at({ hm: t })}`,
   dial_last_day_at: (t) => `Am letzten Tag jedes Monats ${at({ hm: t })}`,
   dial_times_a_day: (times) => `Jeden Tag ${times.map((t) => at({ hm: t })).join(", ")}`,
+  dial_hourly_at: (mm: string) => `Stündlich um :${mm}`,
   dial_n_a_day: (n) => `${n}-mal am Tag`,
   dial_weekly_at: (codes, t) => `${list(codes.map((c) => day(code(c), "long")))} ${at({ hm: t })}`,
   dial_every_on: (every, between, codes) => `${every}${between ? ` von ${between.from} bis ${between.to}` : ""}${codes.length ? ` am ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

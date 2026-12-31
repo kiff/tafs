@@ -951,6 +951,7 @@ export const et: Words = {
   dial_monthly_at: (day: number | string, t: string) => `Iga kuu ${day}. päeval kell ${t}`,
   dial_last_day_at: (t: string) => `Iga kuu viimasel päeval kell ${t}`,
   dial_times_a_day: (times: string[]) => `Iga päev kell ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Iga tund kell :${mm}`,
   dial_n_a_day: (n: number) => `${n} korda päevas`,
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} kell ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` kell ${between.from} kuni ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,

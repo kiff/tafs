@@ -291,6 +291,7 @@ export const mn: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Сар бүрийн ${day} дэх өдөр ${t} цагт`,
   dial_last_day_at: (t: string) => `Сар бүрийн сүүлийн өдөр ${t} цагт`,
   dial_times_a_day: (times: string[]) => `Өдөр бүр ${times.join(", ")} цагт`,
+  dial_hourly_at: (mm: string) => `Цаг бүрийн ${mm} дахь минутад`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} хооронд` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Нэг удаа, ${day}, ${time} цагт`,
