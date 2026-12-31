@@ -6,7 +6,7 @@ import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_J
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { keepSignedOut, SIGNED_OUT_KEPT_MS } from "../src/cloud/signed-out.js";
-import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced, quotedForCoach, CUT_SAID } from "../src/cloud/handler.js";
+import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced, quotedForCoach, CUT_SAID, taskEndedInKey } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
 import { readMissions } from "../src/cloud/missions.js";
@@ -1462,6 +1462,9 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     // Its third sentence isn't quoted, and Coach is told so, with where to read it: what wasn't read is never taken for absent.
     expect(steered.at(-1)!.text).toBe(`[taf Refunds run ${task.json.run} ended: Refund order 42] It finished. answer: "Refunded order 42. It was 30 EUR. …" ${CUT_SAID}`);
     expect(w.agents.runs.find((r) => r.id === boRun.id)!.steering ?? []).toEqual([]);
+    // When it reached Coach's run is kept, so a question Coach asks there after it stays in its chat; Bo's run has none.
+    expect(typeof await w.coach.get(taskEndedInKey(T, coachRun.id))).toBe("string");
+    expect(await w.coach.get(taskEndedInKey(T, boRun.id))).toBeUndefined();
     // Once ended, the ref is spent.
     expect((await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref })).body).toEqual({ taken: false });
   });

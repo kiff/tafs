@@ -14873,6 +14873,9 @@ async function chatChosen(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: De
 async function finishedChat(me: KIFFIdentity, session: string, deps: Deps): Promise<boolean> {
   const read = await deps.agents.session(me.tenantID, session, ownerKey(me)).catch(() => undefined);
   if (!read || !handedOver(read.events) || spokeSinceHandover(read.events)) return false;
+  const handoverRun = read.events.findLast((e) => handedOver([e]))?.run;
+  const ended = handoverRun ? await deps.coach?.get(taskEndedInKey(me.tenantID, handoverRun)).catch(() => undefined) : undefined;
+  if (typeof ended === "string" && spokeAfterTaskEnded(read.events, ended)) return false;
   try {
     return !(await waitsInChat(me, session, read.events, deps));
   } catch (err) {
@@ -14941,6 +14944,25 @@ export function spokeSinceHandover(events: ReadonlyArray<{ kind: string; run?: s
   if (!last || last.kind === "owner_message" || last.run === events[at]!.run) return false;
   return !events.some((e) => e.kind === "owner_message" && e.run === last.run);
 }
+
+/**
+ * Whether Coach spoke to its person in the run that handed a taf over, after its taf's first run ended and its end reached
+ * that run (`ended`, when tafs cloud told it), and they haven't spoken since: a question Coach asks there is theirs to
+ * answer in that chat. Its closing words before that run waited aren't, so a new job written there still opens a new chat.
+ * By when and which run, never by the words (31 December: "I don't know." to such a question opened a new chat).
+ */
+export function spokeAfterTaskEnded(events: ReadonlyArray<{ kind: string; run?: string; time?: string; body?: unknown }>, ended: string): boolean {
+  const at = events.findLastIndex((e) => handedOver([e]));
+  if (at < 0) return false;
+  const last = events.slice(at + 1).findLast((e) => e.kind === "owner_message" || e.kind === "agent_message" || e.kind === "report");
+  if (!last || last.kind !== "agent_message" || last.run !== events[at]!.run) return false;
+  const said = Date.parse(last.time ?? ""), told = Date.parse(ended);
+  return Number.isFinite(said) && Number.isFinite(told) && said > told;
+}
+
+/** Where tafs cloud keeps when a taf's end reached a Coach run at work (tellRunEnded), and how long. */
+export const taskEndedInKey = (tenant: string, run: string) => `${tenant}#task-ended-in#${run}`;
+export const TASK_ENDED_IN_KEPT_MS = 90 * 24 * 3600_000;
 
 /**
  * The person's run, with their run grant for the taf's KIFF agent: KIFF's word that
@@ -20158,6 +20180,12 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
   let told = false;
   if (setup && task.coachRun) {
     told = await deps.agents.steerRun(tenant, setup.id, task.coachRun, line).then(() => true, () => false);
+    // When its taf's end reached Coach's run at work: what Coach says there after it is to its person (finishedChat).
+    if (told && ended) {
+      const now = nowOf(deps);
+      await deps.coach?.put(taskEndedInKey(tenant, task.coachRun), now.toISOString(), new Date(now.getTime() + TASK_ENDED_IN_KEPT_MS))
+        .catch((err) => console.error("a task's end in Coach's run not kept:", errorKind(err)));
+    }
   }
   // Coach's turn had ended: the task's end starts one more in the same chat, with no tool, so what Coach said it would
   // tell once the answer came back, it tells, and the person sees it there. Not for a taf removed meanwhile, nor a pause (a hold is
