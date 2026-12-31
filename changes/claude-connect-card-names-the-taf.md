@@ -1,0 +1,1 @@
+- **A card that waits for an app names your taf the way tafs knows it now** (tafs cloud, no app update): its title is "Connect {app} to {taf}", in your language, named from the taf the connection is for, also once you renamed it while it was being set up. Words Coach wrote on that card no longer stand beside your yes.
