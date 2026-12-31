@@ -1798,6 +1798,14 @@ struct SetupApproval: View {
                 }
                 .buttonStyle(.drivablePlain)
                 .accessibilityHint(Words.Coach.showsApproval)
+            } else if let recorded = model.setupThread.recorded(component.id), recorded.takenBack, !open {
+                // Coach took it back: tafs cloud's words for it, or that Coach changed the request where none come, never
+                // as approved or declined, and nothing left to tap. It was drawn live before, Approve and all.
+                let said = recorded.words.trimmingCharacters(in: .whitespacesAndNewlines)
+                OutcomeLine(text: said.isEmpty ? Words.Coach.setupChangedRequestSeeBelow : said, tone: Theme.dim, mark: "arrow.uturn.backward.circle")
+            } else if model.setupThread.recorded(component.id)?.state == "wrote", !open {
+                // Answered by a message the person typed while it waited: folded, never as approved, nothing to tap.
+                OutcomeLine(text: Words.Coach.Answer.wrote, tone: Theme.ok)
             } else if state == .done, !replaced, let signed = signedCard {
                 // Opened again, an approval that signed a Card shows that Card in full, KIFF's draft at the version
                 // signed, with nothing to answer; a tap on its line folds it. planque's grant isn't shown here: it reads
