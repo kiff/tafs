@@ -17,7 +17,7 @@ import { AgentsError, type Looked, type Requirement, type SessionEvent } from ".
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, spokeAfterTaskEnded, taskEndedInKey, madeAnswer, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords, sweepSenders } from "../src/cloud/handler.js";
+import { EXPORT, WHOLE_SAID_NO_TOOLS, spokeAfterTaskEnded, taskEndedInKey, madeAnswer, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords, sweepSenders } from "../src/cloud/handler.js";
 import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, upgradeAskedBy, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants, upgradeDefinitions } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -11773,7 +11773,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(next).toMatchObject({ session: chat.session, source: "go-on" });
     expect(next.requester).toBeUndefined();
     const input = (t.w.agents.events.get(next.session)!.at(-1)!.body as { text: string }).text;
-    expect(input).toContain(`its first run, on "${ON}", as its approval said] It finished. answer: ${JSON.stringify(LIST)} ${WHOLE_SAID}`);
+    // That turn has no tools, so it's told the answer is whole and names none to read more with.
+    expect(input).toContain(`its first run, on "${ON}", as its approval said] It finished. answer: ${JSON.stringify(LIST)} ${WHOLE_SAID_NO_TOOLS}`);
+    expect(input).not.toContain("taf_run");
     // An answer with no end is cut, and says so by its last mark.
     const long = await over(TIMED, ON);
     const run = long.w.agents.runs.find((r) => r.agent === NEW)!;

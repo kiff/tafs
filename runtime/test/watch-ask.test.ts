@@ -252,6 +252,21 @@ describe("the watch's conversation", () => {
     expect(await w.askOf(id)).toMatchObject({ state: "done", taf: { name: "Calendar" } });
   });
 
+  // The watch's result turn has no tools, so it reads the taf's answer whole, and is never told to read more with taf_run.
+  it("gives the watch's result turn the taf's whole answer, its third sentence too, and names no tool", async () => {
+    const { w, session } = await asked();
+    await w.tool("taf_task", { taf: CAL, text: ASK.text }, session);
+    const tafRun = w.agents.runs.find((r) => r.agent === CAL)!;
+    const said = "Moved it. It's at 18:00 now. Your guest's address is in the invite. Nothing else.";
+    Object.assign(tafRun, { status: "COMPLETED", output: said, stop: "answered" });
+    await w.ended(w.agents.notified.get(tafRun.id)!.ref, tafRun.id, CAL, "COMPLETED");
+    const lineRun = w.agents.runs.find((r) => r.agent === COACH)!;
+    expect(w.agents.toolless.has(lineRun.id)).toBe(true);
+    const input = (w.agents.events.get(session)!.findLast((e) => e.run === lineRun.id && e.kind === "owner_message")!.body as { text: string }).text;
+    expect(input).toContain(JSON.stringify(said));
+    expect(input).not.toContain("taf_run");
+  });
+
   /** The request handed to the calendar taf, whose run ended; `end` tells tafs cloud so. */
   async function handedAndEnded() {
     const got = await asked();
