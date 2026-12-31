@@ -629,6 +629,10 @@ struct SetupThread: Equatable {
         }
     }
 
+    /// What tafs cloud recorded on a component's latest showing, whatever its state: a card the person wrote past (`wrote`)
+    /// or Coach took back (`taken_back`) is closed though no answer of theirs is read from it.
+    func recorded(_ id: String) -> TafsCloud.CardAnswer? { components.last { $0.component.id == id }?.answer }
+
     /// The owner's latest answer to a component, as the thread has it: the answer kiff/agents
     /// recorded on the card, else an answer sent the old way, as a message.
     func answer(to id: String) -> Answer? {

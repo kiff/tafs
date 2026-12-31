@@ -554,6 +554,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     leaves Coach's card unapproved.
   When tafs cloud's words can't be read, the sheet draws the app's own lines as before, with the same paste button
   and no text field.
+  **A question card answered in words, or taken back by Coach, closes** (`QuestionsCard`, `SetupThread.recorded`): served
+  `wrote`, it folds to "You answered in your own words."; served `no_answer` with `taken_back`, to tafs cloud's own words for
+  it ("Taken back by Coach"), or "Coach changed this request: see below" where it sends none, never as answered. Neither
+  offers its choices beside the person's answer.
   **A waiting connect card is headed by tafs cloud's own title** ("Connect Stripe to Refunds"), drawn above planque's
   line in every waiting state, a draft or none: tafs cloud titles the card by the grant's own taf, where planque's line
   names the app alone. Coach's own words for the card are never drawn there; tafs cloud takes them away.
