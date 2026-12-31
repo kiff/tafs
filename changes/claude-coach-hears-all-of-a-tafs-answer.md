@@ -1,0 +1,1 @@
+- **Coach knows when a taf said more than it was shown** (all languages): where a taf's answer goes on past the two sentences Coach is quoted, the quote is marked and Coach reads the rest before telling you what the taf found or didn't.
