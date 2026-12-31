@@ -1,0 +1,3 @@
+- **On the iPhone and iPad, a question from Coach that stopped waiting with no answer closes**, with "It stopped waiting, with no answer.", and no longer offers its choices ([docs/ios-app.md](../docs/ios-app.md)).
+- **An approval card that Coach took back, or that you answered by typing, closes** and says why, instead of still offering Approve ([docs/ios-app.md](../docs/ios-app.md)).
+- **Your brief's next move offers Start only to somebody who may use Coach;** for anybody else it did nothing but close the card.

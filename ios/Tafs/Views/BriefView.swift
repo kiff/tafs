@@ -118,7 +118,11 @@ struct BriefView: View {
                     .scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(Theme.amberText)
                 Text(move.words).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
-                    Button(move.start) { model.startNextMove(move) }.buttonStyle(OutlineButtonStyle(color: Theme.amberText))
+                    // Start opens Coach with the move's words: only for somebody who may use Coach (or the sample). For anybody
+                    // else it did nothing but dismiss the card, so it isn't offered; Dismiss always is.
+                    if model.mayUseCoach || model.mode == .sample {
+                        Button(move.start) { model.startNextMove(move) }.buttonStyle(OutlineButtonStyle(color: Theme.amberText))
+                    }
                     Button(move.dismiss) { model.dismissNextMove() }.buttonStyle(OutlineButtonStyle())
                 }
             }

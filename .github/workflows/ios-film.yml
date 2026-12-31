@@ -9,6 +9,7 @@ on:
       - ios/TafsUITests/SampleAsksUITests.swift
       - ios/TafsUITests/CoachCardsUITests.swift
       - ios/TafsUITests/TrialInstallUITests.swift
+      - ios/TafsUITests/VersionSheetUITests.swift
       - .github/workflows/ios-film.yml
   workflow_dispatch:
     inputs:
@@ -30,7 +31,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     env:
-      TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || 'SampleAsksUITests CoachCardsUITests TrialInstallUITests' }}
+      TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || 'SampleAsksUITests CoachCardsUITests TrialInstallUITests VersionSheetUITests' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
