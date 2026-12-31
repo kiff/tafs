@@ -10396,7 +10396,7 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     const w = await two(s);
     standing(w, true);
     // Two devices, each reading the chat: the chat records nothing of a take-back, so the run's own record says it.
-    for (const device of ["phone", "computer"]) expect((await drawn(w))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true });
+    for (const device of ["phone", "computer"]) expect((await drawn(w))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true, words: "Taken back by Coach" });
     expect((await drawn(w, "q1"))?.answer).toBeUndefined();
     await w.call("POST", ANSWER, { answer: "declined" });
     expect(s.withdrawn).toBeUndefined();

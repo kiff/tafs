@@ -1,0 +1,1 @@
+- **A question card Coach took back says so on every app** (all languages): tafs cloud serves its words, "Taken back by Coach", as on a change Coach took back, so no app has to name it, and none says the person answered it.

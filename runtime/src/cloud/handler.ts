@@ -5604,8 +5604,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       const q = cardAsked(kept.get(c.run), shown.id);
       if (q?.answered && q.result && typeof q.result === "object") c.answer = cardAnswer({ ...q.result, type: shown.type }, iso(q.answered), cardIn);
       // Taken back by its run, as no longer fitting: closed on every device, as one that went unanswered is. The chat records
-      // nothing for it, so the run's own record says it.
-      else if (q?.taken_back && !q.answered) c.answer = { state: "no_answer", words: "", at: iso(q.taken_back), taken_back: true };
+      // nothing for it, so the run's own record says it, and its words are ours, as on a change Coach took back: never that
+      // its person answered, since a card is taken back for any reason.
+      else if (q?.taken_back && !q.answered) c.answer = { state: "no_answer", words: wordsIn(cardIn).approval_answer_taken_back, at: iso(q.taken_back), taken_back: true };
     }
     // The reasons the run's failed steps had, kept while it streamed (gap 9), each to the first
     // failed step of its tool in the run's order; a step with none says only that it failed.
