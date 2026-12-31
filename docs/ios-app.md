@@ -554,6 +554,13 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     leaves Coach's card unapproved.
   When tafs cloud's words can't be read, the sheet draws the app's own lines as before, with the same paste button
   and no text field.
+  **A question card answered in words, or taken back by Coach, closes** (`QuestionsCard`, `SetupThread.recorded`): served
+  `wrote`, it folds to "You answered in your own words."; served `no_answer` with `taken_back`, to tafs cloud's own words for
+  it ("Taken back by Coach"), or "Coach changed this request: see below" where it sends none, never as answered. Neither
+  offers its choices beside the person's answer.
+  **A waiting connect card is headed by tafs cloud's own title** ("Connect Stripe to Refunds"), drawn above planque's
+  line in every waiting state, a draft or none: tafs cloud titles the card by the grant's own taf, where planque's line
+  names the app alone. Coach's own words for the card are never drawn there; tafs cloud takes them away.
   **A later approval card whose connection is already connected** carries tafs cloud's mark (`connection: {done,
   words}`, `SetupComponent.Connection`): the card draws that line and the Card, never the connection's text again.
   **The direct connect of a connection already connected with no Card left to sign** (a sign-in card, Connect apps:
@@ -1570,6 +1577,13 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
   refuses (`404 digest_not_this`), or one that doesn't check here, is never drawn: the card says it couldn't be checked
   (`approval.digest_unchecked`), and offers Decline only. Its Approve reads the grant by that same digest again
   (`connect(…, ask:)`), never planque's list, which is in the phone's language, so what's signed is what was drawn.
+  A new sign-in of a connection that signed out (`…/grants/{id}/connect-fresh`, `AskAct.planqueFresh`) carries the same body
+  with `with_sha256`, the hash of the list of connections it brings back as the computer drew it. The phone reads the grant
+  by the ask's own digest, as a connection's approve is read, so in the computer's language, and the list alone from the
+  grant read alone (`PlanqueClient.grantAlone`), the one read that carries it. It draws the ask only for a grant planque
+  signs in again fresh, its approve body byte for byte the ask's, and the list non-empty with this phone's own hash of it
+  (`FreshMoves.sha256`) the ask's (`AppModel.freshAskFrame`); the card lists what it brings back as the phone's own sheet does. Its Approve is the
+  phone's own new sign-in over that list (`connect(…, fresh: true, freshMoves:, ask:)`). Anything else is Decline only.
   "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
   approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes

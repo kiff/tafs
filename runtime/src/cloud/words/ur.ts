@@ -134,6 +134,7 @@ export const ur: Partial<Words> = {
   approval_answer_approved: "منظور شدہ",
   approval_answer_approved_by_colleague: "ایک ساتھی نے منظور کیا",
   approval_answer_declined: "مسترد",
+  approval_answer_taken_back: "Coach نے واپس لے لیا",
   approval_no_not_kept: "آپ کا انکار ابھی محفوظ نہیں ہوا، اس لیے اس کی منظوری اب بھی ہو سکتی ہے۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
   approval_replaced: "ایک نئے کارڈ نے اس کی جگہ لے لی۔",
   approval_said_no: "آپ نے اس سے انکار کر دیا، اس لیے اب اس کی منظوری نہیں ہو سکتی۔ Coach سے نیا مانگیں۔",

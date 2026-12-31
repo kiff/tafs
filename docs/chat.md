@@ -795,7 +795,11 @@ run pauses on it, and the answer comes back to the run as data, never as text in
 - In the thread, each answered card carries `answer` `{state: answered|wrote|no_answer,
   words, at}`: what was chosen, as the card shows it; what was written instead; or that it
   stopped waiting with no answer. A card its run took back is `no_answer` with `taken_back: true`, read from the run's
-  own record, so every device draws it closed at its next read. Each card draws its answered state from this alone, in
+  own record, or from the chat's `taken_back` event once the run has moved on (an answer before it stands), so every
+  device draws it closed at its next read, with its served `words`, "Taken back by Coach" in the
+  card's language: never that its person answered it, since a card is taken back for any reason; where an app finds
+  none, it draws "Coach changed this request: see below", and never "It stopped waiting, with no answer" (Android:
+  `CardAnswer.takenBack`, `CoachSettledCardTest`). Each card draws its answered state from this alone, in
   kiff/agents' words (Android: `CoachWords.answered`); the app keeps no answer of its own. Words written instead also show as the owner's message,
   with `answers` naming the card, so they never vanish from the thread.
 - An approval's or a sign-in's **outcome** comes from the stored `answer` beside `words`, which is

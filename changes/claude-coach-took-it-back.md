@@ -1,0 +1,1 @@
+- **A change Coach took back says so** (tafs cloud, no app update): where you change your mind in the chat while its card waits, Coach takes that card back, and it now reads "Taken back by Coach" in your language, never "Declined", which said you had refused it. Your own Decline still reads "Declined" ([docs/api.md](../docs/api.md)).

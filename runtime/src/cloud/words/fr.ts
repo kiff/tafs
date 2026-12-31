@@ -336,6 +336,7 @@ export const fr: Words = {
   approval_answer_approved: "Approuvé",
   approval_answer_approved_by_colleague: "Approuvé par un autre membre de l'équipe",
   approval_answer_declined: "Refusé",
+  approval_answer_taken_back: "Retiré par Coach",
   approval_no_not_kept: "Votre refus n'est pas encore enregistré, ceci pourrait donc encore être approuvé. Réessayez dans un instant.",
   approval_replaced: "Une carte plus récente a remplacé celle-ci.",
   approval_said_no: "Vous avez refusé cette demande, elle ne peut donc plus être approuvée. Demandez-en une nouvelle à Coach.",

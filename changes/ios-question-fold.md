@@ -1,0 +1,1 @@
+- **On the iPhone and iPad, a question card you answered by typing, or that Coach took back, closes**, with "You answered in your own words." or a line that Coach changed the request, so it no longer offers its choices beside your answer ([docs/ios-app.md](../docs/ios-app.md)).

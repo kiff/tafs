@@ -329,6 +329,7 @@ export const et: Words = {
   approval_answer_approved: "Kinnitatud",
   approval_answer_approved_by_colleague: "Kinnitas kolleeg",
   approval_answer_declined: "Keeldutud",
+  approval_answer_taken_back: "Coach võttis tagasi",
   approval_no_not_kept: "Sinu keeldumine pole veel salvestatud, seega saab selle endiselt heaks kiita. Proovi hetke pärast uuesti.",
   approval_replaced: "Uuem kaart asendas selle.",
   approval_said_no: "Sa keeldusid sellest, seega ei saa seda enam heaks kiita. Palu Coachilt uus.",

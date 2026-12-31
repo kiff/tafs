@@ -2430,6 +2430,9 @@ final class TafsCloud {
         /// `failed: <why>`, beside `words` in the owner's. What the card reads its outcome from; nil from a
         /// tafs cloud that doesn't send it yet.
         var answer: String?
+        /// Coach took the card back (tafs cloud's `taken_back`, with `no_answer`): drawn folded with tafs cloud's words for
+        /// it, never as answered and never as still asking.
+        var takenBack = false
 
         struct Outcome: Decodable, Equatable {
             var tafID: String?
@@ -2454,7 +2457,7 @@ final class TafsCloud {
             }
         }
 
-        enum CodingKeys: String, CodingKey { case state, words, by, outcome, at, answer }
+        enum CodingKeys: String, CodingKey { case state, words, by, outcome, at, answer, takenBack = "taken_back" }
 
         init(state: String = "answered", words: String = "", by: String? = nil, outcome: Outcome? = nil, at: Date? = nil, answer: String? = nil) {
             self.state = state
@@ -2473,6 +2476,7 @@ final class TafsCloud {
             outcome = try? c.decodeIfPresent(Outcome.self, forKey: .outcome)
             at = (try? c.decodeIfPresent(String.self, forKey: .at)).flatMap { $0 }.flatMap(Self.date)
             answer = (try? c.decodeIfPresent(String.self, forKey: .answer)).flatMap { $0 }
+            takenBack = ((try? c.decodeIfPresent(Bool.self, forKey: .takenBack)) ?? nil) ?? false
         }
 
         private static func date(_ raw: String) -> Date? {

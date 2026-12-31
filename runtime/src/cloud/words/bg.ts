@@ -329,6 +329,7 @@ export const bg: Words = {
   approval_answer_approved: "Одобрено",
   approval_answer_approved_by_colleague: "Одобрено от друг човек от екипа",
   approval_answer_declined: "Отказано",
+  approval_answer_taken_back: "Оттеглено от Coach",
   approval_no_not_kept: "Вашият отказ още не е запазен, така че това все още може да бъде одобрено. Опитайте отново след малко.",
   approval_replaced: "По-нова карта замени тази.",
   approval_said_no: "Вие отказахте това, така че то вече не може да бъде одобрено. Поискайте ново от Coach.",

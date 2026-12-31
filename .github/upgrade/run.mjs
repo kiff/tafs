@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ask, decide, line } from "./gate.mjs";
+import { carryAt } from "./carry.mjs";
 import { gitAt } from "./git.mjs";
 import { sourcesOf } from "./sources.mjs";
 
@@ -36,6 +37,11 @@ const github = {
   approvals: (id) => api(`actions/runs/${id}/approvals`),
   pullsOf: (sha) => every(`commits/${sha}/pulls`),
   reviewsOf: (number) => every(`pulls/${number}/reviews`),
+  // A read at an earlier head carries to the merged head by merge.sh's own test, on the pull request's own commits.
+  carries: async (pull, at) => {
+    git.fetchPull(pull.number);
+    return carryAt(root).carries(at, pull.head.sha, env.GITHUB_SHA);
+  },
 };
 
 /** The commit a server says it runs, on any answer of its own. */

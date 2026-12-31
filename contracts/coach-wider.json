@@ -25,6 +25,7 @@
           "wider": {
             "words": "Composio connects your Google Sheets account. Google Sheets may ask for broader access than this job needs, but your taf can only use the tools allowed on its Card. tafs enforces those limits and blocks every other tool call."
           },
+          "title": "Connect Google Sheets to Refunds",
           "signs": {
             "card": false,
             "words": "Its Card: you approve it next",
@@ -61,6 +62,7 @@
             "wider": {
               "words": "Composio connects your Google Sheets account. Google Sheets may ask for broader access than this job needs, but your taf can only use the tools allowed on its Card. tafs enforces those limits and blocks every other tool call."
             },
+            "title": "Connect Google Sheets to Refunds",
             "signs": {
               "card": false,
               "words": "Its Card: you approve it next",

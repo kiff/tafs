@@ -23,11 +23,12 @@ CÓ GÌ MỚI TRONG 1.3.9
 • Ảnh trong cuộc trò chuyện hiển thị thành hình. Chạm một lần để mở lớn, phóng to, lưu vào Ảnh hoặc chia sẻ.
 • Bạn có thể từ chối một thay đổi mà Coach đề xuất cho taf: thẻ của nó có nút “Từ chối”, và sau khi bạn nhấn, phiên bản đó hiện là đã từ chối.
 • “Bản tóm tắt của bạn” giữ nguyên như khi bạn đang đọc: khi còn mở, không có gì mới thay chỗ nó, và nếu làm mới không thành công, những gì đang hiện vẫn được giữ.
+• Phiên bản mới của một taf cho biết điều gì thay đổi và điều gì giữ nguyên, bằng chính lời của KIFF. Phiên bản không thể cho biết điều đó thì không thể được phê duyệt.
+• “Đang chờ bạn” liệt kê mọi thứ đang chờ theo một thứ tự, mới nhất trước. Câu hỏi đã hết hạn sẽ chuyển sang cuộc trò chuyện của chính taf đó.
+• Khi đăng nhập lại, bạn thấy những kết nối nào được khôi phục trước khi đồng ý, và sự đồng ý của bạn chỉ áp dụng cho danh sách đó.
+• Khi không có internet, những gì bạn viết trong cuộc trò chuyện sẽ chờ và tự gửi đi ngay khi bạn có mạng trở lại.
+• Một bước đang chờ bạn đồng ý sẽ hiển thị mọi con số nó sẽ gửi, chẳng hạn một tỷ lệ phần trăm hoặc số tháng.
 
 CÓ GÌ MỚI TRONG 1.3.8
 • Cuộc trò chuyện của mỗi taf cũng có ô nhập riêng: những gì bạn đã gõ và đính kèm vẫn chờ ở đó khi bạn mở cuộc trò chuyện khác, và vẫn còn khi bạn quay lại.
 • Ảnh hoặc tệp chưa tải lên được sẽ cho biết lý do và có thể thử lại, rồi tự tải lên khi mạng trở lại. Tin nhắn không còn bị gửi đi mà thiếu nó.
-
-CÓ GÌ MỚI TRONG 1.3.7
-• Mỗi cuộc trò chuyện với Coach có ô nhập riêng: những gì bạn đã gõ và đính kèm vẫn chờ ở đó khi bạn mở cuộc trò chuyện khác, và vẫn còn khi bạn quay lại.
-• Tin nhắn gửi Coach chỉ đến cuộc trò chuyện bạn đã viết nó, và chỉ một lần. Nếu không gửi được, tin nhắn vẫn ở trong cuộc trò chuyện đó để gửi lại.

@@ -134,6 +134,7 @@ export const he: Partial<Words> = {
   approval_answer_approved: "אושר",
   approval_answer_approved_by_colleague: "אושר על ידי מישהו אחר בצוות",
   approval_answer_declined: "נדחה",
+  approval_answer_taken_back: "Coach משך בחזרה",
   approval_no_not_kept: "הסירוב שלך עדיין לא נשמר, ולכן עדיין אפשר לאשר את זה. יש לנסות שוב בעוד רגע.",
   approval_replaced: "כרטיס חדש יותר החליף את זה.",
   approval_said_no: "סירבת לזה, ולכן כבר אי אפשר לאשר את זה. אפשר לבקש חדש מ־Coach.",

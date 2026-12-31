@@ -3684,6 +3684,7 @@ final class AppModel: ObservableObject {
         if Screenshots.coachChat, let thread = SampleScreens.coachThread { setupThread = thread }
         if Screenshots.coachCards { loadSampleCoachCards() }
         if Screenshots.trialInstall { loadSampleTrial() }
+        if Screenshots.versionSheet { loadSampleVersionSheet() }
         // `-talksFirst YES` with it: tafs cloud's talks-first start on a phone that holds its approval key, so Coach's box
         // is open before any tool is given (`coachTalksFirst`, unchanged). Nothing is sent: the sample's Coach never starts.
         if Screenshots.coach, Screenshots.talksFirst {
@@ -3801,6 +3802,9 @@ final class AppModel: ObservableObject {
         case lines([String])
         /// A connection's approve (3.1): the grant as this phone's own read of planque has it, never the computer's copy.
         case grant(PlanqueClient.Grant)
+        /// A new sign-in a computer asks for (3.1): the grant and the list of connections it brings back, both as this phone's
+        /// own read of planque has them, never the computer's copy; drawn only when this phone's hash of that list is the ask's.
+        case fresh(PlanqueClient.Grant, [FreshMove])
     }
 
     /// The asks waiting on this phone, and each one's frame by its id; none for an ask with no frame.
@@ -3940,6 +3944,37 @@ final class AppModel: ObservableObject {
                 return .grant(grant)
             case .newCard, .extraRoom, .trialInstall:
                 return nil
+            case .planqueFresh(let tenant, let id):
+                // This phone's own reads, on its own account: the grant by the ask's own digest, as a connection's approve is
+                // read (planque answers in the words that digest is of, the computer's language when it reads planque in
+                // another), its approve body byte for byte the ask's; and, read alone, the list the new sign-in brings back,
+                // whose hash this phone works out itself and holds to the ask's. Anything else is Decline only. KIFF closes the
+                // ask only on the approval key's signature.
+                guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
+                guard let parts = Asks.freshParts(ask.body),
+                      let fields = (try? JSONSerialization.jsonObject(with: parts.approve)) as? [String: Any],
+                      let digest = fields["digest"] as? String, !digest.isEmpty else { return nil }
+                planque.tenant = tenant
+                let signer = self.signer
+                let read: PlanqueClient.Grant?, alone: PlanqueClient.Grant?
+                do {
+                    read = try await planque.grant(id, digest: digest, signedBy: { try signer.signConfirmed($0) })
+                    alone = try await planque.grantAlone(id, signedBy: { try signer.signConfirmed($0) })
+                } catch PlanqueClient.PlanqueError.server(let status, _, _) where status == 404 {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                guard let checked = Self.askedGrant(read, digest: digest),
+                      let framed = Self.freshAskFrame(checked, moves: alone?.id == id ? alone?.freshMoves : nil, ask: ask, tenant: tenant, own: kiffTenant) else {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                let grant = framed.0, moves = framed.1
+                if grant.profile != nil {
+                    await loadProfileWords(for: grant)
+                    guard shownWords(for: grant) != nil else { return nil }
+                }
+                return .fresh(grant, moves)
             }
         } catch {
             return nil
@@ -3954,6 +3989,17 @@ final class AppModel: ObservableObject {
     static func askedGrant(_ read: PlanqueClient.Grant?, digest: String) -> PlanqueClient.Grant? {
         guard let read, read.digestMatches, read.digest == digest else { return nil }
         return read
+    }
+
+    /// A computer's new sign-in, drawn only as this phone reads it: its own account's grant, read by the ask's digest, one
+    /// planque signs in again fresh, its digest checked, the approve body the ask carries byte for byte this phone's own; and
+    /// the list of what it brings back (`moves`, from the grant read alone, the one read that carries it) non-empty, with this
+    /// phone's own hash of it the ask's (`FreshMoves.sha256`, as planque works it out). Nil otherwise.
+    static func freshAskFrame(_ grant: PlanqueClient.Grant?, moves: [FreshMove]?, ask: Ask, tenant: String, own: String?) -> (PlanqueClient.Grant, [FreshMove])? {
+        guard let grant, let own, tenant == own, grant.reconnectsFresh, grant.digestMatches,
+              let parts = Asks.freshParts(ask.body), (try? PlanqueClient.askedApproveBody(grant)) == parts.approve,
+              let moves, !moves.isEmpty, FreshMoves.sha256(moves) == parts.with else { return nil }
+        return (grant, moves)
     }
 
     static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
@@ -4159,6 +4205,15 @@ final class AppModel: ObservableObject {
             return done
         }
         if case .coachTools? = askAct(ask) { return await approveCoachToolsAsk(ask, reason: reason) }
+        if case .planqueFresh(_, let id)? = askAct(ask) {
+            // A new sign-in, as this phone's own sheet signs one: over the list it drew, never planque's hash or the computer's.
+            guard case .fresh(let drawn, let moves)? = askFrames[ask.id], drawn.id == id else { return false }
+            askError = nil
+            let connected = await connect(grantID: id, shown: drawn.digest, fresh: true, freshMoves: moves, ask: ask)
+            if connected == nil, let why = lastError { askError = why }
+            await loadAsks()
+            return connected != nil
+        }
         if case .planqueGrant(_, let id)? = askAct(ask) {
             // Through the connection's own approval, as this phone's own card would approve it: its Face ID, its vendor
             // sign-in, here. The grant's digest is the one drawn.
@@ -6584,6 +6639,7 @@ final class AppModel: ObservableObject {
     /// its draft, each revised Card with its terms now. Nil with `versionErrors` when it
     /// can't be read.
     func versionCard(_ version: TafsCloud.Version, of tafID: UUID) async -> KIFFClient.AgentDraft? {
+        if mode == .sample, Screenshots.versionSheet { return version.draft.flatMap { sampleVersionDrafts[$0] } }
         guard mode == .kiff, let tenant = kiffTenant, let id = switchDraft(version, of: tafID) else { return nil }
         let gen = accountGeneration
         kiff.tenant = tenant
@@ -9164,6 +9220,38 @@ final class AppModel: ObservableObject {
         setTrial(trial, of: support.id)
     }
 
+    /// `-sampleVersionSheet`'s Card drafts, by id, as KIFF would send them: what `versionCard` answers on the sample.
+    private(set) var sampleVersionDrafts: [String: KIFFClient.AgentDraft] = [:]
+
+    /// `-sampleVersionSheet`: Support replies' page opens on its versions, 1 live, 2 drafted with KIFF's lines by category,
+    /// 3 taking a Card away with none of them, with nothing of a server's.
+    private func loadSampleVersionSheet() {
+        guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
+        func json(_ object: Any) -> Data { (try? JSONSerialization.data(withJSONObject: object)) ?? Data() }
+        let now = ISO8601DateFormatter().string(from: Date())
+        let card: [String: Any] = ["id": "c_sample", "title": support.name,
+                                   "lines": support.card.rules.map { "\($0.label): \($0.summary)" }]
+        let lines: [[String: Any]] = support.card.rules.map { ["group": "goes_ahead", "category": "change",
+                                                               "words": "\($0.label): \($0.summary)"] }
+        let retires: [[String: Any]] = [["id": "c_sample_old", "current": ["id": "c_sample_old", "grants": [["action": "sample_reply", "title": support.name]]]]]
+        let drafts: [[String: Any]] = [
+            ["id": "d_sample_lines", "agent_id": "sample-support", "status": "draft", "version": "v2", "label": support.name,
+             "category_lines": lines, "cards": [card], "retires": retires],
+            ["id": "d_sample_unsaid", "agent_id": "sample-support", "status": "draft", "version": "v3", "label": support.name,
+             "cards": [card], "retires": retires],
+        ]
+        sampleVersionDrafts = Dictionary(uniqueKeysWithValues: drafts.compactMap { d in
+            (try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(d))).map { (d["id"] as? String ?? "", $0) }
+        })
+        let list: [[String: Any]] = [
+            ["n": 1, "by": "setup", "created": now, "live": true],
+            ["n": 2, "by": "setup", "created": now, "live": false, "draft": "d_sample_lines"],
+            ["n": 3, "by": "setup", "created": now, "live": false, "draft": "d_sample_unsaid"],
+        ]
+        versions[support.id] = list.compactMap { try? KIFFClient.decoder.decode(TafsCloud.Version.self, from: json($0)) }
+        requestedTafPage = TafPageRequest(taf: support.id, page: .versions)
+    }
+
     /// The SHA-256 of the sample requests' body, `{}`: a request is read only where its body is the one its hash names
     /// (`Asks.bodyMatches`), the sample's as any other.
     static let sampleAskBody = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
@@ -9900,8 +9988,9 @@ final class AppModel: ObservableObject {
         // A new sign-in brings back the account's other connections: it goes only over a list read for this yes and drawn
         // (`freshMoves`), whichever way it came in. One never read sends nothing; what was shown is out of date, and a sheet
         // then reads the list and draws it. Read with none served, it goes on with no hash.
-        // A computer's ask is never a new sign-in this phone signs: its own words, before any other check.
-        if ask != nil, fresh || grant.reconnectsFresh {
+        // A computer's ask is a new sign-in this phone signs only over a list it drew for that ask (`.fresh`): with none, its
+        // own words, before any other check.
+        if ask != nil, fresh || grant.reconnectsFresh, freshMoves == nil {
             lastError = Words.Approval.askCantApproveHere
             return nil
         }
@@ -9967,11 +10056,23 @@ final class AppModel: ObservableObject {
             termsChanged()
             return nil
         }
-        // Asked by a computer: only the approve this phone would send itself, byte for byte, with its approval key (KIFF closes
-        // the ask on no other). Anything else is never signed.
+        // Asked by a computer: only what this phone would send itself, byte for byte, with its approval key (KIFF closes the ask
+        // on no other). An approve: a request still pending, its body this phone's own. A new sign-in: a grant that waits on
+        // one, never again in place, its approve body this phone's own and its list's hash this phone's own over the list it
+        // drew for that ask (`freshMoves`), as Android's `askedOut`. Anything else is never signed.
         if let ask {
-            guard sessionHasApprovalKey, !fresh, !again, !grant.reconnectsFresh, grant.status == "pending",
-                  (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else {
+            let mine: Bool
+            if fresh || grant.reconnectsFresh {
+                if !again, grant.status == "needs_reconnect" || grant.reconnectsFresh, let moves = freshMoves, !moves.isEmpty,
+                   let parts = Asks.freshParts(ask.body) {
+                    mine = (try? PlanqueClient.askedApproveBody(grant)) == parts.approve && FreshMoves.sha256(moves) == parts.with
+                } else {
+                    mine = false
+                }
+            } else {
+                mine = !again && grant.status == "pending" && (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8)
+            }
+            guard sessionHasApprovalKey, mine else {
                 termsChanged()
                 return nil
             }
@@ -10044,9 +10145,12 @@ final class AppModel: ObservableObject {
             // A connection planque can't sign in again on its old account starts a new sign-in instead (`connect-fresh`),
             // which brings back every connection signed out on it: never a reconnect it would refuse first.
             // A new sign-in signs the hash of the list its sheet drew (`freshMoves`), never planque's own.
+            // A computer's ask names itself, whichever it is, so KIFF closes it on this signature: a new sign-in with the hash of
+            // the list this phone drew, an approve without.
+            let listed = freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }
             let approved = try await inWindow { () async throws -> PlanqueClient.Approved in
-                if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: freshMoves.flatMap { $0.isEmpty ? nil : FreshMoves.sha256($0) }) }
-                if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words) }
+                if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words, withSHA256: fresh || grant.reconnectsFresh ? listed : nil) }
+                if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words, withSHA256: listed) }
                 return try await planque.approve(grant, words: words)
             }
             guard let signInURL = approved.signInURL else {
@@ -14459,6 +14563,10 @@ enum Screenshots {
     /// `-sampleTrialInstall YES`, with `-screen taf`: Support replies tries version 2 with a Card of its own, so its trial's Install
     /// asks on the sheet that draws that Card (`AppModel.loadSampleTrial`), for its UI test and its film.
     static var trialInstall: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleTrialInstall") }
+    /// `-sampleVersionSheet YES`, with `-screen taf`: Support replies' versions open, with a version 2 whose Card draft carries
+    /// KIFF's lines and a version 3 that takes a Card away with none (`AppModel.loadSampleVersionSheet`), so Install opens the
+    /// sheet that draws what its yes signs, and the one that refuses, for their UI test.
+    static var versionSheet: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleVersionSheet") }
     /// `-samplePlansOn solo`: the sample's account is on that plan already, so Plan & usage says Change plan and the others
     /// are its upgrades.
     static var plansOn: String? { plans ? UserDefaults.standard.string(forKey: "samplePlansOn") : nil }

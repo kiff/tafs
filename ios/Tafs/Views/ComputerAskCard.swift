@@ -87,6 +87,21 @@ struct ComputerAskCard: View {
                     if grant.profile != nil {
                         ProfileWordsView(words: model.shownWords(for: grant), error: model.profileWordsError[grant.id])
                     }
+                case .fresh(let grant, let moves):
+                    // planque's own words for the request, then what the new sign-in brings back, as this phone's own sheet
+                    // draws it (`ConnectAppsView.freshList`): from this phone's read, never the computer's.
+                    Text(grant.text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    if grant.profile != nil {
+                        ProfileWordsView(words: model.shownWords(for: grant), error: model.profileWordsError[grant.id])
+                    }
+                    Text(Words.Connect.freshNotCompared).scaledFont(14).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                    let others = moves.filter { $0.id != grant.id }
+                    if !others.isEmpty {
+                        Text(Words.Connect.freshBringsBack).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                        ForEach(others) { move in
+                            Text("· " + (move.taf.isEmpty ? Words.Connect.freshNoTaf : move.taf)).scaledFont(14).foregroundColor(Theme.ink)
+                        }
+                    }
                 case nil:
                     EmptyView()
                 }
@@ -197,7 +212,7 @@ struct ComputerAskCard: View {
             case .extraRoom: return Words.NeedsYou.extraRoom
             case .approveOnce: return Words.NeedsYou.approveOnce
             case .coachTools: return Words.Coach.Prompt.connectTools
-            case .planqueGrant: return Words.Connect.approveTitle
+            case .planqueGrant, .planqueFresh: return Words.Connect.approveTitle
             case .switchTo(let taf, let n), .live(let taf, let n):
                 return model.askTafName(taf).map { Words.Version.Prompt.use(n: "\(n)", taf: $0) }
             case .trialInstall(let taf):

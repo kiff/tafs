@@ -1,0 +1,1 @@
+- **A card that waits for an app never shows words Coach wrote about your taf** (tafs cloud, no app update): also when tafs cannot read the connection to name the taf, the card shows no name of Coach's beside your yes.

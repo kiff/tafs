@@ -1,0 +1,1 @@
+- **A taf renamed while it is set up is named the new way when you connect its app** (tafs cloud, no app update): where you change your mind in the chat and Coach drafts it again under another name, the phone's prompt to connect the app names it as its draft does now, never by the name it was first asked under.

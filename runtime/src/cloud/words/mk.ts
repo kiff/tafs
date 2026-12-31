@@ -211,6 +211,7 @@ export const mk: Partial<Words> = {
   approval_answer_approved: "Одобрено",
   approval_answer_approved_by_colleague: "Одобрено од друг член на тимот",
   approval_answer_declined: "Одбиено",
+  approval_answer_taken_back: "Повлечено од Coach",
   approval_no_not_kept: "Твоето „не“ сè уште не е зачувано, па ова сè уште може да се одобри. Обиди се повторно за малку.",
   approval_replaced: "Понова картичка ја замени оваа.",
   approval_said_no: "На ова му рече „не“, па веќе не може да се одобри. Побарај нов од Coach.",

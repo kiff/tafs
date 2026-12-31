@@ -1,0 +1,4 @@
+Neu:
+• Vor dem ersten Fingerabdruck sagt eine Seite, wozu er dient und dass er auf deinem Telefon bleibt.
+• Wenn du deinen ersten taf bestätigst, siehst du zuerst seine Card auf einer eigenen Seite.
+• Ein Schritt, der auf dein Ja wartet, zeigt jede Zahl, die er sendet, etwa Prozent oder Monate.

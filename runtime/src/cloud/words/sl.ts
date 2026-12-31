@@ -329,6 +329,7 @@ export const sl: Words = {
   approval_answer_approved: "Odobreno",
   approval_answer_approved_by_colleague: "Odobril je nekdo drug iz ekipe",
   approval_answer_declined: "Zavrnjeno",
+  approval_answer_taken_back: "Umaknil Coach",
   approval_no_not_kept: "Vaša zavrnitev še ni shranjena, zato je to še mogoče odobriti. Poskusite znova čez trenutek.",
   approval_replaced: "Novejša kartica je zamenjala to.",
   approval_said_no: "To ste zavrnili, zato tega ni več mogoče odobriti. Prosite Coacha za novo.",

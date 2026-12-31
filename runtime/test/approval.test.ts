@@ -871,6 +871,22 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(JSON.stringify([fr.body, card.body, unlabelled.body])).not.toContain("remb-x2\"");
   });
 
+  // A taf renamed in the chat while it's set up (the person's "make it Thursday instead"): its connect is asked under the
+  // first name, and the prompt names it as its draft now does, as the Card's prompt does; with no label, planque's name.
+  it("a connect over a draft renamed since the app was asked: the prompt names the taf by the draft, never the first name", async () => {
+    const s = services();
+    const setup = { agent: "calls-x2" };
+    s.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, setup)];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "calls-x2", label: "Thursday call-back list", cards: ONE_CARD };
+    const w = await world(s);
+    const renamed = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant({}, setup).request), draft: "drf_1", shown_draft: "v3" });
+    expect((renamed.body.ask as { reason: string }).reason).toBe("Connect Stripe to Thursday call-back list");
+    expect(JSON.stringify(renamed.body)).not.toContain("Friday");
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "calls-x2", cards: ONE_CARD };
+    const unlabelled = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant({}, setup).request), draft: "drf_1", shown_draft: "v3" });
+    expect((unlabelled.body.ask as { reason: string }).reason).toBe("Connect Stripe to Friday call-back list");
+  });
+
   // 14 Nov: one fingerprint signed a removed taf's Gmail connection with a new taf's Card, and the new taf ran as the
   // removed taf's agent. A grant asked for a removed taf (its agent archived in KIFF, or the other form of an archived
   // agent's name) is never approved again, and a Card drafted for another agent than the grant's is never signed.
@@ -941,6 +957,76 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   // A setup's hand-off rides in its one approval, never a second. The card names the account's tafs the new taf hands its
   // result to; the owner reads them by tafs cloud's names in the card's words, Approve keeps the exact list, and the
   // approval keeps it by the draft for the taf made from it. A card naming no live taf of the account is never approved.
+  // 31 Dec: a card that waited for Outlook read "for Friday call-back list" over a taf its person had renamed Thursday's.
+  // A card that waits for its app is titled in tafs cloud's words, from its grant's own taf, and the model's title and text
+  // go, so no other name for the taf stands beside the yes.
+  it("a connect card that waits: titled by tafs cloud from its grant's own taf, never by the model's words", async () => {
+    const read = async (w: Awaited<ReturnType<typeof world>>) => {
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      return (chat.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    };
+    const STALE = { title: "Connect Stripe", text: "Approve to connect Stripe for Friday call-back list." };
+    // A taf still being set up, renamed since its app was asked: named by its own draft, as the phone's prompt names it.
+    const s = services();
+    s.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, { agent: "calls-x2" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "calls-x2", label: "Thursday call-back list", cards: ONE_CARD };
+    const renamed = await read(await world(s, { draft: "drf_1", ...STALE }));
+    expect(renamed.title).toBe("Connect Stripe to Thursday call-back list");
+    expect(renamed).not.toHaveProperty("text");
+    expect(JSON.stringify(renamed)).not.toContain("Friday");
+    // A listed taf: named as tafs cloud holds it, whatever the model wrote, and whatever another taf's draft is called.
+    const listed = services();
+    listed.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, { agent: "refunds-x" })];
+    listed.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "someone-else", label: "Thursday call-back list", cards: ONE_CARD };
+    const own = await read(await world(listed, { ...STALE }));
+    expect(own.title).toBe("Connect Stripe to Refunds");
+    expect(own).not.toHaveProperty("text");
+    // Not listed, and no draft of its own: the name planque was asked with, never the model's.
+    const unlisted = services();
+    unlisted.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, { agent: "calls-x2" })];
+    const first = await read(await world(unlisted, { title: "Connect Stripe", text: "Approve to connect Stripe for Weekend list." }));
+    expect(first.title).toBe("Connect Stripe to Friday call-back list");
+    expect(JSON.stringify(first)).not.toContain("Weekend");
+  });
+
+  // 31 Dec: on a read with no planque proof, or whose planque read fails, the waiting card kept the model's title and text.
+  // Each way a read can end drops them first; only a read of its grant titles it.
+  describe("a waiting connect card on a read that can't name its taf: no word of the model's, ever", () => {
+    const STALE = { title: "Connect Stripe", text: "Approve to connect Stripe for Friday call-back list." };
+    const card = (body: Record<string, unknown>) => (body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    const listed = () => {
+      const s = services();
+      s.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, { agent: "refunds-x" })];
+      return s;
+    };
+
+    it("a read with no planque proof: no title and none of the model's words", async () => {
+      const w = await world(listed(), { ...STALE });
+      const bare = card((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "planque-device-signature": "" }, "can=signs")).body);
+      expect(bare).not.toHaveProperty("title");
+      expect(bare).not.toHaveProperty("text");
+    });
+
+    it("a read whose planque read fails, by the list and by the grant's id: no title and none of the model's words", async () => {
+      const s = listed();
+      const w = await world(s, { ...STALE });
+      s.grantsDown = 503;
+      s.grantsByID = { g_1: { status: 503 } };
+      const bare = card((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body);
+      expect(bare).not.toHaveProperty("title");
+      expect(bare).not.toHaveProperty("text");
+    });
+
+    it("an answered card keeps the words it was answered with", async () => {
+      const w = await world(listed(), { ...STALE });
+      const list = w.agents.events.get(w.stored.session)!;
+      list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered",
+        body: { id: "a1", type: "approval", answer: "approve", words: "Approved" } } as never);
+      const done = card((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body);
+      expect(done).toMatchObject(STALE);
+    });
+  });
+
   it("a setup's hand-off: read in the card's words, kept by Approve exactly, and refused when it names no live taf", async () => {
     const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
     const REFUNDS = "taf-rrrr0000000000000000";
@@ -5260,7 +5346,7 @@ describe("a card whose sign-in planque couldn't narrow says so, and Coach hears 
   it("marks a waiting card wider from planque's usual_access, in the reader's language, and tells Coach nothing", async () => {
     const s = services();
     // Where planque's grantView carries it: on the connector's request, not at the grant's top level.
-    s.grants = [grant({ status: "pending", vendor: "Google Sheets" }, { connector: { usual_access: true, provider: "composio" } })];
+    s.grants = [grant({ status: "pending", vendor: "Google Sheets" }, { kind: "connector", connector: { usual_access: true, provider: "composio" } })];
     const w = await world(s, {}, { rules: false }); // A connection's card alone: no draft, no rules to agree.
     const first = await w.call("GET", CHAT, undefined);
     expect(comp(first)?.wider).toEqual({ words: "Composio connects your Google Sheets account. Google Sheets may ask for broader access than this job needs, but your taf can only use the tools allowed on its Card. tafs enforces those limits and blocks every other tool call." });
@@ -7099,6 +7185,7 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     const down = services();
     down.drafts.drf_door = { ...DOOR };
     down.grantsDown = 503;
+    down.grantsByID = { g_1: { status: 503 } };
     expect((await asked(down)).r.body).toMatchObject({ outcome: "read_again" });
     // The draft is the tapped card's own, on a card with no grant: another card's draft, a card with a grant, or another
     // conversation's draft is never signed, whatever KIFF holds for it.
@@ -10309,11 +10396,36 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     const w = await two(s);
     standing(w, true);
     // Two devices, each reading the chat: the chat records nothing of a take-back, so the run's own record says it.
-    for (const device of ["phone", "computer"]) expect((await drawn(w))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true });
+    for (const device of ["phone", "computer"]) expect((await drawn(w))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true, words: "Taken back by Coach" });
     expect((await drawn(w, "q1"))?.answer).toBeUndefined();
     await w.call("POST", ANSWER, { answer: "declined" });
     expect(s.withdrawn).toBeUndefined();
     expect(w.told()).toBeUndefined();
+  });
+
+  it("draws a card the chat records as taken back closed once the run has moved on, with tafs cloud's words, and an answer first stands", async () => {
+    const w = await two(waits());
+    // The run took q1 back and paused again on a1: its requirements no longer hold q1, so only the chat's record says it.
+    w.stored.requirements = w.stored.requirements!.filter((x) => (x.input as { id?: string }).id !== "q1");
+    const list = w.agents.events.get(w.stored.session)!;
+    const record = (kind: "taken_back" | "answered", body: Record<string, unknown>) =>
+      list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind, body });
+    expect((await drawn(w, "q1"))?.answer).toBeUndefined();
+    record("taken_back", { id: "q1", type: "questions" });
+    for (const device of ["phone", "computer"]) expect((await drawn(w, "q1"))?.answer, device).toMatchObject({ state: "no_answer", taken_back: true, words: "Taken back by Coach" });
+    expect((await drawn(w))?.answer).toBeUndefined();
+    // Another run's take-back of the same id is no record of this card's.
+    const other = await two(waits());
+    other.stored.requirements = other.stored.requirements!.filter((x) => (x.input as { id?: string }).id !== "q1");
+    const elsewhere = other.agents.events.get(other.stored.session)!;
+    elsewhere.push({ session: other.stored.session, run: "run_other", seq: elsewhere.length + 1, time: NOW.toISOString(), kind: "taken_back", body: { id: "q1", type: "questions" } });
+    expect((await drawn(other, "q1"))?.answer).toBeUndefined();
+    // Answered before it was taken back: the answer stands.
+    const first = await two(waits());
+    const firstList = first.agents.events.get(first.stored.session)!;
+    for (const [kind, body] of [["answered", { id: "q1", type: "questions", words: "Monday" }], ["taken_back", { id: "q1", type: "questions" }]] as const)
+      firstList.push({ session: first.stored.session, run: first.stored.id, seq: firstList.length + 1, time: NOW.toISOString(), kind, body });
+    expect((await drawn(first, "q1"))?.answer).toMatchObject({ state: "answered", words: "Monday" });
   });
 
   it("refuses Approve after the no, in words, and nothing is signed or asked of KIFF", async () => {

@@ -1780,6 +1780,20 @@ async function nameOf(ctx: DecideContext, agent: string | undefined, ...given: A
 }
 
 /**
+ * A waiting connect card's title, in tafs cloud's words and never the model's: "Connect Stripe to Refunds", the same
+ * words and the same name as the phone's prompt over the fingerprint. The taf is named from the grant's own agent: tafs
+ * cloud's taf by that agent first, then, for one still being set up, its draft's label where the draft is that agent's
+ * own, then the name planque was asked with. A draft for another taf never names it.
+ */
+export async function connectCardTitle(lang: Lang, grant: ApprovalGrant, draft: { agent?: string; label?: string } | undefined,
+  tafName: (agent?: string) => Promise<string | undefined>): Promise<string> {
+  const agent = typeof grant.request.agent === "string" && grant.request.agent ? grant.request.agent : undefined;
+  const label = agent && draft?.agent === agent ? draft.label : undefined;
+  const name = await nameOf({ tafName } as DecideContext, agent, label, grant.agent_name);
+  return approvalWords(lang).reasonConnect(appNameOf(grant) || vendorOf(grant), name);
+}
+
+/**
  * The app as the owner knows it ("Stripe" for mcp.stripe.com), for the phone's signing prompt: its server's name, else
  * the grant's vendor. A managed app's server is the sign-in partner's, never the app: its name is the grant's vendor
  * ("Gmail"), as planque keeps it, so the partner's name never reaches the prompt.
@@ -2449,7 +2463,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
     return {
       outcome: "sign",
       ask: {
-        id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${reask}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
+        id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${reask}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, draft?.label, grant.agent_name)), key: "critical",
         planque: { grant: grant.id, body: { digest: reask } },
       },
     };
@@ -2523,7 +2537,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       outcome: "sign",
       ask: {
         id, step: "tools_and_cards", scheme: "kiff.requests.v1", message: "",
-        reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
+        reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, draft?.label, grant.agent_name)), key: "critical",
         planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
         kiff: { draft: ask.draft, version: checked.draft.version },
       },
@@ -2541,7 +2555,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       outcome: "sign",
       ask: {
         id, step: "key_and_cards", scheme: "kiff.requests.v1", message: "",
-        reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
+        reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, draft?.label, grant.agent_name)), key: "critical",
         planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
         kiff: { draft: ask.draft, version: checked.draft.version },
       },
@@ -2558,7 +2572,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   return {
     outcome: "sign",
     ask: {
-      id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${grant.digest}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "window", ...tap,
+      id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${grant.digest}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, draft?.label, grant.agent_name)), key: "window", ...tap,
       planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
     },
   };

@@ -329,6 +329,7 @@ export const vi: Words = {
   approval_answer_approved: "Đã phê duyệt",
   approval_answer_approved_by_colleague: "Đồng nghiệp đã phê duyệt",
   approval_answer_declined: "Đã từ chối",
+  approval_answer_taken_back: "Coach đã rút lại",
   approval_no_not_kept: "Lời từ chối của bạn chưa được lưu, nên mục này vẫn có thể được phê duyệt. Hãy thử lại sau giây lát.",
   approval_replaced: "Một thẻ mới hơn đã thay thế thẻ này.",
   approval_said_no: "Bạn đã từ chối mục này, nên không thể phê duyệt nữa. Hãy yêu cầu Coach tạo mục mới.",

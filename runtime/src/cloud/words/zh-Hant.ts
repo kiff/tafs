@@ -329,6 +329,7 @@ export const zhHant: Words = {
   approval_answer_approved: "已核准",
   approval_answer_approved_by_colleague: "已由同事核准",
   approval_answer_declined: "已拒絕",
+  approval_answer_taken_back: "已由 Coach 撤回",
   approval_no_not_kept: "你的拒絕尚未儲存，因此這仍可能被核准。請稍後再試。",
   approval_replaced: "較新的卡片已取代這張。",
   approval_said_no: "你已拒絕這一項，因此無法再核准。請向 Coach 要求新的。",

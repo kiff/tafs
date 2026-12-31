@@ -1,3 +1,4 @@
+import CryptoKit
 import XCTest
 @testable import Tafs
 
@@ -293,6 +294,39 @@ final class ApprovalWindowTests: XCTestCase {
 
     private func planqueHeaders() -> [String] {
         sent("POST", "/v1/accounts/t_01/grants/g_01/approve", host: "planque.test").compactMap { $0.value(forHTTPHeaderField: "Planque-Device-Signature") }
+    }
+
+    /// A computer's ask for a new sign-in, approved through `approveAsk`: its grant read by the ask's own digest, in the words
+    /// that digest is of (French here, whatever this phone reads planque in), and its list alone; drawn; then sent as its own
+    /// request, `connect-fresh`, naming the ask, with exactly the ask's bytes (no profile), signed by the approval key.
+    /// Fails if `connect` refuses the ask, or if the yes goes by `connectFresh`, which names no ask.
+    func testAComputersAskForANewSignInIsApprovedAsItsOwnRequestNamingTheAsk() async throws {
+        let signer = TwoKeySigner()
+        let model = await model(signer)
+        XCTAssertTrue(model.sessionHasApprovalKey)
+        let fresh = PlanqueTests.v2Grant().replacingOccurrences(of: #""status":"pending""#, with: #""reconnect":"fresh","status":"needs_reconnect""#)
+        XCTAssertNotEqual(fresh, PlanqueTests.v2Grant())
+        let digest = PlanqueTests.v2Digest
+        StubProtocol.responses["GET /v1/accounts/t_01/grants?grant=g_02&digest=\(digest)"] = (200, #"{"grants":[\#(fresh)]}"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_02"] = (200, String(fresh.dropLast()) + #","fresh_moves":[{"id":"g_02","taf":"Books"},{"id":"g_05","taf":"Refunds"}]}"#)
+        let moves = [FreshMove(id: "g_02", taf: "Books"), FreshMove(id: "g_05", taf: "Refunds")]
+        let body = #"{"digest":"\#(digest)","with_sha256":"\#(FreshMoves.sha256(moves))"}"#
+        let sha = SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined()
+        let quoted = body.replacingOccurrences(of: "\"", with: "\\\"")
+        let ask = #"{"id":"ask_f","status":"open","computer":"dev_mac","computer_name":"Studio Mac","method":"POST","url":"https://planque.test/v1/accounts/t_01/grants/g_02/connect-fresh","body":"\#(quoted)","body_sha256":"\#(sha)","expires_at":"2099-12-15T15:00:00Z"}"#
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(ask)]}"#)
+        await model.loadAsks()
+        guard case .fresh(let drawn, let drawnMoves)? = model.askFrames["ask_f"] else { return XCTFail("drawn from the words its digest is of") }
+        XCTAssertEqual(drawn.id, "g_02")
+        XCTAssertEqual(drawnMoves, moves)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_02/connect-fresh"] = (200, #"{"status":"connected"}"#)
+        StubProtocol.sent = []
+        _ = await model.approveAsk(model.asks[0], reason: "Approve")
+        let sentFresh = try XCTUnwrap(sent("POST", "/v1/accounts/t_01/grants/g_02/connect-fresh", host: "planque.test").last,
+                                      model.askError ?? model.lastError ?? "nothing sent")
+        XCTAssertEqual(sentFresh.value(forHTTPHeaderField: Asks.header), "ask_f", "the yes names the ask, so KIFF closes it")
+        XCTAssertEqual(sentFresh.httpBody, Data(body.utf8), "exactly the ask's bytes")
+        XCTAssertTrue(sent("POST", "/v1/accounts/t_01/grants/g_02/approve", host: "planque.test").isEmpty, "never an approve for it")
     }
 
     func testAWindowAskOpensAWindowWithOneFaceIDAndTheConnectionGoesAsATap() async throws {
@@ -872,6 +906,22 @@ final class ApprovalWindowTests: XCTestCase {
         // Only this taf's window counts: another taf's would be closed by the tap, which asks for Face ID.
         XCTAssertTrue(chat.contains("if let line = Self.approveLine(component, held: model.windowWords(forTaf: model.setupTaf?.id), approving: model.connecting != nil) {"))
         XCTAssertFalse(chat.contains("CardNote(id: component.id)\n                Text(Words.Coach.approvingAsks"), "never Face ID unconditionally under Approve")
+    }
+
+    /// planque's connect line may name the app alone: a waiting connect card names the taf by tafs cloud's own title, drawn
+    /// above planque's line in every waiting state, draft or none, and never by Coach's own words, which tafs cloud takes away.
+    func testAWaitingConnectCardIsHeadedByTafsCloudsTitleAbovePlanquesLine() throws {
+        let card = try SetupTests.component(#"{"type":"approval","id":"connect-stripe","grant":"grt_1","title":"Connect Stripe to Refunds","waits":"owner"}"#)
+        XCTAssertEqual(card.title, "Connect Stripe to Refunds", "tafs cloud's title, which names the taf")
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let chat = try String(contentsOf: views.appendingPathComponent("SetupChatView.swift"), encoding: .utf8)
+        guard let title = chat.range(of: "if let title = component.title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {"),
+              let line = chat.range(of: "Text(grant.text).scaledFont(15)") else { return XCTFail("the waiting card's title and planque's line") }
+        XCTAssertLessThan(title.lowerBound, line.lowerBound, "tafs cloud's title is drawn before planque's line")
+        // In the same branch as planque's line, the one a waiting card draws, and not behind a draft.
+        let between = chat[title.upperBound..<line.lowerBound]
+        XCTAssertFalse(between.contains("} else"), "the title and planque's line stand in one branch")
+        XCTAssertTrue(chat.contains(".accessibilityIdentifier(\"approval.title\")"), "the title is findable on screen")
     }
 }
 

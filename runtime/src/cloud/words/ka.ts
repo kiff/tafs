@@ -210,6 +210,7 @@ export const ka: Partial<Words> = {
   approval_answer_approved: "დამტკიცებულია",
   approval_answer_approved_by_colleague: "დაამტკიცა კოლეგამ",
   approval_answer_declined: "უარყოფილია",
+  approval_answer_taken_back: "Coach-მა უკან გაიწვია",
   approval_no_not_kept: "თქვენი „არა“ ჯერ არ არის შენახული, ამიტომ ეს ჯერ კიდევ შეიძლება დამტკიცდეს. სცადეთ ხელახლა ცოტა ხანში.",
   approval_replaced: "უფრო ახალმა ბარათმა ეს ჩაანაცვლა.",
   approval_said_no: "ამაზე „არა“ თქვით, ამიტომ მისი დამტკიცება აღარ შეიძლება. სთხოვეთ Coach-ს ახალი.",

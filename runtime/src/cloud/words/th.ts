@@ -329,6 +329,7 @@ export const th: Words = {
   approval_answer_approved: "อนุมัติแล้ว",
   approval_answer_approved_by_colleague: "เพื่อนร่วมงานอนุมัติแล้ว",
   approval_answer_declined: "ปฏิเสธแล้ว",
+  approval_answer_taken_back: "Coach ถอนคืนแล้ว",
   approval_no_not_kept: "การปฏิเสธของคุณยังไม่ถูกบันทึก รายการนี้จึงยังอาจได้รับการอนุมัติ ลองอีกครั้งในอีกสักครู่",
   approval_replaced: "การ์ดที่ใหม่กว่าแทนที่การ์ดนี้แล้ว",
   approval_said_no: "คุณปฏิเสธรายการนี้แล้ว จึงอนุมัติไม่ได้อีก ขอรายการใหม่จาก Coach",

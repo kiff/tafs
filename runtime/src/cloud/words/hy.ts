@@ -211,6 +211,7 @@ export const hy: Partial<Words> = {
   approval_answer_approved: "Հաստատված է",
   approval_answer_approved_by_colleague: "Հաստատել է թիմի մեկ այլ անդամ",
   approval_answer_declined: "Մերժված է",
+  approval_answer_taken_back: "Coach-ը հետ է կանչել",
   approval_no_not_kept: "Ձեր «ոչ»-ը դեռ պահված չէ, ուստի սա դեռ կարող է հաստատվել։ Փորձեք նորից մի փոքր ուշ։",
   approval_replaced: "Ավելի նոր քարտը փոխարինեց սրան։",
   approval_said_no: "Դուք «ոչ» ասացիք սրան, ուստի այն այլևս չի կարող հաստատվել։ Խնդրեք Coach-ից նորը։",
