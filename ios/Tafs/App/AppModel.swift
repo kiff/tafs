@@ -9245,8 +9245,8 @@ final class AppModel: ObservableObject {
         })
         let list: [[String: Any]] = [
             ["n": 1, "by": "setup", "created": now, "live": true],
-            ["n": 2, "note": "KIFF's lines", "by": "setup", "created": now, "live": false, "draft": "d_sample_lines"],
-            ["n": 3, "note": "A Card taken away", "by": "setup", "created": now, "live": false, "draft": "d_sample_unsaid"],
+            ["n": 2, "by": "setup", "created": now, "live": false, "draft": "d_sample_lines"],
+            ["n": 3, "by": "setup", "created": now, "live": false, "draft": "d_sample_unsaid"],
         ]
         versions[support.id] = list.compactMap { try? KIFFClient.decoder.decode(TafsCloud.Version.self, from: json($0)) }
         requestedTafPage = TafPageRequest(taf: support.id, page: .versions)
