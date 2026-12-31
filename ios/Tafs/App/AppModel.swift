@@ -918,7 +918,7 @@ final class AppModel: ObservableObject {
     /// KIFF's sign-in in the system's own sheet (`AppSignIn`), then the device flow's own session with this device's
     /// keys and the terms version the welcome's tick agreed to. Throws `AppSignIn.Failure.closed` when the person closed
     /// the sheet, and `KIFFError.termsOutdated` when the terms changed since the tick. A device without a Secure Enclave
-    /// signs in without a key, as `startSignIn` does.
+    /// holds no key, so it signs in sending none: no `publicKey` and no `approvalPublicKey`.
     func signInInApp(termsVersion shown: String? = nil, sheet: VendorSigningIn) async throws {
         // The version read when the welcome showed, so the one sent is the one the person saw; read now only if it
         // couldn't be then.
