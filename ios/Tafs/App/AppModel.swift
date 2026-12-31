@@ -3684,6 +3684,7 @@ final class AppModel: ObservableObject {
         if Screenshots.coachChat, let thread = SampleScreens.coachThread { setupThread = thread }
         if Screenshots.coachCards { loadSampleCoachCards() }
         if Screenshots.trialInstall { loadSampleTrial() }
+        if Screenshots.versionSheet { loadSampleVersionSheet() }
         // `-talksFirst YES` with it: tafs cloud's talks-first start on a phone that holds its approval key, so Coach's box
         // is open before any tool is given (`coachTalksFirst`, unchanged). Nothing is sent: the sample's Coach never starts.
         if Screenshots.coach, Screenshots.talksFirst {
@@ -6638,6 +6639,7 @@ final class AppModel: ObservableObject {
     /// its draft, each revised Card with its terms now. Nil with `versionErrors` when it
     /// can't be read.
     func versionCard(_ version: TafsCloud.Version, of tafID: UUID) async -> KIFFClient.AgentDraft? {
+        if mode == .sample, Screenshots.versionSheet { return version.draft.flatMap { sampleVersionDrafts[$0] } }
         guard mode == .kiff, let tenant = kiffTenant, let id = switchDraft(version, of: tafID) else { return nil }
         let gen = accountGeneration
         kiff.tenant = tenant
@@ -9216,6 +9218,38 @@ final class AppModel: ObservableObject {
                                     "label": support.name, "cards": [card] as [Any]]
         sampleTrialDraft = try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(draft))
         setTrial(trial, of: support.id)
+    }
+
+    /// `-sampleVersionSheet`'s Card drafts, by id, as KIFF would send them: what `versionCard` answers on the sample.
+    private(set) var sampleVersionDrafts: [String: KIFFClient.AgentDraft] = [:]
+
+    /// `-sampleVersionSheet`: Support replies' page opens on its versions, 1 live, 2 drafted with KIFF's lines by category,
+    /// 3 taking a Card away with none of them, with nothing of a server's.
+    private func loadSampleVersionSheet() {
+        guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
+        func json(_ object: Any) -> Data { (try? JSONSerialization.data(withJSONObject: object)) ?? Data() }
+        let now = ISO8601DateFormatter().string(from: Date())
+        let card: [String: Any] = ["id": "c_sample", "title": support.name,
+                                   "lines": support.card.rules.map { "\($0.label): \($0.summary)" }]
+        let lines: [[String: Any]] = support.card.rules.map { ["group": "goes_ahead", "category": "change",
+                                                               "words": "\($0.label): \($0.summary)"] }
+        let retires: [[String: Any]] = [["id": "c_sample_old", "current": ["id": "c_sample_old", "grants": [["action": "sample_reply", "title": support.name]]]]]
+        let drafts: [[String: Any]] = [
+            ["id": "d_sample_lines", "agent_id": "sample-support", "status": "draft", "version": "v2", "label": support.name,
+             "category_lines": lines, "cards": [card], "retires": retires],
+            ["id": "d_sample_unsaid", "agent_id": "sample-support", "status": "draft", "version": "v3", "label": support.name,
+             "cards": [card], "retires": retires],
+        ]
+        sampleVersionDrafts = Dictionary(uniqueKeysWithValues: drafts.compactMap { d in
+            (try? KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: json(d))).map { (d["id"] as? String ?? "", $0) }
+        })
+        let list: [[String: Any]] = [
+            ["n": 1, "by": "setup", "created": now, "live": true],
+            ["n": 2, "by": "setup", "created": now, "live": false, "draft": "d_sample_lines"],
+            ["n": 3, "by": "setup", "created": now, "live": false, "draft": "d_sample_unsaid"],
+        ]
+        versions[support.id] = list.compactMap { try? KIFFClient.decoder.decode(TafsCloud.Version.self, from: json($0)) }
+        requestedTafPage = TafPageRequest(taf: support.id, page: .versions)
     }
 
     /// The SHA-256 of the sample requests' body, `{}`: a request is read only where its body is the one its hash names
@@ -14529,6 +14563,10 @@ enum Screenshots {
     /// `-sampleTrialInstall YES`, with `-screen taf`: Support replies tries version 2 with a Card of its own, so its trial's Install
     /// asks on the sheet that draws that Card (`AppModel.loadSampleTrial`), for its UI test and its film.
     static var trialInstall: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleTrialInstall") }
+    /// `-sampleVersionSheet YES`, with `-screen taf`: Support replies' versions open, with a version 2 whose Card draft carries
+    /// KIFF's lines and a version 3 that takes a Card away with none (`AppModel.loadSampleVersionSheet`), so Install opens the
+    /// sheet that draws what its yes signs, and the one that refuses, for their UI test.
+    static var versionSheet: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleVersionSheet") }
     /// `-samplePlansOn solo`: the sample's account is on that plan already, so Plan & usage says Change plan and the others
     /// are its upgrades.
     static var plansOn: String? { plans ? UserDefaults.standard.string(forKey: "samplePlansOn") : nil }
