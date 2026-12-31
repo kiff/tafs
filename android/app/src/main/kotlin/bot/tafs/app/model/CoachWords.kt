@@ -260,7 +260,15 @@ object CoachWords {
    * A card's answer as the thread has it (`answer` on the card), in kiff/agents' own words: what was chosen, that the owner
    * wrote instead, or that it stopped waiting with none. The phone keeps no answer of its own.
    */
-  fun answered(a: bot.tafs.app.kiff.CardAnswer): String = when (a.state) {
+  fun answered(a: bot.tafs.app.kiff.CardAnswer): String = when {
+    // Taken back by Coach: tafs cloud's words for it, since Coach takes a card back for any reason, never "answered in your own
+    // words"; where tafs cloud sends none, the line every app draws for it, true whatever Coach's reason. Never "stopped waiting,
+    // with no answer": its person may have answered it in words.
+    a.takenBack -> a.words.ifBlank { Words.Coach.setupChangedRequestSeeBelow }
+    else -> answeredByState(a)
+  }
+
+  private fun answeredByState(a: bot.tafs.app.kiff.CardAnswer): String = when (a.state) {
     "wrote" -> Words.Coach.Answer.wrote
     "no_answer" -> Words.Coach.Answer.noAnswer
     else -> a.words.ifEmpty { Words.Coach.answered }
