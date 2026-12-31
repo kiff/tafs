@@ -1,1 +1,2 @@
 - **A reply to what Coach asks after a new taf's first run stays in its chat** (all languages), also where Coach's turn had ended first and tafs cloud's own turn told you how the run went.
+- **A taf that waits for your Start works only on what arrives after it, unless its card said it works as soon as it's set up** (all languages), as one that starts at once does.
