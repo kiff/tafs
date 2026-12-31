@@ -554,6 +554,9 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     leaves Coach's card unapproved.
   When tafs cloud's words can't be read, the sheet draws the app's own lines as before, with the same paste button
   and no text field.
+  **A waiting connect card is headed by tafs cloud's own title** ("Connect Stripe to Refunds"), drawn above planque's
+  line in every waiting state, a draft or none: tafs cloud titles the card by the grant's own taf, where planque's line
+  names the app alone. Coach's own words for the card are never drawn there; tafs cloud takes them away.
   **A later approval card whose connection is already connected** carries tafs cloud's mark (`connection: {done,
   words}`, `SetupComponent.Connection`): the card draws that line and the Card, never the connection's text again.
   **The direct connect of a connection already connected with no Card left to sign** (a sign-in card, Connect apps:
