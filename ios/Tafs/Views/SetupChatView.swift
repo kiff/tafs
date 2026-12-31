@@ -1969,6 +1969,13 @@ struct SetupApproval: View {
                     Label(Words.Coach.signedReadingWhatOffers(vendor: "\(grant.vendor)"), systemImage: "checkmark.circle.fill")
                         .scaledFont(14, weight: .semibold).foregroundColor(Theme.ok)
                 } else {
+                    // tafs cloud's own title first, "Connect {app} to {taf}": it names the taf by the grant's own agent, where
+                    // planque's line names the app alone. Never Coach's own words for the card: tafs cloud takes them away.
+                    if let title = component.title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
+                        Text(title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("approval.title")
+                    }
                     // planque's text says when the sign-in is already held (kiff/planque#7).
                     Text(grant.text).scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                         // An open approval's terms are the person's to read: blanked for a drive (docs/drive.md).

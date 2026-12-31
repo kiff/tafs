@@ -1,0 +1,1 @@
+- **On the iPhone and iPad, a card waiting to connect an app says which taf it's for**, by tafs cloud's own title above the sign-in's line, so the taf is named even where that line names only the app ([docs/ios-app.md](../docs/ios-app.md)).

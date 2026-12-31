@@ -907,6 +907,22 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertTrue(chat.contains("if let line = Self.approveLine(component, held: model.windowWords(forTaf: model.setupTaf?.id), approving: model.connecting != nil) {"))
         XCTAssertFalse(chat.contains("CardNote(id: component.id)\n                Text(Words.Coach.approvingAsks"), "never Face ID unconditionally under Approve")
     }
+
+    /// planque's connect line may name the app alone: a waiting connect card names the taf by tafs cloud's own title, drawn
+    /// above planque's line in every waiting state, draft or none, and never by Coach's own words, which tafs cloud takes away.
+    func testAWaitingConnectCardIsHeadedByTafsCloudsTitleAbovePlanquesLine() throws {
+        let card = try SetupTests.component(#"{"type":"approval","id":"connect-stripe","grant":"grt_1","title":"Connect Stripe to Refunds","waits":"owner"}"#)
+        XCTAssertEqual(card.title, "Connect Stripe to Refunds", "tafs cloud's title, which names the taf")
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let chat = try String(contentsOf: views.appendingPathComponent("SetupChatView.swift"), encoding: .utf8)
+        guard let title = chat.range(of: "if let title = component.title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {"),
+              let line = chat.range(of: "Text(grant.text).scaledFont(15)") else { return XCTFail("the waiting card's title and planque's line") }
+        XCTAssertLessThan(title.lowerBound, line.lowerBound, "tafs cloud's title is drawn before planque's line")
+        // In the same branch as planque's line, the one a waiting card draws, and not behind a draft.
+        let between = chat[title.upperBound..<line.lowerBound]
+        XCTAssertFalse(between.contains("} else"), "the title and planque's line stand in one branch")
+        XCTAssertTrue(chat.contains(".accessibilityIdentifier(\"approval.title\")"), "the title is findable on screen")
+    }
 }
 
 /// A value a test's closures write to and read back.
