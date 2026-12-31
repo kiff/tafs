@@ -1844,9 +1844,9 @@ is not the site's permission (`a-browser-taf@22`). A browser taf's Site access i
 Full access isn't offered yet: Coach never proposes it. Its question about sites says that the taf works on the ones
 it's given and on no other, and is asked once (`a-browser-taf@41`). Since `a-browser-taf@44` the page holds no word of the
 rule that a site its person didn't name is never requested: a site Coach knows for a carrier or shop is its suggestion,
-as the planque tool's description says, marked on the card the person signs. Where they don't know a site's address and a connected app of
-theirs holds a record that names it, Coach offers once to look there, saying what it would read; on their yes it shows the
-address it found, and requests that host only once they agree (`a-browser-taf@43`). The Full lines, where a taf may pay under it, and a new
+as the planque tool's description says, marked on the card the person signs. A site's address spelled in a record of theirs is no longer brought to the card through them
+(`a-browser-taf@44`, in place of `@43`'s look-up): a host read in text can be anyone's, so Coach goes by a name it read and
+the host it knows for it. The Full lines, where a taf may pay under it, and a new
 list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
 In the owner's Chrome a search is the site's own box, a fill then Enter, whether or not the owner says "box": the
 Chrome opens only the start page and the links a read gives, so a search address is written into a taf's instructions
