@@ -124,7 +124,10 @@ It never writes a taf's KIFF key or its Cards. It asks what holds now
 2. **Since when.** The commit of the last run whose job `every account` is green.
 3. **Was each change read.** Every pull request since then that touched one of those files
    has a review by the Security reader (`who.mjs`) that opens with "Security ✅ on <its merged head, in full>",
-   not dismissed and not taken back since (`read.mjs`). One the reader wrote also needs
+   not dismissed and not taken back since (`read.mjs`). A read at an earlier head of the pull request counts only where it
+   carries to the merged head by the same test a merge's approvals are held to (`carry.mjs`): the pull request's own diff
+   the same at both, and every commit after the read a merge of main that git made by itself, file by file. A merge with a
+   change by hand, or any read that fails, carries nothing. One the reader wrote also needs
    two other logins' approvals of that head. A read that's missing is filed on the merged
    pull request.
 4. **Do the servers run it.** The test server and production each name their commit

@@ -16,6 +16,8 @@ export function gitAt(root) {
     changed: (a, b, paths) => lines("diff", "--no-renames", "--name-only", a, b, "--", ...paths),
     /** main's own commits after `a` up to `b` that touched one of `paths`, one taken back or landed again included. */
     touching: (a, b, paths) => lines("log", "--first-parent", "--format=%H", `${a}..${b}`, "--", ...paths),
+    /** A merged pull request's own commits, which a squash leaves off main: its head ref, fetched by name (the repository is public). */
+    fetchPull: (n) => { git("fetch", "--no-tags", "--quiet", "origin", `+refs/pull/${Number(n)}/head:refs/upgrade/pull/${Number(n)}`); },
     /** A commit's `paths`, unpacked into `dir`. */
     unpack: (sha, paths, dir) => execFileSync("tar", ["-x", "-C", dir], { input: execFileSync("git", ["archive", sha, ...paths], { cwd: root, maxBuffer: 1 << 30 }) }),
   };
