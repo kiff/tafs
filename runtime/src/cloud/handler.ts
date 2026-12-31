@@ -7679,25 +7679,30 @@ const earlierFirstKeys = {
 const READ_AGAIN = Symbol("read again");
 
 async function earlierFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, grant: ApprovalGrant, draft: string | undefined, deps: Deps): Promise<CardAnswer | typeof READ_AGAIN | undefined> {
-  if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
-  if (grant.status !== "pending" && grant.status !== "approved") return undefined;
+  // One line for each card it reads, by outcome and code alone, never an id: whether a card that stands on a request asked
+  // for another taf was answered before it was drawn can then be read from the log, the chat staying sealed.
+  const said = (outcome: string, code?: string) => console.log(JSON.stringify({ event: "approval_earlier_check", outcome, status: grant.status, ...(code ? { code } : {}) }));
+  if (!deps.coach || !me.capabilities.includes("cards.manage")) { said("not_checked"); return undefined; }
+  if (grant.status !== "pending" && grant.status !== "approved") { said("not_checked"); return undefined; }
   const component = String((c.component as { id?: unknown })?.id ?? "");
   if (!component) return undefined;
   const keys = { claim: earlierFirstKeys.claim(me.tenantID, c.session, component), told: earlierFirstKeys.told(me.tenantID, c.session, component) };
   const before = await toldBefore(keys.told, deps);
   // What was found then is what Coach hears, however the look would end now.
-  if (before) return tellOnce(event, me, taf, c, component, keys, deps, async () => before, () => console.log("approval precheck: left untold"));
+  if (before) { said("answered_before"); return tellOnce(event, me, taf, c, component, keys, deps, async () => before, () => console.log("approval precheck: left untold")); }
   const ctx = { ...withRules(checkContext(event, me, deps), me, c.session, deps), lang: cardLang(event, c.session) };
   let out: Awaited<ReturnType<typeof earlierConnectionOnRead>>;
   try {
     out = await within(earlierConnectionOnRead({ grant: grant.id, ...(draft ? { draft } : {}) }, grant, ctx), SIGNS_READ_MS);
   } catch {
+    said("unread");
     return undefined;
   }
-  if (out?.outcome === "read_again") return READ_AGAIN;
-  if (!out || out.outcome !== "answered") return undefined;
-  const said = out;
-  return tellOnce(event, me, taf, c, component, keys, deps, async () => said, () => console.log(`approval precheck: ${said.code ?? "resumed"} (earlier connection)`));
+  if (out?.outcome === "read_again") { said("read_again", out.code); return READ_AGAIN; }
+  if (!out || out.outcome !== "answered") { said("resumes"); return undefined; }
+  said("answered", out.code);
+  const answer = out;
+  return tellOnce(event, me, taf, c, component, keys, deps, async () => answer, () => console.log(`approval precheck: ${answer.code ?? "resumed"} (earlier connection)`));
 }
 
 const reaskNothingKeys = {
