@@ -1,0 +1,1 @@
+- **Coach hears all of a taf's answer when it tells you how a new taf's first run went** (all languages): in that turn Coach has no tools to read more, so it gets the taf's whole answer, not its first two sentences.
