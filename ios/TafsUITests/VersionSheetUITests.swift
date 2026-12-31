@@ -25,15 +25,18 @@ final class VersionSheetUITests: TafsUITestCase {
         XCTAssertTrue(drawn, "version 2's sheet draws KIFF's lines by category")
         XCTAssertFalse(app.descendants(matching: .any)["version.not-installable"].exists, "and takes its yes")
         shot("version 2's sheet, in KIFF's lines", app)
-        app.swipeDown(velocity: .fast)
+        // The sheet closes only by its own Cancel: it can't be swiped away (`interactiveDismissDisabled`), so nothing is
+        // signed by a stray gesture.
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10), "the sheet's Cancel")
+        cancel.tap()
 
-        // The first sheet gone before the next tap: one tapped while it still closes opens nothing.
+        // The first sheet gone before the next tap.
         let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: lines)
         XCTAssertEqual(XCTWaiter().wait(for: [closed], timeout: 20), .completed, "version 2's sheet closed")
         XCTAssertTrue(installs.firstMatch.waitForExistence(timeout: 20), "back on the versions")
         let refused = app.descendants(matching: .any)["version.not-installable"]
         installs.element(boundBy: 0).tap()
-        if !refused.waitForExistence(timeout: 5) { installs.element(boundBy: 0).tap() }
         let said = refused.waitForExistence(timeout: 20)
         if !said { print("VERSION SHEET 3:\n" + app.debugDescription) }
         XCTAssertTrue(said, "version 3, which takes a Card away with none of KIFF's lines, says it can't be read")
