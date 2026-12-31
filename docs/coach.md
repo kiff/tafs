@@ -1842,8 +1842,9 @@ Chrome to get past it, nor proposes it, nor retries the site another way. Asked 
 change the refusal: the ways forward are the site's own permission, or the owner doing it by hand. A robots.txt allow
 is not the site's permission (`a-browser-taf@22`). A browser taf's Site access is Limited, its own list.
 Full access isn't offered yet: Coach never proposes it. Its question about sites says that the taf works on the ones
-it's given and on no other, and is asked once: answered with "any shop", Coach says that a site's address is the one
-thing missing, and that the rest stands (`a-browser-taf@41`). Where they don't know a site's address and a connected app of
+it's given and on no other, and is asked once (`a-browser-taf@41`). Since `a-browser-taf@44` the page holds no word of the
+rule that a site its person didn't name is never requested: a site Coach knows for a carrier or shop is its suggestion,
+as the planque tool's description says, marked on the card the person signs. Where they don't know a site's address and a connected app of
 theirs holds a record that names it, Coach offers once to look there, saying what it would read; on their yes it shows the
 address it found, and requests that host only once they agree (`a-browser-taf@43`). The Full lines, where a taf may pay under it, and a new
 list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
