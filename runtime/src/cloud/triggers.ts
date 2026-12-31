@@ -361,6 +361,8 @@ export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?:
     const on = dow === "1-5" ? { days: [...WORKDAYS] } : onDays;
     if (everyMin && hour === "*") return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), ...on, ...skip };
     if (min === "0" && everyHour) return { kind: "schedule", form: "every", every_minutes: Number(everyHour[1]) * 60, ...on, ...skip };
+    // On the hour, every hour: the commonest hour of a taf that wakes at most hourly, said as every hour and never "On a schedule".
+    if (min === "0" && hour === "*") return { kind: "schedule", form: "every", every_minutes: 60, ...on, ...skip };
     const between = window ? { from: hhmm(window[1]!, "0"), to: hhmm(String(Number(window[2]) + 1), "0") } : undefined;
     if (everyMin && window && !window[3]) return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), between, ...on, ...skip };
     if (min === "0" && window) return { kind: "schedule", form: "every", every_minutes: Number(window[3] ?? 1) * 60, between, ...on, ...skip };

@@ -6465,7 +6465,18 @@ async function handOffTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
   return (await chatTafs(me, event, deps)).takes.map((t) => ({ id: t.id, name: tafNameLine(t.name) }));
 }
 
-/** When a card says its new taf works, as its line says it: its timetable, then its first run, each a sentence of its own. */
+/**
+ * What each run of a new taf on a timetable is handed, by the taf a card holds: "new" where its check hands only what came
+ * since the yes, "all" where it's timed and reads everything there at each run, and none for any other.
+ */
+export function runsRead(taf: unknown): "new" | "all" | undefined {
+  const t = taf as { check?: unknown; timed?: unknown } | null | undefined;
+  if (!t || typeof t !== "object" || Array.isArray(t)) return undefined;
+  if (t.check && typeof t.check === "object" && !Array.isArray(t.check)) return "new";
+  return t.timed === true ? "all" : undefined;
+}
+
+/** When a card says its new taf works, as its line says it: its timetable, what each run is handed, then its first run, each a sentence of its own. */
 interface CardHour { time: CardTime; zone: string; line: string; short?: string }
 
 /**
@@ -6480,7 +6491,7 @@ interface CardHour { time: CardTime; zone: string; line: string; short?: string 
 async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps): Promise<Map<ThreadComponent, CardHour>> {
   const now = nowOf(deps), zones = new Map<string, string>(), out = new Map<ThreadComponent, CardHour>();
   for (const c of components) {
-    const card = c.component as { type?: unknown; draft?: unknown; suggested?: unknown; at_setup?: unknown } | undefined;
+    const card = c.component as { type?: unknown; draft?: unknown; suggested?: unknown; at_setup?: unknown; taf?: unknown } | undefined;
     const time = card?.type === "approval" && typeof card.draft === "string" && card.draft && !c.answer ? cardTimeOf(card) : undefined;
     if (!time) continue;
     const lang = cardLang(event, c.session);
@@ -6493,7 +6504,11 @@ async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: Thre
     } else if (time.cron) trigger = triggerOf({ cron: time.cron }, zone) ?? wakeOf({ cron: time.cron }, zone);
     const whose = (line: string, suggested: unknown) => sentence(suggested === true ? wordsIn(hoursLang(lang)).suggest_label(line) : line, hoursLang(lang));
     const first = time.at_setup && whose(wordsIn(lang).dial_at_setup(time.at_setup.on), (card?.at_setup as { suggested?: unknown }).suggested);
-    const said = (where?: string) => [trigger && whose(placedWords(trigger, where, lang, now), card?.suggested), first].filter(Boolean).join(" ");
+    // What each run of a taf on a timetable is handed, from the taf the card holds: its check hands only what's new since the
+    // yes, and a timed one reads everything there at each run. Said from the same values the taf is made with, never Coach's text.
+    const reads = time.cron ? runsRead(card?.taf) : undefined;
+    const handed = reads && sentence(reads === "new" ? wordsIn(lang).card_reads_new : wordsIn(lang).card_reads_all, lang);
+    const said = (where?: string) => [trigger && whose(placedWords(trigger, where, lang, now), card?.suggested), handed, first].filter(Boolean).join(" ");
     // The zone's name gives way where both sentences don't fit the card with it, as it does for a hand-off.
     const line = said(zone), short = theirs ? said() : undefined;
     out.set(c, { time, zone, line: short && line.length > HANDS_OFF_WORDS_MAX ? short : line, ...(short ? { short } : {}) });
