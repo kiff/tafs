@@ -6,7 +6,7 @@ import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_J
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { keepSignedOut, SIGNED_OUT_KEPT_MS } from "../src/cloud/signed-out.js";
-import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
+import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced, quotedForCoach, CUT_SAID, taskEndedInKey } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
 import { readMissions } from "../src/cloud/missions.js";
@@ -1430,6 +1430,18 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(none.show).toBeUndefined();
   });
 
+  // 31 December: the taf's answer held a tracking link in its third sentence of eight, and Coach told its person the taf had
+  // found none, from the two it was quoted.
+  it("quotes a taf's words to Coach in two sentences, and says when there's more and where to read it", () => {
+    expect(quotedForCoach("Refunded order 42. It was 30 EUR.")).toEqual({ text: "Refunded order 42. It was 30 EUR.", cut: false });
+    expect(quotedForCoach("One line, no stop")).toEqual({ text: "One line, no stop", cut: false });
+    expect(quotedForCoach("  Found the mail.\n It's from Colissimo.  The link is https://example.test/t?code=1. Done. ")).toEqual({ text: "Found the mail. It's from Colissimo. …", cut: true });
+    // Past 400 characters it already ends in its mark, and isn't marked twice.
+    const long = quotedForCoach(`${"word ".repeat(100)}. Then more. And more.`);
+    expect([long.cut, long.text.endsWith("…"), long.text.endsWith("… …")]).toEqual([true, true, false]);
+    expect(CUT_SAID).toContain("taf_run");
+  });
+
   it("a task's end reaches Coach's run at work, read back from kiff/agents; an unknown ref is dropped", async () => {
     const w = world();
     const coachRun = await w.agents.api.startRun(T, SETUP, "Have Refunds refund order 42", { requester: { kind: "member", id: "u_ana" } });
@@ -1447,8 +1459,12 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.send("POST", "/v1/runs/ended", { run: other.id, agent: RAE, status: "COMPLETED", ref })).body).toEqual({ taken: false });
     expect((await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref })).body).toEqual({ taken: true });
     const steered = w.agents.runs.find((r) => r.id === coachRun.id)!.steering!;
-    expect(steered.at(-1)!.text).toBe(`[taf Refunds run ${task.json.run} ended: Refund order 42] It finished. answer: "Refunded order 42. It was 30 EUR."`);
+    // Its third sentence isn't quoted, and Coach is told so, with where to read it: what wasn't read is never taken for absent.
+    expect(steered.at(-1)!.text).toBe(`[taf Refunds run ${task.json.run} ended: Refund order 42] It finished. answer: "Refunded order 42. It was 30 EUR. …" ${CUT_SAID}`);
     expect(w.agents.runs.find((r) => r.id === boRun.id)!.steering ?? []).toEqual([]);
+    // When it reached Coach's run is kept, so a question Coach asks there after it stays in its chat; Bo's run has none.
+    expect(typeof await w.coach.get(taskEndedInKey(T, coachRun.id))).toBe("string");
+    expect(await w.coach.get(taskEndedInKey(T, boRun.id))).toBeUndefined();
     // Once ended, the ref is spent.
     expect((await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref })).body).toEqual({ taken: false });
   });
