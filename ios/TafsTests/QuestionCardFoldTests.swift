@@ -1,0 +1,36 @@
+import XCTest
+@testable import Tafs
+
+/// A question card answered in words, or taken back by Coach, is drawn folded with nothing to tap (as the Mac, Windows,
+/// Linux and Android draw it): `wrote` with "You answered in your own words.", and `no_answer` with `taken_back` with tafs
+/// cloud's own words for it, or that Coach changed the request where it sends none, never as answered.
+final class QuestionCardFoldTests: XCTestCase {
+    private func answer(_ json: String) throws -> TafsCloud.CardAnswer {
+        try JSONDecoder().decode(TafsCloud.CardAnswer.self, from: Data(json.utf8))
+    }
+
+    func testAWrittenPastOrTakenBackCardReadsSo() throws {
+        let wrote = try answer(#"{"state":"wrote","words":"Up to €5 each, €50 a day"}"#)
+        XCTAssertEqual(wrote.state, "wrote")
+        XCTAssertFalse(wrote.takenBack)
+        let said = try answer(#"{"state":"no_answer","words":"Taken back by Coach","taken_back":true}"#)
+        XCTAssertTrue(said.takenBack, "taken back, with tafs cloud's words")
+        XCTAssertEqual(said.words, "Taken back by Coach")
+        let bare = try answer(#"{"state":"no_answer","words":"","taken_back":true}"#)
+        XCTAssertTrue(bare.takenBack, "taken back, with none of its words")
+        let stopped = try answer(#"{"state":"no_answer","words":""}"#)
+        XCTAssertFalse(stopped.takenBack, "a card that only stopped waiting isn't taken back")
+    }
+
+    func testTheCardFoldsBeforeItAsks() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let card = try String(contentsOf: views.appendingPathComponent("QuestionsCard.swift"), encoding: .utf8)
+        guard let back = card.range(of: "} else if let recorded = model.setupThread.recorded(component.id), recorded.takenBack {"),
+              let wrote = card.range(of: "} else if model.setupThread.recorded(component.id)?.state == \"wrote\" {"),
+              let live = card.range(of: "} else if chatting {") else { return XCTFail("the question card's ways") }
+        XCTAssertLessThan(back.lowerBound, live.lowerBound, "taken back folds before the card asks")
+        XCTAssertLessThan(wrote.lowerBound, live.lowerBound, "written past folds before the card asks")
+        XCTAssertTrue(card.contains("said.isEmpty ? Words.Coach.setupChangedRequestSeeBelow : said"), "taken back never reads as answered")
+        XCTAssertTrue(card.contains("OutcomeLine(text: Words.Coach.Answer.wrote, tone: Theme.ok)"), "written past says so")
+    }
+}
