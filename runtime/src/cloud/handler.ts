@@ -2843,9 +2843,10 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     : await keptPlan(me.tenantID, deps).then((p) => p?.kind === "none"));
   if (noPlan) waits = planWait = true;
 
-  // The queue that's there is the first check's to hand over only where the taf works now, or at its Start's tap; else that
-  // check notes where the list ends, and the taf works on what comes after.
-  if (workCheck) workCheck = { ...workCheck, first: !draftID || waits ? workCheck.first ?? "all" : worksNow ? "all" : "new" };
+  // The queue that's there is the first check's to hand over only where its approval said the taf works as soon as it's set
+  // up, whether that's now or at its Start's tap; else that check notes where the list ends, and the taf works on what comes
+  // after. A taf that waits for its Start keeps what its approval said: "from now on" isn't the whole queue at the tap.
+  if (workCheck) workCheck = { ...workCheck, first: !draftID ? workCheck.first ?? "all" : worksNow ? "all" : "new" };
   // A read that asks its person each time opens a card, and the check of a schedule has no run that waits for the yes: such a
   // taf has none. Its run starts at its hour and asks there. With no check to keep it quiet, that's at most once an hour.
   const asked = looks === "asks" ? workCheck : undefined;
@@ -14899,7 +14900,8 @@ async function finishedChat(me: KIFFIdentity, session: string, deps: Deps): Prom
   if (!read || !handedOver(read.events) || spokeSinceHandover(read.events)) return false;
   const handoverRun = read.events.findLast((e) => handedOver([e]))?.run;
   const ended = handoverRun ? await deps.coach?.get(taskEndedInKey(me.tenantID, handoverRun)).catch(() => undefined) : undefined;
-  if (typeof ended === "string" && spokeAfterTaskEnded(read.events, ended)) return false;
+  const goOn = handoverRun ? await deps.coach?.get(goOnRunKey(me.tenantID, handoverRun)).catch(() => undefined) : undefined;
+  if (typeof ended === "string" && spokeAfterTaskEnded(read.events, ended, typeof goOn === "string" ? [goOn] : [])) return false;
   try {
     return !(await waitsInChat(me, session, read.events, deps));
   } catch (err) {
@@ -14973,19 +14975,23 @@ export function spokeSinceHandover(events: ReadonlyArray<{ kind: string; run?: s
  * Whether Coach spoke to its person in the run that handed a taf over, after its taf's first run ended and its end reached
  * that run (`ended`, when tafs cloud told it), and they haven't spoken since: a question Coach asks there is theirs to
  * answer in that chat. Its closing words before that run waited aren't, so a new job written there still opens a new chat.
- * By when and which run, never by the words (31 December: "I don't know." to such a question opened a new chat).
+ * Where Coach's turn had ended first, tafs cloud's go-on turn (`goOn`) speaks for it, and counts the same (31 December, again:
+ * "Yes." to its offer opened a new chat). By when and which run, never by the words (31 December: "I don't know." to such a
+ * question opened a new chat).
  */
-export function spokeAfterTaskEnded(events: ReadonlyArray<{ kind: string; run?: string; time?: string; body?: unknown }>, ended: string): boolean {
+export function spokeAfterTaskEnded(events: ReadonlyArray<{ kind: string; run?: string; time?: string; body?: unknown }>, ended: string, goOn: readonly string[] = []): boolean {
   const at = events.findLastIndex((e) => handedOver([e]));
   if (at < 0) return false;
   const last = events.slice(at + 1).findLast((e) => e.kind === "owner_message" || e.kind === "agent_message" || e.kind === "report");
-  if (!last || last.kind !== "agent_message" || last.run !== events[at]!.run) return false;
+  if (!last || last.kind !== "agent_message" || (last.run !== events[at]!.run && !goOn.includes(last.run ?? ""))) return false;
   const said = Date.parse(last.time ?? ""), told = Date.parse(ended);
   return Number.isFinite(said) && Number.isFinite(told) && said > told;
 }
 
-/** Where tafs cloud keeps when a taf's end reached a Coach run at work (tellRunEnded), and how long. */
+/** Where tafs cloud keeps when a taf's end reached a Coach run at work (tellRunEnded), or its chat by a go-on turn, and how long. */
 export const taskEndedInKey = (tenant: string, run: string) => `${tenant}#task-ended-in#${run}`;
+/** The go-on turn tafs cloud started in a hand-over's chat (goOnAfterTask), by the hand-over's run: its words are Coach's to its person. */
+export const goOnRunKey = (tenant: string, run: string) => `${tenant}#go-on-run#${run}`;
 export const TASK_ENDED_IN_KEPT_MS = 90 * 24 * 3600_000;
 
 /**
@@ -20282,8 +20288,14 @@ async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, lin
   if ((fresh?.n ?? 0) >= GO_ON_TURNS) return false;
   const until = fresh ? new Date(fresh.until) : new Date(now.getTime() + GO_ON_WINDOW_MS);
   await deps.coach.put(key, { n: (fresh?.n ?? 0) + 1, until: until.toISOString() }, until);
-  await deps.agents.startRun(tenant, setup.id, `${COACH_LINES}\n${line}\n${GO_ON}`,
+  const told = now.toISOString(), keptUntil = new Date(now.getTime() + TASK_ENDED_IN_KEPT_MS);
+  // When the end reached this chat, kept before the turn starts, so whatever Coach says in it comes after.
+  await deps.coach.put(taskEndedInKey(tenant, task.coachRun), told, keptUntil).catch((err) => console.error("the end's moment not kept:", errorKind(err)));
+  const goOn = await deps.agents.startRun(tenant, setup.id, `${COACH_LINES}\n${line}\n${GO_ON}`,
     { session: coach.session, noTools: true, dedupKey: `go-on:${r.id}`, source: "go-on" });
+  // Coach's words in this turn are to its person, as they'd be in the hand-over's own run: a reply to them stays in this chat
+  // (finishedChat). Its input is ours, so the turn reads as one somebody started unless it's kept as Coach's.
+  if (goOn?.id) await deps.coach.put(goOnRunKey(tenant, task.coachRun), goOn.id, keptUntil).catch((err) => console.error("the go-on turn not kept:", errorKind(err)));
   return true;
 }
 

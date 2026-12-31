@@ -6,7 +6,7 @@ import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_J
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { keepSignedOut, SIGNED_OUT_KEPT_MS } from "../src/cloud/signed-out.js";
-import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced, quotedForCoach, CUT_SAID, taskEndedInKey, NO_TOOLS_SAID, WHOLE_SAID_NO_TOOLS, coachLine } from "../src/cloud/handler.js";
+import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced, quotedForCoach, CUT_SAID, taskEndedInKey, goOnRunKey, NO_TOOLS_SAID, WHOLE_SAID_NO_TOOLS, coachLine } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
 import { readMissions } from "../src/cloud/missions.js";
@@ -1800,6 +1800,9 @@ describe("Coach's tools (kiff/tafs#206)", () => {
       expect(next.session).toBe(coach.session);
       expect(next.requester).toBeUndefined();
       expect(w.agents.toolless.has(next.id)).toBe(true);
+      // Kept as Coach's turn in that chat, after the end reached it: a reply to what it says stays there (finishedChat).
+      expect(await w.coach.get(goOnRunKey(T, coach.id))).toBe(next.id);
+      expect(typeof await w.coach.get(taskEndedInKey(T, coach.id))).toBe("string");
       const input = (w.agents.events.get(next.session)!.at(-1)!.body as { text: string }).text;
       expect(input).toBe(`${COACH_LINES}\n[taf Refunds run ${task} ended: Refund order 42] It finished. answer: "Refunded order 42." ${NO_TOOLS_SAID}\n${GO_ON}`);
       // Told once, in the turn: no line waits to go before Ana's next message too.
