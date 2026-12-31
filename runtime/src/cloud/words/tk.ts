@@ -292,6 +292,7 @@ export const tk: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Her aý, ${day} senesinde sagat ${t}`,
   dial_last_day_at: (t: string) => `Her aýyň soňky güni sagat ${t}`,
   dial_times_a_day: (times: string[]) => `Her gün sagat ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Her sagatda, ${mm}-nji minutda`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} aralygynda` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Bir gezek, ${day} sagat ${time}`,
@@ -300,7 +301,7 @@ export const tk: Partial<Words> = {
   card_reads_all: "Her işledilende diňe täzeleri däl, şol ýerdäki ähli zady görýär",
   card_reads_new_after_first: "Ilkinji gezekden soň her gezek diňe täzeleri görýär",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} aralygynda her ${n} minutdan${weekdays ? ", iş günleri" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} sagat ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Her hepde: ${list(days(nums(ds)))} sagat ${t}`,
   dial_next: (t: string) => `, indiki ${t}`,
   dial_paused_after: ", saklanan",
   dial_checks_first: "ilki täze işi barlaýar",

@@ -9,7 +9,8 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, handle, runsRead, runsReadWords, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { triggerOf, wakeOf } from "../src/cloud/triggers.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, hourWords, runsRead, runsReadWords, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -1253,6 +1254,24 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       expect(await line(card), JSON.stringify(card)).toBe(plain);
     }
     expect((await handOffWorld(services(), { once: DAY })).words).not.toContain("Once");
+  });
+
+  // 31 Dec: the card's hour said "Thursday at 15:00" where Coach was told "Thursdays at 15:00". It takes the dial's words, which
+  // the engine's shared cases hold, and keeps its own only where the dial has none closer than "On a schedule".
+  it("says a card's hour in the dial's words, as Coach is told it, and its own words where the dial has none", () => {
+    const now = new Date("2026-12-31T19:00:00Z");
+    const hour = (cron: string) => hourWords(triggerOf({ cron }, "UTC") ?? wakeOf({ cron }, "UTC"), cron, "UTC", "en", now);
+    expect(hour("0 15 * * 4")).toBe("Thursdays at 15:00 \u00b7 UTC");
+    expect(hour("30 7 * * 1,3,5")).toBe("Mondays, Wednesdays and Fridays at 07:30 \u00b7 UTC");
+    expect(hour("*/30 9-17 * * 1-5")).toBe("Every 30 minutes from 09:00 to 18:00 on weekdays \u00b7 UTC");
+    expect(hour("30 7,19 * * *")).toBe("Every day at 07:30, 19:30 \u00b7 UTC");
+    // No hour in it, so no zone.
+    expect(hour("0 * * * *")).toBe("Every hour");
+    expect(hour("*/15 * * * *")).toBe("Every 15 minutes");
+    // Forms the dial can't word yet keep the card's own, and never read "On a schedule" where the card had better.
+    expect(hour("0 9,17 * * 1-5")).toBe("Weekdays at 09:00 and 17:00 \u00b7 UTC");
+    expect(hour("0 20-23 * * *")).toBe("Every hour from 20:00 to 24:00 \u00b7 UTC");
+    expect(hour("0 9 * 1 *")).toBe("On a schedule");
   });
 
   it("an hour on a card says that it's Coach's suggestion, unless its words stand in what the person typed", async () => {

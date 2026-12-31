@@ -1098,6 +1098,7 @@ export const en = {
   dial_monthly_at: (day: number | string, t: string) => `On day ${day} of each month at ${t}`,
   dial_last_day_at: (t: string) => `On the last day of each month at ${t}`,
   dial_times_a_day: (times: string[]) => `Every day at ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Every hour at :${mm}`,
   dial_n_a_day: (n: number) => `${n} a day`,
   // The days by name ("Monday and Friday at 09:00"), as every other language says them, never their codes ("mon at 09:00").
   dial_weekly_at: (codes: string[], t: string) => `${list(codes.map((c) => day(code(c))))} at ${t}`,

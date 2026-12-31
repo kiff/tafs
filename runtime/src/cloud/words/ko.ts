@@ -955,6 +955,7 @@ export const ko: Words = {
   dial_monthly_at: (day: number | string, t: string) => `매월 ${day}일 ${t}`,
   dial_last_day_at: (t: string) => `매월 말일 ${t}`,
   dial_times_a_day: (times: string[]) => `매일 ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `매시 ${mm}분`,
   dial_n_a_day: (n: number) => `하루 ${n}회`,
   dial_weekly_at: (codes: string[], t: string) => `매주 ${list(codes.map((c) => day(code(c), "long")))} ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>

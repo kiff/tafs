@@ -976,6 +976,7 @@ export const he: Partial<Words> = {
   dial_monthly_at: (dayOf, t) => `ביום ${dayOf} בכל חודש ב-${t}`,
   dial_last_day_at: (t) => `ביום האחרון בכל חודש ב-${t}`,
   dial_times_a_day: (times) => `כל יום ב-${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `כל שעה בדקה ${mm}`,
   dial_n_a_day: (n) => `${n} ביום`,
   dial_weekly_at: (codes, t) => `בכל ${list(codes.map((c) => day(code(c))))} ב-${t}`,
   dial_every_on: (every, between, codes) => `${every}${between ? ` מ-${between.from} עד ${between.to}` : ""}${codes.length ? ` בימים ${list(codes.map((c) => day(code(c))))}` : ""}`,

@@ -291,6 +291,7 @@ export const el: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Στις ${day} κάθε μήνα, στις ${t}`,
   dial_last_day_at: (t: string) => `Την τελευταία μέρα κάθε μήνα στις ${t}`,
   dial_times_a_day: (times: string[]) => `Κάθε μέρα στις ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Κάθε ώρα στο :${mm}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` από ${between.from} έως ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Μία φορά, ${day}, στις ${time}`,
@@ -299,7 +300,7 @@ export const el: Partial<Words> = {
   card_reads_all: "Κάθε εκτέλεση κοιτά ό,τι υπάρχει, όχι μόνο τα νέα",
   card_reads_new_after_first: "Μετά την πρώτη εκτέλεση, κάθε εκτέλεση κοιτά μόνο τα νέα",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Κάθε ${n} λεπτά από ${from} έως ${to}${weekdays ? " τις καθημερινές" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} στις ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Κάθε εβδομάδα: ${list(days(nums(ds)))} στις ${t}`,
   dial_next: (t: string) => `, επόμενη ${t}`,
   dial_paused_after: ", σε παύση",
   dial_checks_first: "ελέγχει πρώτα για νέα δουλειά",

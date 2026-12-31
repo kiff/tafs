@@ -41,6 +41,13 @@ describe("the dial", () => {
     expect(k.setting).toEqual({ wakes: [{ kind: "door" }, { kind: "schedule", form: "weekdays", at: "09:00" }], busy: "skip", results: ["door_reply", "app"] });
   });
 
+  // The engine's own cases, kept byte for byte in vectors/: what Coach is told a timetable is, the dial and the card say too.
+  it("says each shared timetable case as kiff/agents tells Coach, or \"On a schedule\" where it has no words", () => {
+    const shared = JSON.parse(readFileSync(new URL("../../vectors/cron-words.json", import.meta.url), "utf8")) as { cases: Array<{ cron: string; words: string }> };
+    expect(shared.cases.length).toBeGreaterThan(10);
+    for (const c of shared.cases) expect(cronWords(c.cron).words, c.cron).toBe(c.words || "On a schedule");
+  });
+
   it("says every ring in the person's language: its stops, states, taps, times and the rim", () => {
     const fr = knobOf({ ...base, lang: "fr" });
     expect(fr.wakes.map((w) => [w.label, w.state, w.tap ?? null])).toEqual([
@@ -60,14 +67,16 @@ describe("the dial", () => {
     expect(fr.what[0]).toMatchObject({ label: "Demander à Coach", state: "Demander" });
     // The setting each stop sends back is the same in every language: only words change.
     expect(fr.setting).toEqual(knobOf(base).setting);
-    // A schedule read back from cron, in German and Polish, with the weekday in the language.
-    expect(cronWords("0 9 * * 1,5", "de").words).toBe(`${new Intl.ListFormat("de", { type: "conjunction" }).format(["Montag", "Freitag"])} um 09:00`);
+    // A schedule read back from cron, in German and Polish, with the weekday in the language, and said to come every week:
+    // a day's name alone can read as that one day.
+    expect(cronWords("0 9 * * 1,5", "de").words).toBe(`Jede Woche: ${new Intl.ListFormat("de", { type: "conjunction" }).format(["Montag", "Freitag"])} um 09:00`);
+    expect(cronWords("0 15 * * 4", "pl").words).toBe("Co tydzień: czwartek o 15:00");
     expect(cronWords("*/15 8-17 * * 1-5", "pl")).toEqual({ label: "Co 15 min", words: "Co 15 minut od 08:00 do 18:00 w dni robocze" });
     expect(cronWords("0 9 1 * *", "es")).toEqual({ label: "Mensual", words: "El día 1 de cada mes a las 09:00" });
-    // On the hour, every hour, as a timed taf's is: every hour, in each language's own words. Another minute has none of its own yet.
+    // On the hour, every hour, as a timed taf's is: every hour, in each language's own words; at another minute, that minute.
     expect(cronWords("0 * * * *").words).toBe("Every hour");
     expect(cronWords("0 * * * *", "es").label).toBe("Cada hora");
-    expect(cronWords("15 * * * *").words).toBe("On a schedule");
+    expect(cronWords("15 * * * *").words).toBe("Every hour at :15");
     // English as before.
     expect(cronWords("0 9 * * 1,5")).toEqual({ label: "Weekly", words: "Mondays and Fridays at 09:00" });
   });

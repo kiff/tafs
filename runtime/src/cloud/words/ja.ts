@@ -958,6 +958,7 @@ export const ja: Words = {
   dial_monthly_at: (day: number | string, t: string) => `毎月${day}日の${t}`,
   dial_last_day_at: (t: string) => `毎月末日の${t}`,
   dial_times_a_day: (times: string[]) => `毎日${times.join("、")}`,
+  dial_hourly_at: (mm: string) => `毎時${mm}分`,
   dial_n_a_day: (n: number) => `1日${n}回`,
   dial_weekly_at: (codes: string[], t: string) => `毎週${list(codes.map((c) => day(code(c), "long")))}の${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>

@@ -1,0 +1,1 @@
+- **A new taf's card says when it works in the same words Coach is told** (all languages): "Thursdays at 15:00", not "Thursday", and a taf at a minute past each hour, or at several hours a day, now reads as such on the card and the dial.

@@ -292,6 +292,7 @@ export const hy: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Ամեն ամսվա ${day}-ին ժամը ${t}`,
   dial_last_day_at: (t: string) => `Ամեն ամսվա վերջին օրը ժամը ${t}`,
   dial_times_a_day: (times: string[]) => `Ամեն օր ժամը ${times.join(", ")}`,
+  dial_hourly_at: (mm: string) => `Ամեն ժամ՝ :${mm}-ին`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}-ից մինչև ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Մեկ անգամ, ${day}, ժամը ${time}`,
@@ -300,7 +301,7 @@ export const hy: Partial<Words> = {
   card_reads_all: "Յուրաքանչյուր գործարկում նայում է այնտեղ եղած ամեն ինչին, ոչ միայն նորին",
   card_reads_new_after_first: "Առաջին գործարկումից հետո յուրաքանչյուր գործարկում նայում է միայն նորին",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Ամեն ${n} րոպեն մեկ՝ ${from}-ից մինչև ${to}${weekdays ? ", աշխատանքային օրերին" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} ժամը ${t}`,
+  dial_days_at: (ds: number[], t: string) => `Ամեն շաբաթ՝ ${list(days(nums(ds)))} ժամը ${t}`,
   dial_next: (t: string) => `, հաջորդը՝ ${t}`,
   dial_paused_after: ", դադարեցված",
   dial_checks_first: "նախ ստուգում է նոր աշխատանքը",

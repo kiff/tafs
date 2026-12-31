@@ -59,7 +59,7 @@ import { lineWhereNoWordsAre, NOTE_UNREAD, notedNames, notedSendingOutside, undi
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { keepSignedOut, keptSignedOut } from "./signed-out.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
-import { changeWords, dayIn, DOES, doorFor, type DraftChange, heardThrough, knobOf, type KnobSetting, recipeOf, sameDial, settingWords, SLACK_DOOR_EVENTS, type WaitOnOwner, waitsOnOwner } from "./knob.js";
+import { changeWords, cronWords, dayIn, DOES, doorFor, type DraftChange, heardThrough, knobOf, type KnobSetting, recipeOf, sameDial, settingWords, SLACK_DOOR_EVENTS, type WaitOnOwner, waitsOnOwner } from "./knob.js";
 import { goOnWith, wantsSignature } from "./go-on.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
@@ -82,7 +82,7 @@ import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reen
 import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
-import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, hoursLang, placedWords, triggerOf, triggerWords, wakeOf } from "./triggers.js";
+import { type Check, checkOf, hasHour, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, hoursLang, placedWords, triggerOf, triggerWords, wakeOf } from "./triggers.js";
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, momentOf, plusDays, timesWords } from "./calendar.js";
 import { firesAt } from "./cron.js";
 
@@ -6478,6 +6478,16 @@ export function runsRead(taf: unknown): "new" | "all" | undefined {
 }
 
 /**
+ * When a card's new taf works, in words: the dial's for its cron (cronWords), as Coach's read-back says it, with where its hour
+ * is, else the trigger's own (placedWords), for a timetable the dial says nothing closer of than "On a schedule".
+ */
+export function hourWords(trigger: Trigger, cron: string | undefined, zone: string | undefined, lang: Lang, now: Date): string {
+  const hours = hoursLang(lang), dial = cron ? cronWords(cron, hours).words : "";
+  if (!dial || dial === wordsIn(hours).dial_on_schedule) return placedWords(trigger, zone, lang, now);
+  return zone && hasHour(trigger) ? `${dial} \u00b7 ${placeOfZone(zone, hours)}` : dial;
+}
+
+/**
  * What a card says each run is handed. A check's first run takes what's there where the card says it works as soon as it's set
  * up: "only what's new" is then said of the runs after it, so the card's two sentences never say different things of the first.
  */
@@ -6518,7 +6528,9 @@ async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: Thre
     // yes, and a timed one reads everything there at each run. Said from the same values the taf is made with, never Coach's text.
     const reads = time.cron ? runsRead(card?.taf) : undefined;
     const handed = reads && sentence(runsReadWords(reads, !!time.at_setup, lang), lang);
-    const said = (where?: string) => [trigger && whose(placedWords(trigger, where, lang, now), card?.suggested), handed, first].filter(Boolean).join(" ");
+    // The hour in the dial's words wherever it has them, the words Coach is told for it too (kiff/agents' read-back reads the same
+    // cases), with where it's said as before; a timetable the dial has no words for keeps the card's own.
+    const said = (where?: string) => [trigger && whose(hourWords(trigger, time.cron, where, lang, now), card?.suggested), handed, first].filter(Boolean).join(" ");
     // The zone's name gives way where both sentences don't fit the card with it, as it does for a hand-off.
     const line = said(zone), short = theirs ? said() : undefined;
     out.set(c, { time, zone, line: short && line.length > HANDS_OFF_WORDS_MAX ? short : line, ...(short ? { short } : {}) });

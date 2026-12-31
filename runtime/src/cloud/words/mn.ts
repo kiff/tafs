@@ -291,6 +291,7 @@ export const mn: Partial<Words> = {
   dial_monthly_at: (day: number | string, t: string) => `Сар бүрийн ${day} дэх өдөр ${t} цагт`,
   dial_last_day_at: (t: string) => `Сар бүрийн сүүлийн өдөр ${t} цагт`,
   dial_times_a_day: (times: string[]) => `Өдөр бүр ${times.join(", ")} цагт`,
+  dial_hourly_at: (mm: string) => `Цаг бүрийн ${mm} дахь минутад`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} хооронд` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Нэг удаа, ${day}, ${time} цагт`,
@@ -299,7 +300,7 @@ export const mn: Partial<Words> = {
   card_reads_all: "Ажиллах бүртээ зөвхөн шинийг биш, тэнд байгаа бүхнийг хардаг",
   card_reads_new_after_first: "Эхний ажиллагааны дараа ажиллах бүртээ зөвхөн шинийг хардаг",
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} хооронд ${n} минут тутам${weekdays ? ", ажлын өдрүүдэд" : ""}`,
-  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t} цагт`,
+  dial_days_at: (ds: number[], t: string) => `Долоо хоног бүр: ${list(days(nums(ds)))} ${t} цагт`,
   dial_next: (t: string) => `, дараагийнх ${t}`,
   dial_paused_after: ", түр зогссон",
   dial_checks_first: "эхлээд шинэ ажил байгаа эсэхийг шалгана",
