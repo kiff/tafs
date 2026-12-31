@@ -9,7 +9,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, handle, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, runsRead, runsReadWords, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -7553,6 +7553,43 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     const TAF = { name: "Cleaning", kickoff: "Remind the team to clean the machine.", timed: true };
     const WHOLE = { cron: "0 9 * * 1-5", taf: TAF, tools: [] as string[] };
     const card = async (j: Awaited<ReturnType<typeof setup>>) => (await j.read()).body.components.at(-1);
+
+    // 31 Dec: a job said "from now on" was made as a timed taf, whose every run read the whole inbox, and its card said neither
+    // that nor its hour as it was made. A card that holds its taf says what each run is handed, from the taf's own check or
+    // timed, beside its hour and before its first run: the same values the taf is made with, never Coach's text.
+    it("says what each run of its taf is handed, from the taf it holds, beside its hour", async () => {
+      const w = wordsIn("en"), words = async (over: Record<string, unknown>) => ((await card(await setup({ ...WHOLE, ...over }))).component as { signs?: { words?: string } }).signs?.words ?? "";
+      const timed = await words({});
+      expect(timed).toContain(`${w.card_reads_all}.`);
+      expect(timed.indexOf(`${w.card_reads_all}.`)).toBeGreaterThan(timed.indexOf("09:00"));
+      // Every day at one hour, as NEXT 13's was made: said as a day, and never as every hour.
+      const daily = await words({ cron: "0 20 * * *" });
+      expect(daily).toContain("20:00");
+      expect(daily).toContain(`${w.card_reads_all}.`);
+      expect(daily).not.toMatch(/every hour/i);
+      // Every hour on the hour, a timed taf's commonest hour: said as every hour, never "On a schedule".
+      const hourly = await words({ cron: "0 * * * *" });
+      expect(hourly).toMatch(/^(Coach's suggestion: )?Every hour\./);
+      expect(hourly).toContain(`${w.card_reads_all}.`);
+      // With neither a check nor timed, or for one date, nothing is said of each run.
+      const { timed: _t, ...neither } = TAF;
+      expect(await words({ taf: neither })).not.toMatch(/Each run looks/);
+      expect(await words({ cron: undefined, once: "2027-01-14T09:00" })).not.toMatch(/Each run looks/);
+    });
+
+    it("says that each run looks only at what's new where its taf holds a check", async () => {
+      expect(runsRead({ check: { tool: "read_mail", cursor: "received" } })).toBe("new");
+      expect(runsRead({ timed: true })).toBe("all");
+      for (const taf of [undefined, null, [], "x", {}, { timed: false }, { timed: "true" }, { check: "x" }, { check: [] }]) expect(runsRead(taf), JSON.stringify(taf)).toBeUndefined();
+      // A check wins over a timed that came with it: the check is what hands each run its work.
+      expect(runsRead({ check: { tool: "read_mail", cursor: "received" }, timed: true })).toBe("new");
+      // Its words: with a first run at setup on what's there, "only what's new" is said of the runs after it.
+      const w = wordsIn("en");
+      expect(runsReadWords("new", false, "en")).toBe(w.card_reads_new);
+      expect(runsReadWords("new", true, "en")).toBe(w.card_reads_new_after_first);
+      expect(runsReadWords("all", true, "en")).toBe(w.card_reads_all);
+      expect(runsReadWords("all", false, "en")).toBe(w.card_reads_all);
+    });
 
     it("is drawn with its yes once its taf is known to be one that can be made, checked once", async () => {
       const j = await setup(WHOLE);

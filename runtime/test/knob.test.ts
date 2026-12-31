@@ -64,6 +64,10 @@ describe("the dial", () => {
     expect(cronWords("0 9 * * 1,5", "de").words).toBe(`${new Intl.ListFormat("de", { type: "conjunction" }).format(["Montag", "Freitag"])} um 09:00`);
     expect(cronWords("*/15 8-17 * * 1-5", "pl")).toEqual({ label: "Co 15 min", words: "Co 15 minut od 08:00 do 18:00 w dni robocze" });
     expect(cronWords("0 9 1 * *", "es")).toEqual({ label: "Mensual", words: "El día 1 de cada mes a las 09:00" });
+    // On the hour, every hour, as a timed taf's is: every hour, in each language's own words. Another minute has none of its own yet.
+    expect(cronWords("0 * * * *").words).toBe("Every hour");
+    expect(cronWords("0 * * * *", "es").label).toBe("Cada hora");
+    expect(cronWords("15 * * * *").words).toBe("On a schedule");
     // English as before.
     expect(cronWords("0 9 * * 1,5")).toEqual({ label: "Weekly", words: "Mondays and Fridays at 09:00" });
   });

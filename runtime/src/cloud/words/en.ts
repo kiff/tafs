@@ -1106,6 +1106,10 @@ export const en = {
     `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${list(codes.map((c) => day(code(c))))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Once, on ${day} at ${time}`,
   dial_at_setup: (on: string) => `Once as soon as it's set up: ${on}`,
+  /** On a new taf's approval card, after its timetable: what each run is handed, from its check, or a timed taf's whole read. */
+  card_reads_new: "Each run looks only at what's new since it was approved",
+  card_reads_all: "Each run looks at everything that's there, not only what's new",
+  card_reads_new_after_first: "After its first run, each run looks only at what's new",
   dial_wakes_door: "Wakes on its door",
   dial_wakes_vendor: "Wakes on a vendor's event",
   // `every` is everyWords as it reads mid-line: "every 15 minutes", "every 4 hours".

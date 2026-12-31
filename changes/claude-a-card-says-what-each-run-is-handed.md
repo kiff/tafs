@@ -1,0 +1,1 @@
+- **A new taf's approval card says what each of its runs looks at** (all languages): only what's new since it was approved, or everything that's there each time, beside when it runs. A timetable on the hour, every hour, now reads "Every hour" on the card and the dial, not "On a schedule".
