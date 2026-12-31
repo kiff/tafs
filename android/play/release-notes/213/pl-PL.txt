@@ -1,6 +1,4 @@
 Nowości:
 • Przed pierwszym odciskiem palca jedna strona wyjaśnia, do czego służy i że zostaje w Twoim telefonie.
 • Zatwierdzając pierwszy taf, najpierw widzisz jego Card na osobnej stronie.
-• Gdy Coach wskaże taf do zadania, jego karta otwiera czat tego tafa z Twoimi słowami gotowymi do wysłania.
 • Krok czekający na Twoje „tak” pokazuje każdą liczbę, którą wysyła, np. procent lub liczbę miesięcy.
-• „Otwórz w czacie tafa” pojawia się tylko przy tafie, którego możesz o coś poprosić.

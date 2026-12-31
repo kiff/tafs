@@ -1,6 +1,4 @@
 Novidades:
 • Antes da sua primeira digital, uma página explica para que ela serve e que ela fica no seu telefone.
 • Ao aprovar seu primeiro taf, você vê primeiro o Card dele numa página própria.
-• Quando o Coach indica o taf de um trabalho, o cartão abre o chat desse taf com suas palavras prontas para enviar.
 • Uma etapa que espera seu sim mostra cada número que envia, como uma porcentagem ou uma quantidade de meses.
-• “Abrir no chat do taf” só aparece para um taf ao qual você pode pedir.

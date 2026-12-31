@@ -1,6 +1,4 @@
 Nouveautés :
 • Avant votre première empreinte, une page dit à quoi elle sert et qu'elle reste sur le téléphone.
 • Approuver votre premier taf montre d'abord sa Card sur sa propre page.
-• Quand Coach nomme le taf d'un travail, sa carte ouvre sa conversation avec vos mots prêts à envoyer.
 • Une étape qui attend votre oui montre chaque chiffre envoyé, comme un pourcentage ou un nombre de mois.
-• « Ouvrir dans le chat du taf » n'apparaît que pour un taf que vous pouvez solliciter.
