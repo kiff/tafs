@@ -23,11 +23,12 @@ NOVIDADES DA 1.3.9
 • Uma foto numa conversa aparece como imagem. Com um toque, abre em grande para ampliar, guardar em Fotografias ou partilhar.
 • Pode recusar uma alteração que o Coach propõe para um taf: o cartão tem o botão “Recusar” e, depois de o premir, essa versão aparece como recusada.
 • “O seu resumo” fica tal como o está a ler: nada de novo ocupa o lugar dele enquanto está aberto e, se uma atualização falhar, o que está mostrado mantém-se.
+• Uma nova versão de um taf diz o que muda e o que fica, nas palavras do KIFF. Uma versão que não o consiga dizer não pode ser aprovada.
+• “Precisa de si” lista tudo o que aguarda numa só ordem, do mais recente. Uma pergunta que expirou passa para o chat do próprio taf.
+• Quando volta a iniciar sessão, vê que ligações isso recupera antes de dizer sim, e o seu sim vale só para essa lista.
+• Sem internet, o que escreve num chat aguarda, e é enviado sozinho assim que voltar a estar online.
+• Um passo que aguarda o seu sim mostra cada número que enviaria, como uma percentagem ou um número de meses.
 
 NOVIDADES DA 1.3.8
 • O chat de cada taf também tem a sua própria caixa: o que escreveu e anexou fica lá à espera quando abre outra conversa, e continua lá quando volta.
 • Uma fotografia ou ficheiro que não foi carregado diz porquê e pode ser tentado de novo, e é carregado sozinho assim que a rede volta. Uma mensagem já não sai sem ele.
-
-NOVIDADES DA 1.3.7
-• Cada conversa com o Coach tem a sua própria caixa: o que escreveu e anexou fica lá à espera quando abre outra, e continua lá quando volta.
-• Uma mensagem ao Coach vai só para a conversa em que a escreveu, e só uma vez. Se não puder ser enviada, fica nessa conversa para a enviar de novo.

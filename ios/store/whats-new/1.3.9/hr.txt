@@ -23,11 +23,12 @@ NOVO U VERZIJI 1.3.9
 • Fotografija u razgovoru prikazuje se kao slika. Dodirom se otvara u velikom, za zumiranje, spremanje u Fotografije ili dijeljenje.
 • Promjenu koju Coach predloži za taf možete odbiti: na njezinoj kartici je gumb „Odbijte”, a nakon što ga pritisnete, ta se verzija prikazuje kao odbijena.
 • „Vaš sažetak” ostaje kakav ga čitate: dok je otvoren, ništa novo ne dolazi na njegovo mjesto, a ako osvježavanje ne uspije, ostaje ono što je prikazano.
+• Nova verzija tafa riječima KIFF-a kaže što se mijenja, a što ostaje. Verzija koja to ne može reći ne može se odobriti.
+• „Čeka vas” prikazuje sve što čeka u jednom redoslijedu, od najnovijeg. Pitanje kojem je isteklo vrijeme prelazi u chat svog tafa.
+• Kad se ponovno prijavite, prije svog „da” vidite koje veze to vraća, a vaše „da” vrijedi samo za taj popis.
+• Bez interneta ono što napišete u chatu čeka i šalje se samo čim ponovno budete na mreži.
+• Korak koji čeka vaše „da” prikazuje svaki broj koji bi poslao, npr. postotak ili broj mjeseci.
 
 NOVO U VERZIJI 1.3.8
 • I chat svakog tafa ima vlastito polje: ono što ste napisali i priložili čeka vas ondje kad otvorite drugi razgovor, i još je ondje kad se vratite.
 • Fotografija ili datoteka koja se nije prenijela kaže zašto i može se pokušati ponovno, a prenese se sama čim se mreža vrati. Poruka više ne odlazi bez nje.
-
-NOVO U VERZIJI 1.3.7
-• Svaki razgovor s Coachem ima vlastito polje: ono što ste napisali i priložili čeka vas ondje kad otvorite drugi razgovor, i još je ondje kad se vratite.
-• Poruka Coachu ide samo u razgovor u kojem ste je napisali, i samo jednom. Ako se ne može poslati, ostaje u tom razgovoru kako biste je mogli ponovno poslati.

@@ -23,11 +23,12 @@ NOWOŚCI W WERSJI 1.3.9
 • Zdjęcie w czacie widać jako obraz. Po dotknięciu otwiera się w dużym widoku, do powiększenia, zapisania w Zdjęciach lub udostępnienia.
 • Możesz odrzucić zmianę, którą Coach proponuje dla tafa: na jej karcie jest przycisk „Odrzuć”, a po jego naciśnięciu ta wersja jest oznaczona jako odrzucona.
 • „Twój przegląd” zostaje taki, jak go czytasz: dopóki jest otwarty, nic nowego nie zajmuje jego miejsca, a gdy odświeżenie się nie uda, zostaje to, co widać.
+• Nowa wersja tafa mówi słowami KIFF, co się zmienia, a co zostaje. Wersji, która nie potrafi tego powiedzieć, nie da się zatwierdzić.
+• „Czeka na Ciebie” pokazuje wszystko, co czeka, w jednej kolejności, od najnowszych. Pytanie, które wygasło, trafia do czatu jego tafa.
+• Gdy zalogujesz się ponownie, przed Twoim „tak” zobaczysz, które połączenia to przywraca, a Twoje „tak” obejmuje tylko tę listę.
+• Bez internetu to, co piszesz na czacie, czeka i wysyła się samo, gdy tylko wrócisz online.
+• Krok czekający na Twoje „tak” pokazuje każdą liczbę, którą by wysłał, np. procent lub liczbę miesięcy.
 
 NOWOŚCI W WERSJI 1.3.8
 • Czat każdego tafa też ma własne pole: wpisany tekst i załączniki czekają tam, gdy otworzysz inną rozmowę, i nadal tam są, gdy wrócisz.
 • Zdjęcie lub plik, który się nie wysłał, mówi dlaczego i można spróbować ponownie, a wyśle się sam, gdy wróci sieć. Wiadomość nie wychodzi już bez niego.
-
-NOWOŚCI W WERSJI 1.3.7
-• Każda rozmowa z Coachem ma własne pole: wpisany tekst i załączniki czekają tam, gdy otworzysz inną rozmowę, i nadal tam są, gdy wrócisz.
-• Wiadomość do Coacha trafia tylko do rozmowy, w której została napisana, i tylko raz. Jeśli nie da się jej wysłać, zostaje w tej rozmowie, by można ją było wysłać ponownie.

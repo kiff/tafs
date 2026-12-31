@@ -23,11 +23,8 @@ BARU DI 1.3.9
 • Foto di obrolan tampil sebagai gambar. Sekali ketuk, foto terbuka besar untuk diperbesar, disimpan ke Foto, atau dibagikan.
 • Anda bisa menolak perubahan yang ditawarkan Coach untuk taf: kartunya punya tombol “Tolak”, dan setelah Anda menekannya, versi itu tampil sebagai ditolak.
 • “Ringkasan Anda” tetap seperti yang sedang Anda baca: tidak ada yang baru menggantikannya selama terbuka, dan jika penyegaran gagal, yang ditampilkan tetap ada.
-
-BARU DI 1.3.8
-• Obrolan setiap taf juga punya kotaknya sendiri: yang sudah Anda ketik dan lampirkan menunggu di sana saat Anda membuka percakapan lain, dan masih ada saat Anda kembali.
-• Foto atau file yang gagal diunggah menyebutkan alasannya dan bisa dicoba lagi, lalu terunggah sendiri begitu jaringan kembali. Pesan tidak lagi terkirim tanpanya.
-
-BARU DI 1.3.7
-• Setiap percakapan dengan Coach punya kotaknya sendiri: yang sudah Anda ketik dan lampirkan menunggu di sana saat Anda membuka percakapan lain, dan masih ada saat Anda kembali.
-• Pesan ke Coach hanya masuk ke percakapan tempat Anda menulisnya, dan hanya sekali. Jika tidak bisa dikirim, pesan tetap ada di percakapan itu untuk dikirim lagi.
+• Versi baru sebuah taf menyebut apa yang berubah dan apa yang tetap, dengan kata-kata KIFF sendiri. Versi yang tidak bisa menyebutnya tidak dapat disetujui.
+• “Menunggu Anda” menampilkan semua yang menunggu dalam satu urutan, yang terbaru lebih dulu. Pertanyaan yang kedaluwarsa pindah ke obrolan taf-nya sendiri.
+• Saat Anda masuk lagi, Anda melihat koneksi mana yang dipulihkan sebelum menyetujuinya, dan persetujuan Anda hanya berlaku untuk daftar itu.
+• Tanpa internet, apa yang Anda tulis di obrolan menunggu, lalu terkirim sendiri begitu Anda kembali online.
+• Langkah yang menunggu persetujuan Anda menampilkan setiap angka yang akan dikirimnya, misalnya persentase atau jumlah bulan.
