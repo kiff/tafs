@@ -1,0 +1,1 @@
+- Android 214's Play notes name only what was seen on its build: the page before a fingerprint, and every figure a waiting step sends.
