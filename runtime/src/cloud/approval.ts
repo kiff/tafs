@@ -2449,7 +2449,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
     return {
       outcome: "sign",
       ask: {
-        id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${reask}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
+        id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${reask}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, draft?.label, grant.agent_name)), key: "critical",
         planque: { grant: grant.id, body: { digest: reask } },
       },
     };
@@ -2523,7 +2523,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       outcome: "sign",
       ask: {
         id, step: "tools_and_cards", scheme: "kiff.requests.v1", message: "",
-        reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
+        reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, draft?.label, grant.agent_name)), key: "critical",
         planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
         kiff: { draft: ask.draft, version: checked.draft.version },
       },
@@ -2541,7 +2541,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       outcome: "sign",
       ask: {
         id, step: "key_and_cards", scheme: "kiff.requests.v1", message: "",
-        reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
+        reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, draft?.label, grant.agent_name)), key: "critical",
         planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
         kiff: { draft: ask.draft, version: checked.draft.version },
       },
@@ -2558,7 +2558,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   return {
     outcome: "sign",
     ask: {
-      id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${grant.digest}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "window", ...tap,
+      id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${grant.digest}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, draft?.label, grant.agent_name)), key: "window", ...tap,
       planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
     },
   };

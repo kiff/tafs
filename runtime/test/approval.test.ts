@@ -871,6 +871,22 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(JSON.stringify([fr.body, card.body, unlabelled.body])).not.toContain("remb-x2\"");
   });
 
+  // A taf renamed in the chat while it's set up (the person's "make it Thursday instead"): its connect is asked under the
+  // first name, and the prompt names it as its draft now does, as the Card's prompt does; with no label, planque's name.
+  it("a connect over a draft renamed since the app was asked: the prompt names the taf by the draft, never the first name", async () => {
+    const s = services();
+    const setup = { agent: "calls-x2" };
+    s.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, setup)];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "calls-x2", label: "Thursday call-back list", cards: ONE_CARD };
+    const w = await world(s);
+    const renamed = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant({}, setup).request), draft: "drf_1", shown_draft: "v3" });
+    expect((renamed.body.ask as { reason: string }).reason).toBe("Connect Stripe to Thursday call-back list");
+    expect(JSON.stringify(renamed.body)).not.toContain("Friday");
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "calls-x2", cards: ONE_CARD };
+    const unlabelled = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant({}, setup).request), draft: "drf_1", shown_draft: "v3" });
+    expect((unlabelled.body.ask as { reason: string }).reason).toBe("Connect Stripe to Friday call-back list");
+  });
+
   // 14 Nov: one fingerprint signed a removed taf's Gmail connection with a new taf's Card, and the new taf ran as the
   // removed taf's agent. A grant asked for a removed taf (its agent archived in KIFF, or the other form of an archived
   // agent's name) is never approved again, and a Card drafted for another agent than the grant's is never signed.
