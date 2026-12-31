@@ -6571,10 +6571,12 @@ async function coachEnded(event: HTTPEvent, me: KIFFIdentity, runs: readonly Run
 /** The cards of a chat as this reader is served them. Answers where Coach is still at work on one that was left out (wholeCards). */
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, messages: ThreadMessage[] = []): Promise<{ session: string; run: string } | undefined> {
   // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
-  // with the phone's proof or without.
+  // with the phone's proof or without. So does a waiting card that names a grant: no name of the model's for the taf
+  // stands beside the yes, and markSteps titles it from its grant's own taf where planque's read of that grant comes
+  // (31 Dec: a read with no proof drew the model's words). An answered card keeps the words it was answered with.
   for (const c of components) {
     const card = c.component as { type?: unknown; grant?: unknown; title?: unknown; text?: unknown } | undefined;
-    if (card?.type !== "approval" || card.grant) continue;
+    if (card?.type !== "approval" || (card.grant && c.answer)) continue;
     const { title: _title, text: _text, ...rest } = card;
     c.component = rest as ThreadComponent["component"];
   }
