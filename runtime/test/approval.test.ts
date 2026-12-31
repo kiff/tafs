@@ -9,7 +9,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, handle, runsRead, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, runsRead, runsReadWords, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -7583,6 +7583,12 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       for (const taf of [undefined, null, [], "x", {}, { timed: false }, { timed: "true" }, { check: "x" }, { check: [] }]) expect(runsRead(taf), JSON.stringify(taf)).toBeUndefined();
       // A check wins over a timed that came with it: the check is what hands each run its work.
       expect(runsRead({ check: { tool: "read_mail", cursor: "received" }, timed: true })).toBe("new");
+      // Its words: with a first run at setup on what's there, "only what's new" is said of the runs after it.
+      const w = wordsIn("en");
+      expect(runsReadWords("new", false, "en")).toBe(w.card_reads_new);
+      expect(runsReadWords("new", true, "en")).toBe(w.card_reads_new_after_first);
+      expect(runsReadWords("all", true, "en")).toBe(w.card_reads_all);
+      expect(runsReadWords("all", false, "en")).toBe(w.card_reads_all);
     });
 
     it("is drawn with its yes once its taf is known to be one that can be made, checked once", async () => {

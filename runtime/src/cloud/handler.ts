@@ -6476,6 +6476,15 @@ export function runsRead(taf: unknown): "new" | "all" | undefined {
   return t.timed === true ? "all" : undefined;
 }
 
+/**
+ * What a card says each run is handed. A check's first run takes what's there where the card says it works as soon as it's set
+ * up: "only what's new" is then said of the runs after it, so the card's two sentences never say different things of the first.
+ */
+export function runsReadWords(reads: "new" | "all", worksAtSetup: boolean, lang: Lang): string {
+  const w = wordsIn(lang);
+  return reads === "all" ? w.card_reads_all : worksAtSetup ? w.card_reads_new_after_first : w.card_reads_new;
+}
+
 /** When a card says its new taf works, as its line says it: its timetable, what each run is handed, then its first run, each a sentence of its own. */
 interface CardHour { time: CardTime; zone: string; line: string; short?: string }
 
@@ -6507,7 +6516,7 @@ async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: Thre
     // What each run of a taf on a timetable is handed, from the taf the card holds: its check hands only what's new since the
     // yes, and a timed one reads everything there at each run. Said from the same values the taf is made with, never Coach's text.
     const reads = time.cron ? runsRead(card?.taf) : undefined;
-    const handed = reads && sentence(reads === "new" ? wordsIn(lang).card_reads_new : wordsIn(lang).card_reads_all, lang);
+    const handed = reads && sentence(runsReadWords(reads, !!time.at_setup, lang), lang);
     const said = (where?: string) => [trigger && whose(placedWords(trigger, where, lang, now), card?.suggested), handed, first].filter(Boolean).join(" ");
     // The zone's name gives way where both sentences don't fit the card with it, as it does for a hand-off.
     const line = said(zone), short = theirs ? said() : undefined;
