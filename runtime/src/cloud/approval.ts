@@ -1780,6 +1780,20 @@ async function nameOf(ctx: DecideContext, agent: string | undefined, ...given: A
 }
 
 /**
+ * A waiting connect card's title, in tafs cloud's words and never the model's: "Connect Stripe to Refunds", the same
+ * words and the same name as the phone's prompt over the fingerprint. The taf is named from the grant's own agent: tafs
+ * cloud's taf by that agent first, then, for one still being set up, its draft's label where the draft is that agent's
+ * own, then the name planque was asked with. A draft for another taf never names it.
+ */
+export async function connectCardTitle(lang: Lang, grant: ApprovalGrant, draft: { agent?: string; label?: string } | undefined,
+  tafName: (agent?: string) => Promise<string | undefined>): Promise<string> {
+  const agent = typeof grant.request.agent === "string" && grant.request.agent ? grant.request.agent : undefined;
+  const label = agent && draft?.agent === agent ? draft.label : undefined;
+  const name = await nameOf({ tafName } as DecideContext, agent, label, grant.agent_name);
+  return approvalWords(lang).reasonConnect(appNameOf(grant) || vendorOf(grant), name);
+}
+
+/**
  * The app as the owner knows it ("Stripe" for mcp.stripe.com), for the phone's signing prompt: its server's name, else
  * the grant's vendor. A managed app's server is the sign-in partner's, never the app: its name is the grant's vendor
  * ("Gmail"), as planque keeps it, so the partner's name never reaches the prompt.

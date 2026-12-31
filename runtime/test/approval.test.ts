@@ -957,6 +957,38 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   // A setup's hand-off rides in its one approval, never a second. The card names the account's tafs the new taf hands its
   // result to; the owner reads them by tafs cloud's names in the card's words, Approve keeps the exact list, and the
   // approval keeps it by the draft for the taf made from it. A card naming no live taf of the account is never approved.
+  // 31 Dec: a card that waited for Outlook read "for Friday call-back list" over a taf its person had renamed Thursday's.
+  // A card that waits for its app is titled in tafs cloud's words, from its grant's own taf, and the model's title and text
+  // go, so no other name for the taf stands beside the yes.
+  it("a connect card that waits: titled by tafs cloud from its grant's own taf, never by the model's words", async () => {
+    const read = async (w: Awaited<ReturnType<typeof world>>) => {
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      return (chat.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    };
+    const STALE = { title: "Connect Stripe", text: "Approve to connect Stripe for Friday call-back list." };
+    // A taf still being set up, renamed since its app was asked: named by its own draft, as the phone's prompt names it.
+    const s = services();
+    s.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, { agent: "calls-x2" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "calls-x2", label: "Thursday call-back list", cards: ONE_CARD };
+    const renamed = await read(await world(s, { draft: "drf_1", ...STALE }));
+    expect(renamed.title).toBe("Connect Stripe to Thursday call-back list");
+    expect(renamed).not.toHaveProperty("text");
+    expect(JSON.stringify(renamed)).not.toContain("Friday");
+    // A listed taf: named as tafs cloud holds it, whatever the model wrote, and whatever another taf's draft is called.
+    const listed = services();
+    listed.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, { agent: "refunds-x" })];
+    listed.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "someone-else", label: "Thursday call-back list", cards: ONE_CARD };
+    const own = await read(await world(listed, { ...STALE }));
+    expect(own.title).toBe("Connect Stripe to Refunds");
+    expect(own).not.toHaveProperty("text");
+    // Not listed, and no draft of its own: the name planque was asked with, never the model's.
+    const unlisted = services();
+    unlisted.grants = [grant({ vendor: "stripe-mcp", agent_name: "Friday call-back list" }, { agent: "calls-x2" })];
+    const first = await read(await world(unlisted, { title: "Connect Stripe", text: "Approve to connect Stripe for Weekend list." }));
+    expect(first.title).toBe("Connect Stripe to Friday call-back list");
+    expect(JSON.stringify(first)).not.toContain("Weekend");
+  });
+
   it("a setup's hand-off: read in the card's words, kept by Approve exactly, and refused when it names no live taf", async () => {
     const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
     const REFUNDS = "taf-rrrr0000000000000000";
@@ -5276,7 +5308,7 @@ describe("a card whose sign-in planque couldn't narrow says so, and Coach hears 
   it("marks a waiting card wider from planque's usual_access, in the reader's language, and tells Coach nothing", async () => {
     const s = services();
     // Where planque's grantView carries it: on the connector's request, not at the grant's top level.
-    s.grants = [grant({ status: "pending", vendor: "Google Sheets" }, { connector: { usual_access: true, provider: "composio" } })];
+    s.grants = [grant({ status: "pending", vendor: "Google Sheets" }, { kind: "connector", connector: { usual_access: true, provider: "composio" } })];
     const w = await world(s, {}, { rules: false }); // A connection's card alone: no draft, no rules to agree.
     const first = await w.call("GET", CHAT, undefined);
     expect(comp(first)?.wider).toEqual({ words: "Composio connects your Google Sheets account. Google Sheets may ask for broader access than this job needs, but your taf can only use the tools allowed on its Card. tafs enforces those limits and blocks every other tool call." });

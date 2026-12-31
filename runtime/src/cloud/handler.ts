@@ -150,7 +150,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { appsSaid, appsWaitKey, ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, connectedOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
+import { appsSaid, appsWaitKey, ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, connectCardTitle, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, connectedOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -7052,13 +7052,24 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   // What a waiting card says of its connection is read from it as it is now: whether it only reads, and whether the money it
   // moves is real, where the person signs. One that wasn't read keeps the words markConnected gave it, which claim neither.
+  // A card that waits for its app to connect names the taf in tafs cloud's words alone, from its grant's own agent: the
+  // title the model showed it with, and its text, go whatever they say, so no name of the model's stands beside the yes
+  // (31 Dec: a card read "for Friday call-back list" over a taf its person had renamed Thursday's).
+  let listed: Promise<Taf[]> | undefined;
+  const tafName = async (agent?: string) => (agent ? (await (listed ??= deps.tafs.list(me.tenantID))).find((t) => t.kiffAgent === agent)?.name : undefined);
   for (const c of waiting) {
     const lang = cardLang(event, c.session);
     const { connection: _kept, ...card } = c.component as { grant: string; draft?: unknown; connection?: unknown };
     const grant = grants.find((g) => g.id === card.grant);
     if (!grant) continue;
     const label = appLabel(grant);
-    if (grant.status !== "connected" || cloudHost(label)) {
+    if (grant.status !== "connected") {
+      const draft = typeof card.draft === "string" && card.draft ? await draftOf(card.draft) : undefined;
+      const { title: _title, text: _text, ...rest } = card as typeof card & { title?: unknown; text?: unknown };
+      c.component = { ...rest, title: await connectCardTitle(lang, grant, draft, tafName) } as ThreadComponent["component"];
+      continue;
+    }
+    if (cloudHost(label)) {
       c.component = card as ThreadComponent["component"];
       continue;
     }
