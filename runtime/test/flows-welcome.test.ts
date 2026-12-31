@@ -16,7 +16,7 @@ type Page = Partial<Said> & { id: string; when: string; on?: Record<string, Said
 type Step = { id: string; title: string; body?: string[]; list?: { words: string; with?: Record<string, string> }[]; check?: { words: string; with: string[] }; back?: string; leave?: Way; go?: Way; waits?: { words?: string; to: string }; waited?: { words: string; with: string } };
 type Guide = { opened_by: string; device: { phone_signs: string[]; here: string[] }; read_just_now: { leaves_out: string }; steps: Step[] };
 type Yes = { id: string; given: { answer?: Answer; tapped?: string }; expect: { shows?: boolean; sends?: { method: string; path: string; body: unknown } | null; goes_on?: boolean } };
-type FirstCard = { id: string; given: { tafs_approved: number; yes_read: boolean }; expect: { shows: boolean; goes_to?: string } };
+type FirstCard = { id: string; given: { tafs_approved: number; yes_read: boolean; no_card?: boolean }; expect: { shows: boolean; goes_to?: string } };
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
 const flow = read<{ flow: string; pages: { order: Page[]; why: { words: string; opens: string }; cant_sign: { words: string; phone_added: string; none: string }; guide: Guide }; first_card: FirstCard[]; decided_within_ms: number; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; yes: Yes[]; open: Open[] }>("../../contracts/flows/welcome.json");
 const cloud = read<{ cases: { name: string; method: string; path: string; sent?: unknown; status: number; body: unknown }[] }>("../../contracts/welcome.json");
@@ -97,8 +97,13 @@ describe("contracts/flows/welcome.json, held to tafs cloud's answers", () => {
   it("shows the Card of their first taf whatever they've read, and says what a fingerprint does only once", () => {
     const go = flow.pages.order.find((p) => p.id === "card")!.go;
     // Every pair of the two facts has its case, so an app can't guess one.
-    expect(new Set(flow.first_card.map((c) => `${c.given.tafs_approved > 0} ${c.given.yes_read}`)).size).toBe(4);
-    for (const c of flow.first_card) {
+    const withCard = flow.first_card.filter((c) => !c.given.no_card);
+    expect(new Set(withCard.map((c) => `${c.given.tafs_approved > 0} ${c.given.yes_read}`)).size).toBe(4);
+    // A draft with no Card to issue (KIFF's no_tools) has no Card to show, first taf or not.
+    const noCard = flow.first_card.filter((c) => c.given.no_card);
+    expect(noCard.length).toBeGreaterThan(0);
+    for (const c of noCard) expect(c.expect, c.id).toEqual({ shows: false, goes_to: "approve" });
+    for (const c of withCard) {
       const first = c.given.tafs_approved === 0;
       expect(c.expect, c.id).toEqual(first ? { shows: true, goes_to: c.given.yes_read ? go.read : go.to } : { shows: false });
     }
