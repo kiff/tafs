@@ -5528,6 +5528,14 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         }
         continue;
       }
+      if (e.kind === "taken_back") {
+        // A card its run took back, as the engine records it: kept like an answer and never as one, so it closes on every
+        // device even once the run's requirements have moved on. An answer that came first stands.
+        const b = (e.body ?? {}) as { id?: unknown };
+        const card = components.findLast((c) => c.run === e.run && (c.component as { id?: unknown })?.id === b.id);
+        if (card && !card.answer) card.answer = { state: "no_answer", words: wordsIn(cardIn).approval_answer_taken_back, at: iso(e.time), taken_back: true };
+        continue;
+      }
       if (e.kind === "spoken_turn") {
         // A call's turn as it was said (writeCallTurns): the person's or the voice's, marked spoken, with no run.
         const b = (e.body ?? {}) as { by?: unknown; text?: unknown };
@@ -5604,8 +5612,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       const q = cardAsked(kept.get(c.run), shown.id);
       if (q?.answered && q.result && typeof q.result === "object") c.answer = cardAnswer({ ...q.result, type: shown.type }, iso(q.answered), cardIn);
       // Taken back by its run, as no longer fitting: closed on every device, as one that went unanswered is. The chat records
-      // nothing for it, so the run's own record says it.
-      else if (q?.taken_back && !q.answered) c.answer = { state: "no_answer", words: "", at: iso(q.taken_back), taken_back: true };
+      // nothing for it, so the run's own record says it, and its words are ours, as on a change Coach took back: never that
+      // its person answered, since a card is taken back for any reason.
+      else if (q?.taken_back && !q.answered) c.answer = { state: "no_answer", words: wordsIn(cardIn).approval_answer_taken_back, at: iso(q.taken_back), taken_back: true };
     }
     // The reasons the run's failed steps had, kept while it streamed (gap 9), each to the first
     // failed step of its tool in the run's order; a step with none says only that it failed.

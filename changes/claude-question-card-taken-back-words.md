@@ -1,0 +1,2 @@
+- **A question card Coach took back says so on every app** (all languages): tafs cloud serves its words, "Taken back by Coach", as on a change Coach took back, so no app has to name it, and none says the person answered it.
+- **A question card Coach took back stays closed after its run moves on** (all languages): tafs cloud reads the take-back the engine records in the chat, as it reads an answer.
