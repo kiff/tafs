@@ -282,7 +282,7 @@ Bezahle meine Rechnungen unter 100 EUR.
   it("never lists a recipe while a vendor it needs is unserved, and takes it back when the file no longer says so", () => {
     const held = RECIPES.filter((r) => (r as { unserved?: readonly string[] }).unserved?.length).map((r) => r.id);
     expect(held).toEqual(expect.arrayContaining(["chargebacks-with-evidence"]));
-    // Offered again once its tools are served: the coupon and the kept subscription each on its person's yes.
+    // Offered again once its tools are served: a coupon within its Card goes by itself, and anything more waits for its person.
     expect(held).not.toContain("save-a-customer-who-cancels");
     for (const lang of ["en", "fr", "ar"] as const) {
       const ids = recipesFor(undefined, lang, true, null).recipes.map((r) => r.id);
