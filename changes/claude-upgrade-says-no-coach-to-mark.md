@@ -1,0 +1,1 @@
+- **The Upgrade stops when an account named fresh has no Coach to mark** (no change for people): it says how many, and a dry run says it before anything is written.
