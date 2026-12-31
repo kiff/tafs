@@ -5528,6 +5528,14 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         }
         continue;
       }
+      if (e.kind === "taken_back") {
+        // A card its run took back, as the engine records it: kept like an answer and never as one, so it closes on every
+        // device even once the run's requirements have moved on. An answer that came first stands.
+        const b = (e.body ?? {}) as { id?: unknown };
+        const card = components.findLast((c) => c.run === e.run && (c.component as { id?: unknown })?.id === b.id);
+        if (card && !card.answer) card.answer = { state: "no_answer", words: wordsIn(cardIn).approval_answer_taken_back, at: iso(e.time), taken_back: true };
+        continue;
+      }
       if (e.kind === "spoken_turn") {
         // A call's turn as it was said (writeCallTurns): the person's or the voice's, marked spoken, with no run.
         const b = (e.body ?? {}) as { by?: unknown; text?: unknown };
