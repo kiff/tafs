@@ -257,7 +257,8 @@ data class CardAnswer(
   @SerialName("at") val atText: String? = null,
   /**
    * Coach took the card back (kiff/agents' `taken_back`), whatever [state] says: tafs cloud serves a question card so as
-   * `no_answer`. Its line is [words], tafs cloud's own ("Taken back by Coach"), never one that says the person answered.
+   * `no_answer`. Its line is [words], tafs cloud's own ("Taken back by Coach"), never one that says the person answered or that
+   * nobody did.
    */
   @SerialName("taken_back") val takenBack: Boolean = false,
 ) {

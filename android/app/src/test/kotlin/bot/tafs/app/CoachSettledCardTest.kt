@@ -56,11 +56,13 @@ class CoachSettledCardTest {
     assertEquals("Taken back by Coach", CoachWords.answered(a))
   }
 
-  @Test fun takenBackWithNoWordsYetSaysItStoppedWaiting() {
-    // tafs cloud as it is now (handler.ts): a question card it took back comes with no words of its own.
+  @Test fun takenBackWithNoWordsYetSaysCoachChangedIt() {
+    // tafs cloud before it sends words for it (handler.ts): a question card Coach took back comes with none of its own. It reads
+    // as Coach having changed it, never as answered in words, and never as a card nobody answered.
     val a = served("""{"state":"no_answer","words":"","at":"2026-12-31T10:00:00.000Z","taken_back":true}""")
-    assertEquals(Words.Coach.Answer.noAnswer, CoachWords.answered(a))
+    assertEquals(Words.Coach.setupChangedRequestSeeBelow, CoachWords.answered(a))
     assertNotEquals(Words.Coach.Answer.wrote, CoachWords.answered(a))
+    assertNotEquals(Words.Coach.Answer.noAnswer, CoachWords.answered(a))
   }
 
   @Test fun noAnswerWithoutTheFlagIsUnchanged() {

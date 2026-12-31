@@ -1,1 +1,1 @@
-- Android: a question card that Coach took back reads as taken back, in tafs cloud's own words, and no longer as a card nobody answered; one answered in the person's own words reads so, with no choice left to tap.
+- Android: a question card that Coach took back reads as taken back, in tafs cloud's own words, or "Coach changed this request: see below" where it sends none, and no longer as a card nobody answered; one answered in the person's own words reads so, with no choice left to tap.

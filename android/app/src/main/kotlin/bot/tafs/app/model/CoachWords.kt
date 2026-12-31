@@ -262,8 +262,9 @@ object CoachWords {
    */
   fun answered(a: bot.tafs.app.kiff.CardAnswer): String = when {
     // Taken back by Coach: tafs cloud's words for it, since Coach takes a card back for any reason, never "answered in your own
-    // words"; until tafs cloud sends them, the line for a card that stopped waiting.
-    a.takenBack -> a.words.ifBlank { Words.Coach.Answer.noAnswer }
+    // words"; where tafs cloud sends none, the line every app draws for it, true whatever Coach's reason. Never "stopped waiting,
+    // with no answer": its person may have answered it in words.
+    a.takenBack -> a.words.ifBlank { Words.Coach.setupChangedRequestSeeBelow }
     else -> answeredByState(a)
   }
 
