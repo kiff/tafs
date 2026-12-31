@@ -82,6 +82,39 @@ test("a commit of the pull request's own after the read carries nothing, even wi
   } finally { r.done(); }
 });
 
+// Each layer reached alone, so a plant names the one that held: the file compare, and main's place.
+test("a merge hand-edited in a file both sides changed cleanly isn't clean, by the byte compare alone", () => {
+  const r = repo();
+  try {
+    // Main changes own.txt far from the pull request's line, so git merges the file cleanly; then a hand changes one byte of it.
+    const { head } = mainIn(r, "own.txt", "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight, main's\n", {
+      after: () => {
+        r.put("own.txt", "one\nTWO, the pull request's\nthree\nfour\nfive\nsix\nseven\neight, main's!\n");
+        r.git("add", "-A"); r.git("commit", "-q", "--amend", "--no-edit");
+      },
+    });
+    const [p1, p2] = r.git("rev-list", "--parents", "-n", "1", head).split(" ").slice(1);
+    assert.equal(carryAt(r.root).cleanMerge(head, p1, p2), false);
+  } finally { r.done(); }
+});
+
+test("a clean merge of a branch that isn't on main carries nothing, by main's place alone", () => {
+  const r = repo();
+  try {
+    r.git("checkout", "-q", "-b", "elsewhere", "main");
+    r.put("new.txt", "a file main never had\n");
+    const side = r.commit("a branch that isn't main");
+    r.git("checkout", "-q", "main");
+    const main = r.git("rev-parse", "HEAD");
+    r.git("checkout", "-q", "pr");
+    r.git("merge", "-q", "--no-ff", "--no-edit", side);
+    const head = r.git("rev-parse", "HEAD");
+    const c = carryAt(r.root);
+    assert.equal(c.cleanMerge(head, r.read, side), true);
+    assert.equal(c.mainInsSince(r.read, head, main), false);
+  } finally { r.done(); }
+});
+
 test("a read that can't be told, a commit this checkout doesn't hold, carries nothing", () => {
   const r = repo();
   try {
