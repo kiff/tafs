@@ -41,6 +41,20 @@ test("the accounts named fresh are asked for as such, and none is when the list 
   const gone = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "back" }] };
   assert.deepEqual(write(["back", "real"], { answer: gone, back: "t_one", fresh: "t_one" }).payload, { go_back: { dry_run: false, tenants: ["t_one"] } });
 });
+test("an account named fresh with no Coach of its own is said, by count, and the run stops, dry or real", () => {
+  const noCoach = { upgraded: [{ tenant: "t_two", taf: "taf-def", job: "custom", outcome: "written" }, { tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "written", markedFresh: true }] };
+  for (const mode of ["real", "dry"]) {
+    const got = write(["five", mode], { answer: noCoach, fresh: "t_one,t_two" });
+    assert.equal(got.code, 1, mode);
+    assert.match(got.said, /marked fresh: 1\n[^]*named fresh with no Coach to mark: 1/, mode);
+    assert.doesNotMatch(got.said, /t_one|t_two|taf-abc|taf-def/, mode);
+  }
+  // Already fresh from an earlier run: its Coach is there, so nothing is said and the run goes on.
+  const already = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "current" }] };
+  const kept = write(["five", "real"], { answer: already, fresh: "t_one" });
+  assert.equal(kept.code, 0);
+  assert.doesNotMatch(kept.said, /no Coach to mark/);
+});
 test("a list that names no account, or an unknown word, calls nothing", () => {
   for (const got of [write(["five", "real"], { tenants: " , " }), write(["", "real"]), write(["five"]), write(["all", "real"])]) assert.deepEqual([got.code, got.payload], [1, undefined]);
 });
