@@ -1,2 +1,3 @@
 Novità:
-• Una domanda ritirata da Coach ora lo dice, invece di indicare che ha smesso di aspettare senza risposta.
+• Prima della tua prima impronta, una pagina spiega a cosa serve e che resta sul tuo telefono.
+• Un passaggio che attende il tuo sì mostra ogni cifra che invia, come una percentuale o un numero di mesi.
