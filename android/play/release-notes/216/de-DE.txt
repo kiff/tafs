@@ -1,0 +1,4 @@
+Neu:
+• Vor dem ersten Fingerabdruck sagt eine Seite, wozu er dient und dass er auf deinem Telefon bleibt.
+• Ein Schritt, der auf dein Ja wartet, zeigt jede Zahl, die er sendet, etwa Prozent oder Monate.
+• Eine Antwort, die du direkt unter der Frage eines tafs eintippst, erreicht jetzt diese Frage, auf einem Konto, das nur dir gehört, auch wenn der taf sie nach seinem eigenen Zeitplan gestellt hat.

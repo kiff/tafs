@@ -1,0 +1,4 @@
+Novedades:
+• Antes de tu primera huella, una página explica para qué sirve y que se queda en tu teléfono.
+• Un paso que espera tu sí muestra cada cifra que envía, como un porcentaje o un número de meses.
+• Una respuesta que escribes justo bajo la pregunta de un taf ahora llega a esa pregunta, en una cuenta que es solo tuya, aunque el taf la hiciera según su propio horario.
