@@ -11743,6 +11743,24 @@ describe("Coach's result, handed over by tafs cloud", () => {
 
   // A first check that couldn't read is said in the result's answer itself (check), so Coach's closing message
   // never calls the taf working (A4), and as a line it reads with the owner's next message, with the read's reason.
+  // A taf that reads a few lists: its first check read the work, and not the list of answers. No firing fails for it, so
+  // Coach, who drafted that list, hears which and why, and the taf is set up on the others.
+  it("tells Coach when a new taf's first check couldn't read one of its lists while it read the others", async () => {
+    const replies = { ...WORK_CHECK, arguments: { status: "answered" }, cursor: "updated" };
+    const { w, note, answer, deps } = await paused({ ...RESULT, taf: { ...RESULT.taf, check: undefined, checks: [WORK_CHECK, replies] } });
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const read = deps.agents.getSchedule.bind(deps.agents);
+    deps.agents.getSchedule = (async (tenant: string, id: string) => {
+      const s = await read(tenant, id);
+      return s?.checks ? { ...s, checks: s.checks.map((c, i) => (i === 1 ? { ...c, unread: 1, unread_why: "the check's read failed: planque: the app answered 401 Unauthorized" } : c)) } : s;
+    }) as typeof deps.agents.getSchedule;
+    await note();
+    expect(answer()).toMatchObject({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
+    const lines = (await deps.coach.get(coachKeys.notes("t_acme", "u_ana"))) as Array<{ text: string; said: string }>;
+    expect(lines.map((l) => l.text)).toEqual([`[taf Refunds first check] The taf is set up and reads its other lists, but its first check couldn't read this list: ${WORK_CHECK.tool} (the check's read failed: planque: the app answered 401 Unauthorized); fix it with taf_dial.`]);
+    expect(lines[0]!.said).toBe("");
+  });
+
   it("tells Coach when the taf's first check couldn't read, with the reason, and still answers the taf as set up", async () => {
     const { w, note, answer, deps } = await paused();
     w.agents.access.set("u_ana", { cards_manage: true });
@@ -18532,6 +18550,28 @@ describe("GET /v1/brief and Later", () => {
     conns = conns.map((c) => ({ ...c, status: "connected" }));
     expect((await rae()).work.line).not.toContain("sign in again");
     expect((await rae()).work.attention).toBeUndefined();
+  });
+
+  // A taf that reads several lists: a firing fails only where none could be read, so a mailbox whose sign-in ended, while
+  // the other list reads, is said on its page as a check that couldn't read, or its answers would stop with no word.
+  it("says on a taf's page a list its checks couldn't read while its other list could, in a check's own words", async () => {
+    const w = world();
+    const at = (iso: string) => ({ due: iso, at: iso });
+    const work = { ...WORK_CHECK }, replies = { ...WORK_CHECK, arguments: { status: "answered" }, cursor: "updated" };
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, checks: [work, replies] });
+    w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, check: undefined, checks: [work, { ...replies, unread: 3, unread_why: "the check's read failed: planque: the app answered 401 Unauthorized" }] as never });
+    w.agents.firings.set(`t_acme|${RAE}`, [
+      { ...at("2026-10-29T08:00:00.000Z"), outcome: "quiet" },
+      { ...at("2026-10-28T08:00:00.000Z"), outcome: "quiet" },
+      { ...at("2026-10-27T08:00:00.000Z"), outcome: "quiet" },
+    ]);
+    const deps = depsOf(w);
+    const get = async (path: string) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", path) } }, deps)).body);
+    const page = await get(`/v1/tafs/${RAE}/work`);
+    expect(page.health).toMatchObject({ level: "failing", lines: [expect.stringMatching(/^The scheduled check couldn't read the app 3 times in a row, since Tue 09:00\./)] });
+    // Read well again: nothing said.
+    w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, checks: [work, replies] as never });
+    expect((await get(`/v1/tafs/${RAE}/work`)).health).toMatchObject({ level: "healthy" });
   });
 
   it("lists a taf whose scheduled check couldn't read twice in a row, across a version switch, as urgent, naming its app; it leaves once a check reads", async () => {

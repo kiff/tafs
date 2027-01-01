@@ -51,7 +51,7 @@ import { newestFirst } from "./newest-first.js";
 import { needsYouOrder } from "./needs-you-order.js";
 import { COACH_WAITING_KEPT_MS, coachCounted, coachWaitingClear, coachWaitingOf, coachWaitingOlder, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { repliesWaitingOf } from "./replies.js";
-import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
+import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView, type ListRead } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
 import { cameAfter, LATER, type MadeTaf, madeIn, ownStartID, ownStartOf, START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
 import { baseLanguage, brandWordsIn, FULL_LANGUAGES, hasOwnWords, WHOLE_PARTIAL_LANGUAGES, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, lineLang, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, sentence, wordsIn } from "./words/index.js";
@@ -1695,7 +1695,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       // Read alongside the rest, so the page waits on no extra round trip; it never throws (an empty map).
       runCreditsOf(bearer(event), taf.id, langOf(event), deps.fetch, deps.kiffBase),
     ]);
-    const health = fired ? healthOf(runs, fired, now) : undefined;
+    const health = fired ? healthOf(runs, fired, now, await listReadsOf(me.tenantID, taf, deps)) : undefined;
     const zone = me.timeZone ?? "UTC";
     // planque's list, read once: the app its check reads (only when a check couldn't read), and an app it uses that needs
     // signing in again (signedOutApp), whose line comes before all's well.
@@ -2972,7 +2972,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   }
   if (failed && came !== "failed") await keepFirstLook(me.tenantID, tafID, "failed", deps);
   // A check that only noted where the list ends has nothing to say, unless it couldn't read.
-  return { taf: await view(first.taf, me, deps), session, ...(worksNow || failed || why.plan_needed ? why : {}), ...seen, ...slowed,
+  // A list its first check couldn't read is said whether or not the taf works now: it's Coach's to fix either way.
+  const unreadLists = (why as { lists_unread?: unknown }).lists_unread;
+  return { taf: await view(first.taf, me, deps), session, ...(worksNow || failed || why.plan_needed ? why : {}), ...(unreadLists ? { lists_unread: unreadLists } : {}), ...seen, ...slowed,
     ...(atSetup ? { at_setup: { on: atSetup.on, ...(first.run ? { run: first.run } : {}) } } : {}) };
 }
 
@@ -3125,9 +3127,13 @@ async function firstFiring(tenant: string, taf: Taf, when: { schedule: string; c
         words: hourly === when.cron ? W.check_dropped : W.check_dropped_hourly, ...(fired.reason ? { reason: fired.reason } : {}) } };
     }
   }
+  // A list that couldn't be read while another could fails no firing (kiff/agents): what its first check left unread is
+  // said beside, for Coach, who drafted it and fixes it.
+  const unread = (await listReadsOf(tenant, taf, deps)).filter((l) => (l.unread ?? 0) > 0).map((l) => ({ tool: l.tool, ...(l.unread_why ? { why: l.unread_why } : {}) }));
+  const lists = unread.length ? { lists_unread: unread } : {};
   // A first check that started no run says why (quiet, halted, a read that failed…): the taf is made all the same.
-  if (!("session" in fired)) return { taf, said: noRun(fired, lang) };
-  return { taf, ...(fired.run ? { run: fired.run } : {}), said: { session: fired.session } };
+  if (!("session" in fired)) return { taf, said: { ...noRun(fired, lang), ...lists } };
+  return { taf, ...(fired.run ? { run: fired.run } : {}), said: { session: fired.session, ...lists } };
 }
 
 /**
@@ -17048,7 +17054,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const words = tafPurpose(t, jobMaybe(t));
     const state = halts[i] && card.active ? "halted" : stateOf(card, held, v.status === "paused" ? "paused" : "active", !everCarded.has(t.kiffAgent));
     const runs = recent[i];
-    const health = runs && fired[i] ? healthOf(runs, fired[i]!, now) : undefined;
+    const health = runs && fired[i] ? healthOf(runs, fired[i]!, now, readsOfLists(engine[i]!.schedule)) : undefined;
     const work = runs ? summaryOf(runs, { waits: t.waits === true, paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), signedOut: t.kiffAgent ? signedOutApp(accountConns, t.kiffAgent) : undefined, doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
     // Beside "Times in …", said when its hours aren't in the account's zone: where the day its Card limits starts.
     const day = v.schedule_time_zone_words && limitsADay((cards.get(t.kiffAgent) ?? []).filter((c) => c.active))
@@ -20770,6 +20776,26 @@ const FAILING_KEPT_MS = 30 * 24 * 3600_000;
 const HEALTH_READ_MS = 1500;
 
 /**
+ * Each list of a schedule that reads several, as kiff/agents answers it: its read, and how many firings in a row couldn't
+ * read it while another list could (`unread`, `unread_why`). None for a schedule with one list or none, whose firing fails
+ * its check itself.
+ */
+function readsOfLists(schedule: Schedule | undefined): ListRead[] {
+  const lists = listsOf(schedule);
+  if (lists.length < 2) return [];
+  return lists.map((c) => {
+    const x = c as Check & { unread?: unknown; unread_why?: unknown };
+    return { tool: c.tool, ...(typeof x.unread === "number" ? { unread: x.unread } : {}), ...(typeof x.unread_why === "string" ? { unread_why: x.unread_why } : {}) };
+  });
+}
+
+/** The same for one taf's page: its schedule is read only where the taf reads several lists, and a read that fails says none. */
+async function listReadsOf(tenant: string, taf: Taf, deps: Deps): Promise<ListRead[]> {
+  if (listsOf(taf).length < 2) return [];
+  return readsOfLists(await deps.agents.getSchedule(tenant, taf.id).catch(() => undefined));
+}
+
+/**
  * The read a taf's scheduled check names (its schedule's check.tool), read only when its health says that tool is on none
  * of its connections now (`no_tool`), so the line can name it. undefined otherwise, or when the schedule can't be read:
  * the line then says to check the app's connection.
@@ -21839,6 +21865,16 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       // Said in the answer too, so Coach's closing message never calls the taf working (A4).
       await keepPlanNeeded(tenant, id, out.plan_needed, deps);
       return madeOutcome({ id }, out.reason ?? "no reason given", out.looked);
+    }
+    // A list its first check couldn't read while another could: the taf works on the others, and Coach, who drafted that
+    // list, hears which and why, to fix it with taf_dial. The line is Coach's alone, as a dropped check's is.
+    const unread = (out as { lists_unread?: Array<{ tool: string; why?: string }> }).lists_unread ?? [];
+    if (unread.length && deps.coach) {
+      const at = deps.now?.() ?? new Date();
+      const each = unread.map((l) => `${l.tool} (${l.why ?? "no reason given"})`).join(", ");
+      const line = `[taf ${taf.name ?? id} first check] The taf is set up and reads its other lists, but its first check couldn't read ${unread.length > 1 ? "these lists" : "this list"}: ${each}; fix ${unread.length > 1 ? "them" : "it"} with taf_dial.`;
+      await deps.coach.appendKept(coachKeys.notes(tenant, me.subject), { at: at.toISOString(), text: line, taf: taf.name ?? id, taf_id: id, said: "" },
+        new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${id} first check:`, errorKind(err)));
     }
     // The hand-over card says when the taf was made with no plan (the first run's item 7). kiff/agents takes a result's
     // answer with its known fields only, so tafs cloud keeps this itself and adds it where the card's answer is read.
