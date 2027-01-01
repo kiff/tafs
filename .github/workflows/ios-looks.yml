@@ -15,7 +15,9 @@ name: iOS looks
 # - XCUITest writes every typed string into its result bundle. The bundle is searched for the password (and the
 #   search is proven first on a planted copy); it's never uploaded, and it's deleted before the job ends.
 # - Only the tests' own pictures named `look-` go up, which the tests take after the signed-in screen, never on the
-#   sign-in page.
+#   sign-in page. kiff/tafs is public, so an artifact is downloadable by any signed-in GitHub user: each picture is of
+#   the one element its line is about, never a whole screen or one that shows the account's email, name or address
+#   (the tests' part), and the artifact is kept one day, as long as a look's read needs.
 
 on:
   workflow_dispatch:
@@ -257,4 +259,4 @@ jobs:
           name: looks-${{ inputs.version }}
           path: ${{ runner.temp }}/pictures
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 1

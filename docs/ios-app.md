@@ -1847,7 +1847,7 @@ test can reach comes out of the notes.
   thrown away afterwards. XCUITest writes typed text into its result bundle, so the bundle
   is searched for the password (the search is proven on a planted copy first), is never
   uploaded, and is deleted in the job. The simulator is erased at the end.
-- **What goes up.** Only the `look-` pictures, which the tests take after the signed-in
+- **What goes up.** Only the `look-` pictures, each of the one element its line is about (never a whole screen or one showing the account's email, name or address, since the artifact is public to anyone signed in to GitHub), kept one day, which the tests take after the signed-in
   screen, and a note of the version and commit they were taken on.
 
 ## What a refusal says
