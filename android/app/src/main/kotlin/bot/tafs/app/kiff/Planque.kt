@@ -197,6 +197,12 @@ data class Grant(
    */
   @SerialName("fresh_moves") val freshMoves: List<FreshMove>? = null,
   @SerialName("fresh_moves_sha256") val freshMovesSha256: String? = null,
+  /**
+   * A fresh sign-in held after the vendor's page for its person's yes over the account it landed on, as planque serves it on the
+   * grant read alone by that person's own session ([PlanqueClient.grantAlone]): the account, its mode, what the yes brings back,
+   * and planque's hash over them. The phone draws it, and signs its own hash of what it drew ([LandedAccount.yesSha256]).
+   */
+  @SerialName("fresh_landed") val freshLanded: LandedView? = null,
   /** The bot a bot connection's token is, once given, as planque shows it: its @username names it. */
   val telegram: BotView? = null,
   /** Whether [digest] is the hash of the request as received: the app shows Approve only then. Set by the client, never read from planque. */
@@ -578,6 +584,32 @@ class PlanqueClient(
     val body = Jcs.canonical(JsonObject(fields)).toByteArray()
     val step = if (withSha256 == null) "approve" else "connect-fresh"
     return decode(raw("POST", "grants/${escaped(grant.id)}/$step", body, headers = mapOf(Asks.HEADER to ask), approval = approval))
+  }
+
+  /**
+   * The person's yes over the account a held fresh sign-in landed on (`connect-landed`): the grant's digest, KIFF's [words] for
+   * its profile as shown, and [landedSha256], this phone's own hash of the account, mode and list it drew
+   * ([LandedAccount.yesSha256]), never planque's. Signed by [approval], the approval key behind its own fingerprint, as a
+   * `planque.request.v1`: planque moves the list only on the approval key of the person whose connection it is, and KIFF closes
+   * a computer's ask ([ask], sent as `Kiff-Ask`) only on it. Nothing moves when what planque works out now isn't what the yes names.
+   */
+  suspend fun connectLanded(
+    grant: Grant, words: ProfileWords?, landedSha256: String, ask: String? = null, approval: suspend (built: () -> ByteArray) -> String,
+  ): Approved {
+    if (!grant.digestMatches) throw PlanqueError.DigestMismatch
+    if (grant.request.profile != null && words == null) throw PlanqueError.DigestMismatch
+    val body = landedBody(grant, words, landedSha256)
+    return decode(raw("POST", "grants/${escaped(grant.id)}/connect-landed", body, headers = ask?.let { mapOf(Asks.HEADER to it) } ?: emptyMap(), approval = approval))
+  }
+
+  /** The body of [connectLanded], in its JCS bytes: `digest`, `kiff_profile` where the grant has a profile, and `landed_sha256`. */
+  internal fun landedBody(grant: Grant, words: ProfileWords?, landedSha256: String): ByteArray {
+    val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
+      put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
+      words?.let { put("kiff_profile", it.approval()) }
+      put("landed_sha256", kotlinx.serialization.json.JsonPrimitive(landedSha256))
+    }
+    return Jcs.canonical(JsonObject(fields)).toByteArray()
   }
 
   /**

@@ -5753,6 +5753,12 @@ class AppModel(
    * planque marks `reconnect: fresh`. Kept out of [connect] itself, whose code is at the size the JVM allows a method.
    */
   private suspend fun connectAfterFreshList(cardId: String, grantId: String, shownDigest: String?, again: Boolean, fresh: Boolean): Connected {
+    val result = connectFreshListed(cardId, grantId, shownDigest, again, fresh)
+    // planque held the sign-in for its person's yes over the account it landed on: nothing moved yet ([landedYes]).
+    return if (result is Connected.Landed) landedYes(result.grant, accountGeneration) else result
+  }
+
+  private suspend fun connectFreshListed(cardId: String, grantId: String, shownDigest: String?, again: Boolean, fresh: Boolean): Connected {
     val freshly = fresh || _state.value.grants.firstOrNull { it.id == grantId }?.reconnectsFresh == true
     if (!freshly) return connect(cardId, grantId, shownDigest, again = again, fresh = fresh)
     return when (val yes = freshYes(grantId, accountGeneration)) {
@@ -5769,6 +5775,89 @@ class AppModel(
           if (sha != null) freshListSigned.remove(grantId, sha)
         }
       }
+    }
+  }
+
+  /**
+   * What a confirm came back as: held for its person's yes over the account it landed on (`fresh_landed`, [Connected.Landed]),
+   * connected or listed ([Connected.Done]), or anything else ([Connected.Failed], [told] for Coach). Kept out of [connect], whose
+   * code is at the size the JVM allows a method.
+   */
+  private fun confirmedAs(connected: Grant, vendor: String, told: String): Connected = when {
+    connected.freshLanded != null -> Connected.Landed(connected)
+    !connected.connected && !connected.listed -> Connected.Failed(CoachWords.notConnected(vendor), told = told)
+    else -> Connected.Done(connected)
+  }
+
+  /**
+   * A sign-in planque holds after the vendor's page, waiting for its person, before the fingerprint: the account it landed on,
+   * its mode and what a yes brings back, as planque served them on the grant read alone (`fresh_landed`). [answerLandedAsk]
+   * answers it; the yes signs this phone's own hash of exactly what's drawn. A StateFlow of its own, beside AppState.
+   */
+  data class LandedAsk(val grant: Grant, val view: bot.tafs.app.kiff.LandedView, internal val answer: CompletableDeferred<Boolean>)
+
+  private val _landedAsk = MutableStateFlow<LandedAsk?>(null)
+  val landedAsk: StateFlow<LandedAsk?> = _landedAsk
+
+  /** The person's answer on the landed account's sheet: Yes goes on to the fingerprint; Not this account ends it, nothing sent. */
+  fun answerLandedAsk(yes: Boolean) {
+    val ask = _landedAsk.value ?: return
+    _landedAsk.value = null
+    ask.answer.complete(yes)
+  }
+
+  /**
+   * The yes over the account a held sign-in landed on (`connect-landed`): read alone, planque says the account, its mode and what
+   * the yes brings back; the person reads them ([landedAsk]); the approval key behind its own fingerprint signs this phone's own
+   * hash of what it drew ([bot.tafs.app.kiff.LandedAccount.yesSha256]), never planque's and never inside a window. No hash of
+   * its own (the list couldn't be read, or planque's isn't what's drawn): no yes, and planque's "read them again" stands.
+   * planque's own refusal (changed, expired, unnamed) is said in its words. "Not this account" sends nothing: the new sign-in
+   * waits, and ends as a sign-in never confirmed does.
+   */
+  private suspend fun landedYes(held: Grant, generation: Int): Connected {
+    val tenant = kiffTenant ?: return Connected.Failed(Words.Connect.landedChanged)
+    val grant = try {
+      planque.tenant = tenant
+      planque.deviceLoader = { kiff.thisDeviceId() }
+      val signer = signer
+      planque.signer = { signer.signConfirmed(it) }
+      try { planque.grantAlone(held.id) } finally { planque.signer = null }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      return Connected.Failed(Words.Connect.approveNotRead(why = ErrorWords.of(e)), "couldn't read the account the sign-in landed on: ${e.message}")
+    }
+    val view = grant?.freshLanded ?: return Connected.Failed(Words.Connect.landedChanged, "the sign-in no longer waits for a yes over its account")
+    val sha = bot.tafs.app.kiff.LandedAccount.yesSha256(view)
+      ?: return Connected.Failed(Words.Connect.landedChanged, "the account, its mode or the connections couldn't be read as planque hashed them: nothing was sent")
+    val words = _state.value.profileWordsFor(grant)
+    if (grant.request.profile != null && words == null) return Connected.Failed(Words.Connect.profileWordsUnread)
+    val answer = CompletableDeferred<Boolean>()
+    _landedAsk.value = LandedAsk(grant, view, answer)
+    val yes = try { answer.await() } finally { _landedAsk.update { if (it?.answer === answer) null else it } }
+    if (!yes || generation != accountGeneration) return Connected.Stopped
+    return try {
+      val prompt = bot.tafs.app.model.ConnectionWords.connectPrompt(grant, _state.value.connectApps) { _state.value.taf(it)?.name }
+      val approved = planque.connectLanded(grant, words, sha) { built -> signer.signCritical(prompt, built) }
+      refreshConnections()
+      if (approved.status == "connected" || approved.status == "listed") Connected.Done(_state.value.grants.firstOrNull { it.id == grant.id } ?: grant.marked(true))
+      else Connected.Failed(CoachWords.notConnected(grant.vendor), "the yes over the account it landed on came back ${approved.status}")
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      Connected.Stopped
+    } catch (e: bot.tafs.app.kiff.PlanqueError.Server) {
+      refreshConnections()
+      // planque's words where it sent them; its code names which of the three it is.
+      val said = e.words ?: when (e.code) {
+        "fresh_landed_expired" -> Words.Connect.landedExpired
+        "fresh_landed_unnamed" -> Words.Connect.landedUnnamed(app = grant.vendor)
+        else -> Words.Connect.landedChanged
+      }
+      Connected.Failed(said, "planque refused the yes over the account it landed on: ${e.code ?: e.status}")
+    } catch (e: Exception) {
+      refreshConnections()
+      Connected.Failed(Words.Connect.notConnected(why = ErrorWords.of(e)), "Not connected: ${e.message}")
     }
   }
 
@@ -5815,6 +5904,12 @@ class AppModel(
      * reason so Coach can say what went wrong and ask again.
      */
     data class Failed(val why: String, val told: String = why, val notApprovable: Boolean = false) : Connected
+
+    /**
+     * planque holds the sign-in after the vendor's page, for its person's yes over the account it landed on (`fresh_landed`):
+     * nothing is connected and nothing moved. [connectAfterFreshList] asks that yes ([landedYes]); it never reaches a caller.
+     */
+    data class Landed(val grant: Grant) : Connected
   }
 
   private fun note(cardId: String, words: String?) {
@@ -7023,6 +7118,8 @@ class AppModel(
     val done = when (val c = result) {
       is Connected.Done, is Connected.AlreadyApproved -> true
       is Connected.Failed -> { _askError.value = c.why; false }
+      // A computer's sign-in is confirmed on the computer, so its hold comes back there, never as this phone's answer.
+      is Connected.Landed -> false
       // Stopped says what stopped it on the card's note, when there is one; no line of the app's own stands in for it.
       Connected.Stopped -> { _askError.value = _state.value.coachNotes[key]; false }
     }
@@ -7865,7 +7962,8 @@ class AppModel(
           loadConnectApps()
         }
         is Connected.Failed -> note(ConnectWords.cardKey(grantId), result.why)
-        Connected.Stopped -> Unit
+        // Asked inside connectAfterFreshList ([landedYes]): never returned from it.
+        Connected.Stopped, is Connected.Landed -> Unit
       }
     }
   }
@@ -8367,8 +8465,7 @@ class AppModel(
               ?: return Connected.Stopped
             else inWindow { planque.confirm(grant.id, approved.confirm) } ?: return Connected.Stopped
           refreshConnections()
-          if (!connected.connected && !connected.listed) return Connected.Failed(CoachWords.notConnected(grant.vendor), told = "The sign-in was held, but the connection is ${connected.status}.")
-          return Connected.Done(connected)
+          return confirmedAs(connected, grant.vendor, "The sign-in was held, but the connection is ${connected.status}.")
         }
         if (url == null) {
           // planque already holds the sign-in: approving the tools Setup chose from the vendor's list connected them, with no second sign-in.
@@ -8398,8 +8495,7 @@ class AppModel(
           else inWindow { planque.confirm(grant.id, signedIn.code) } ?: return Connected.Stopped
         refreshConnections()
         // Listed is signed in too: planque holds the sign-in and listed the vendor's tools for Setup to choose from.
-        if (!connected.connected && !connected.listed) return Connected.Failed(CoachWords.notConnected(grant.vendor), "the sign-in at ${grant.vendor} came back, but planque says the connection is ${connected.status}")
-        return Connected.Done(connected)
+        return confirmedAs(connected, grant.vendor, "the sign-in at ${grant.vendor} came back, but planque says the connection is ${connected.status}")
       } catch (e: bot.tafs.app.kiff.VendorSignInReplaced) {
         // Given up for a new approval (reopenSignIn): nothing to say or answer; the approval runs again.
         refreshConnections()
@@ -9416,7 +9512,8 @@ class AppModel(
         note(card.id, result.why)
         answerCard("sign_in", card.id, "failed: " + result.told)
       }
-      Connected.Stopped -> Unit
+      // Asked inside connectAfterFreshList ([landedYes]): never returned from it.
+      Connected.Stopped, is Connected.Landed -> Unit
     }
   }
 
