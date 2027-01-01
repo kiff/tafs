@@ -258,6 +258,33 @@ class ChatKiffTest {
     assertEquals(null, m.state.value.openQuestion(bot.tafs.app.app.COACH_CHAT))
   }
 
+  /**
+   * Which question a line names, walking back from the box: the person's own lines are skipped, so a second try of an answer still
+   * names it; a line of the taf's after the question ends it, so nothing is named.
+   */
+  @Test fun thePersonsOwnLinesAreSkippedAndTheTafsOwnEndIt() = runTest {
+    readsOf()
+    val mine = owner("She's staying.", "2026-10-28T08:00:07Z")
+    transport.answer(conversation, 200, """{"messages":[${taf("Greta Holm cancelled. Is she staying?", "2026-10-28T08:00:05Z")},$mine],"components":[$openQuestion]}""")
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals("a line of the person's own between", bot.tafs.app.kiff.TafsCloud.OpenQuestion("r1", "q1"), m.state.value.openQuestion("refunds-1"))
+    transport.answer(conversation, 200, """{"messages":[${taf("Greta Holm cancelled. Is she staying?", "2026-10-28T08:00:05Z")},$mine,""" +
+      """${taf("Which customer is staying?", "2026-10-28T08:00:09Z")}],"components":[$openQuestion]}""")
+    m.loadChat("refunds-1")
+    assertEquals("the taf's own line between", null, m.state.value.openQuestion("refunds-1"))
+  }
+
+  /** A held call the taf made after its question is the last thing from its side: the line names nothing. */
+  @Test fun aHeldCallAfterTheQuestionEndsIt() = runTest {
+    readsOf(exceptions = """{"id":"ce_1","subject":"refunds-1","action":"x","entity_id":"e","created_at":"2026-10-28T08:30:00Z"}""")
+    transport.answer(conversation, 200, """{"messages":[${taf("Greta Holm cancelled. Is she staying?", "2026-10-28T08:00:05Z")}],"components":[$openQuestion]}""")
+    val m = model()
+    m.loadChat("refunds-1")
+    assertTrue(m.state.value.chatItems("refunds-1").last() is ChatItem.Held)
+    assertEquals(null, m.state.value.openQuestion("refunds-1"))
+  }
+
   /** The body names the question as the route takes it, and nothing of it when there's none. */
   @Test fun theMessagesBodyCarriesTheQuestionItAnswers() {
     val cloud = bot.tafs.app.kiff.TafsCloud(transport)

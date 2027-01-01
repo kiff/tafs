@@ -1204,15 +1204,17 @@ data class AppState(
    * message, each as one line.
    */
   /**
-   * The taf's own question ([ASK_OWNER]) its person reads above the box, as a line typed now names it (`answers`): the last card
-   * this chat draws, held calls counted, when it's that question and has no answer yet. None in Coach's chat, or where the last
-   * card is anything else. The app says which card it showed, and decides nothing: tafs cloud takes the line as its answer only
-   * where that question still waits.
+   * The taf's own question ([ASK_OWNER]) its person reads above the box, as a line typed now names it (`answers`): walking back
+   * from the box past the person's own lines (sent, pending or not sent), the first thing from the taf's side (its message, a
+   * card, a held call, what became of a call) must be that question, with no answer yet. Anything else names none, and so does
+   * Coach's chat. The person's own lines are skipped so a second try of an answer still names it; the taf's words after the
+   * question end it, since a line is then most likely about those. The app says which card it showed, and decides nothing:
+   * tafs cloud takes the line as its answer only where that question still waits.
    */
   fun openQuestion(tafId: String): bot.tafs.app.kiff.TafsCloud.OpenQuestion? {
     if (tafId == COACH_CHAT) return null
-    val last = chatItemsAsRead(tafId).lastOrNull { it is ChatItem.Card || it is ChatItem.Held } as? ChatItem.Card ?: return null
-    val shown = last.shown
+    val last = chatItemsAsRead(tafId).lastOrNull { !(it is ChatItem.Message && it.message.from == ChatMessage.From.owner) }
+    val shown = (last as? ChatItem.Card)?.shown ?: return null
     if (shown.component.type != ASK_OWNER || shown.answer != null || shown.run.isBlank() || shown.component.id.isBlank()) return null
     return bot.tafs.app.kiff.TafsCloud.OpenQuestion(shown.run, shown.component.id)
   }
@@ -10651,6 +10653,8 @@ class AppModel(
     // of it lands on the conversation now shown.
     val coachToken = coachGeneration
     fun current() = generation == accountGeneration && (tafId != COACH_CHAT || coachToken == coachGeneration)
+    // The question above the box as the person sent, read before their own line stands below it ([AppState.openQuestion]).
+    val answering = if (tafId == COACH_CHAT || refs.isNotEmpty() || isTrialChat(tafId)) null else _state.value.openQuestion(tafId)
     val pending = ChatMessage(nextStamp(tafId), ChatMessage.From.owner, words, "pending", attachments = refs)
     append(tafId, pending)
     // A message sent to Coach takes the pin itself: the card answered before no longer does, as iOS sets it again on each send.
@@ -10676,9 +10680,8 @@ class AppModel(
           val begun = cloud.improve(improving, words).session
           if (current()) settleCoachChat(begun) else if (fresh) boxNamed(coachToken, begun)
         } else {
-          // Under the taf's own open question, the line names it and goes on the plain route alone, never steered or streamed: the
-          // stream refuses it, and the run that asked waits paused (docs/chat.md "A taf's question").
-          val answering = if (coach || refs.isNotEmpty()) null else _state.value.openQuestion(tafId)
+          // Under the taf's own open question ([answering]), the line names it and goes on the plain route alone, never steered
+          // or streamed: the stream refuses it, and the run that asked waits paused (docs/chat.md "A taf's question").
           val run = if (fresh || answering != null) null else _state.value.chatLive[tafId]?.run ?: _state.value.chatWorking[tafId]?.run
           var steered = false
           if (run != null && refs.isEmpty()) {
