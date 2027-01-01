@@ -1161,6 +1161,21 @@ class PlanqueClient(
       }
       return Jcs.canonical(JsonObject(fields)).toByteArray()
     }
+
+    /**
+     * The body of a computer's ask for the yes over the account a new sign-in landed on [grant] (`connect-landed`), as this phone
+     * builds it: the approve's, with [landedSha256], this phone's own hash of what it drew ([LandedAccount.yesSha256]). The ask is
+     * drawn only when its bytes are these.
+     */
+    fun askedLandedBody(grant: Grant, landedSha256: String): ByteArray? {
+      if (grant.request.usesOwnChrome) return null
+      val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
+        put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
+        grant.request.profile?.let { put("kiff_profile", JsonObject(mapOf("profile_sha256" to kotlinx.serialization.json.JsonPrimitive(ProfileWords.digest(it))))) }
+        put("landed_sha256", kotlinx.serialization.json.JsonPrimitive(landedSha256))
+      }
+      return Jcs.canonical(JsonObject(fields)).toByteArray()
+    }
     /** planque's address, unless a build sets another. */
     const val DEFAULT_URL = "https://planque.kiff.dev"
 
