@@ -10,8 +10,6 @@ What to test in this build (iPhone, iPad and Mac):
 
 5. A card waiting for an app names its taf. When a card waits for you to connect an app, it says which taf it's for.
 
-6. A sign-in that lands on another account. If you sign in to an app again and it opens a different account than before, tafs names that account and asks you before anything moves.
-
-7. Approving a taf's Card. Ask Coach to set up a new job that uses one of your apps, and approve its Card: it goes through as before, with your Face ID or Touch ID.
+6. Approving a taf's Card. Ask Coach to set up a new job that uses one of your apps, and approve its Card: it goes through as before, with your Face ID or Touch ID.
 
 Tell us anything that reads oddly, any screen with empty lines or blank words, or any screen where you weren't sure what to do next.
