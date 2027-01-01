@@ -1,3 +1,4 @@
+import { listsOf as listsOfTest } from "../src/cloud/triggers.js";
 import { readFileSync } from "node:fs";
 import { ownerLanguageLine } from "../src/cloud/languages.js";
 import { isAccountItem } from "../src/cloud/account.js";
@@ -10182,6 +10183,37 @@ describe("trying a version (kiff/tafs#173)", () => {
   // 28 Nov: "why if I install 4 it doesn't install it". Install moves the check too, on Try's conditions (one rule), but
   // only to the read the owner was shown: the switch names it and writes nothing, and going live moves it only when the
   // install carries that same read back. None carried: refused as before; another one: refused as changed.
+  // A taf that reads a few lists: the one whose read was lost moves in its place, the others stay as they were, and a
+  // second lost read is still refused, never left to fail at every firing.
+  it("moves a lost read in its place among a few lists at Install, keeps the others, and refuses a second lost read", async () => {
+    const old = { tool: "list_client_invoices_aaa1", arguments: { status: "unpaid" }, items: "client_invoices", cursor: "id" };
+    const replies = { tool: "list_replies_ddd4", arguments: {}, items: "data", cursor: "created" };
+    const setUp = (missing: string[]) => {
+      const w = trying();
+      w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }] }] } };
+      w.account.mandates = [{ id: "card_v4", subject: "rae", active: true, grants: [{ action: "list_client_invoices_bbb2" }] } as never];
+      const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+      w.tafs.held.set(`t_acme#${RAE}`, { ...rae, knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [], checks: [old, replies] } } });
+      w.agents.missingTools.set(`t_acme|${RAE}`, new Set(missing));
+      w.account.connections = [{ name: "list_client_invoices_bbb2", app: "github", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
+        audience: "https://planque.example/mcp/t_acme/grt_ccc3" }] as never;
+      return w;
+    };
+    const install = async (w: ReturnType<typeof trying>) => {
+      await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+      w.account.drafts!.drf_v2 = { ...(w.account.drafts!.drf_v2 as object), status: "confirmed" } as never;
+      return call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: { tool: "list_client_invoices_bbb2", grant: "grt_ccc3" } } });
+    };
+    const w = setUp(["list_client_invoices_aaa1"]);
+    expect(await install(w)).toMatchObject({ status: 200, body: { live: 2 } });
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.checks).toEqual([{ ...old, tool: "list_client_invoices_bbb2" }, replies]);
+    // Both reads lost: the one shown moves, and the other refuses the install.
+    const both = setUp(["list_client_invoices_aaa1", "list_replies_ddd4"]);
+    const r = await install(both);
+    expect(r.status).toBe(409);
+    expect(r.body.error).toMatch(/its check reads list_replies_ddd4, which none of the taf's connections has now/);
+  });
+
   it("moves the check at Install only to the read the switch showed, and refuses an install that carries none or another", async () => {
     const old = { tool: "list_client_invoices_aaa1", arguments: { status: "unpaid" }, items: "client_invoices", cursor: "id" };
     const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "github", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
@@ -12043,6 +12075,20 @@ describe("Coach's result, handed over by tafs cloud", () => {
   });
 
   // A read that asks its person opens a card. Made by a schedule's check it's nobody's: no run waits for the yes.
+  // With several lists, kiff/agents leaves a list its person is asked for to the run, named in its input, and reads the
+  // others: the answer a taf waits for may come in such a list, so it stays on the schedule, and the hours stand as approved.
+  it("keeps every list of a taf that reads a few, one of them a read its person is asked for, on its schedule at its hours", async () => {
+    const other = "read_orders_k3f9";
+    const asked = [{ tool: WORK_TOOL, each_call: "runs" }, { tool: other, each_call: "asks" }];
+    const replies = { tool: other, arguments: {}, items: "data", cursor: "created" };
+    const card = { ...RESULT, tools: [WORK_TOOL, other], taf: { ...RESULT.taf, check: undefined, checks: [WORK_CHECK, replies] } };
+    const { taf, schedule } = await madeUnder(card, asked);
+    expect(schedule).toMatchObject({ enabled: true, cron: "*/30 * * * *" });
+    expect(listsOfTest(schedule).map((c) => c.tool)).toEqual([WORK_TOOL, other]);
+    expect(listsOfTest(taf).map((c) => c.tool)).toEqual([WORK_TOOL, other]);
+    expect(taf.checkDropped).toBeUndefined();
+  });
+
   it("gives a taf that asks before each look no check on its schedule: its run starts at its hour and asks there", async () => {
     const other = "read_orders_k3f9";
     const asked = [{ tool: WORK_TOOL, each_call: "asks" }, { tool: other, each_call: "runs" }];

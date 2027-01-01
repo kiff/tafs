@@ -2854,10 +2854,12 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // A read that asks its person each time opens a card, and the check of a schedule has no run that waits for the yes: such a
   // list is left out, and the others are read. With none left, its run starts at its hour and asks there; with no list to
   // keep it quiet, that's at most once an hour. `looks` says it for each list, in order.
-  const asked = workChecks.filter((_, i) => looks?.[i] === "asks");
+  // With several lists kiff/agents leaves a list its person is asked for to the run, named in its input, and reads the others
+  // (docs/schedules.md): it stays. A taf's one list that asks is left out, as it always was.
+  const asked = workChecks.length === 1 && looks?.[0] === "asks" ? workChecks : [];
   // The first list, the work it watches, makes its first look: whether its app answers, and with what (below).
   const looksAt = workChecks[0] && looks?.[0] !== "asks" ? workChecks[0] : undefined;
-  if (asked.length) workChecks = workChecks.filter((_, i) => looks?.[i] !== "asks");
+  if (asked.length) workChecks = [];
   const firesAt = asked.length && !workChecks.length ? atMostHourly(cron) : cron;
   // The hours its person approved have moved: whoever makes it hears so, and which they are now.
   const slowed = firesAt !== cron ? { slowed: slowedSaid(cron, firesAt, timezone) } : {};
@@ -11398,7 +11400,7 @@ async function openTrialOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Tria
  * Read-only, and a read by kiff/agents' own check. Everything else of the check is kept. Undefined when nothing moves,
  * or when any read fails. `onDial` says where it's written: the version's own dial, else the taf's schedule.
  */
-async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, onCard: ReadonlySet<string>, deps: Deps): Promise<{ moved: Check; at: number; grant: string; onDial: boolean; words: string } | undefined> {
+async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, onCard: ReadonlySet<string>, deps: Deps): Promise<{ moved: Check; at: number; from: string; grant: string; onDial: boolean; words: string } | undefined> {
   if (taf.unscheduled) return undefined;
   // Where the lists live, exactly as the install reads them (refuseCheckWithoutTool): the version's dial, else the taf's.
   const dial = taf.knobs?.[String(n)];
@@ -11450,23 +11452,33 @@ async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
     if (!title) return none("no_title");
     const moved: Check = { ...check, tool: reads[0]! };
     delete (moved as { grant?: string }).grant;
-    return { moved, at, grant, onDial: dial !== undefined, words: `${wordsIn(langOf(event)).dial_check}: ${title}` };
+    return { moved, at, from: check.tool, grant, onDial: dial !== undefined, words: `${wordsIn(langOf(event)).dial_check}: ${title}` };
   } catch {
     return none("read_failed");
   }
 }
 
+/**
+ * The lists with a planned move in its place, each other list kept as it was; undefined where the list it was planned on
+ * isn't there any more (the dial changed since), so nothing is written on a guess.
+ */
+function movedLists(lists: Check[], plan: { moved: Check; at: number; from: string }): Check[] | undefined {
+  if (lists[plan.at]?.tool !== plan.from) return undefined;
+  return lists.map((c, i) => (i === plan.at ? plan.moved : c));
+}
+
 /** Writes a planned check move: on the version's own dial, else (no dial of its own) on the taf's schedule. */
-async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { moved: Check; at: number; onDial: boolean }, deps: Deps): Promise<boolean> {
-  // The moved list in its place among the others, each of them kept as it was.
-  const withMove = (lists: Check[]) => lists.map((c, i) => (i === plan.at ? plan.moved : c));
+async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { moved: Check; at: number; from: string; onDial: boolean }, deps: Deps): Promise<boolean> {
+  const withMove = (lists: Check[]) => movedLists(lists, plan);
   try {
     if (plan.onDial) {
       for (let attempt = 0; attempt < 2; attempt++) {
         const cur = await deps.tafs.get(me.tenantID, taf.id);
         const own = cur?.knobs?.[String(n)];
         if (!cur || !own) return false;
-        const moved: KnobSetting = { ...own, ...listsField(withMove(listsInForce(cur, own))) };
+        const lists = withMove(listsInForce(cur, own));
+        if (!lists) return false;
+        const moved: KnobSetting = { ...own, ...listsField(lists) };
         if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(n)]: moved } }, cur)) {
           taf.knobs = { ...taf.knobs, [String(n)]: moved };
           await tellChange(me.tenantID, "taf", taf.id, deps);
@@ -11478,7 +11490,9 @@ async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { mov
     }
     const schedule = await deps.agents.getSchedule(me.tenantID, taf.id);
     if (!schedule) return false;
-    await deps.agents.updateSchedule(me.tenantID, { ...schedule, ...listsField(withMove(listsOf(schedule))) });
+    const lists = withMove(listsOf(schedule));
+    if (!lists) return false;
+    await deps.agents.updateSchedule(me.tenantID, { ...schedule, ...listsField(lists) });
     console.log(JSON.stringify({ event: "check_moved", taf: taf.id, version: n }));
     return true;
   } catch {
@@ -12062,13 +12076,13 @@ async function recordLiveCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, sta
  * Gmail read after its taf moved to Calendar went live, and every firing failed with no_tool (Nov 2026). Anything but a
  * sure no (an older kiff/agents, a list that couldn't be read) never stops an install.
  */
-async function refuseCheckWithoutTool(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number, deps: Deps, lang: Lang = "en"): Promise<void> {
+async function refuseCheckWithoutTool(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number, deps: Deps, lang: Lang = "en", moving?: number): Promise<void> {
   if (taf.unscheduled) return;
   const dial = taf.knobs?.[String(n)];
   const lists = dial ? listsInForce(taf, dial) : listsOf(await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined));
   // Each list it reads, in order: the first one the taf can't read stops the install, named.
-  for (const check of lists) {
-    if (!check.tool) continue;
+  for (const [i, check] of lists.entries()) {
+    if (!check.tool || i === moving) continue;
     try {
       await deps.agents.checkTool(me.tenantID, taf.id, check.tool);
     } catch (err) {
@@ -12322,13 +12336,20 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
     throw new HTTPError(409, `the read version ${n}'s check would move to changed since it was shown: read the version again and install it`,
       { code: "check_changed", words: wordsIn(lang).install_check_changed(n) });
   }
-  if (!plan) await refuseCheckWithoutTool(me, taf, n, deps, lang);
+  // The moved list is the plan's; every other list it reads is held to the taf's tools as before.
+  await refuseCheckWithoutTool(me, taf, n, deps, lang, plan?.at);
   const cards = await liveCards(event, taf, deps);
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   const from = state.versions.find((v) => v.live)?.n;
   const standing = from !== undefined ? await standingDial(me, taf, from, deps) : undefined;
   let dial = own ?? (standing ? { ...standing, kept: true as const } : undefined);
-  if (dial && plan) { const { unchecked: _none, ...rest } = dial; dial = { ...rest, check: plan.moved }; }
+  if (dial && plan) {
+    const lists = movedLists(listsInForce(taf, dial), plan);
+    if (!lists) throw new HTTPError(409, `the read version ${n}'s check would move to changed since it was shown: read the version again and install it`,
+      { code: "check_changed", words: wordsIn(lang).install_check_changed(n) });
+    const { unchecked: _none, ...rest } = dial;
+    dial = { ...rest, ...listsField(lists) };
+  }
   const moves = !!dial && !(from !== undefined && standing && dialWritten(taf, from) && sameDial(dial, standing));
   if (dial && moves) {
     refuseGoneDate(taf, n, dial, deps, lang);
@@ -13035,16 +13056,12 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   for (const t of wakes) {
     try { schedulesOf(t, busy); } catch (err) { throw nearest(err); }
   }
-  // Its person is asked for each call of a read Coach names: no schedule makes it, as on a new taf (makeTaf). That list is
-  // left out, and the others are read; with none left the version is made with no lists, and its runs ask. One sent back
-  // from the app as it stands is left as it is.
-  if (sent) {
-    const kept: Check[] = [];
-    for (const c of checks) {
-      const asks = (!event || !stored.some((s) => s.tool === c.tool)) && await checkAsks(me, taf, c.tool, session, deps);
-      if (asks) asked = true; else kept.push(c);
-    }
-    checks = kept;
+  // Its person is asked for each call of the one read Coach names: no schedule makes it, as on a new taf (makeTaf), so the
+  // version is made with no lists, and its runs ask. With several, kiff/agents leaves such a list to the run and reads the
+  // others, so they all stay. One sent back from the app as it stands is left as it is.
+  if (sent && checks.length === 1) {
+    const c = checks[0]!;
+    if ((!event || !stored.some((s) => s.tool === c.tool)) && await checkAsks(me, taf, c.tool, session, deps)) { asked = true; checks = []; }
   }
   let planned: PlannedSchedule[];
   try { planned = plannedOf(wakes, busy, checks); } catch (err) { throw nearest(err); }
