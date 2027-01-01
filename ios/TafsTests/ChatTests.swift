@@ -2008,6 +2008,9 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(AppModel.openQuestionAbove([.question(open), .message(mine)]), TafsCloud.ChatAnswers(run: "r1", card: "q1"), "the person's own line skipped")
         let tafs = TafsCloud.ChatMessage(at: Date(), from: .taf, text: "Checking", session: "s")
         XCTAssertNil(AppModel.openQuestionAbove([.question(open), .message(tafs), .message(mine)]), "a taf's message between")
+        let held = HeldCall(tafID: UUID(), proposed: ProposedAction(action: "create_refund", summary: "Refund a payment"), reason: "Over",
+                            heldAt: Date(), expiresAt: Date().addingTimeInterval(600))
+        XCTAssertNil(AppModel.openQuestionAbove([.question(open), .held(held), .message(mine)]), "a held call between")
     }
 
     /// The thread keeps a taf's `ask_owner` card, read from the thread response (never built by hand), and draws it in the
