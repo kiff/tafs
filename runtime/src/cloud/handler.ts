@@ -82,7 +82,7 @@ import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reen
 import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
-import { type Check, checkOf, hasHour, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, hoursLang, placedWords, triggerOf, triggerWords, wakeOf } from "./triggers.js";
+import { type Check, checkOf, checksOf, listsOf, MAX_CHECKS, hasHour, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, hoursLang, placedWords, triggerOf, triggerWords, wakeOf } from "./triggers.js";
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, momentOf, plusDays, timesWords } from "./calendar.js";
 import { firesAt } from "./cron.js";
 
@@ -624,10 +624,13 @@ export interface Taf {
   /** What it does in one word, for its dial's face ("Refund"), as Coach's result said it. */
   does?: string;
   /**
-   * The read each of its schedules makes first (kiff/agents' check, triggers.ts): one call of a connected app's
-   * read that lists its work, without the model, and a run only when it lists something new. From Coach's
-   * result, or a dial version once live. Absent on a taf from before, whose schedules wake it every time.
+   * The lists each of its schedules reads first (kiff/agents' checks, triggers.ts): each one call of a connected app's
+   * read, without the model, and a run only when any lists something new, 1 to MAX_CHECKS. From Coach's result, or a
+   * dial version once live. Read with `listsOf`, since a taf from before keeps its one list as `check`. Absent on a
+   * taf from before either, whose schedules wake it every time.
    */
+  checks?: Check[];
+  /** The one list of a taf from before `checks`: read with `listsOf`, never written. */
   check?: Check;
   /**
    * Its app refused its first look (firstLook), so its Start card has no Start: the read, when it was last made, how the app
@@ -644,7 +647,7 @@ export interface Taf {
    * The check it was drafted with and its schedule runs without, as plain timing: when, and why. Its first one couldn't read
    * the app or, with `asks`, its person is asked for each call of that read, so a run makes it, and waits for their answer.
    */
-  checkDropped?: { at: string; why: string; check?: Check; asks?: true };
+  checkDropped?: { at: string; why: string; checks?: Check[]; check?: Check; asks?: true };
   /**
    * Its tools in KIFF, as Coach's results named them (the taf's, then each improvement's): what a dial's check
    * may read when no Card can be read with the person's session (Coach's taf_dial). Absent on a taf from before.
@@ -11390,20 +11393,27 @@ async function openTrialOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Tria
  * Read-only, and a read by kiff/agents' own check. Everything else of the check is kept. Undefined when nothing moves,
  * or when any read fails. `onDial` says where it's written: the version's own dial, else the taf's schedule.
  */
-async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, onCard: ReadonlySet<string>, deps: Deps): Promise<{ moved: Check; grant: string; onDial: boolean; words: string } | undefined> {
+async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, onCard: ReadonlySet<string>, deps: Deps): Promise<{ moved: Check; at: number; grant: string; onDial: boolean; words: string } | undefined> {
   if (taf.unscheduled) return undefined;
-  // Where the check lives, exactly as the install reads it (refuseCheckWithoutTool): the version's dial, else the taf's.
+  // Where the lists live, exactly as the install reads them (refuseCheckWithoutTool): the version's dial, else the taf's.
   const dial = taf.knobs?.[String(n)];
-  const check = dial ? checkInForce(taf, dial) : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check;
-  if (!check?.tool) return undefined;
+  const lists = dial ? listsInForce(taf, dial) : listsOf(await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined));
   // Why nothing moved, by a code and no ids, so the next read settles it from tafs cloud's log alone.
   const none = (why: string) => { console.log(JSON.stringify({ event: "check_not_moved", taf: taf.id, version: n, why, on_dial: dial !== undefined })); return undefined; };
-  try {
-    await deps.agents.checkTool(me.tenantID, taf.id, check.tool);
-    return undefined; // the taf has it: nothing to move
-  } catch (err) {
-    if (!(err instanceof AgentsError && err.status === 409 && err.code === "no_tool")) return none("check_unread");
+  // The first list whose read the taf has lost moves, one at a time: the apps show one move, and the next install takes the next.
+  let at = -1;
+  for (const [i, c] of lists.entries()) {
+    if (!c.tool) continue;
+    try {
+      await deps.agents.checkTool(me.tenantID, taf.id, c.tool);
+    } catch (err) {
+      if (!(err instanceof AgentsError && err.status === 409 && err.code === "no_tool")) return none("check_unread");
+      at = i;
+      break;
+    }
   }
+  if (at < 0) return undefined; // the taf has every read: nothing to move
+  const check = lists[at]!;
   try {
     const conns = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway);
     const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
@@ -11435,22 +11445,26 @@ async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
     if (!title) return none("no_title");
     const moved: Check = { ...check, tool: reads[0]! };
     delete (moved as { grant?: string }).grant;
-    return { moved, grant, onDial: dial !== undefined, words: `${wordsIn(langOf(event)).dial_check}: ${title}` };
+    return { moved, at, grant, onDial: dial !== undefined, words: `${wordsIn(langOf(event)).dial_check}: ${title}` };
   } catch {
     return none("read_failed");
   }
 }
 
 /** Writes a planned check move: on the version's own dial, else (no dial of its own) on the taf's schedule. */
-async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { moved: Check; onDial: boolean }, deps: Deps): Promise<boolean> {
+async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { moved: Check; at: number; onDial: boolean }, deps: Deps): Promise<boolean> {
+  // The moved list in its place among the others, each of them kept as it was.
+  const withMove = (lists: Check[]) => lists.map((c, i) => (i === plan.at ? plan.moved : c));
   try {
     if (plan.onDial) {
       for (let attempt = 0; attempt < 2; attempt++) {
         const cur = await deps.tafs.get(me.tenantID, taf.id);
         const own = cur?.knobs?.[String(n)];
         if (!cur || !own) return false;
-        if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(n)]: { ...own, check: plan.moved } } }, cur)) {
-          taf.knobs = { ...taf.knobs, [String(n)]: { ...own, check: plan.moved } };
+        const { check: _one, ...rest } = own;
+        const moved: KnobSetting = { ...rest, checks: withMove(listsInForce(cur, own)) };
+        if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(n)]: moved } }, cur)) {
+          taf.knobs = { ...taf.knobs, [String(n)]: moved };
           await tellChange(me.tenantID, "taf", taf.id, deps);
           console.log(JSON.stringify({ event: "check_moved", taf: taf.id, version: n }));
           return true;
@@ -11460,7 +11474,8 @@ async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { mov
     }
     const schedule = await deps.agents.getSchedule(me.tenantID, taf.id);
     if (!schedule) return false;
-    await deps.agents.updateSchedule(me.tenantID, { ...schedule, check: plan.moved });
+    const { check: _one, ...rest } = schedule;
+    await deps.agents.updateSchedule(me.tenantID, { ...rest, checks: withMove(listsOf(schedule)) });
     console.log(JSON.stringify({ event: "check_moved", taf: taf.id, version: n }));
     return true;
   } catch {
@@ -12047,16 +12062,19 @@ async function recordLiveCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, sta
 async function refuseCheckWithoutTool(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number, deps: Deps, lang: Lang = "en"): Promise<void> {
   if (taf.unscheduled) return;
   const dial = taf.knobs?.[String(n)];
-  const check = dial ? checkInForce(taf, dial) : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check;
-  if (!check?.tool) return;
-  try {
-    await deps.agents.checkTool(me.tenantID, taf.id, check.tool);
-  } catch (err) {
-    if (err instanceof AgentsError && err.status === 409 && (err.code === "no_tool" || err.code === "not_a_read")) {
-      throw new HTTPError(409, `version ${n} isn't installed: its check reads ${check.tool}, which ${err.code === "no_tool" ? "none of the taf's connections has now" : "isn't a read"}. ` +
-        "Set its check to a read the taf has (taf_dial's check, beside its wakes), then install that version.",
-        // The person who tapped Install reads why in their language, with no tool's raw name; Coach reads the error.
-        { code: err.code, words: err.code === "no_tool" ? wordsIn(lang).install_no_tool(n) : wordsIn(lang).install_not_a_read(n) });
+  const lists = dial ? listsInForce(taf, dial) : listsOf(await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined));
+  // Each list it reads, in order: the first one the taf can't read stops the install, named.
+  for (const check of lists) {
+    if (!check.tool) continue;
+    try {
+      await deps.agents.checkTool(me.tenantID, taf.id, check.tool);
+    } catch (err) {
+      if (err instanceof AgentsError && err.status === 409 && (err.code === "no_tool" || err.code === "not_a_read")) {
+        throw new HTTPError(409, `version ${n} isn't installed: its check reads ${check.tool}, which ${err.code === "no_tool" ? "none of the taf's connections has now" : "isn't a read"}. ` +
+          "Set its checks to reads the taf has (taf_dial's checks, beside its wakes), then install that version.",
+          // The person who tapped Install reads why in their language, with no tool's raw name; Coach reads the error.
+          { code: err.code, words: err.code === "no_tool" ? wordsIn(lang).install_no_tool(n) : wordsIn(lang).install_not_a_read(n) });
+      }
     }
   }
 }
@@ -12106,8 +12124,12 @@ function cardsAfter(event: HTTPEvent, taf: Taf, draftID: string, deps: Deps): Ca
 async function checkReadAfter(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: string, deps: Deps): Promise<boolean> {
   const brings = await draftActions(event, draft, deps);
   const dial = taf.knobs?.[String(n)];
-  const tool = (dial ? dial.check ?? (dial.unchecked ? undefined : taf.check) : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check)?.tool?.trim().toLowerCase();
-  if (tool && brings.has(tool) && !(await agentActionsInForce(event, taf, deps)).has(tool)) return true;
+  const lists = dial ? (listsOf(dial).length ? listsOf(dial) : dial.unchecked ? [] : listsOf(taf)) : listsOf(await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined));
+  const tools = lists.map((c) => c.tool.trim().toLowerCase()).filter(Boolean);
+  if (tools.some((tool) => brings.has(tool))) {
+    const inForce = await agentActionsInForce(event, taf, deps);
+    if (tools.some((tool) => brings.has(tool) && !inForce.has(tool))) return true;
+  }
   return !!await planCheckMove(event, me, taf, n, brings, deps);
 }
 
@@ -12224,13 +12246,14 @@ async function installEnded(p: PendingInstall, deps: Deps): Promise<void> {
   await keepInstall({ ...p, done: true }, deps).catch((err) => console.error(`install of ${p.taf} v${p.n} not marked ended:`, errorKind(err)));
 }
 
-/** The check a version's dial reads first: its own, else the taf's, and none where it ran with none. */
-function checkInForce(taf: Taf, k: KnobSetting): Check | undefined {
-  if (k.check) return k.check;
-  if (k.unchecked || !taf.check) return undefined;
-  // More than one timetable has no room for the taf's check: it runs unchecked, as applyKnob writes it.
-  try { plannedOf(k.wakes, k.busy, taf.check); } catch { return undefined; }
-  return taf.check;
+/** The lists a version's dial reads first: its own, else the taf's, and none where it ran with none. */
+function listsInForce(taf: Taf, k: KnobSetting): Check[] {
+  if (listsOf(k).length) return listsOf(k);
+  const its = listsOf(taf);
+  if (k.unchecked || !its.length) return [];
+  // More than one timetable has no room for the taf's lists: it runs unchecked, as applyKnob writes it.
+  try { plannedOf(k.wakes, k.busy, its); } catch { return []; }
+  return its;
 }
 
 /**
@@ -12240,8 +12263,9 @@ function checkInForce(taf: Taf, k: KnobSetting): Check | undefined {
 async function standingDial(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: Taf, live: number, deps: Deps): Promise<KnobSetting | undefined> {
   const own = taf.knobs?.[String(live)];
   if (own) {
-    const check = checkInForce(taf, own);
-    return { ...own, ...(check ? { check } : { unchecked: own.unchecked ?? (true as const) }) };
+    const checks = listsInForce(taf, own);
+    const { check: _one, ...rest } = own;
+    return { ...rest, ...(checks.length ? { checks } : { unchecked: own.unchecked ?? (true as const) }) };
   }
   if (taf.unscheduled) return undefined;
   const s = await agentsCall(() => deps.agents.getSchedule(me.tenantID, taf.id));
@@ -12946,70 +12970,83 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // firings (applyKnob holds the same when a version goes live).
   // A starter job checks nothing first either: its dial never wakes it more often than its job does, nor past 24 a day.
   const cap = checklessCap(taf);
-  if (cap !== undefined && body.check === undefined && !taf.check) {
+  const sent = body.check !== undefined || body.checks !== undefined;
+  if (cap !== undefined && !sent && !listsOf(taf).length) {
     // Wakes that don't plan are refused below, in their own words; a cron that plans but isn't understood is refused here.
     let crons: string[] | undefined;
     try { crons = plannedOf(wakes, busy).flatMap((p) => (p.cron ? [p.cron] : [])); } catch { crons = undefined; }
     const day = crons ? firingsADay(crons) : 0;
     if (day === undefined || day > cap) throw new HTTPError(400, checklessRefusal(taf, cap));
   }
-  // The read its schedules make first: the one asked for, else the last version's or the taf's, so a tap that
-  // changes the times never drops it. A taf from before has none until Coach names one.
+  // The lists its schedules read first: the ones asked for, else the last version's or the taf's, so a tap that
+  // changes the times never drops them. A taf from before has none until Coach names one.
   // The latest version, even a draft not yet live: the next version builds on the one being edited.
   // One its person turned down, or one Coach withdrew, is no base: the next change is built on the one before it.
   const latest = taf.knobs?.[String(Object.keys(taf.knobs ?? {}).map(Number).filter((k) => !isDeclined(taf, k) && !taf.withdrawn?.includes(k)).sort((a, b) => b - a)[0])];
-  let check: Check | undefined = latest?.check ?? (latest?.unchecked === "asks" ? undefined : taf.check);
+  const stored = listsOf(latest).length ? listsOf(latest) : listsOf(taf);
+  let checks: Check[] = listsOf(latest).length ? listsOf(latest) : latest?.unchecked === "asks" ? [] : listsOf(taf);
   let asked = false;
-  if (body.check !== undefined) {
-    if (taf.unscheduled) throw new HTTPError(400, "a taf that works from its chat checks nothing on a schedule: leave check out");
-    // Its read is one of the taf's tools: on its Cards, read with the person's session (the dial), else as Coach's
+  // How a refusal names a list: `check` when one was sent as check, `checks[i]` in a list.
+  const named = (i: number) => (body.checks !== undefined ? `checks[${i}]` : "check");
+  if (sent) {
+    if (taf.unscheduled) throw new HTTPError(400, "a taf that works from its chat checks nothing on a schedule: leave checks out");
+    // Each read is one of the taf's tools: on its Cards, read with the person's session (the dial), else as Coach's
     // results named them. A taf from before, with neither, is left to kiff/agents, whose check then fails in words.
     const known = event ? await cardTools(event, taf, deps) : taf.tools;
-    try { check = checkOf(body.check, known); } catch (err) { throw new HTTPError(400, (err as Error).message); }
-    // Its read is the named connection's: a taf switched to a new connection of the same app has both connections'
-    // tools, and the old one's read would go on reading the old connection. Coach names the connection when the app
-    // has two; the dial from the app sends back the check it was given, so it isn't asked to.
-    // A check sent back as the version has it was checked when it was set: it isn't judged again, so planque being
-    // away, or a plain name, never blocks a change to the times.
-    const stored = latest?.check ?? taf.check;
-    const changed = !stored || stored.tool !== check.tool || stored.grant !== check.grant;
-    if (check.grant && changed) {
-      // From the app, with the person's session, the connection's own tools are read from planque (grantTools): a
-      // name alone can't say whose a tool is when two connections share its four letters, or when planque kept a
-      // plain name (`drive_upload_file`).
-      if (event && deps.planqueBase) {
-        let theirs: string[];
-        try { theirs = await grantTools(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, check.grant, bearer(event)); } catch {
-          throw new HTTPError(503, "the connection the check reads on couldn't be read, so its read can't be checked; try again");
+    try { checks = checksOf(body, known); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+    for (const [i, check] of checks.entries()) {
+      const at = named(i);
+      // Its read is the named connection's: a taf switched to a new connection of the same app has both connections'
+      // tools, and the old one's read would go on reading the old connection. Coach names the connection when the app
+      // has two; the dial from the app sends back the lists it was given, so it isn't asked to.
+      // A list sent back as the version has it was checked when it was set: it isn't judged again, so planque being
+      // away, or a plain name, never blocks a change to the times.
+      const changed = !stored.some((s) => s.tool === check.tool && s.grant === check.grant);
+      if (check.grant && changed) {
+        // From the app, with the person's session, the connection's own tools are read from planque (grantTools): a
+        // name alone can't say whose a tool is when two connections share its four letters, or when planque kept a
+        // plain name (`drive_upload_file`).
+        if (event && deps.planqueBase) {
+          let theirs: string[];
+          try { theirs = await grantTools(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, check.grant, bearer(event)); } catch {
+            throw new HTTPError(503, "the connection a check reads on couldn't be read, so its read can't be checked; try again");
+          }
+          if (!theirs.includes(check.tool)) throw new HTTPError(400, `${at}.tool names ${check.tool}, which isn't a tool of the connection ${check.grant}: ` +
+            (theirs.length ? `its tools are ${theirs.join(", ")}. Name its read` : "it has no tools yet. Add its read first"));
+        } else {
+          const own = anotherConnectionsTool(check.tool, check.grant, known ?? []);
+          if (own) throw new HTTPError(400, `${at}.tool names ${check.tool}, which isn't a tool of the connection ${check.grant} (its tools end ${grantSuffix(check.grant)}): ` +
+            (own.length ? `its tools among the taf's are ${own.join(", ")}. Name its read` : `the taf has none of its tools yet: add its read with tools {grant, tools}, then name it`));
+          // Coach's call has no session planque takes, so a name shared by two connections is refused, never guessed.
+          // A plain name whose numbered twin the taf doesn't hold is accepted as the named connection's: see twinnedName.
+          if (!event && twinnedName(check.tool, check.grant, known ?? [])) throw new HTTPError(400, TWINNED(`${at}.tool names ${check.tool}`));
         }
-        if (!theirs.includes(check.tool)) throw new HTTPError(400, `check.tool names ${check.tool}, which isn't a tool of the connection ${check.grant}: ` +
-          (theirs.length ? `its tools are ${theirs.join(", ")}. Name its read` : "it has no tools yet. Add its read first"));
-      } else {
-        const own = anotherConnectionsTool(check.tool, check.grant, known ?? []);
-        if (own) throw new HTTPError(400, `check.tool names ${check.tool}, which isn't a tool of the connection ${check.grant} (its tools end ${grantSuffix(check.grant)}): ` +
-          (own.length ? `its tools among the taf's are ${own.join(", ")}. Name its read` : `the taf has none of its tools yet: add its read with tools {grant, tools}, then name it`));
-        // Coach's call has no session planque takes, so a name shared by two connections is refused, never guessed.
-        // A plain name whose numbered twin the taf doesn't hold is accepted as the named connection's: see twinnedName.
-        if (!event && twinnedName(check.tool, check.grant, known ?? [])) throw new HTTPError(400, TWINNED(`check.tool names ${check.tool}`));
-      }
-    } else if (!check.grant && !event) {
-      const two = connectionsOfJob(check.tool, known ?? []);
-      if (two.size > 1) {
-        const each = [...two].map(([four, tools]) => `the connection whose tools end _${four} (${tools.join(", ")})`).join("; ");
-        throw new HTTPError(400, `${taf.name} has this app on more than one connection: ${each}. Name the one it reads on as check.grant, with that connection's read as check.tool`);
+      } else if (!check.grant && !event) {
+        const two = connectionsOfJob(check.tool, known ?? []);
+        if (two.size > 1) {
+          const each = [...two].map(([four, tools]) => `the connection whose tools end _${four} (${tools.join(", ")})`).join("; ");
+          throw new HTTPError(400, `${taf.name} has this app on more than one connection: ${each}. Name the one it reads on as ${at}.grant, with that connection's read as ${at}.tool`);
+        }
       }
     }
   }
   for (const t of wakes) {
     try { schedulesOf(t, busy); } catch (err) { throw nearest(err); }
   }
-  // Its person is asked for each call of the read Coach names: no schedule makes it, as on a new taf (makeTaf). The version
-  // is made all the same, with no check: its runs ask. One sent back from the app as it stands is left as it is.
-  if (body.check !== undefined && check && (!event || check.tool !== (latest?.check ?? taf.check)?.tool)) asked = await checkAsks(me, taf, check.tool, session, deps);
-  if (asked) check = undefined;
+  // Its person is asked for each call of a read Coach names: no schedule makes it, as on a new taf (makeTaf). That list is
+  // left out, and the others are read; with none left the version is made with no lists, and its runs ask. One sent back
+  // from the app as it stands is left as it is.
+  if (sent) {
+    const kept: Check[] = [];
+    for (const c of checks) {
+      const asks = (!event || !stored.some((s) => s.tool === c.tool)) && await checkAsks(me, taf, c.tool, session, deps);
+      if (asks) asked = true; else kept.push(c);
+    }
+    checks = kept;
+  }
   let planned: PlannedSchedule[];
-  try { planned = plannedOf(wakes, busy, check); } catch (err) { throw nearest(err); }
-  const unchecked = !check && (asked || latest?.unchecked === "asks" || ((!latest || latest.kept === true) && taf.checkDropped?.asks === true));
+  try { planned = plannedOf(wakes, busy, checks); } catch (err) { throw nearest(err); }
+  const unchecked = !checks.length && (asked || latest?.unchecked === "asks" || ((!latest || latest.kept === true) && taf.checkDropped?.asks === true));
   if (unchecked) {
     const day = firingsADay(planned.flatMap((p) => (p.cron ? [p.cron] : [])));
     if (day === undefined || day > TIMED_FIRINGS_A_DAY) throw new HTTPError(400, ASKING_REFUSAL);
@@ -13035,15 +13072,16 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     }
     results = [...resultPlaces(all.filter((p) => typeof p === "string")), ...vendor];
   }
-  // Coach's check with no connection, beside a place or an app's event on a connection its read doesn't end in: the
-  // taf may have just moved to that connection, with only the old one's tools kept, so the check says which it reads.
-  const tail = body.check !== undefined && check && !check.grant && !event ? connectionTail(check.tool) : undefined;
-  if (tail) {
-    const named = [...wakes.filter((t) => t.kind === "app_event").map((t) => t.grant),
-      ...results.filter((p): p is VendorPlace => typeof p !== "string" && p.place === "action").map((p) => (p as { grant: string }).grant)];
-    const others = [...new Set(named.filter((g): g is string => typeof g === "string" && !!grantSuffix(g) && grantSuffix(g) !== tail))];
-    if (others.length) throw new HTTPError(400, `check.tool names ${check!.tool}, a tool of the connection whose tools end ${tail}, and this change also names ${others.join(", ")}: ` +
-      "name the connection the read is on as check.grant, with that connection's own read as check.tool");
+  // Coach's list with no connection, beside a place or an app's event on a connection its read doesn't end in: the
+  // taf may have just moved to that connection, with only the old one's tools kept, so the list says which it reads.
+  const grants = [...wakes.filter((t) => t.kind === "app_event").map((t) => t.grant),
+    ...results.filter((p): p is VendorPlace => typeof p !== "string" && p.place === "action").map((p) => (p as { grant: string }).grant)];
+  for (const [i, c] of (sent && !event ? checks : []).entries()) {
+    const tail = !c.grant ? connectionTail(c.tool) : undefined;
+    if (!tail) continue;
+    const others = [...new Set(grants.filter((g): g is string => typeof g === "string" && !!grantSuffix(g) && grantSuffix(g) !== tail))];
+    if (others.length) throw new HTTPError(400, `${named(i)}.tool names ${c.tool}, a tool of the connection whose tools end ${tail}, and this change also names ${others.join(", ")}: ` +
+      `name the connection the read is on as ${named(i)}.grant, with that connection's own read as ${named(i)}.tool`);
   }
   let what: KnobSetting["what"];
   try { what = body.what === undefined ? latest?.what : recipeOf(body.what); } catch (err) { throw new HTTPError(400, (err as Error).message); }
@@ -13051,9 +13089,9 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // Hours Coach writes are where the person said them; from the app's dial, or with no hours sent, they stay where they were.
   const zone = (!event && body.wakes !== undefined ? await keptPersonZone(me.tenantID, me.subject, deps, session) : undefined)
     ?? latest?.zone ?? await scheduleZone(me.tenantID, taf, deps);
-  const words = settingWords({ wakes, busy, results, zone, ...(check ? { check } : {}) });
+  const words = settingWords({ wakes, busy, results, zone, ...(checks.length ? { checks } : {}) });
   const { version } = await makeVersion({ note: oneLine(`The dial: ${words.join("; ")}`, VERSION_NOTE) }, me, taf, deps, event, undefined, undefined,
-    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : unchecked ? { unchecked: "asks" as const } : {}) }, session);
+    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(checks.length ? { checks } : unchecked ? { unchecked: "asks" as const } : {}) }, session);
   return { version, words, ...(asked ? { asked: true as const } : {}) };
 }
 
@@ -13123,10 +13161,10 @@ function untimedDial(k: KnobSetting): boolean {
  * starter job's: never more often than its job, nor past 24 a day.
  */
 function timetableOf(taf: Taf, k: KnobSetting): PlannedSchedule[] {
-  const check = checkInForce(taf, k);
-  const planned = plannedOf(k.wakes, k.busy, check);
+  const checks = listsInForce(taf, k);
+  const planned = plannedOf(k.wakes, k.busy, checks);
   const cap = checklessCap(taf);
-  if (cap !== undefined && !check) {
+  if (cap !== undefined && !checks.length) {
     const day = firingsADay(planned.flatMap((p) => (p.cron ? [p.cron] : [])));
     if (day === undefined || day > cap) throw new HTTPError(400, checklessRefusal(taf, cap));
   }
@@ -13156,7 +13194,7 @@ async function applyKnob(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: T
   const ids = planned.map((_, i) => (i === 0 ? taf.id : `${taf.id}-t${i + 1}`));
   for (const [i, p] of planned.entries()) {
     const s: Schedule = { id: ids[i]!, agent: taf.id, cron: p.cron ?? "", time_zone: zone, input, enabled, ...(p.kind !== "cron" ? { kind: p.kind } : {}),
-      ...(p.at ? { at: instantIn(p.at, zone) } : {}), busy: p.busy, ...(p.skip ? { skip: p.skip } : {}), ...(p.check ? { check: p.check } : {}),
+      ...(p.at ? { at: instantIn(p.at, zone) } : {}), busy: p.busy, ...(p.skip ? { skip: p.skip } : {}), ...(p.checks?.length ? { checks: p.checks } : {}),
       // Every timetable of a browsing taf keeps its sign-in check (syncSignIn): a dial written anew never drops it.
       ...(own?.sign_in ? { sign_in: own.sign_in } : {}) };
     const exists = i === 0 ? own : await agentsCall(() => deps.agents.getSchedule(me.tenantID, s.id));
