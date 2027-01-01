@@ -98,7 +98,7 @@ struct SetupShape: Equatable {
                 }
                 switch states[c.id] ?? .needsYou {
                 case .done: return Step(label: label, state: .done)
-                case .declined: return Step(label: label, state: .skipped)
+                case .declined, .askedAgain: return Step(label: label, state: .skipped)
                 case .failed: return Step(label: label, state: .failed)
                 case .working: return Step(label: label, state: .now)
                 case .needsYou: return Step(label: label, state: .toDo)

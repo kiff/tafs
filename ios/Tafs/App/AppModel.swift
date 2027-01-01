@@ -13213,7 +13213,9 @@ final class AppModel: ObservableObject {
 
     /// Where a card stands (kiff/tafs#58): waiting for the owner, at work, or answered
     /// with its outcome.
-    enum CardState: Equatable { case needsYou, working, done, declined, failed(String?) }
+    /// `askedAgain`: Coach took the card back and asks again with a new one (tafs cloud's settled `asked again` or `rules
+    /// first`): neither approved, declined nor failed, and no longer waiting for its person.
+    enum CardState: Equatable { case needsYou, working, done, declined, failed(String?), askedAgain }
 
     /// What an approval made on Coach's card plays as the card reaches `state` (Haptics): approved,
     /// a success tick; failed, a warning. Declined is the person's own choice, and on its way or
@@ -13222,7 +13224,7 @@ final class AppModel: ObservableObject {
         switch state {
         case .done: return .success
         case .failed: return .warning
-        case .needsYou, .working, .declined: return nil
+        case .needsYou, .working, .declined, .askedAgain: return nil
         }
     }
 
@@ -13234,6 +13236,7 @@ final class AppModel: ObservableObject {
         let answer = setupThread.answer(to: c.id)
         if c.type == .approval, approvalFinished(c) { return .done }
         if answer?.text == "declined" || answer?.text == "not now" { return .declined }
+        if c.type == .approval, answer?.text == "asked again" { return .askedAgain }
         if let answer, answer.failed { return .failed(answer.why) }
         if c.type == .signIn, answer != nil || grant?.connected == true || grant?.listed == true { return .done }
         // planque's words for its state, never its `reason` (English, for the log).

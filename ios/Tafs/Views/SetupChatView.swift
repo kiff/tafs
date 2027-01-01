@@ -1798,6 +1798,11 @@ struct SetupApproval: View {
                 }
                 .buttonStyle(.drivablePlain)
                 .accessibilityHint(Words.Coach.showsApproval)
+            } else if state == .askedAgain, !open {
+                // Coach put it right and asks again with a new card: tafs cloud's words for it, never as a failed Approve,
+                // and nothing left to tap here.
+                let said = (model.setupThread.recorded(component.id)?.words ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                OutcomeLine(text: said.isEmpty ? Words.Coach.setupChangedRequestSeeBelow : said, tone: Theme.dim, mark: "arrow.uturn.backward.circle")
             } else if let recorded = model.setupThread.recorded(component.id), recorded.takenBack, !open {
                 // Coach took it back: tafs cloud's words for it, or that Coach changed the request where none come, never
                 // as approved or declined, and nothing left to tap. It was drawn live before, Approve and all.
@@ -1826,7 +1831,7 @@ struct SetupApproval: View {
             if approvingHere { Haptics.play(AppModel.feel(approving: now)) }
             switch now {
             case .working: approvingHere = true
-            case .done, .declined, .failed: approvingHere = false
+            case .done, .declined, .failed, .askedAgain: approvingHere = false
             case .needsYou: break // between the approval and the grant's refresh
             }
         }
@@ -1952,9 +1957,11 @@ struct SetupApproval: View {
             case .working: return (Words.Approval.approving, Theme.amber)
             case .failed: return (Words.Coach.Answer.failedShort, Theme.no)
             case .needsYou: return (Words.Coach.needsYouApprove, Theme.amber)
+            // Coach asks again with a newer card: this one is the earlier request.
+            case .askedAgain: return (Words.Coach.earlierRequest, Theme.dim)
             }
         }()
-        return Panel(stroke: replaced ? Theme.line : state == .done ? Theme.ok : state.isFailure ? Theme.no : Theme.amber) {
+        return Panel(stroke: replaced || state == .askedAgain ? Theme.line : state == .done ? Theme.ok : state.isFailure ? Theme.no : Theme.amber) {
             HStack {
                 Eyebrow(text: eyebrow, color: color)
                 Spacer()

@@ -103,6 +103,8 @@ final class SetupShapeTests: XCTestCase {
         XCTAssertEqual(steps(["first": .needsYou, "again": .needsYou], waiting: "again"), [.needsYou], "nobody answered: one step, the newer")
         XCTAssertEqual(steps(["first": .needsYou, "again": .done], waiting: nil), [.done], "only the newer approved: 1 of 1, done")
         XCTAssertEqual(steps(["first": .declined, "again": .done], waiting: nil), [.done], "declined, then approved: the no is history")
+        XCTAssertEqual(steps(["first": .askedAgain, "again": .needsYou], waiting: "again"), [.needsYou],
+                       "Coach asked again: the card it took back is history, and the newer needs them")
         XCTAssertEqual(steps(["first": .done, "again": .needsYou], waiting: "again"), [.done, .needsYou],
                        "approved, then asked for more: the yes stays, done, and the newer needs them")
         let model = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
