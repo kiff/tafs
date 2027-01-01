@@ -99,6 +99,35 @@ final class LooksUITests: TafsUITestCase {
         keep("Coach's answer to the reply", app)
     }
 
+    /// 1.3.10: an answer typed right under a taf's question reaches that question. The taf the runner names
+    /// (`LOOK_QUESTION_TAF`) holds a question its own run asked; the answer the runner names (`LOOK_QUESTION_ANSWER`) is typed
+    /// in its chat. The pictures are the look: the question, the answer under it, and the taf going on from it in the same
+    /// chat. With no such taf named, the line has nothing to be seen on, and it's cut.
+    @MainActor
+    func testATypedAnswerReachesTheTafsQuestion() throws {
+        let env = ProcessInfo.processInfo.environment
+        let taf = env["LOOK_QUESTION_TAF"] ?? "", answer = env["LOOK_QUESTION_ANSWER"] ?? ""
+        guard !taf.isEmpty, !answer.isEmpty else { throw XCTSkip("no taf with an open question named (LOOK_QUESTION_TAF, LOOK_QUESTION_ANSWER)") }
+        let app = signedIn()
+        app.buttons["bar.Tafs"].tap()
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "taf-row", taf)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 60), "the taf with the open question, on the account's list")
+        row.tap()
+        let field = app.descendants(matching: .any)["chat-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 30), "the taf's chat")
+        let said = app.descendants(matching: .any).matching(identifier: "taf-message")
+        XCTAssertTrue(said.firstMatch.waitForExistence(timeout: 30), "the taf's question in its chat")
+        keep("the taf's question", app)
+        let before = said.count
+        typeInto(field, text: answer)
+        app.buttons["chat-send"].tap()
+        let mine = app.descendants(matching: .any).matching(identifier: "owner-message").matching(NSPredicate(format: "label CONTAINS %@", answer)).firstMatch
+        XCTAssertTrue(mine.waitForExistence(timeout: 30), "the answer, under the question")
+        keep("the answer under the question", app)
+        XCTAssertTrue(answered(app, after: before, timeout: 300), "the taf goes on from the answer, in its chat")
+        keep("the taf going on from the answer", app)
+    }
+
     // MARK: Signing in
 
     /// The app, signed in to the test account through its own sign-in, on its first screen past the welcome's pages.
