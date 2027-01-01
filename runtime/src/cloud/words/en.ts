@@ -393,6 +393,9 @@ export const en = {
   approval_not_waiting: "This isn't waiting for an answer any more. Read the chat again to see where it stands.",
   version_decline_in_use: "This version is already in use, so it can't be declined. To stop it, pause the taf or go back to an earlier version.",
   approval_answer_failed: (why?: string) => why ? `Approve · it didn't go through: ${why}` : `Approve · it didn't go through`,
+  // A card sent back to Coach to be put right (APPROVAL_FIXES), before any press or after a yes that made nothing: never
+  // "it didn't go through", which reads as an Approve that failed. True in both: it went back, and nothing was set up from it.
+  approval_put_right: "This card went back to Coach to be put right. Nothing was set up from it.",
   /** The phone's Face ID or Touch ID line for signing a connection, and a Card: the app and the taf by name, never a slug or an agent id. */
   approval_reason_connect: (vendor: string, taf: string) => `Connect ${vendor} to ${taf}`,
   approval_reason_card: (taf: string) => `Give ${taf} its Card`,

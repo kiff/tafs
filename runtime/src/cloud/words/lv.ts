@@ -336,6 +336,7 @@ export const lv: Words = {
   approval_not_waiting: "Šis vairs negaida atbildi. Izlasi tērzēšanu vēlreiz, lai redzētu, kā ir.",
   version_decline_in_use: "Šī versija jau tiek izmantota, tāpēc to nevar noraidīt. Lai to apturētu, pauzējiet taf vai atgriezieties pie iepriekšējās versijas.",
   approval_answer_failed: (why?: string) => why ? `Apstiprināt · tas neizdevās: ${why}` : `Apstiprināt · tas neizdevās`,
+  approval_put_right: "Coach saņēma šo karti atpakaļ labošanai. No tās nekas netika iestatīts.",
   approval_reason_connect: (vendor: string, taf: string) => `Pievienot ${vendor} taf ${taf}`,
   approval_reason_card: (taf: string) => `Dot taf ${taf} tā Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Pievienot ${vendor}`,

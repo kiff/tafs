@@ -1,0 +1,1 @@
+- An approval card sent back to Coach to be put right, before anybody pressed it or after a yes that couldn't make its taf, no longer reads "Approve · it didn't go through". It says that the card went back to Coach to be put right, and that nothing was set up from it, in every language tafs cloud writes.

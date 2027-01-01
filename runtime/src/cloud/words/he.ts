@@ -141,6 +141,7 @@ export const he: Partial<Words> = {
   approval_not_waiting: "זה כבר לא מחכה לתשובה. כדאי לקרוא שוב את הצ'אט כדי לראות מה המצב.",
   version_decline_in_use: "הגרסה הזו כבר בשימוש, ולכן אי אפשר לדחות אותה. כדי לעצור אותה, השהו את ה-taf או חזרו לגרסה קודמת.",
   approval_answer_failed: (why) => (why ? `אישור · זה לא עבר: ${why}` : "אישור · זה לא עבר"),
+  approval_put_right: "הכרטיס הזה חזר ל-Coach לתיקון. שום דבר לא הוגדר ממנו.",
   approval_reason_connect: (vendor, taf) => `חיבור ${vendor} ל-${taf}`,
   approval_reason_card: (taf) => `מתן ה-Card ל-${taf}`,
   approval_reason_connect_unnamed: (vendor) => `חיבור ${vendor}`,

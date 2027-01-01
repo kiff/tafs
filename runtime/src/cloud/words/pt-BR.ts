@@ -123,6 +123,7 @@ export const ptBR: Partial<Words> = {
   approval_on_phone: "Aprove isto no tafs, no seu celular.",
   approval_app_changed: (app: string) => `${app} mudou desde que você leu, por isso não está conectado. O Coach mostra de novo.`,
   approval_app_not_yet: (apps: string) => `Ainda não conectado: ${apps}. O Coach pede sua aprovação de novo.`,
+  approval_put_right: "Este cartão voltou ao Coach para ser corrigido. Nada foi configurado a partir dele.",
   approval_with_its_card: (vendor: string) => `${vendor} é aprovado junto com seu Card. O Coach o mostra de novo com o Card.`,
   approval_card_next: "O Card dele: você o aprova em seguida",
   connect_again_title: "Conectar novamente",

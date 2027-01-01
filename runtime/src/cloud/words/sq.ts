@@ -214,6 +214,7 @@ export const sq: Partial<Words> = {
   approval_answer_taken_back: "Tërhequr nga Coach",
   approval_no_not_kept: "„Jo“-ja juaj nuk është ruajtur ende, ndaj kjo mund të miratohet ende. Provoni përsëri pas pak.",
   approval_replaced: "Një kartë më e re e zëvendësoi këtë.",
+  approval_put_right: "Kjo kartë u kthye te Coach për t'u korrigjuar. Asgjë nuk u konfigurua prej saj.",
   approval_said_no: "Këtij i thatë „jo“, ndaj nuk mund të miratohet më. Kërkojini Coach një të ri.",
   approval_not_waiting: "Kjo nuk pret më përgjigje. Lexojeni përsëri bisedën për të parë ku është.",
   version_decline_in_use: "Ky version është tashmë në përdorim, ndaj nuk mund të refuzohet. Për ta ndalur, vendoseni taf-in në pauzë ose kthehuni te një version i mëparshëm.",

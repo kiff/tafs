@@ -19207,10 +19207,11 @@ describe("KIFF's word that a person approved a draft", () => {
       expect([taf().length, cards.filter((c) => c[0] === "approval").length, cards.filter((c) => c[0] === "result").length]).toEqual([tafs, 2, 1]);
     });
 
-    it("says that it's asked for again where the taf can't be made as written, and none of the words that are Coach's", async () => {
+    // The yes made nothing: its card says it went back to Coach and nothing was set up from it, never that an Approve failed.
+    it("says that it's asked for again where the taf can't be made as written: it went back, nothing was set up, and none of the words that are Coach's", async () => {
       const { w, deps, yes } = await drawn({ ...CARD, taf: { ...TAF, sources: [{ kind: "form", name: "Leads" }] } });
       await yes();
-      expect(await chat(w, deps)).toEqual([["approval", "ask", undefined, "asked again", "Approve · it didn't go through", undefined]]);
+      expect(await chat(w, deps)).toEqual([["approval", "ask", undefined, "asked again", "This card went back to Coach to be put right. Nothing was set up from it.", undefined]]);
     });
 
     it("makes one taf, however often it's told", async () => {

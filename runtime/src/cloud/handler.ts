@@ -6037,6 +6037,10 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
       const vendor = /^failed: (.{1,200}?) is signed in; /.exec(b.answer)?.[1];
       return typeof b.note === "string" && b.note ? b.note : vendor ? w.approval_signed_in_next(vendor) : undefined;
     }
+    // Sent back to Coach to be put right, with no note of tafs cloud's beside it: a re-ask, as settledApprovalAnswer reads it,
+    // never an Approve that didn't go through (1 Jan: a card nobody pressed was struck through so). Its line is true before a
+    // press and after a yes that made nothing alike; one with a note keeps that note, as before.
+    if (why.startsWith(APPROVAL_FIXES) && !(typeof b.note === "string" && b.note)) return w.approval_put_right;
     // The reason after "failed: " is written for Coach (what to draft again, what never to say), never for the owner
     // (21 Nov, the owner on the emulator: a refused Card's line carried "Show the rules again as a new notice…"). The
     // owner reads the line alone, or the owner's own note where tafs cloud kept one (the precheck's).
@@ -7865,8 +7869,9 @@ export function madeAnswer(answer: unknown, lang: Lang): Partial<CardAnswer> | u
   if (typeof o?.taf_id === "string") return { answer: "approved", words: o.by_colleague === true ? w.approval_answer_approved_by_colleague : w.approval_answer_approved, outcome: { taf_id: o.taf_id } };
   if (typeof o?.failed !== "string") return undefined;
   // What's written for Coach is never its person's to read: one Coach fixes shows another approval, and any other says only
-  // that it didn't go through, its reason kept in the answer for Coach.
-  return o.failed.startsWith(APPROVAL_FIXES) ? { answer: "asked again", words: w.approval_answer_failed() } : { answer: `failed: ${o.failed}`, words: w.approval_answer_failed() };
+  // that it didn't go through, its reason kept in the answer for Coach. One Coach fixes says it went back, and that nothing
+  // was set up from it: never that an Approve didn't go through.
+  return o.failed.startsWith(APPROVAL_FIXES) ? { answer: "asked again", words: w.approval_put_right } : { answer: `failed: ${o.failed}`, words: w.approval_answer_failed() };
 }
 
 /** An `answered` event's body as the app shows it. */
