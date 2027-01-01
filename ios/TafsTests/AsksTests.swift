@@ -658,6 +658,51 @@ final class AsksModelTests: XCTestCase {
         XCTAssertNil(alone.value(forHTTPHeaderField: "KIFF-Confirm-Signature"))
     }
 
+    /// A version's note above a computer's ask is drawn as KIFF's lines are: the marks that hide or turn text taken out, its
+    /// line breaks kept, and one that shows nothing is no note (`askNote`), as Android's.
+    func testAVersionsNoteIsDrawnAsKIFFsLinesAndMarksAloneAreNoNote() {
+        XCTAssertNil(AppModel.askNote(nil))
+        XCTAssertNil(AppModel.askNote(""))
+        XCTAssertNil(AppModel.askNote(" \n\t "))
+        XCTAssertNil(AppModel.askNote("\u{200B}\u{202E}\u{2066}"), "marks alone are no note")
+        XCTAssertEqual(AppModel.askNote("Refunds\u{202E} up to 30"), "Refunds up to 30", "a direction mark taken out")
+        XCTAssertEqual(AppModel.askNote("Line one\r\nLine two"), "Line one\nLine two", "its line breaks kept")
+    }
+
+    /// The taf's own version screens draw a version's note through the same helper as a computer's ask: its list, its page and a
+    /// try's, so one note never reads two ways.
+    func testATafsVersionScreensDrawItsNoteThroughTheOneHelper() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let detail = try String(contentsOf: views.appendingPathComponent("TafDetailView.swift"), encoding: .utf8)
+        let trial = try String(contentsOf: views.appendingPathComponent("TrialViews.swift"), encoding: .utf8)
+        XCTAssertTrue(detail.contains("            if let note = AppModel.askNote(v.note) {"), "the versions list")
+        XCTAssertTrue(detail.contains("Text(AppModel.askNote(version.note).map { Words.Version.numberNote("), "a version's page")
+        XCTAssertTrue(trial.contains("Text(AppModel.askNote(version.note).map { Words.Version.tryNumberNote("), "a try's page")
+        for source in [detail, trial] { XCTAssertFalse(source.contains("version.note.map") || source.contains("let note = v.note"), "no note drawn raw") }
+    }
+
+    /// A version whose note is marks alone, asked by a computer: no note stands above the Cards that stay, and nothing draws
+    /// as an empty line above Approve.
+    func testAVersionAskWhoseNoteIsMarksAloneDrawsNoNote() async throws {
+        let signer = RecordingSigner()
+        let session = stubbedSession()
+        let model = AppModel(signer: signer, kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae]))
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active"}]}"#)
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        let switchAsk = Self.ask("a1", url: "https://cloud.test/v1/tafs/depl_1/versions/2/switch", body: "{}",
+                                 sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(switchAsk)]}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"\u200b\u202e","by":"setup","created":"2026-10-20T09:00:00Z","digest":"d2","live":false,"draft":"d_2"}]}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false}"#)
+        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","active":true,"lines":["Refund up to €30: goes ahead"]}]}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.askFrames["a1"], .versionKept(note: nil, kept: [["Refund up to €30: goes ahead"]]))
+    }
+
     /// A version whose yes signs no draft (`ready` names none): the Cards that stay are every one KIFF holds for the taf's agent,
     /// in KIFF's own lines, and Approve sends the switch. One of them with no lines, or none read, is no frame. A 409 with words
     /// is tafs cloud saying it can't be made ready: those words, Decline alone, and nothing sent. Anything else is no frame.

@@ -20,7 +20,7 @@ struct TrialStartSheet: View {
         NavStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(version.note.map { Words.Version.tryNumberNote(version: "\(version.n)", note: $0) } ?? Words.Version.tryNumber(version: "\(version.n)"))
+                    Text(AppModel.askNote(version.note).map { Words.Version.tryNumberNote(version: "\(version.n)", note: $0) } ?? Words.Version.tryNumber(version: "\(version.n)"))
                         .scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if let cardless {

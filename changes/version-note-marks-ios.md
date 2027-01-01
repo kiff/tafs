@@ -1,0 +1,1 @@
+- **iPhone and iPad: a version's note is drawn as KIFF's lines are.** On a computer's ask and on this phone's own install sheet, marks that hide or turn text are taken out of a version's note, its line breaks kept, and a note of marks alone is no note, so nothing empty stands above the yes.
