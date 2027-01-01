@@ -314,7 +314,7 @@ final class ApprovalWindowTests: XCTestCase {
         let sha = SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined()
         let quoted = body.replacingOccurrences(of: "\"", with: "\\\"")
         let ask = #"{"id":"ask_f","status":"open","computer":"dev_mac","computer_name":"Studio Mac","method":"POST","url":"https://planque.test/v1/accounts/t_01/grants/g_02/connect-fresh","body":"\#(quoted)","body_sha256":"\#(sha)","expires_at":"2099-12-15T15:00:00Z"}"#
-        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(ask)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks&says=connect_fresh&says=connect_landed"] = (200, #"{"asks":[\#(ask)]}"#)
         await model.loadAsks()
         guard case .fresh(let drawn, let drawnMoves)? = model.askFrames["ask_f"] else { return XCTFail("drawn from the words its digest is of") }
         XCTAssertEqual(drawn.id, "g_02")
@@ -589,6 +589,114 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertFalse(model.kiff.signsInWindow)
         try await waitFor { !self.closes().isEmpty }
         XCTAssertEqual(closes().count, 1, "the connection's window is closed when it's done")
+    }
+
+    /// planque holds a new sign-in for its person's yes over the account it landed on (`fresh_landed`): nothing is connected
+    /// then. The account, its mode and what comes back are drawn before a second Face ID; Not this account sends nothing; Yes
+    /// signs this phone's own hash of what it drew on `connect-landed`. A list planque hashed otherwise draws no sheet at all.
+    func testALandedSignInIsShownBeforeItsYesAndTheYesSignsItsOwnHash() async throws {
+        let signer = TwoKeySigner()
+        let model = await model(signer)
+        let hash = "29cf201d55058b4621643d8ed8638656fe88543447ef27eb0bebfeac5bf01602"
+        func held(_ landedSHA256: String) -> String {
+            var json = PlanqueTests.grantJSONFor(status: "signed_in", signedIn: true)
+            let landed = #""fresh_landed":{"account_name":"Demo Shop","vendor_account":"acct_1Synthetic0A","mode":"test","list":[{"id":"grt_a1","taf":"Office pens buyer"}],"landed_sha256":"\#(landedSHA256)","until":"2027-01-01T10:15:00Z"},"#
+            json.insert(contentsOf: landed, at: json.index(after: json.startIndex))
+            return json
+        }
+        let landedRoute = "/v1/accounts/t_01/grants/g_01/connect-landed"
+        StubProtocol.responses[approveRoute] = (200, #"{"status":"signed_in","confirm":"c_1"}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/confirm"] = (200, held(hash))
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, held(hash))
+        StubProtocol.responses["POST \(landedRoute)"] = (200, #"{"status":"connected"}"#)
+
+        // Not this account: nothing is sent, nothing is connected.
+        let refused = Task { await self.directConnect(model) }
+        try await waitFor { model.landedAsk != nil }
+        let ask = try XCTUnwrap(model.landedAsk)
+        XCTAssertEqual(LandedAccountSheet.accountName(ask.view), "Demo Shop")
+        XCTAssertEqual(ask.view.list.map(\.taf), ["Office pens buyer"])
+        let promptsBefore = signer.currentPrompted.count
+        model.answerLandedAsk(false)
+        let none = await refused.value
+        XCTAssertNil(none)
+        XCTAssertNil(model.landedAsk)
+        XCTAssertTrue(sent("POST", landedRoute).isEmpty, "Not this account sends nothing")
+        XCTAssertEqual(signer.currentPrompted.count, promptsBefore, "and asks no second Face ID")
+
+        // Yes: a second Face ID, then this phone's own hash on connect-landed.
+        let yes = Task { await self.directConnect(model) }
+        try await waitFor { model.landedAsk != nil }
+        let beforeYes = signer.currentPrompted.count
+        model.answerLandedAsk(true)
+        let connected = await yes.value
+        XCTAssertNotNil(connected, model.lastError ?? "")
+        XCTAssertEqual(signer.currentPrompted.count, beforeYes + 1, "the yes asks Face ID again")
+        let post = try XCTUnwrap(sent("POST", landedRoute).last)
+        let body = try XCTUnwrap(try JSONSerialization.jsonObject(with: post.httpBody ?? Data()) as? [String: Any])
+        XCTAssertEqual(body["landed_sha256"] as? String, hash)
+
+        // A hash planque worked out over something else: no sheet, nothing sent, and the person reads it again.
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, held(String(repeating: "0", count: 64)))
+        let count = sent("POST", landedRoute).count
+        let other = await directConnect(model)
+        XCTAssertNil(other)
+        XCTAssertEqual(sent("POST", landedRoute).count, count)
+        XCTAssertEqual(model.lastError, Words.Connect.landedChanged)
+    }
+
+    /// A computer's landed yes is drawn on this phone only as its own read has it: the approve body the ask carries byte for byte
+    /// this phone's own, and its own hash of the account, mode and list it read alone the ask's. Any other hash, an account it
+    /// can't draw, another account's tenant, or no read at all: no frame, Decline only.
+    func testAComputersLandedAskIsDrawnOnlyWhenItsHashIsThisPhonesOwn() async throws {
+        let model = await model(TwoKeySigner())
+        // Read as the app reads it, so its digest is checked over the bytes planque sent.
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, PlanqueTests.grantJSONFor(status: "signed_in", signedIn: true))
+        let read = try await model.planque.grantAlone("g_01", signedBy: { _ in "sig" })
+        let grant = try XCTUnwrap(read)
+        XCTAssertTrue(grant.digestMatches)
+        let approve = try XCTUnwrap(String(data: try PlanqueClient.askedApproveBody(grant), encoding: .utf8))
+        let view = FreshLandedView(accountName: "Demo Shop", vendorAccount: "acct_1Synthetic0A", mode: "test",
+                                   list: [FreshMove(id: "grt_a1", taf: "Office pens buyer")],
+                                   landedSHA256: "29cf201d55058b4621643d8ed8638656fe88543447ef27eb0bebfeac5bf01602", until: nil)
+        func ask(_ landed: String) -> Ask {
+            let body = String(approve.dropLast()) + #","landed_sha256":"\#(landed)"}"#
+            return Ask(id: "a", method: "POST", url: "https://planque.test/v1/accounts/t_01/grants/g_01/connect-landed", body: body,
+                       bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
+        }
+        let right = ask(view.landedSHA256)
+        XCTAssertNotNil(Asks.landedParts(right.body), "the ask's body reads as a landed yes")
+        let framed = try XCTUnwrap(AppModel.landedAskFrame(grant, view: view, ask: right, tenant: "t_01", own: "t_01"))
+        XCTAssertEqual(framed.1, view)
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: view, ask: ask(String(repeating: "0", count: 64)), tenant: "t_01", own: "t_01"), "another hash")
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: nil, ask: right, tenant: "t_01", own: "t_01"), "nothing read alone")
+        var moved = view
+        moved.list = [FreshMove(id: "grt_a1", taf: "Another taf")]
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: moved, ask: right, tenant: "t_01", own: "t_01"), "a list that moved")
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: view, ask: right, tenant: "t_02", own: "t_01"), "another account's")
+        // Each way it ends without an Approve has its own words: the hold ran out, else what was read changed or doesn't match.
+        var ran = view
+        ran.until = Date(timeIntervalSince1970: 100)
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: ran, ask: right, tenant: "t_01", own: "t_01", now: Date(timeIntervalSince1970: 200)),
+                     "a hold past its end draws no Approve, even with the right hash")
+        XCTAssertEqual(AppModel.landedAskWhy(ran, now: Date(timeIntervalSince1970: 200)), Words.Connect.landedExpired)
+        XCTAssertEqual(AppModel.landedAskWhy(moved, now: Date(timeIntervalSince1970: 200)), Words.Connect.landedChanged)
+        XCTAssertEqual(AppModel.landedAskWhy(nil, now: Date()), Words.Connect.landedChanged, "planque no longer holds it")
+        XCTAssertNotEqual(Words.Connect.landedChanged, Words.Approval.digestUnchecked)
+    }
+
+    /// The landed sheet's mode line and planque's refusals, in the shared words.
+    func testTheLandedModeLineAndRefusalsAreTheSharedWords() {
+        XCTAssertEqual(AppModel.landedModeLine("live"), Words.Connect.landedModeLive)
+        XCTAssertEqual(AppModel.landedModeLine("test"), Words.Connect.landedModeTest)
+        XCTAssertNil(AppModel.landedModeLine("none"), "an app without modes says nothing")
+        XCTAssertEqual(AppModel.landedModeLine("unread"), Words.Connect.landedModeUnread)
+        XCTAssertEqual(AppModel.landedModeLine("sandbox"), Words.Connect.landedModeUnread, "a mode this app doesn't know is never read as test")
+        XCTAssertEqual(AppModel.landedRefusal("fresh_landed_expired", app: "Stripe"), Words.Connect.landedExpired)
+        XCTAssertEqual(AppModel.landedRefusal("fresh_landed_unnamed", app: "Stripe"), Words.Connect.landedUnnamed(app: "Stripe"))
+        XCTAssertEqual(AppModel.landedRefusal("fresh_landed_changed", app: "Stripe"), Words.Connect.landedChanged)
+        let view = FreshLandedView(accountName: " ", vendorAccount: "acct_1", mode: "none", list: [], landedSHA256: "", until: nil)
+        XCTAssertEqual(LandedAccountSheet.accountName(view), "acct_1", "no name given: the id it binds")
     }
 
     /// A window held from Coach's step is closed first, and the connection opens its own behind its own Face ID.
