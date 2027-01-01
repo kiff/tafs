@@ -617,6 +617,19 @@ export async function approvedByStep(step: string, tenant: string, draft: string
   return { status: s("status"), agent: s("agent_id"), version: s("version"), by: s("confirmed_by"), ...(s("confirmed_at") ? { at: s("confirmed_at") } : {}) };
 }
 
+/**
+ * Gives back a yes that made nothing (`DELETE /v1/approved-steps/{tenant}`, with the step that told of it, as the read takes it):
+ * KIFF spends the draft and ends the Cards it issued, `204` however often it's sent. `409` where the draft stands (its agent
+ * has a key, or it changes Cards in force): nothing moves, and that's an answer too. Anything else throws, and the yes is left
+ * owed, so KIFF tells it again with a fresh step: a step is sent only until it's taken, and none is signed after that.
+ */
+export async function giveBackByStep(step: string, tenant: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<"given_back" | "stands"> {
+  const res = await doFetch(`${base}/v1/approved-steps/${encodeURIComponent(tenant)}`, { method: "DELETE", headers: { authorization: `Bearer ${step}`, accept: "application/json" } });
+  if (res.status === 204) return "given_back";
+  if (res.status === 409) return "stands";
+  throw new KIFFError(502, `KIFF answered ${res.status} to the give-back`);
+}
+
 /** KIFF's answer to a payment's report: when it was first reported, the taf's agent, and the halt it set. */
 export interface KIFFReport { trace_id: string; agent: string; reported_at: string; halt: KIFFHalt }
 

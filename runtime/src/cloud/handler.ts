@@ -23,7 +23,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentOverview, OVERVIEW_PARTS, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft, isSettled, cardWaits } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
-import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
+import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, giveBackByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { changedMark, markChanged } from "./changed.js";
 import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_PASSED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
@@ -2518,7 +2518,8 @@ async function kiffYesRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     // Whoever KIFF says confirmed it has given a Card yes: their first Card's page shows no more, on any app (welcome.ts).
     // Best effort: a mark not kept leaves the page to show once more, and never holds up the yes.
     if (!gone && approved.by && deps.coach) await markCardYes(deps.coach, tenant, approved.by, deps.now?.() ?? new Date()).catch(() => undefined);
-    const what = gone ? "gone" : await finishApproved(tenant, draft, approved, deps);
+    // A draft that reads spent may be one this server gave back, whose telling didn't finish: it's told from what was kept.
+    const what = gone ? await tellGivenBack(tenant, draft, deps) ?? "gone" : await finishApproved(tenant, draft, approved, deps, () => giveBackByStep(token, tenant, deps.fetch, deps.kiffBase));
     console.log(JSON.stringify({ event: "kiff_yes", what, signed: id }));
     return json(200, { done: true, made: what === "made" });
   } catch (err) {
@@ -7616,14 +7617,14 @@ const showingOf = (component: string, c: ThreadComponent): string => `${componen
  * check reads that answer, so a showing is checked afresh. Keyed by the draft alone, the refusal kept from the first
  * showing was drawn on the next one, and Coach was told nothing: the phone had nothing to approve, and Coach waited.
  */
+const precheckKeys = {
+  claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck#${draft}#${version}#${session}#${showing}`,
+  told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck-told#${draft}#${version}#${session}#${showing}`,
+};
 /** Where a whole card's check of what its apps send outside is told once, for a draft's version and a showing (markJob). */
 const sendingKeys = {
   claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-sending#${draft}#${version}#${session}#${showing}`,
   told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-sending-told#${draft}#${version}#${session}#${showing}`,
-};
-const precheckKeys = {
-  claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck#${draft}#${version}#${session}#${showing}`,
-  told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck-told#${draft}#${version}#${session}#${showing}`,
 };
 /** A refusal Coach was told on a chat's read: its answer, so every phone draws the card as answered. */
 /** `told` is false from when an answer is kept until Coach has it; absent on one kept once Coach had it. */
@@ -21290,7 +21291,7 @@ function handOverWait(p: PendingHandOver, now: Date): number {
  * card itself, with no turn of Coach's; one that doesn't is answered "approved", and Coach goes on and hands over as before.
  * What couldn't be read or made throws, and KIFF tells it again; told twice, or told by an app first, it's one answer and one taf.
  */
-async function finishApproved(tenant: string, draft: string, approved: ApprovedDraft, deps: Deps): Promise<"undrawn" | "over" | "already" | "theirs" | "told" | "made" | "sent_back"> {
+async function finishApproved(tenant: string, draft: string, approved: ApprovedDraft, deps: Deps, giveBack: GiveBack): Promise<"undrawn" | "over" | "already" | "theirs" | "told" | "made" | "sent_back"> {
   const tafs = await deps.tafs.list(tenant);
   const coach = tafs.find((t) => t.job === SETUP_JOB && !t.removing);
   if (!coach || !deps.coach) return "undrawn";
@@ -21303,7 +21304,7 @@ async function finishApproved(tenant: string, draft: string, approved: ApprovedD
   // The very card its person read, by where it stands: a later one under the same id is another.
   const { events } = await deps.agents.session(tenant, at.session);
   const shown = events.find((e) => e.kind === "component" && e.run === at.run && e.seq === at.seq)?.body;
-  if (holdsTaf(shown)) return makeApproved(tenant, coach.id, r, at, shown, draft, approved, events, tafs, deps, !!waits);
+  if (holdsTaf(shown)) return makeApproved(tenant, coach.id, r, at, shown, draft, approved, events, tafs, deps, !!waits, giveBack);
   const toldKey = jobKeys.told(tenant, at.session, `${at.component}#${at.run}#${at.seq}`);
   if (await deps.coach.get(toldKey)) return "already";
   // No app of its person's need be open, nor be the one that asked: what the yes names is connected here, before anybody hears
@@ -21437,7 +21438,7 @@ async function lateYeses(deps: Deps, tenant: string, person: string): Promise<Ar
  * it, or, where a message set Coach going before the yes came in, Coach reads it with the person's next one. Whose yes counts is
  * KIFF's to say: one that a colleague gave makes it for the person who asked, and is said as the colleague's.
  */
-async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, card: WholeCard, draft: string, approved: ApprovedDraft, events: SessionEvent[], tafs: Taf[], deps: Deps, waits: boolean): Promise<"already" | "made" | "sent_back"> {
+async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, card: WholeCard, draft: string, approved: ApprovedDraft, events: SessionEvent[], tafs: Taf[], deps: Deps, waits: boolean, giveBack: GiveBack): Promise<"already" | "made" | "sent_back"> {
   const store = deps.coach!, held = approvedMadeKey(tenant, draft), now = nowOf(deps);
   const colleague = approved.by && r.requester && approved.by !== r.requester.id ? { by_colleague: true as const } : {};
   await keepYes(deps, tenant, draft, approved.at ? new Date(approved.at) : now, approved.agent);
@@ -21449,6 +21450,13 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
     const late = () => r.requester ? keepLateYes(deps, tenant, r.requester.id, { draft, session: at.session, run: at.run, seq: at.seq, component: at.component, agent: approved.agent, name: card.taf.name ?? "", at: approved.at ?? now.toISOString() }) : undefined;
     if (!waits) await late();
     await keepAsDrawn(tenant, coach, at.component, draft, deps);
+    // Given back by an earlier word whose telling didn't finish: told from what was kept, and never judged or made again, since
+    // its draft is spent and would fail for another reason than the real one.
+    const kept = await store.get(approvedBackKey(tenant, draft)) as GivenBack | undefined;
+    if (kept?.outcome) {
+      console.log(JSON.stringify({ event: "kiff_yes_given_back", kiff: await giveBack(), again: true }));
+      return await tellCame(tenant, coach, r, at, draft, kept.outcome, waits, card.taf.name, approved.agent, late, deps);
+    }
     // Judged by the reads made before the card, as it was when it was shown (wholeCardFaults): a read Coach made after it
     // never turns a card its person already said yes to into one sent back.
     const misfit = listsMisfitSeen(events.filter((e) => e.session !== at.session || e.seq < at.seq), card.taf);
@@ -21463,6 +21471,30 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
       }));
     // kiff/agents refuses a longer reason than an answer may be, and then nobody would hear of this yes.
     const outcome: ResultOutcome = "failed" in came ? { failed: [...came.failed].slice(0, ANSWER_MAX).join(""), ...colleague } : "taf_id" in came ? { ...came, ...colleague } : came;
+    // A yes that made nothing is given back to KIFF before anybody hears of it, so its Cards end and the card put right has
+    // something to sign. Why is kept first, with where its card stands: once it's given back, KIFF's next word finds the draft
+    // spent, and that word tells from here whatever stopped this one. Not given back (KIFF down, no answer), it throws, and
+    // KIFF tells the yes again with a fresh step.
+    if ("failed" in outcome) {
+      await store.put(approvedBackKey(tenant, draft), { outcome, coach, run: r.id, at, agent: approved.agent, yesAt: approved.at ?? now.toISOString(), ...(card.taf.name ? { name: card.taf.name } : {}) } satisfies GivenBack,
+        new Date(now.getTime() + APPROVED_DRAFT_KEPT_MS));
+      console.log(JSON.stringify({ event: "kiff_yes_given_back", kiff: await giveBack() }));
+    }
+    return await tellCame(tenant, coach, r, at, draft, outcome, waits, card.taf.name, approved.agent, late, deps);
+  } catch (err) {
+    await store.remove(held).catch(() => undefined);
+    throw err;
+  }
+}
+
+/**
+ * What came of a whole card's yes, told once: to its card where it still waits, else beside its person's next message; kept as
+ * told (approvedMadeKey, with its outcome), and its person's apps told. Its caller holds the claim on it, and lets it go on a throw.
+ */
+async function tellCame(tenant: string, coach: string, r: Run, at: CardAt, draft: string, outcome: ResultOutcome, waits: boolean, name: string | undefined, agent: string,
+  late: () => Promise<void> | undefined, deps: Deps): Promise<"made" | "sent_back"> {
+  const store = deps.coach!, held = approvedMadeKey(tenant, draft), now = nowOf(deps);
+  {
     const told = waits && await deps.agents.answerResult(tenant, coach, r.id, at.component, outcome).then(() => true, (err: unknown) => {
       if (err instanceof AgentsError && err.status === 409) return false;
       throw err;
@@ -21470,18 +21502,49 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
     if (!told && r.requester) {
       // Its card had waited as it was read, and a message took it meanwhile.
       if (waits) await late();
-      await store.appendKept(coachKeys.chatNotes(tenant, r.requester.id, at.session), { at: now.toISOString(), text: `[approval ${at.component}] ${settledLater(outcome, card.taf.name)}`, draft,
-        ...("taf_id" in outcome ? { taf: card.taf.name, taf_id: outcome.taf_id } : {}) }, new Date(now.getTime() + TASK_KEPT_MS));
+      await store.appendKept(coachKeys.chatNotes(tenant, r.requester.id, at.session), { at: now.toISOString(), text: `[approval ${at.component}] ${settledLater(outcome, name)}`, draft,
+        ...("taf_id" in outcome ? { taf: name, taf_id: outcome.taf_id } : {}) }, new Date(now.getTime() + TASK_KEPT_MS));
     }
     await store.put(held, { outcome, at: now.toISOString(), run: at.run, seq: at.seq } satisfies MadeAtYes, new Date(now.getTime() + APPROVED_DRAFT_KEPT_MS));
-    if ("failed" in outcome) await keepUnmade(tenant, approved.agent, card.taf.name, deps);
+    if ("failed" in outcome) await keepUnmade(tenant, agent, name, deps);
     if (r.requester) await tellOwnChange(tenant, r.requester.id, coach, deps);
     return "failed" in outcome ? "sent_back" : "made";
+  }
+}
+
+/** Why a yes made nothing, kept before it's given back to KIFF, with where its card stands, so whichever word of it comes next tells it. */
+const approvedBackKey = (tenant: string, draft: string) => `${tenant}#approved-back#${draft}`;
+interface GivenBack { outcome: ResultOutcome; coach: string; run: string; at: CardAt; agent: string; yesAt: string; name?: string }
+
+/**
+ * KIFF's word of a yes whose draft reads spent (dropped), where this server gave it back and its telling didn't finish: told from
+ * what was kept, once, and never made. Undefined where nothing of the kind was kept: a draft its person discarded, say.
+ */
+async function tellGivenBack(tenant: string, draft: string, deps: Deps): Promise<"already" | "sent_back" | undefined> {
+  const store = deps.coach;
+  if (!store) return undefined;
+  const kept = await store.get(approvedBackKey(tenant, draft)) as GivenBack | undefined;
+  if (!kept?.outcome) return undefined;
+  const held = approvedMadeKey(tenant, draft), now = nowOf(deps);
+  if (!(await store.once(held, new Date(now.getTime() + HANDOVER_HELD_MS)))) {
+    if ((await store.get(held) as MadeAtYes | undefined)?.outcome) return "already";
+    throw new Error("an earlier word of this yes is still being finished");
+  }
+  try {
+    const r = await deps.agents.getRun(tenant, kept.coach, kept.run);
+    const waits = !!r.requirements?.find((q) => q.kind === "card" && (q.input as { id?: unknown } | undefined)?.id === kept.at.component && cardWaits(r, q));
+    const late = () => r.requester ? keepLateYes(deps, tenant, r.requester.id, { draft, session: kept.at.session, run: kept.at.run, seq: kept.at.seq, component: kept.at.component, agent: kept.agent, name: kept.name ?? "", at: kept.yesAt }) : undefined;
+    if (!waits) await late();
+    const came = await tellCame(tenant, kept.coach, r, kept.at, draft, kept.outcome, waits, kept.name, kept.agent, late, deps);
+    return came === "made" ? "already" : came;
   } catch (err) {
     await store.remove(held).catch(() => undefined);
     throw err;
   }
 }
+
+/** Gives a yes that made nothing back to KIFF, by the step that told of it: given back, or the draft stands; anything else throws. */
+type GiveBack = () => Promise<"given_back" | "stands">;
 
 /** A yes that made nothing: its key may be claimed, so no unclaimed draft lists its agent. By this name it stays in the list, with its Discard (halfMadeTafs). */
 async function keepUnmade(tenant: string, agent: string, name: string | undefined, deps: Deps): Promise<void> {

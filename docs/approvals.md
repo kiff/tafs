@@ -516,6 +516,16 @@ reports the yes answers its person alone: it connects nothing and tells Coach no
 time. KIFF tells a yes for a day. Where no taf came of it by then, the yes is spent (`YES_TOLD_MS`): Coach asks again with a
 new draft, and a later word of the old one makes nothing.
 
+**A yes that made nothing is given back to KIFF** before anybody hears of it (`DELETE /v1/approved-steps/{tenant}`, with
+the step that told of it): KIFF spends the draft and ends the Cards it issued, so no Card stands for a taf that isn't there,
+and the card Coach puts right has something to sign. KIFF answers `204`, or `409` where the draft stands (its agent has a
+key, or it changes Cards in force), and either way Coach is then told why nothing was made. Any other answer, or none, leaves
+the yes owed: tafs cloud answers KIFF's word with a 503, and KIFF tells it again with a fresh step, since it signs none once a
+word is taken. A yes that made its taf gives nothing back. **Why it made nothing is kept before it's given back,** with
+where its card stands: once KIFF has it back its draft reads spent, so a telling that didn't finish (kiff/agents down, the
+server stopped) is finished by KIFF's next word from what was kept, once, and never judged or made again. A draft its person
+discarded, with nothing kept of it here, is answered as taken and tells nothing.
+
 **One version of a draft belongs to one such card,** since a yes names the draft and not the card. A second card over it that
 would set up something else (another hour, name or instructions) goes back to Coach before anybody can say yes, and the first
 one's yes makes the first one's taf. The same card shown again takes the first one's place, and the yes answers that one.

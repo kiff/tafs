@@ -19027,7 +19027,7 @@ describe("KIFF's word that a person approved a draft", () => {
   };
   const APPROVED = { id: "drf_new", agent_id: "new", status: "confirmed", version: "1", rules_digest: "sha256:aa", confirmed_by: "u_ana", confirmed_at: "2026-10-29T09:59:00Z", retires: [] };
   /** KIFF's server tells of a yes; the draft read back is KIFF's own, `answer` in its place, or nothing where KIFF is down. */
-  const told = async (w: World, o: { token?: string; answer?: Response; method?: string; body?: string; self?: string | null; deps?: Deps } = {}) => {
+  const told = async (w: World, o: { token?: string; answer?: Response; back?: Response; method?: string; body?: string; self?: string | null; deps?: Deps } = {}) => {
     const token = o.token ?? signed(w), reads: string[] = [];
     const base = o.deps ?? depsOf(w), inner = base.fetch!;
     const deps: Deps = { ...base, publicURL: o.self === null ? undefined : SELF, kiffBase: ISSUER, permitKeys: async () => publicKey,
@@ -19035,6 +19035,8 @@ describe("KIFF's word that a person approved a draft", () => {
         const u = new URL(String(url));
         if (!u.pathname.startsWith("/v1/approved-steps/")) return inner(url as never, init);
         reads.push(`${init?.method} ${u.pathname} ${new Headers(init?.headers).get("authorization") === `Bearer ${token}`}`);
+        // A yes that made nothing is given back with the same step: KIFF takes it, as its route answers, unless told otherwise.
+        if (init?.method === "DELETE") return o.back ?? new Response(null, { status: 204 });
         return o.answer ?? new Response(JSON.stringify(APPROVED), { status: 200 });
       }) as typeof fetch };
     const r = await handle({ rawPath: "/v1/kiff-yes", requestContext: { http: { method: o.method ?? "POST" } },
