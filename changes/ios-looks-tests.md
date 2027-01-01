@@ -1,0 +1,1 @@
+- **iPhone and iPad looks as tests:** a version's lines can be looked at by UI tests that sign in to a test account through the app's own sign-in page, as a person does, and keep each line's picture; they run only in a look's own run, so no other test run signs in to anything.
