@@ -8427,10 +8427,15 @@ final class AppModel: ObservableObject {
     /// since the thread's first message, each as one line. A held call stays where the
     /// taf made it (kiff/tafs#206): after the words it wrote before it, never by clock
     /// alone. The answer streaming now comes last, in the order it came.
-    /// The taf's question a typed line answers: the last card above the input, where it's a taf's question still waiting and
-    /// the thread named its run. Any other last item, an answered one, or one with no run, is none, and the line goes as any.
+    /// The taf's question a typed line answers: walking back from the input past the person's own lines (sent, pending or failed),
+    /// the first thing the taf drew, where it's its question still waiting and the thread named its run. A message, card or held
+    /// call of the taf's after it, an answered one, or one with no run, is none, and the line goes as any.
     nonisolated static func openQuestionAbove(_ items: [ChatItem]) -> TafsCloud.ChatAnswers? {
-        guard case .question(let card)? = items.last, card.answered == nil, !card.run.isEmpty else { return nil }
+        let tafs = items.last { item in
+            if case .message(let m) = item, m.from == .owner { return false }
+            return true
+        }
+        guard case .question(let card)? = tafs, card.answered == nil, !card.run.isEmpty else { return nil }
         return TafsCloud.ChatAnswers(run: card.run, card: card.id)
     }
 

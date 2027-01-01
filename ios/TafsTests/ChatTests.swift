@@ -1964,14 +1964,24 @@ final class ChatTests: XCTestCase {
         let body = try XCTUnwrap(try JSONSerialization.jsonObject(with: post.httpBody ?? Data()) as? [String: Any])
         XCTAssertEqual(body["answers"] as? [String: String], ["run": "r_t", "card": "q9"])
 
-        // The person's own line below it: the question isn't the last card above the input any more.
-        let after = #"{"at":"2026-10-14T09:03:00Z","from":"owner","kind":"message","text":"And the other one?","session":"s1"}"#
-        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, #"{"messages":[\#(first),\#(after)],"components":[\#(question)]}"#)
+        // The person's own line below it is skipped: a second try of an answer still names the question.
+        let mine = #"{"at":"2026-10-14T09:03:00Z","from":"owner","kind":"message","text":"Yes","session":"s1"}"#
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, #"{"messages":[\#(first),\#(mine)],"components":[\#(question)]}"#)
+        await model.loadChat(id)
+        StubProtocol.sent = []
+        _ = await model.sendChat("Yes, she is", to: id)
+        let retry = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/depl_1/messages" })
+        XCTAssertEqual(try XCTUnwrap(try JSONSerialization.jsonObject(with: retry.httpBody ?? Data()) as? [String: Any])["answers"] as? [String: String],
+                       ["run": "r_t", "card": "q9"], "the person's own line between is skipped")
+
+        // The taf's own words after it: a line is about those, and names nothing.
+        let tafs = #"{"at":"2026-10-14T09:03:00Z","from":"taf","kind":"message","text":"I'll check the other one too.","session":"s1"}"#
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, #"{"messages":[\#(first),\#(tafs)],"components":[\#(question)]}"#)
         await model.loadChat(id)
         StubProtocol.sent = []
         _ = await model.sendChat("Thanks", to: id)
         let plain = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/depl_1/messages" })
-        XCTAssertNil(try XCTUnwrap(try JSONSerialization.jsonObject(with: plain.httpBody ?? Data()) as? [String: Any])["answers"], "a line under the person's own carries none")
+        XCTAssertNil(try XCTUnwrap(try JSONSerialization.jsonObject(with: plain.httpBody ?? Data()) as? [String: Any])["answers"], "a taf's message between names nothing")
 
         // Answered already: none.
         let answered = #"{"at":"2026-10-14T09:02:00Z","session":"s_r","run":"r_t","component":{"type":"ask_owner","id":"q9","text":"Is she staying?"},"answer":{"state":"answered","words":"Answered"}}"#
@@ -1994,6 +2004,10 @@ final class ChatTests: XCTestCase {
         done.answered = "Answered"
         XCTAssertNil(AppModel.openQuestionAbove([.question(done)]))
         XCTAssertNil(AppModel.openQuestionAbove([]))
+        let mine = TafsCloud.ChatMessage(at: Date(), from: .owner, text: "Yes", session: "s")
+        XCTAssertEqual(AppModel.openQuestionAbove([.question(open), .message(mine)]), TafsCloud.ChatAnswers(run: "r1", card: "q1"), "the person's own line skipped")
+        let tafs = TafsCloud.ChatMessage(at: Date(), from: .taf, text: "Checking", session: "s")
+        XCTAssertNil(AppModel.openQuestionAbove([.question(open), .message(tafs), .message(mine)]), "a taf's message between")
     }
 
     /// The thread keeps a taf's `ask_owner` card, read from the thread response (never built by hand), and draws it in the
