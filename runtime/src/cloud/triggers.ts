@@ -32,7 +32,9 @@ export interface PlannedSchedule {
   at?: string;
   busy: "skip" | "latest";
   skip?: string[];
+  /** Its lists, written as `listsField` writes them: one as `check`, several as `checks`. */
   check?: Check;
+  checks?: Check[];
 }
 
 /** The most a check's arguments may take, in bytes of UTF-8 JSON. */
@@ -63,6 +65,58 @@ export function checkOf(v: unknown, tools?: readonly string[]): Check {
   const grant = c.grant === undefined || c.grant === "" ? undefined : typeof c.grant === "string" && GRANT.test(c.grant.trim()) ? c.grant.trim() : null;
   if (grant === null) throw new Error("check.grant is the connection the read is on, as tafs_state names it");
   return { tool, arguments: args as Record<string, unknown>, items: c.items, cursor, ...(id ? { id } : {}), ...(c.first ? { first: c.first as "new" | "all" } : {}), ...(grant ? { grant } : {}) };
+}
+
+/**
+ * The most lists a taf's timetable reads at each firing: kiff/agents' MaxChecks. Each is a read, and a firing makes one run for
+ * what's new in any of them, so a job that waits for an answer reads where it comes, beside the work it watches.
+ */
+export const MAX_CHECKS = 4;
+
+/**
+ * A taf's lists from a request (Coach's result, the dial): `checks`, 1 to MAX_CHECKS, each held as `checkOf` holds one, or
+ * `check`, one list, as a list of one. Never both, and the same read twice is refused: it would hand the same items twice.
+ */
+export function checksOf(body: { check?: unknown; checks?: unknown }, tools?: readonly string[]): Check[] {
+  if (body.check !== undefined && body.checks !== undefined) throw new Error("check is one list and checks is several: send checks alone");
+  if (body.checks === undefined) return [checkOf(body.check, tools)];
+  if (!Array.isArray(body.checks) || body.checks.length === 0) throw new Error(`checks is a list of 1 to ${MAX_CHECKS} reads, each the read that lists what brings the taf work: [{tool, arguments, items, cursor, id?, first?}]`);
+  if (body.checks.length > MAX_CHECKS) throw new Error(`checks is at most ${MAX_CHECKS} reads`);
+  const out = body.checks.map((c, i) => {
+    try { return checkOf(c, tools); } catch (err) { throw new Error(`checks[${i}]: ${(err as Error).message}`); }
+  });
+  // The same list as kiff/agents counts it (Check.Reads): its tool, where the list is, its cursor and id, and its arguments.
+  // The connection isn't among them: kiff/agents never gets it, so one read on two connections of an app is one list there.
+  const seen = new Set<string>();
+  for (const [i, c] of out.entries()) {
+    const key = JSON.stringify([c.tool, c.items, c.cursor, c.id ?? "id", canonicalArgs(c.arguments)]);
+    if (seen.has(key)) throw new Error(`checks[${i}] reads the same list as one before it: each read lists something else`);
+    seen.add(key);
+  }
+  return out;
+}
+
+/** A read's arguments with their keys in order, so two that say the same compare the same. */
+function canonicalArgs(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(canonicalArgs);
+  if (v && typeof v === "object") return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonicalArgs((v as Record<string, unknown>)[k])]));
+  return v;
+}
+
+/**
+ * A stored taf's or dial's lists: `checks`, or the one `check` a record from before kept, as a list of one; none, [].
+ */
+export function listsOf(v: { check?: Check; checks?: Check[] } | undefined): Check[] {
+  return v?.checks?.length ? v.checks : v?.check ? [v.check] : [];
+}
+
+/**
+ * Lists as they're written: one as `check`, as a taf, a dial and a schedule have always kept it, so a taf that reads one list
+ * is written as it was; several as `checks`; none, neither. Both fields are set, the other one undefined, so a spread over a
+ * record that had the other form leaves no stale one behind.
+ */
+export function listsField(lists: Check[]): { check: Check | undefined; checks: Check[] | undefined } {
+  return lists.length === 1 ? { check: lists[0], checks: undefined } : { check: undefined, checks: lists.length ? lists : undefined };
 }
 
 /**
@@ -219,13 +273,13 @@ export function schedulesOf(t: Trigger, busy: "skip" | "latest" = "skip"): Plann
 }
 
 /**
- * A dial's schedules: each trigger's, with the taf's check on every `schedule` one. kiff/agents keeps a
- * check's cursor per schedule, so two schedules of a checked taf would hand its work twice: a checked taf
- * keeps one timetable, and more is refused with the nearest one, never merged silently.
+ * A dial's schedules: each trigger's, with the taf's lists on every `schedule` one. kiff/agents keeps each
+ * list's cursor per schedule, so two schedules of a checked taf would hand its work twice: a checked taf
+ * keeps one timetable, which reads all its lists, and more is refused with the nearest one, never merged silently.
  */
-export function plannedOf(wakes: Trigger[], busy: "skip" | "latest" = "skip", check?: Check): PlannedSchedule[] {
-  const planned = wakes.flatMap((t) => schedulesOf(t, busy).map((p) => (check && t.kind === "schedule" ? { ...p, check } : p)));
-  if (check && planned.length > 1) {
+export function plannedOf(wakes: Trigger[], busy: "skip" | "latest" = "skip", checks: Check[] = []): PlannedSchedule[] {
+  const planned = wakes.flatMap((t) => schedulesOf(t, busy).map((p) => (checks.length && t.kind === "schedule" ? { ...p, ...listsField(checks) } : p)));
+  if (checks.length && planned.length > 1) {
     throw new TriggerError("a taf that checks its work first keeps one timetable, since two would hand it the same work twice",
       oneTimetable(wakes.filter((t) => t.kind === "schedule" || t.kind === "app_check")));
   }

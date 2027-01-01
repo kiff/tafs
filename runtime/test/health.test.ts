@@ -353,3 +353,22 @@ describe("a taf's health", () => {
     }
   });
 });
+
+// A taf that reads several lists: a firing fails only where none could be read, so one list that can't be read while another
+// can is counted on that list, and said in a check's own words. Else a mailbox signed out would go unread with no word.
+describe("a list that can't be read while another can", () => {
+  const lists = (unread: number, why?: string) => [{ tool: "list_charges" }, { tool: "list_messages", unread, ...(why ? { unread_why: why } : {}) }];
+
+  it("is said as a check that couldn't read, at risk once and failing from three in a row, since the n-th newest firing", () => {
+    const quiet = firings("quiet", "ran", "quiet", "quiet");
+    expect(healthOf([], quiet, NOW, lists(1))).toMatchObject({ level: "at_risk", reasons: [{ code: "check_failing_one", tool: "list_messages", since: quiet[0]!.due }] });
+    expect(healthOf([], quiet, NOW, lists(3))).toMatchObject({ level: "failing", reasons: [{ code: "check_failing", n: 3, tool: "list_messages", since: quiet[2]!.due }] });
+    expect(healthLine(healthOf([], quiet, NOW, lists(3)).reasons[0]!, "en", "UTC", NOW, "Outlook")).toMatch(/^The scheduled check couldn't read Outlook 3 times in a row, since /);
+  });
+
+  it("says a cause of the list's own, says nothing for a list read well, and nothing twice where a firing failed its check", () => {
+    expect(healthOf([], firings("quiet"), NOW, lists(1, "no_items_path")).reasons[0]).toMatchObject({ code: "check_failing_one", check: "no_items_path" });
+    expect(healthOf([], firings("quiet"), NOW, lists(0))).toEqual({ level: "healthy", reasons: [] });
+    expect(healthOf([], firings("failed_check", "quiet"), NOW, lists(1)).reasons.filter((r) => r.code === "check_failing_one")).toHaveLength(1);
+  });
+});

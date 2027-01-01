@@ -345,7 +345,7 @@ Then, each step behind the owner's yes:
    from the owner's words, any job at all (kiff/tafs#476): `summary`, one line on what this
    taf does, `kickoff`, what each run is asked to do, `instructions`, how it works,
    `sources`, the form, sheet, folder or board the job names, each by its id, and
-   `cron`, when it runs, with `check`, the read that lists its open work, `once`, the one day and hour it's for
+   `cron`, when it runs, with `checks`, the reads that list its work (one as `check`), `once`, the one day and hour it's for
    (`2026-12-26T09:00`, in the person's place), or `unscheduled`. A day that has passed is refused, and Coach is told to ask for another.
    Its `tools` are ids, and the thread draws each by its title on the taf's Card, in the reader's language where tafs has one;
    one with no title stays an id, which each app makes words of.
@@ -431,12 +431,16 @@ A taf whose tools can't find its work by themselves is made **unscheduled**: it 
 from its chat.
 
 A taf made before checks existed keeps its schedule as it was: every firing wakes it. Coach
-adds a check at its next dial change (`taf_dial`'s `check`), which goes live with that
-version. A taf with a check keeps one timetable: kiff/agents keeps a check's cursor per
-schedule, so two would hand the same work twice, and the dial refuses a second one with
-the nearest single timetable (skill `the-dial`).
-Changing what a taf's check reads is no second timetable: `taf_dial` with the same wakes and the
-new `check` replaces the taf's check. A check moved to another app moves the runs' reads with it, in a
+adds a check at its next dial change (`taf_dial`'s `checks`), which goes live with that
+version. A taf reads up to four lists on its one timetable, one for each list that brings it work,
+an answer it waits for among them: a firing reads each, and one run begins when any lists something
+new, with what each found (kiff/agents' `checks`). A taf with one list is written as it always was,
+`check`, and only several are written as `checks`. A taf with checks keeps one timetable: kiff/agents
+keeps each list's cursor per schedule, so two would hand the same work twice, and the dial refuses a
+second one with the nearest single timetable (skill `the-dial`). The same list twice is refused, as
+kiff/agents counts it: its read, where its list is, its cursor and id, and its arguments.
+Changing what a taf's lists read is no second timetable: `taf_dial` with the same wakes and the
+new `checks` replaces the taf's lists. A check moved to another app moves the runs' reads with it, in a
 next version of the taf whose instructions read there and name none of the old tools. A wake never
 takes input: the words a schedule's run opens with can't be changed from Coach, so what runs do changes
 in the taf's instructions. A version's note says only what its instructions or draft carry: a new

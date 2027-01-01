@@ -1,7 +1,7 @@
 import { createHash, createHmac, type Hash, type Hmac } from "node:crypto";
 import { SignatureV4 } from "@smithy/signature-v4";
 import type { CardAddress } from "./rules.js";
-import type { Check } from "./triggers.js";
+import { type Check, listsOf } from "./triggers.js";
 
 /**
  * kiff/agents, as tafs cloud calls it: the runtime that runs each taf
@@ -793,7 +793,12 @@ export interface Schedule {
   busy?: "skip" | "latest";
   /** Coming firings the owner skipped, by their due time. */
   skip?: string[];
-  /** A check of a connected app before each firing: a run only for what's new (kiff/agents' docs/schedules.md). */
+  /**
+   * The lists a firing reads first, each a check of a connected app, and one run only for what's new in any of them
+   * (kiff/agents' docs/schedules.md). kiff/agents answers `checks`, and `check` beside it while there's exactly one.
+   */
+  checks?: Check[];
+  /** The one list of a schedule that has one, as kiff/agents writes it beside `checks`, and as a schedule from before has it. */
   check?: Check;
   /** A one-off follow-up the taf set itself (its id starts "fu-"): once, within seven days, at most three waiting. */
   follow_up?: boolean;
@@ -1581,9 +1586,18 @@ function writable(s: Schedule): Omit<Schedule, "next" | "tenant"> {
   return {
     id: s.id, agent: s.agent, cron: s.cron, ...(s.time_zone ? { time_zone: s.time_zone } : {}), input: s.input, enabled: s.enabled,
     ...(s.kind && s.kind !== "cron" ? { kind: s.kind } : {}), ...(s.at ? { at: s.at } : {}), ...(s.busy ? { busy: s.busy } : {}),
-    ...(s.skip?.length ? { skip: s.skip } : {}), ...(s.check ? { check: checkFor(s.check) } : {}),
+    ...(s.skip?.length ? { skip: s.skip } : {}), ...checksFor(listsOf(s)),
     ...(s.sign_in ? { sign_in: { grant: s.sign_in.grant } } : {}),
   };
+}
+
+/**
+ * A schedule's lists as kiff/agents takes them: one as `check`, as a schedule has always been written, and several as `checks`,
+ * which only an engine that reads a few lists takes. None, neither.
+ */
+function checksFor(lists: Check[]): { check?: Check; checks?: Check[] } {
+  if (!lists.length) return {};
+  return lists.length === 1 ? { check: checkFor(lists[0]!) } : { checks: lists.map(checkFor) };
 }
 
 /** A check as kiff/agents takes it: the connection it reads on is tafs cloud's alone, and kiff/agents refuses a field it doesn't know. */

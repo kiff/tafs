@@ -5,7 +5,7 @@
  */
 import type { Schedule } from "./agents.js";
 import type { ResultPlace } from "./handler.js";
-import { canonical, triggerOnly, type Check, plannedOf, type Trigger, triggerOf, wakeOf, triggerWords, placedWords, hasHour, hoursLang, onceOver, sameAppEvent } from "./triggers.js";
+import { canonical, triggerOnly, type Check, listsField, listsOf, plannedOf, type Trigger, triggerOf, wakeOf, triggerWords, placedWords, hasHour, hoursLang, onceOver, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
 import { cardDayLine, placeOfZone } from "./zonetime.js";
@@ -24,7 +24,12 @@ export interface KnobSetting {
   why?: string;
   /** The zone its hours were said in (IANA). Absent on one from before: the taf's schedule has it. */
   zone?: string;
-  /** The read each of its schedules makes first (triggers.ts, `Check`): kept from version to version, applied when the version goes live. */
+  /**
+   * The lists each of its schedules reads first (triggers.ts, `Check`), 1 to MAX_CHECKS: kept from version to version, applied
+   * when the version goes live. Read with `listsOf`, since a version from before keeps its one list as `check`.
+   */
+  checks?: Check[];
+  /** The one list of a version from before `checks`: read with `listsOf`, and never written. */
   check?: Check;
   /**
    * What a version ran with, written down as another one took its place, so going back to it brings that back. Nobody asked
@@ -38,7 +43,7 @@ export interface KnobSetting {
 /** Whether two dials do the same: what wakes the taf, when and where, what it reads first, and where its results go. */
 export function sameDial(a: KnobSetting | undefined, b: KnobSetting | undefined): boolean {
   // An app event is the same one before and after planque's subscription is written on it.
-  const does = (k: KnobSetting) => canonical({ wakes: k.wakes.map((t) => { const { subscription: _, ...own } = triggerOnly(t); return own; }), busy: k.busy, results: k.results, zone: k.zone ?? null, check: k.check ?? null });
+  const does = (k: KnobSetting) => canonical({ wakes: k.wakes.map((t) => { const { subscription: _, ...own } = triggerOnly(t); return own; }), busy: k.busy, results: k.results, zone: k.zone ?? null, checks: listsOf(k).length ? listsOf(k) : null });
   return a === b || (!!a && !!b && does(a) === does(b));
 }
 
@@ -255,7 +260,8 @@ export interface KnobInput {
   now: Date;
   /** The person's language (docs/languages.md): the dial's words are written in it. */
   lang?: Lang;
-  /** The read its schedules make first, as the taf keeps it: when the live version's dial names none. */
+  /** The lists its schedules read first, as the taf keeps them (read with `listsOf`): when the live version's dial names none. */
+  checks?: Check[];
   check?: Check;
   /** Whether its Card limits a day: the day starts in `zone`, said beside an hour that's in another. */
   limitsADay?: boolean;
@@ -326,9 +332,11 @@ export function knobOf(input: KnobInput): Knob {
   // The dial's triggers: as the live version set them, or the taf's own schedule read back.
   const fromSchedule = !k.unscheduled && k.schedule ? triggerOf(k.schedule, own) ?? wakeOf(k.schedule, own) : undefined;
   const timed = k.setting ? k.setting.wakes.filter((t) => t.kind === "schedule" || t.kind === "app_check") : [];
-  // The taf's check, unless the live version has none of its own and more than one timetable: that version was
+  // The taf's lists, unless the live version has none of its own and more than one timetable: that version was
   // written unchecked (applyKnob), so its schedules don't check first and the words don't say they do.
-  const check = k.setting?.check ?? (k.check && (!k.setting || takesCheck(k.setting, k.check)) ? k.check : undefined);
+  const itsLists = k.setting ? listsOf(k.setting) : [];
+  const tafs = listsOf(k);
+  const checked = itsLists.length > 0 || (tafs.length > 0 && (!k.setting || takesChecks(k.setting, tafs)));
   if (!k.unscheduled && k.schedule && (!k.setting || timed.length)) {
     const s = k.schedule;
     const next = s.enabled && s.next ? w.dial_next(timeIn(s.next, own, k.now, hoursLang(lang))) : "";
@@ -336,7 +344,7 @@ export function knobOf(input: KnobInput): Knob {
     const paused = !s.enabled && (k.paused === true || !onceOver(s, k.now));
     for (const [i, t] of stops.entries()) {
       // The scheduler says when the taf's own schedule fires next; that's the first trigger's.
-      const first = check && t.trigger?.kind !== "app_check" ? ` · ${w.dial_checks_first}` : "";
+      const first = checked && t.trigger?.kind !== "app_check" ? ` · ${w.dial_checks_first}` : "";
       const day = i === 0 && k.limitsADay && own !== k.zone ? ` \u00b7 ${cardDayLine(k.zone, lang)}` : "";
       const place = (t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, hoursLang(lang))}` : "") + day;
       const words = paused ? `${t.words}${w.dial_paused_after}${place}${first}` : `${t.words}${i === 0 ? next : ""}${place}${first}`;
@@ -403,7 +411,7 @@ export function knobOf(input: KnobInput): Knob {
   // The taf's dial as it runs, where no version kept one.
   const readBack: KnobSetting = {
     wakes: [...(k.doors.length ? [{ kind: "door" as const }] : []), ...(fromSchedule ? [fromSchedule] : [])],
-    busy, results: k.places, ...(k.check ? { check: k.check } : {}),
+    busy, results: k.places, ...(listsOf(k).length ? listsField(listsOf(k)) : {}),
   };
   const setting = k.setting ?? readBack;
   sizeStops(wakes, results, setting, lang);
@@ -439,9 +447,9 @@ function changesOf(live: KnobSetting | undefined, next: KnobSetting): number {
     const as = a.map(key), bs = b.map(key);
     return Math.max(as.filter((x) => !bs.includes(x)).length, bs.filter((x) => !as.includes(x)).length);
   };
-  if (!live) return diff([], next.wakes) + diff([], next.results) + diff([], next.what ?? []) + (next.check ? 1 : 0);
+  if (!live) return diff([], next.wakes) + diff([], next.results) + diff([], next.what ?? []) + listsOf(next).length;
   return diff(live.wakes, next.wakes) + diff(live.results, next.results) + diff(live.what ?? [], next.what ?? []) + (live.busy !== next.busy ? 1 : 0)
-    + (key(live.check ?? null) !== key(next.check ?? null) ? 1 : 0);
+    + diff(listsOf(live), listsOf(next));
 }
 
 /** Whether a dial wakes on a door. */
@@ -488,10 +496,11 @@ function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting,
   };
   const was = live.zone ?? zone, will = next.zone ?? was;
   const wakes = (s: KnobSetting, at: string): Said[] => s.wakes.map((t) => ({ key: stable(hasHour(t) ? [t, at] : t), line: placedWords(t, at, lang) }));
-  const check = (c: Check | undefined): Said[] => {
-    const title = c && k.tools?.get(c.tool);
-    return c ? [{ key: stable(c), line: title ? `${w.dial_checks_first}: ${title}` : w.dial_checks_first }] : [];
-  };
+  // One line for each list it reads first, by its read's title where KIFF gives one.
+  const checks = (s: KnobSetting): Said[] => listsOf(s).map((c) => {
+    const title = k.tools?.get(c.tool);
+    return { key: stable(c), line: title ? `${w.dial_checks_first}: ${title}` : w.dial_checks_first };
+  });
   const steps = (s: KnobSetting): Said[] => (s.what ?? []).map((x, i) => ({ key: stable(x), line: `${i + 1} · ${x.label}: ${x.words}` }));
   const places = (s: KnobSetting): Said[] => s.results.map((p) => ({ key: typeof p === "string" ? p : stable({ ...p, name: undefined }), line: placeLine(p, lang, hasDoor) }));
   const busy = (s: KnobSetting): Said[] => [{ key: s.busy, line: s.busy === "latest" ? w.dial_busy_latest_line : w.dial_busy_skip_line }];
@@ -499,7 +508,7 @@ function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting,
   const c = k.change ?? {};
   const woken = changed(wakes(live, was), wakes(next, will), w.from_run_now);
   return {
-    wakes: [...woken, ...changed(check(live.check), check(next.check), `${w.dial_check}: ${w.dial_off}`)],
+    wakes: [...woken, ...changed(checks(live), checks(next), `${w.dial_check}: ${w.dial_off}`)],
     // Where nothing that wakes it moves, that is said too, if asked: Coach's own words may have named another hour.
     when: [...changed(busy(live), busy(next), ""), ...(c.hours && !woken.length ? [c.hours] : [])],
     what: [
@@ -553,7 +562,7 @@ function groupsOf(s: KnobSetting, lang: Lang = "en", hasDoor = true): NonNullabl
     if (!g) by.set(grant, (g = { grant, name: (name ?? "").split(" · ")[0] || w.dial_app, wakes: [], what: [], results: [] }));
     return g;
   };
-  for (const t of s.wakes) of(t.kind === "app_event" ? t.grant : undefined, t.name).wakes.push(checkedWords(t, s.check, s.zone, lang));
+  for (const t of s.wakes) of(t.kind === "app_event" ? t.grant : undefined, t.name).wakes.push(checkedWords(t, listsOf(s).length > 0, s.zone, lang));
   for (const [i, w] of (s.what ?? []).entries()) own.what.push(`${i + 1} · ${w.label}: ${w.words}`);
   for (const p of s.results) {
     (typeof p !== "string" && p.place === "action" ? of(p.grant, p.name) : own).results.push(placeLine(p, lang, hasDoor));
@@ -640,7 +649,7 @@ function connectionsOf(wakes: RingItem[], results: Knob["results"]): Knob["conne
 export function ringWords(k: KnobSetting, lang: Lang = "en", hasDoor = true): { wakes: string[]; when: string[]; results: string[] } {
   const w = wordsIn(lang);
   return {
-    wakes: k.wakes.map((t) => checkedWords(t, k.check, k.zone, lang)),
+    wakes: k.wakes.map((t) => checkedWords(t, listsOf(k).length > 0, k.zone, lang)),
     when: [k.busy === "latest" ? w.dial_busy_latest_line : w.dial_busy_skip_line],
     // tafs' own places by their words, never their codes; an app's place by its name.
     results: k.results.map((p) => (typeof p === "string" ? (placeOf(lang, hasDoor)[p]?.words ?? w.dial_results_go(p)) : w.dial_results_go(p.name))),
@@ -653,15 +662,15 @@ export function settingWords(k: KnobSetting, lang: Lang = "en", hasDoor = true):
   return [...r.wakes, ...r.when, ...r.results];
 }
 
-/** Whether a dial's triggers make one timetable, so its schedules can carry the check (triggers.ts, plannedOf). */
-function takesCheck(s: KnobSetting, check: Check): boolean {
-  try { plannedOf(s.wakes, s.busy, check); return true; } catch { return false; }
+/** Whether a dial's triggers make one timetable, so its schedules can carry the lists (triggers.ts, plannedOf). */
+function takesChecks(s: KnobSetting, checks: Check[]): boolean {
+  try { plannedOf(s.wakes, s.busy, checks); return true; } catch { return false; }
 }
 
-/** A trigger's line, and that it checks first when it's a schedule of a taf with a check: "Weekdays at 09:00 · checks for new work first". */
-function checkedWords(t: Trigger, check: Check | undefined, zone: string | undefined, lang: Lang = "en"): string {
+/** A trigger's line, and that it checks first when it's a schedule of a taf with lists: "Weekdays at 09:00 · checks for new work first". */
+function checkedWords(t: Trigger, checked: boolean, zone: string | undefined, lang: Lang = "en"): string {
   const words = placedWords(t, zone, lang);
-  return check && t.kind === "schedule" ? `${words} · ${wordsIn(lang).dial_checks_first}` : words;
+  return checked && t.kind === "schedule" ? `${words} · ${wordsIn(lang).dial_checks_first}` : words;
 }
 
 /** A trigger's word on the ring and its line. */

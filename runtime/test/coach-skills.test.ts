@@ -58,7 +58,7 @@ describe("Coach's skills, as files", () => {
   // One skill sets up and changes a taf: the job, what each part does, the floor, and the person's say. What a tool needs,
   // the tool says, in its description and its refusal, so no skill repeats it.
   it("are ten, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@45", "ask-a-taf@7", "cards-and-holds@5", "did-this-happen@1", "drive-the-app@5", "halting@3", "the-dial@23", "the-mission@7", "the-tafs@11", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@45", "ask-a-taf@7", "cards-and-holds@5", "did-this-happen@1", "drive-the-app@5", "halting@3", "the-dial@24", "the-mission@7", "the-tafs@11", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -272,16 +272,16 @@ describe("Coach's core", () => {
   // A quiet schedule used credits all day for nothing: every schedule checks first, so the AI wakes only for work.
   it("gives a taf on a schedule the read that lists its open work, and never a check on a read that doesn't list it", () => {
     const dial = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(dial).toContain("A taf on a schedule names the read that lists its work: taf_dial's check.");
+    expect(dial).toContain("A taf on a schedule names each read that lists its work: taf_dial's checks.");
     expect(dial).toContain("Never a check on a read that doesn't list the work.");
-    expect(dial).toContain("A taf with a check keeps one timetable: when taf_dial refuses a second one, offer the nearest it names.");
+    expect(dial).toContain("A taf with checks keeps one timetable: when taf_dial refuses a second one, offer the nearest it names.");
   });
 
   // A new check on a taf that had one was read as a second timetable (a separate trigger offered); the check moved to
   // another app while the runs still read the old one; and a schedule's input was put in a wake (the-dial@8).
   it("replaces a check in place, and moves the runs' reads with it", () => {
     const dial = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(dial).toContain("A new check is no second timetable: the same wakes with the new check replace it.");
+    expect(dial).toContain("A new list is no second timetable: it joins the checks of the same wakes.");
     expect(dial).toContain("A check moved to another app moves the runs' reads too: a new version of the taf that reads there.");
   });
 
@@ -538,7 +538,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@23"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@24"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@11"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@3"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);

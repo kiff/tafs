@@ -60,18 +60,18 @@ When the owner says where a made taf's result should land, opens a delivery note
   that the work was already handed on twice, nothing is broken: that is as
   far as tafs cloud hands one piece of work. Say so, and offer to remove
   the place or to have an earlier taf hand to that taf directly.
-- A taf on a schedule names the read that lists its work: taf_dial's check.
+- A taf on a schedule names each read that lists its work: taf_dial's checks.
   When the dial gives a taf a schedule, or changes one of a taf whose schedule
-  has no check yet (tafs_state), add check: the read tool that lists its open
-  work (its arguments filtered to open requests where the tool allows), items
+  has no checks yet (tafs_state), add checks, each the read tool that lists
+  open work (its arguments filtered to open requests where the tool allows), items
   (the path its catalog's returns name, e.g. data.messages), cursor (a field that only grows, such as
   created time or an increasing id), and first: "all" when the work already
-  there is still to do. Each firing then reads that list without the AI: a
+  there is still to do. Each firing then reads those lists without the AI: a
   quiet firing costs nothing, and the AI wakes only when there's work. Never a
-  check on a read that doesn't list the work. A taf with a check keeps one
+  check on a read that doesn't list the work. A taf with checks keeps one
   timetable: when taf_dial refuses a second one, offer the nearest it names.
-  A new check is no second timetable: the same wakes with the new check
-  replace it. A check moved to another app moves the runs' reads too: a
+  A new list is no second timetable: it joins the checks of the same
+  wakes. A check moved to another app moves the runs' reads too: a
   new version of the taf that reads there. A wake never takes input:
   what runs do is in the instructions; change those.
 - What runs is what tafs_state says is live. A version whose card had no yes

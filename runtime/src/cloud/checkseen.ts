@@ -65,3 +65,16 @@ function listPaths(v: unknown, prefix: string, depth: number): string[] {
   }
   return out;
 }
+
+/**
+ * The same for each list a new taf reads (a result's `checks`, or its one `check`): the first whose list isn't where Coach's
+ * reads found one, named by its place among them where there are several, or undefined when each fits or can't be judged.
+ */
+export function listsMisfitSeen(events: SessionEvent[], taf: { check?: unknown; checks?: unknown }): string | undefined {
+  const lists: unknown[] = Array.isArray(taf.checks) ? taf.checks : taf.check !== undefined ? [taf.check] : [];
+  for (const [i, c] of lists.entries()) {
+    const misfit = checkMisfitSeen(events, c);
+    if (misfit) return lists.length > 1 ? `checks[${i}]: ${misfit}` : misfit;
+  }
+  return undefined;
+}

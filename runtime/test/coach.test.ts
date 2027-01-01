@@ -36,10 +36,16 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     // 17 Dec: Coach told the owner a check "starts from now"; with an id cursor a lead between the install and the
     // first check is skipped, so the check's text says which cursor counts from the install.
     const props = (TOOLS.find((t) => t.name === "taf_dial") as unknown as { properties: Record<string, { description: string }> }).properties;
-    const check = props.check.description;
+    const check = props.checks.description;
     expect(check).toContain("cursor: a field that only grows: a created time where the read has one, an increasing id only where it has none");
     expect(check).toContain("\"new\" (the default) to hand only what comes after this version is installed (with an id cursor, what comes before its first check is skipped)");
     expect(check).not.toContain("to start from now");
+    // A job that waits for an answer reads where it comes, beside the work it watches: one list for each, on one timetable,
+    // and its items say who each is from, so the taf tells an answer from anybody else's. No job, app or try in the words.
+    expect(check).toContain("one for each list that brings it work, an answer it waits for among them");
+    expect(check).toContain("a run begins when any of them lists something new, with what each found");
+    expect(check).toContain("its items say who each is from and what it answers, so the taf can tell an answer from anybody else's");
+    expect((props.checks as unknown as { maxItems: number }).maxItems).toBe(4);
   });
 
   it("splits the missing tools into those the account gave already and the rest, and finds the first consent where the gateway does", () => {
@@ -933,12 +939,12 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     }
     expect(Object.keys(w.tafs.held.get(`${T}#${RAE}`)!.knobs ?? {}).length).toBe(before);
     // Beside the wakes, the version carries it, not the old read, and Coach is told what the version stored.
-    const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], check })).json as { version: number; check_reads: string | null };
+    const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], check })).json as { version: number; check_reads: string[] | null };
     expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(made.version)]?.check).toEqual(check);
-    expect(made.check_reads).toBe("list_calendar_events");
+    expect(made.check_reads).toEqual(["list_calendar_events"]);
     // A dial with no check keeps the read it had, and says so: what Coach tells the owner can't be a move that didn't happen.
-    const kept = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }] })).json as { check_reads: string | null };
-    expect(kept.check_reads).toBe("list_calendar_events");
+    const kept = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }] })).json as { check_reads: string[] | null };
+    expect(kept.check_reads).toEqual(["list_calendar_events"]);
   });
 
   // The phone retest, 18 Nov: a taf switched to a new connection of the same app kept reading with the old one's

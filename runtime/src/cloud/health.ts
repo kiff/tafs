@@ -25,7 +25,15 @@ export interface HealthReason {
    * say that, never that the app couldn't be read.
    */
   check?: CheckCause;
+  /** Where a taf reads several lists: the read of the list that couldn't be read while another could (ListRead). */
+  tool?: string;
 }
+
+/**
+ * One list of a taf that reads several, as kiff/agents answers it on the schedule: its read, how many firings in a row
+ * couldn't read it while another list could (`unread`, ended by its next good read), and the last reason.
+ */
+export interface ListRead { tool: string; unread?: number; unread_why?: string }
 
 /** The causes of a failed check that are the check's own, not the app's: each says so in its own words. */
 export type CheckCause = "no_tool" | "no_items_path";
@@ -115,7 +123,7 @@ function failed(r: Run): boolean {
  * stopped never count, and neither does an outcome this code doesn't know. Work skipped as too big for a run,
  * or waiting for credits, is never healthy: it says so, with the way to fix it (healthView).
  */
-export function healthOf(runs: Run[], fired: Fired[], now: Date): Health {
+export function healthOf(runs: Run[], fired: Fired[], now: Date, lists: ListRead[] = []): Health {
   const since = now.getTime() - HEALTH_DAYS * 86_400_000;
   const reasons: HealthReason[] = [];
 
@@ -150,6 +158,20 @@ export function healthOf(runs: Run[], fired: Fired[], now: Date): Health {
     // KIFF's own no to its key, which no later hour mends: one is enough, and it says so (kiff/agents' docs/schedules.md).
     else if (streak[0]!.reason === "key_refused") reasons.push({ code: "key_refused", level: "failing", since: began });
     else reasons.push(streak.length >= STREAK_FAILING ? { code: "streak", level: "failing", n: streak.length, since: began } : { code: "streak_one", level: "at_risk", since: began });
+  }
+  // A taf that reads several lists: kiff/agents fails a firing only where no list could be read, so a list that can't be read
+  // while another can never fails one. It counts on that list instead (`unread`), and is said here in a check's own words,
+  // from its firings: n in a row since the n-th newest that counted. Where a firing failed its check, that says it already.
+  if (!reasons.some((r) => r.code === "check_failing" || r.code === "check_failing_one")) {
+    const counted = firings.filter((f) => !neutral(f));
+    for (const l of lists) {
+      const n = l.unread ?? 0;
+      if (n <= 0) continue;
+      const began = counted[Math.min(n, counted.length) - 1]?.due ?? now.toISOString();
+      const cause = checkCause(l.unread_why);
+      const more = { tool: l.tool, ...(cause ? { check: cause } : {}) };
+      reasons.push(n >= STREAK_FAILING ? { code: "check_failing", level: "failing", n, since: began, ...more } : { code: "check_failing_one", level: "at_risk", since: began, ...more });
+    }
   }
   if (retrying) reasons.push({ code: "retrying", level: "at_risk" });
   // Its newest firings that found only work too big for one run: that work is set aside, not done.
@@ -278,7 +300,7 @@ function healthFix(r: HealthReason, lang: Lang, reader: Reader): Omit<HealthFix,
 
 /** The level and each reason as a whole line: what happened, then what to do; and the buttons that fix them. */
 export function healthView(h: Health, lang: Lang = "en", reader: Reader = {}, zone = "UTC", now = new Date(), app?: string, tool?: string): HealthView {
-  const lines = h.reasons.map((r) => [healthLine(r, lang, zone, now, app) + ".", healthDo(r, lang, app, tool)].filter(Boolean).join(" "));
+  const lines = h.reasons.map((r) => [healthLine(r, lang, zone, now, app) + ".", healthDo(r, lang, app, r.tool ?? tool)].filter(Boolean).join(" "));
   const fixes = h.reasons.flatMap((r, line) => {
     const fix = healthFix(r, lang, reader);
     return fix ? [{ line, ...fix }] : [];
