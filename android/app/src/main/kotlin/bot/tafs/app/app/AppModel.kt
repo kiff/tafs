@@ -1204,6 +1204,20 @@ data class AppState(
    * message, each as one line.
    */
   /**
+   * The taf's own question ([ASK_OWNER]) its person reads above the box, as a line typed now names it (`answers`): the last card
+   * this chat draws, held calls counted, when it's that question and has no answer yet. None in Coach's chat, or where the last
+   * card is anything else. The app says which card it showed, and decides nothing: tafs cloud takes the line as its answer only
+   * where that question still waits.
+   */
+  fun openQuestion(tafId: String): bot.tafs.app.kiff.TafsCloud.OpenQuestion? {
+    if (tafId == COACH_CHAT) return null
+    val last = chatItemsAsRead(tafId).lastOrNull { it is ChatItem.Card || it is ChatItem.Held } as? ChatItem.Card ?: return null
+    val shown = last.shown
+    if (shown.component.type != ASK_OWNER || shown.answer != null || shown.run.isBlank() || shown.component.id.isBlank()) return null
+    return bot.tafs.app.kiff.TafsCloud.OpenQuestion(shown.run, shown.component.id)
+  }
+
+  /**
    * A chat's items, each once: the list keys its rows by id, and a repeated key crashes it, so an exact repeat (the same
    * message twice in a thread) shows once.
    */
@@ -10662,7 +10676,10 @@ class AppModel(
           val begun = cloud.improve(improving, words).session
           if (current()) settleCoachChat(begun) else if (fresh) boxNamed(coachToken, begun)
         } else {
-          val run = if (fresh) null else _state.value.chatLive[tafId]?.run ?: _state.value.chatWorking[tafId]?.run
+          // Under the taf's own open question, the line names it and goes on the plain route alone, never steered or streamed: the
+          // stream refuses it, and the run that asked waits paused (docs/chat.md "A taf's question").
+          val answering = if (coach || refs.isNotEmpty()) null else _state.value.openQuestion(tafId)
+          val run = if (fresh || answering != null) null else _state.value.chatLive[tafId]?.run ?: _state.value.chatWorking[tafId]?.run
           var steered = false
           if (run != null && refs.isEmpty()) {
             try {
@@ -10688,8 +10705,8 @@ class AppModel(
           // Streamed, so the taf's words show as it writes them; sent plainly when the stream can't open.
           // One id for the message, on the stream and on the plain send that takes it when the stream can't open: a stream that
           // reached tafs cloud before it failed is then the same message, never run a second time.
-          if (!steered) streamed = openStream(cloudId, words, refs, session, fresh, followsNewChat = coach, messageId = messageId)
-          if (!steered && streamed == null) cloud.sendMessage(cloudId, words, refs, session, fresh, followsNewChat = coach, clientMessageId = messageId).also { sent ->
+          if (!steered && answering == null) streamed = openStream(cloudId, words, refs, session, fresh, followsNewChat = coach, messageId = messageId)
+          if (!steered && streamed == null) cloud.sendMessage(cloudId, words, refs, session, fresh, followsNewChat = coach, clientMessageId = messageId, answers = answering).also { sent ->
             if (current()) {
               if (coach) coachSession(sent.session, sent.newSession)
               sent.message?.let { markSent(tafId, pending, it.id) }

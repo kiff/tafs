@@ -400,8 +400,16 @@ class TafsCloud(
    * Sends the owner's message, with the files they attached (docs/attachments.md): into the taf's live chat, which starts a
    * run; into [session], a chat the owner reopened; or, with [newChat], a new one (kiff/tafs#73).
    */
-  suspend fun sendMessage(id: String, text: String, files: List<AttachmentRef> = emptyList(), session: String? = null, newChat: Boolean = false, followsNewChat: Boolean = false, clientMessageId: String? = null): Sent =
-    KiffClient.json.decodeFromString(String(sendJson("POST", "/v1/tafs/${escaped(id)}/messages", messageBody(text, files, session, newChat, followsNewChat, clientMessageId), zone())))
+  /**
+   * [answers]: the taf's own question the person read above the box as they wrote ([AppState.openQuestion]), its run and its
+   * card's id, sent only on this plain route (the stream refuses it). tafs cloud takes the line as that question's answer only
+   * where the question still waits on it; anywhere else it goes to the live chat, with nothing answered.
+   */
+  suspend fun sendMessage(id: String, text: String, files: List<AttachmentRef> = emptyList(), session: String? = null, newChat: Boolean = false, followsNewChat: Boolean = false, clientMessageId: String? = null, answers: OpenQuestion? = null): Sent =
+    KiffClient.json.decodeFromString(String(sendJson("POST", "/v1/tafs/${escaped(id)}/messages", messageBody(text, files, session, newChat, followsNewChat, clientMessageId, answers), zone())))
+
+  /** A taf's question still open, as a line typed under it names it (`answers`): the run that asked it and its card's id. */
+  data class OpenQuestion(val run: String, val card: String)
 
   /** A message's body: its words, its files by id when it has any, and the chat it goes into when it isn't the live one. */
   /**
@@ -412,9 +420,10 @@ class TafsCloud(
    * [clientMessageId]: the one id of the message the owner composed (docs/api.md), the same on its stream, its plain send and a
    * Retry, so tafs cloud gives a repeat the run it already started, never a second one.
    */
-  private fun messageBody(text: String, files: List<AttachmentRef>, session: String? = null, newChat: Boolean = false, followsNewChat: Boolean = false, clientMessageId: String? = null) = kotlinx.serialization.json.buildJsonObject {
+  internal fun messageBody(text: String, files: List<AttachmentRef>, session: String? = null, newChat: Boolean = false, followsNewChat: Boolean = false, clientMessageId: String? = null, answers: OpenQuestion? = null) = kotlinx.serialization.json.buildJsonObject {
     put("text", text)
     clientMessageId?.let { put("client_message_id", it) }
+    answers?.let { put("answers", kotlinx.serialization.json.buildJsonObject { put("run", it.run); put("card", it.card) }) }
     if (files.isNotEmpty()) put("attachments", kotlinx.serialization.json.JsonArray(files.map { JsonPrimitive(it.id) }))
     if (newChat) put("new_chat", true) else session?.let { put("session", it); if (followsNewChat) put("new_chat_after_handover", true) }
   }

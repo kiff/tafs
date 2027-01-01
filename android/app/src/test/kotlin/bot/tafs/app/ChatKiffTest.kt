@@ -221,6 +221,51 @@ class ChatKiffTest {
     assertTrue("never sent as a message", transport.requestsTo("POST /v1/tafs/taf_1/messages").isEmpty())
   }
 
+  private val openQuestion = """{"at":"2026-10-28T08:00:06Z","session":"s_q","run":"r1","component":{"type":"ask_owner","id":"q1","waits":"owner",""" +
+    """"text":"Is she staying?","options":[{"label":"Yes, she's staying","value":"yes"},{"label":"No, let her go","value":"no"}]}}"""
+
+  /**
+   * A line typed under the taf's own open question names it (`answers: {run, card}`, docs/chat.md "A taf's question"), on the plain
+   * route alone: never streamed (the stream refuses it) and never steered into another run. The app says which card it showed;
+   * tafs cloud decides whether it still waits.
+   */
+  @Test fun aLineTypedUnderTheTafsOpenQuestionNamesIt() = runTest {
+    readsOf(); sent()
+    transport.answer(conversation, 200, """{"messages":[${taf("Greta Holm cancelled. Is she staying?", "2026-10-28T08:00:05Z")}],"components":[$openQuestion]}""")
+    transport.answer(conversation, 200, """{"messages":[${taf("Greta Holm cancelled. Is she staying?", "2026-10-28T08:00:05Z")}],"components":[$openQuestion]}""")
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals(bot.tafs.app.kiff.TafsCloud.OpenQuestion("r1", "q1"), m.state.value.openQuestion("refunds-1"))
+    assertTrue(m.deliverChat("She's staying with the half price. Go ahead.", "refunds-1"))
+    val body = KiffClientJson.parse(transport.requestsTo("POST /v1/tafs/taf_1/messages").single().body!!)
+    assertEquals("""{"run":"r1","card":"q1"}""", body.getValue("answers").toString())
+    assertTrue("never streamed", transport.requests.none { it.url.contains("/messages/stream") })
+    assertTrue("never steered", transport.requests.none { it.url.contains("/steer") })
+  }
+
+  /** A question already answered, or no question at all above the box: the line names none, and goes as it always did. */
+  @Test fun aLineUnderNoOpenQuestionNamesNone() = runTest {
+    readsOf(); sent()
+    val answered = """${openQuestion.dropLast(1)},"answer":{"state":"answered","words":"Yes, she's staying"}}"""
+    transport.answer(conversation, 200, """{"messages":[${taf("Is she staying?", "2026-10-28T08:00:05Z")}],"components":[$answered]}""")
+    transport.answer(conversation, 200, thread())
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals(null, m.state.value.openQuestion("refunds-1"))
+    assertTrue(m.deliverChat("thanks", "refunds-1"))
+    val body = KiffClientJson.parse(transport.requestsTo("POST /v1/tafs/taf_1/messages").single().body!!)
+    assertTrue("names no question", "answers" !in body)
+    assertEquals(null, m.state.value.openQuestion(bot.tafs.app.app.COACH_CHAT))
+  }
+
+  /** The body names the question as the route takes it, and nothing of it when there's none. */
+  @Test fun theMessagesBodyCarriesTheQuestionItAnswers() {
+    val cloud = bot.tafs.app.kiff.TafsCloud(transport)
+    assertEquals("""{"text":"yes","client_message_id":"m1","answers":{"run":"r1","card":"q1"}}""",
+      cloud.messageBody("yes", emptyList(), clientMessageId = "m1", answers = bot.tafs.app.kiff.TafsCloud.OpenQuestion("r1", "q1")).toString())
+    assertEquals("""{"text":"yes"}""", cloud.messageBody("yes", emptyList()).toString())
+  }
+
   /**
    * A run shows its Ask Coach card while it works, then writes the reply that names it ("I've shown a card that opens Coach…"). The
    * card sits under that reply, so the words lead to it, never above it, off screen, and never under a later run's report in the
