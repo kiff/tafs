@@ -1,0 +1,1 @@
+- Android 215 (1.115.0): a first taf with no app goes straight to its approval, with no page over an empty Card; its Play notes carry 214's lines.
