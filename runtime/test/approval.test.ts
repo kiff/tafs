@@ -7605,6 +7605,36 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     expect(made.gaveBack).toEqual([]);
   });
 
+  // Once KIFF has a yes back, its draft reads spent: a telling that didn't finish (kiff/agents down, a server stopped) isn't
+  // finished by the next word as "gone". Why nothing was made is kept before the give-back, and the next word tells it, once.
+  it("tells why a yes made nothing from what was kept, where its telling didn't finish and KIFF's next word finds its draft spent", async () => {
+    const j = await setup({ cron: "0 9 * * 1-5", taf: { name: "Cleaning", kickoff: "Remind the team to clean the machine.", timed: true } });
+    await j.read();
+    await j.w.coach.put("t_acme#sends-outside#cleaning-x", { grants: { g_1: ["send_mail"] }, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+    const full = j.w.agents.api.answerResult;
+    let down = 1;
+    j.w.agents.api.answerResult = (async (...args: Parameters<typeof full>) => {
+      if (down-- > 0) throw new Error("kiff/agents is down");
+      return full(...args);
+    }) as typeof full;
+    expect((await j.yes())[0]).toBe(503);
+    expect([j.gaveBack.length, j.w.told()]).toEqual([1, undefined]);
+    // KIFF's next word: the draft it gave back reads discarded. Told from what was kept, once, and never made or given back again.
+    j.later(60_000);
+    expect(await j.yes({ status: "discarded" })).toEqual(TAKEN);
+    expect(JSON.stringify(j.w.told()?.answer)).toMatch(/disclose doesn't name send_mail/);
+    expect(j.gaveBack).toHaveLength(1);
+    j.later(60_000);
+    expect(await j.yes({ status: "discarded" })).toEqual(TAKEN);
+    // The call that failed never reached kiff/agents: Coach was answered once.
+    expect(j.w.agents.calls.filter((c) => c.startsWith("answerResult ")).length).toBe(1);
+    // A draft its person discarded, with nothing kept of it here, is gone as before, and tells nothing.
+    const other = await setup();
+    await other.read();
+    expect(await other.yes({ status: "discarded" })).toEqual(TAKEN);
+    expect(other.w.told()).toBeUndefined();
+  });
+
   it("keeps the hour that its card had drawn, and none that nobody was shown", async () => {
     const HOUR = { cron: "0 9 * * 1-5" };
     const j = await setup(HOUR);
