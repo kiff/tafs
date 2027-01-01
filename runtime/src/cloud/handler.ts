@@ -15482,6 +15482,10 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     const taf = await owned(me, parts[2] ?? "", deps);
     timing.mark("taf");
     await requireAIConsent(event, me, deps);
+    // A line that answers a taf's question goes on in the run that asked it, not in this chat's stream: it's sent on
+    // `messages`, where it's checked and routed (startMessage). Refused before anything is read or taken for it (Coach's
+    // queued lines among them), so it's never taken here as a plain message by mistake.
+    if (answersOf(parseBody(event))) throw new HTTPError(400, "a line that answers a taf's question is sent on messages, not streamed", { code: "answers_not_streamed" });
     const attached = files(event);
     const owner = chatText(event, attached.length > 0);
     await refuseSpokenGatingAnswer(event, me, taf, owner, deps);
@@ -15497,9 +15501,6 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     const lines = await takeCoachLines(me, taf, deps, key, parseBody(event).new_chat === true, str(parseBody(event).session).trim() || undefined);
     timing.mark("lines");
     // A message sent while the person approves waits in the approval's run: no new run voids the card.
-    // A line that answers a taf's question goes on in the run that asked it, not in this chat's stream: it's sent on
-    // `messages`, where it's checked and routed (startMessage), and never taken here as a plain message by mistake.
-    if (answersOf(parseBody(event))) throw new HTTPError(400, "a line that answers a taf's question is sent on messages, not streamed", { code: "answers_not_streamed" });
     const waiting = await approvalWaiting(event, me, taf, deps);
     const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key, saidOf(owner)).catch(async (err) => { await lines.afterFailure(err, true, async () => undefined); throw err; }) : undefined;
     if (held) return takenStream({ session: held.session, new_session: false, run: held.id, held: "approval" });

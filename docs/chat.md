@@ -1029,7 +1029,10 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
   isn't listed, and it stops after its day.
 - **A schedule's or an app event's question, answered in its taf's chat:** on an account that is one person's, a line they
   type under it, with no files, goes to that run as the question's answer in their words. The app names the card it drew
-  above the line (`answers: {run, card}` on `messages`, never on `messages/stream`, which refuses it with 400
+  above the line: walking back from the input and passing over the person's own lines (sent, pending or failed), the first
+  thing from the taf's side, its message, a card, a result or a held call, must be its question with no answer, or the
+  line names nothing. So a second try at an answer still names it, and a line typed after the taf said something else
+  never answers an older question (`answers: {run, card}` on `messages`, never on `messages/stream`, which refuses it with 400
   `answers_not_streamed`, nor on `steer`: a run that waits on its question isn't served as `working`), tafs cloud checks
   it's that run's own question still waiting, and kiff/agents takes the words for that card alone (its `answers`, the
   card's call). Anything else, no card named, the card replaced or answered since (kiff/agents' 409
