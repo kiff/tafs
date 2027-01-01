@@ -98,6 +98,22 @@ describe("tools that send outside the company (gap 14)", () => {
     await expect(notedNames(store, "t1", "rae")).rejects.toThrow("timeout");
   });
 
+  // A card is checked as it's shown on what its yes will be checked on: the note as the tap will leave it, never written by a read.
+  it("are read as an Approve of given grants will leave them, with nothing written", async () => {
+    const store = memoryCoach(() => NOW);
+    await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("list", "")] }, NOW);
+    await noteSendingOutside(store, "t1", "rae", "g_chat", { operations: [op("post", "sends", true)] }, NOW);
+    const fields = { send_email: { words: ["body"] } };
+    expect(await notedSendingOutside(store, "t1", "rae", { g_mail: { operations: [op("send_email", "sends", true)], fields } })).toEqual({ tools: ["post", "send_email"], fields });
+    // The grant's own entry is replaced, never another's: a chat that no longer sends drops out.
+    expect((await notedSendingOutside(store, "t1", "rae", { g_chat: { operations: [op("list", "")] } })).tools).toEqual([]);
+    // A new agent, with nothing noted yet, as a new taf's card has.
+    expect((await notedSendingOutside(store, "t1", "new", { g_mail: { operations: [op("send_email", "sends", true)] } })).tools).toEqual(["send_email"]);
+    // Nothing was written by those reads.
+    expect((await notedSendingOutside(store, "t1", "rae")).tools).toEqual(["post"]);
+    expect((await notedSendingOutside(store, "t1", "new")).tools).toEqual([]);
+  });
+
   it("are noted per grant for the taf's agent, each Approve replacing its own grant's, never another's", async () => {
     const store = memoryCoach(() => NOW);
     await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("send_email", "sends", true)] }, NOW);

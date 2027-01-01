@@ -13901,7 +13901,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const session = w.agents.runs.find((r) => r.id === run)!.session;
     const items = (WORK_CHECK as { items: string }).items;
     const seen = (answerText: string): SessionEvent[] => [
-      { session, run, seq: 1, time: "2026-11-14T13:00:00Z", kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_Desk123456", tool: "list_x" } } },
+      { session, run, seq: 1, time: "2026-11-14T13:00:00Z", kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_k3f9Desk12", tool: "list_requests" } } },
       { session, run, seq: 2, time: "2026-11-14T13:00:01Z", kind: "tool_result", body: { tool: "planque", call_id: "r1", text: answerText } },
     ];
     w.agents.events.set(session, seen(JSON.stringify({ results: [{ id: "a" }], meta: { pages: [] } })));
@@ -13909,6 +13909,34 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(answer()?.answer).toEqual({ failed: `${COACH_FIXES}the check's items, ${items}, isn't a list in what the reads you made answered: their lists are at results, meta.pages. Take items (and its cursor and id, inside each item) from a read you've seen, and hand over again` });
     expect([...w.tafs.held.values()].some((t) => t.kiffAgent === "refunds-x")).toBe(false);
     expect(w.agents.calls.some((c) => c.startsWith("claimTafDraft"))).toBe(false);
+  });
+
+  // 1 Jan: a taf on Stripe and a mailbox, whose Coach read Stripe in its chat and not the mailbox. Stripe's answer lists under
+  // data and the mailbox's under value, so judged by every read the mailbox's list was called wrong, its yes sent back, and
+  // nothing made. A list is judged only by reads of its own tool; with none, nothing is judged, and its first check tells.
+  it("judges each list only by reads of its own tool, so a list whose app Coach didn't read is never called wrong", async () => {
+    const { w, note, answer, run } = await paused({ ...RESULT, tools: [WORK_TOOL, "list_messages_m4ql"], taf: { ...RESULT.taf, check: undefined, checks: [WORK_CHECK, { tool: "list_messages_m4ql", arguments: {}, items: "value", cursor: "receivedDateTime" }] } });
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const session = w.agents.runs.find((r) => r.id === run)!.session;
+    const ev = (seq: number, call: string, kind: "tool_call" | "tool_result", body: Record<string, unknown>): SessionEvent =>
+      ({ session, run, seq, time: "2026-11-14T13:00:00Z", kind, body: { tool: "planque", call_id: call, ...body } });
+    // Coach read the work's app alone, whose answer lists under the work's own path.
+    w.agents.events.set(session, [
+      ev(1, "r1", "tool_call", { input: { action: "read", grant: "grt_k3f9Desk12", tool: "list_requests" } }),
+      ev(2, "r1", "tool_result", { text: JSON.stringify({ [(WORK_CHECK as { items: string }).items]: [{ id: "a", created: 1 }] }) }),
+    ]);
+    await note();
+    expect(answer()?.answer).toMatchObject({ taf_id: NEW });
+    // The same, where the work's own read answered with no list at its path: that list is sent back, by name.
+    const other = await paused({ ...RESULT, tools: [WORK_TOOL, "list_messages_m4ql"], taf: { ...RESULT.taf, check: undefined, checks: [WORK_CHECK, { tool: "list_messages_m4ql", arguments: {}, items: "value", cursor: "receivedDateTime" }] } });
+    other.w.agents.access.set("u_ana", { cards_manage: true });
+    const s2 = other.w.agents.runs.find((r) => r.id === other.run)!.session;
+    other.w.agents.events.set(s2, [
+      { session: s2, run: other.run, seq: 1, time: "2026-11-14T13:00:00Z", kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_k3f9Desk12", tool: "list_requests" } } },
+      { session: s2, run: other.run, seq: 2, time: "2026-11-14T13:00:01Z", kind: "tool_result", body: { tool: "planque", call_id: "r1", text: JSON.stringify({ results: [{ id: "a" }] }) } },
+    ]);
+    await other.note();
+    expect(String((other.answer()?.answer as { failed?: string } | undefined)?.failed ?? "")).toMatch(/checks\[0\]: the check's items/);
   });
 
   it("hands over a result whose check's list is where Coach's read found one, or when no read answered JSON", async () => {
@@ -13922,7 +13950,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       const keys = items.split(".");
       keys.forEach((k, i) => { cur[k] = i === keys.length - 1 ? [{ id: "a" }] : {}; cur = cur[k] as Record<string, unknown>; });
       w.agents.events.set(session, [
-        { session, run, seq: 1, time: "2026-11-14T13:00:00Z", kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_Desk123456", tool: "list_x" } } },
+        { session, run, seq: 1, time: "2026-11-14T13:00:00Z", kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_k3f9Desk12", tool: "list_requests" } } },
         { session, run, seq: 2, time: "2026-11-14T13:00:01Z", kind: "tool_result", body: { tool: "planque", call_id: "r1", text: text === "fits" ? JSON.stringify(body) : text } },
       ]);
       await note();
@@ -13941,7 +13969,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.events.set(session, [
       ev(1, "r1", "tool_call", { input: { action: "read", grant: "grt_Mail1234567", tool: "profile_x" } }),
       ev(2, "r1", "tool_result", { text: JSON.stringify({ emailAddress: "a@b.c", messagesTotal: 3 }) }),
-      ev(3, "r2", "tool_call", { input: { action: "read", grant: "grt_Mail1234567", tool: "list_x" } }),
+      ev(3, "r2", "tool_call", { input: { action: "read", grant: "grt_k3f9Mail123", tool: "list_requests" } }),
       ev(4, "r2", "tool_result", { text: `{"${(WORK_CHECK as { items: string }).items}":[{"id":"a","body":"${"x".repeat(200)}"…(cut at 32 KB of 40 KB)` }),
     ]);
     await note();
@@ -19121,15 +19149,27 @@ describe("KIFF's word that a person approved a draft", () => {
       expect(taf()[0]!.actionResults).toMatchObject([{ place: "taf", taf: "taf-eeee0000000000000000" }]);
     });
 
-    it("sends the card back where its list isn't in what Coach's own reads found, and makes nothing", async () => {
+    // Judged at the yes by the reads made before the card, as when it was shown: a read Coach made after the card never sends
+    // back a yes its person gave (1 Jan: a read after the card called the card's list wrong, after the fingerprint).
+    it("sends the card back where its list isn't in what Coach's own reads found before it, and makes nothing", async () => {
       const { w, run, yes, taf, asked, answer } = await drawn();
       const time = w.now.toISOString();
-      w.agents.events.get(run.session)!.push(
-        { session: run.session, run: run.id, seq: 90, time, kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_Desk123456", tool: "list_x" } } },
-        { session: run.session, run: run.id, seq: 91, time, kind: "tool_result", body: { tool: "planque", call_id: "r1", text: JSON.stringify({ results: [{ id: "a" }] }) } });
+      w.agents.events.get(run.session)!.unshift(
+        { session: run.session, run: run.id, seq: -2, time, kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_k3f9Desk12", tool: "list_requests" } } },
+        { session: run.session, run: run.id, seq: -1, time, kind: "tool_result", body: { tool: "planque", call_id: "r1", text: JSON.stringify({ results: [{ id: "a" }] }) } });
       expect(await yes()).toEqual([200, false]);
       expect([taf(), asked("claimTafDraft")]).toEqual([[], []]);
       expect(answer()?.answer).toEqual({ failed: expect.stringMatching(/show the approval again, with a new draft: the check's items, .* isn't a list/) });
+    });
+
+    it("makes the taf its person said yes to where only a read Coach made after the card would call its list wrong", async () => {
+      const { w, run, yes, taf } = await drawn();
+      const time = w.now.toISOString();
+      w.agents.events.get(run.session)!.push(
+        { session: run.session, run: run.id, seq: 90, time, kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_k3f9Desk12", tool: "list_requests" } } },
+        { session: run.session, run: run.id, seq: 91, time, kind: "tool_result", body: { tool: "planque", call_id: "r1", text: JSON.stringify({ results: [{ id: "a" }] }) } });
+      expect(await yes()).toEqual([200, true]);
+      expect(taf()).toHaveLength(1);
     });
 
     /** The chat as Ana reads it after her yes: the approval's answer, and every card under it. */

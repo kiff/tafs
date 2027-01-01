@@ -1742,7 +1742,11 @@ of its Card, notes its sending tools for the taf's KIFF agent, replacing that co
 result is then checked against the note: a new taf, or an Improve, whose taf has a noted tool that neither its
 `disclose` nor the taf's existing disclosure names is refused, naming each tool ("disclose doesn't name
 send_email, which reaches people outside the company …"), and Coach sends it again with the tool named. A note
-that can't be read refuses with words Coach can retry on, never lets the result through. A taf whose
+that can't be read refuses with words Coach can retry on, never lets the result through. **A card that holds its new
+taf is checked for it as it's shown,** before any fingerprint, on what its yes will be checked on: the note as the tap
+will leave it, with the job's connections as the phone reads them now (`notedSendingOutside` with their profiles). So a
+card whose app sends outside, with the tool not in `disclose`, goes back to Coach before the person signs it, told once
+for its showing, and is never refused after the fingerprint; one whose note can't be read has nothing to sign. A taf whose
 connections were approved before this has no note until its next Approve, and is checked as before. A managed
 provider's tool counts only once its profile says it sends outside.
 

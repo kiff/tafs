@@ -8286,6 +8286,32 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(await place({})).toMatchObject({ component: "a1", connects: true });
   });
 
+  // 1 Jan: a card holding its new taf passed as it was shown, since what its apps send outside was noted only by the tap, and its
+  // yes then sent the taf back for a tool that mails customers and wasn't in disclose: its Cards issued, and nothing made. Such a
+  // card is checked as it's shown, on what its yes will be checked on, so it goes back to Coach before any fingerprint.
+  it("a card holding its taf goes back to Coach before any fingerprint where its app sends outside and disclose doesn't name that tool", async () => {
+    const sending = { tools: [{ tool: "read_mail", name: "read_mail", read_only: true }, { tool: "send_mail", name: "send_mail" }],
+      profile: { v: "kiff.profile.v1", operations: [{ tool: "send_mail", kind: "write", effect: "sends", resource: { noun: "email", outside: true } }] } };
+    const whole = (over: Record<string, unknown> = {}) => ({ tools: ["read_mail", "send_mail"], cron: "0 9 * * 1-5",
+      taf: { name: "Offers", kickoff: "Write to each customer who cancels with the offer.", timed: true, ...over } });
+    const shown = async (card: Record<string, unknown>) => {
+      const j = await job([gmail({}, sending)], { card });
+      j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
+      return { j, c: await j.read() };
+    };
+    const bare = await shown(whole());
+    expect(bare.c.component.signs?.card).not.toBe(true);
+    expect(bare.c.answer).toMatchObject({ state: "answered", answer: "asked again" });
+    expect(String(bare.j.w.told()?.answer)).toMatch(/^failed: .*disclose doesn't name send_mail/);
+    // Told once, whatever reads the chat again.
+    await bare.j.read();
+    expect(bare.j.heard()).toBe(1);
+    // Named in disclose, the same card is drawn with its fingerprint, and Coach hears nothing.
+    const named = await shown(whole({ disclose: [{ tool: "send_mail", fields: ["body"] }] }));
+    expect(named.c.component.signs).toMatchObject({ card: true, takes: "fingerprint" });
+    expect(named.j.w.told()).toBeUndefined();
+  });
+
   it("a card's place says it again where a first read hadn't seen the apps of its draft", async () => {
     const j = await job([gmail()], { card: { tools: ["read_mail"] } }), key = "t_acme#approved-card#drf_1#v3";
     await j.read();

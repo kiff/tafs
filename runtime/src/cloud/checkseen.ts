@@ -1,4 +1,5 @@
 import type { SessionEvent } from "./agents.js";
+import { grantSuffix } from "./rules.js";
 
 /**
  * Whether a check's list (`items`, a dotted path) is where the reads Coach made in its conversation found one, from
@@ -14,12 +15,15 @@ import type { SessionEvent } from "./agents.js";
 export function checkMisfitSeen(events: SessionEvent[], check: unknown): string | undefined {
   const items = typeof (check as { items?: unknown } | null)?.items === "string" ? (check as { items: string }).items.trim() : "";
   if (!items) return undefined;
+  // Only reads of this list's own tool judge it: another app's read lists elsewhere (Stripe under data, a mailbox under
+  // value), so with two apps it would call a right list wrong (1 Jan: a new taf's yes sent back, and nothing made).
+  const tool = typeof (check as { tool?: unknown } | null)?.tool === "string" ? (check as { tool: string }).tool : "";
   const reads = new Set<string>();
   const answers: unknown[] = [];
   let unread = false;
   for (const e of events) {
     const b = (e.body ?? {}) as { tool?: unknown; input?: unknown; call_id?: unknown; text?: unknown; is_error?: unknown };
-    if (e.kind === "tool_call" && b.tool === "planque" && (b.input as { action?: unknown } | null)?.action === "read" && typeof b.call_id === "string") {
+    if (e.kind === "tool_call" && b.tool === "planque" && (b.input as { action?: unknown } | null)?.action === "read" && typeof b.call_id === "string" && readsTool(b.input, tool)) {
       reads.add(b.call_id);
     }
     if (e.kind === "tool_result" && typeof b.call_id === "string" && reads.has(b.call_id) && b.is_error !== true && typeof b.text === "string") {
@@ -77,4 +81,17 @@ export function listsMisfitSeen(events: SessionEvent[], taf: { check?: unknown; 
     if (misfit) return lists.length > 1 ? `checks[${i}]: ${misfit}` : misfit;
   }
   return undefined;
+}
+
+/**
+ * Whether a planque read is one of a list's own tool: the same name, or the name the connection gives it, the read's name
+ * with its connection's four letters (grantSuffix). A list with no tool named is judged by every read, as before.
+ */
+function readsTool(input: unknown, tool: string): boolean {
+  if (!tool) return true;
+  const i = input as { tool?: unknown; grant?: unknown } | null;
+  const read = typeof i?.tool === "string" ? i.tool.trim().toLowerCase() : "";
+  if (!read) return false;
+  const want = tool.trim().toLowerCase();
+  return read === want || (typeof i?.grant === "string" && `${read}${grantSuffix(i.grant)}` === want);
 }
