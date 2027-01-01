@@ -145,10 +145,21 @@ export async function noteSendingOutside(store: CoachStore, tenant: string, agen
   throw new Error("another approval of this taf is noting its connections; approve again");
 }
 
-/** The tools noted as sending outside for an agent, across its grants, and the fields of those by a key; throws when the note can't be read. */
-export async function notedSendingOutside(store: CoachStore, tenant: string, agent: string): Promise<{ tools: string[]; fields: WordFields }> {
+/**
+ * The tools noted as sending outside for an agent, across its grants, and the fields of those by a key; throws when the note can't be read.
+ * With `profiles`, by grant, it's what the note will say once an Approve has noted those grants (noteSendingOutside), without
+ * writing it: a card is checked as it's shown on what its yes will be checked on, so the yes never meets a refusal the card didn't.
+ */
+export async function notedSendingOutside(store: CoachStore, tenant: string, agent: string,
+  profiles: Record<string, { operations?: unknown; fields?: WordFields }> = {}): Promise<{ tools: string[]; fields: WordFields }> {
   const read = (await store.get(sendsOutsideKey(tenant, agent))) as Note | undefined;
-  return { tools: [...new Set(Object.values(read?.grants ?? {}).flat())].sort(), fields: Object.assign({}, ...Object.values(read?.fields ?? {})) as WordFields };
+  const grants = { ...(read?.grants ?? {}) }, fields = { ...(read?.fields ?? {}) };
+  for (const [grant, profile] of Object.entries(profiles)) {
+    grants[grant] = sendingOutside(profile);
+    if (profile.fields) fields[grant] = profile.fields;
+    else delete fields[grant];
+  }
+  return { tools: [...new Set(Object.values(grants).flat())].sort(), fields: Object.assign({}, ...Object.values(fields)) as WordFields };
 }
 
 /** The connections noted for an agent, each with its tools' names; throws when the note can't be read. */

@@ -55,7 +55,7 @@ import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView, type Lis
 import { ownerMail, replyMail } from "./mail.js";
 import { cameAfter, LATER, type MadeTaf, madeIn, ownStartID, ownStartOf, START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
 import { baseLanguage, brandWordsIn, FULL_LANGUAGES, hasOwnWords, WHOLE_PARTIAL_LANGUAGES, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, lineLang, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, sentence, wordsIn } from "./words/index.js";
-import { lineWhereNoWordsAre, NOTE_UNREAD, notedNames, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
+import { lineWhereNoWordsAre, NOTE_UNREAD, notedNames, notedSendingOutside, sendingProfileOf, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { keepSignedOut, keptSignedOut } from "./signed-out.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -7307,6 +7307,24 @@ async function markJob(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadCo
   if (changed || draft.status !== "draft") return unsigned(w.approval_out_of_date, changed ? "connection_changed" : "draft_status");
   // A computer's passkey can't sign it: the card says where it's approved.
   if (me.approvalMode === "passkey") return unsigned(w.approval_on_phone, "passkey");
+  // A card that holds its taf is checked here for what its apps send outside, as its yes will check it: the yes reads what
+  // the tap notes from these same grants (noteSending), which a card's first showing never had. So a tool that reaches people
+  // outside and isn't in `disclose` goes back to Coach before any fingerprint, never after one (1 Jan: a yes given, its
+  // Cards issued, and its taf sent back for this alone).
+  if (taf.job === SETUP_JOB && holdsTaf(c.component) && deps.coach) {
+    const held = tafOnCard(c.component, card.draft);
+    const profiles = Object.fromEntries(connects.flatMap((x) => grants.filter((g) => g.id === x.grant).map((g) => [g.id, sendingProfileOf(g.request)] as const)));
+    const undisclosed = await sendingCheck(me.tenantID, draft.agent, held.tools, Array.isArray(held.disclose) ? held.disclose : [], deps, [], profiles);
+    if (undisclosed?.words === NOTE_UNREAD) return unsigned(w.approval_cards_unread, "sending_unread");
+    if (undisclosed) {
+      const showing = showingOf(str((c.component as { id?: unknown }).id), c);
+      const keys = { claim: sendingKeys.claim(me.tenantID, card.draft, draft.version, c.session, showing), told: sendingKeys.told(me.tenantID, card.draft, draft.version, c.session, showing) };
+      const told = await tellOnce(event, me, taf, c, str((c.component as { id?: unknown }).id), keys, deps,
+        async () => ({ answer: `failed: ${APPROVAL_FIXES}${undisclosed.words}` }), () => console.log(`approval precheck: ${undisclosed.why}`));
+      if (told) return answered(told);
+      return unsigned(w.approval_cards_unread, "sending_untold");
+    }
+  }
   const first = grants.find((g) => g.id === connects[0]!.grant)!;
   // An app it has connected already isn't among the draft's connections, and its Cards may move money there.
   const over = [...new Set([...connects.flatMap((x) => grants.find((g) => g.id === x.grant) ?? []), ...grantsOnCards(first, grants, draft.cards!)])];
@@ -7598,6 +7616,11 @@ const showingOf = (component: string, c: ThreadComponent): string => `${componen
  * check reads that answer, so a showing is checked afresh. Keyed by the draft alone, the refusal kept from the first
  * showing was drawn on the next one, and Coach was told nothing: the phone had nothing to approve, and Coach waited.
  */
+/** Where a whole card's check of what its apps send outside is told once, for a draft's version and a showing (markJob). */
+const sendingKeys = {
+  claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-sending#${draft}#${version}#${session}#${showing}`,
+  told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-sending-told#${draft}#${version}#${session}#${showing}`,
+};
 const precheckKeys = {
   claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck#${draft}#${version}#${session}#${showing}`,
   told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck-told#${draft}#${version}#${session}#${showing}`,
@@ -21747,10 +21770,10 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, agree
  * check against. `before` is what the taf discloses already: it counts as named, and its fields aren't the result's to answer for.
  */
 async function sendingCheck(tenant: string, agent: string | undefined, tools: string[] | undefined, disclose: ReadonlyArray<{ tool?: unknown; fields?: unknown; fallback?: unknown }>,
-  deps: Deps, before: ReadonlyArray<{ tool: string }> = []): Promise<{ why: "undisclosed" | "line_misplaced"; words: string } | undefined> {
+  deps: Deps, before: ReadonlyArray<{ tool: string }> = [], profiles: Parameters<typeof notedSendingOutside>[3] = {}): Promise<{ why: "undisclosed" | "line_misplaced"; words: string } | undefined> {
   if (!deps.coach || !agent) return undefined;
   let noted: Awaited<ReturnType<typeof notedSendingOutside>>;
-  try { noted = await notedSendingOutside(deps.coach, tenant, agent); } catch { return { why: "undisclosed", words: NOTE_UNREAD }; }
+  try { noted = await notedSendingOutside(deps.coach, tenant, agent, profiles); } catch { return { why: "undisclosed", words: NOTE_UNREAD }; }
   const paths = (v: unknown) => (Array.isArray(v) ? v.filter((f): f is string => typeof f === "string") : []);
   const named = disclose.map((d) => ({ tool: typeof d?.tool === "string" ? d.tool.trim() : "", fields: paths(d?.fields), fallback: paths(d?.fallback) }))
     .filter((d) => d.tool);
