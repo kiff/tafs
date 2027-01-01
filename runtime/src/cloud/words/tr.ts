@@ -913,6 +913,7 @@ export const tr: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `${taf} taf'ını değiştirin: ` : ""}${what} başarısız oldu.${said ? ` Uygulama şunu söyledi: "${said}"` : ""}`,
   refused_conn: (why: string) => `Bağlantı bunu reddetti: ${why}. Hiçbir şey gönderilmedi.`,
   refused_conn_none: "Bağlantı bunu göndermeden önce reddetti. Hiçbir şey gönderilmedi.",
+  refused_site: "Site, taf'ın tarayıcısını geri çevirdi, bu yüzden orada durdu. Site en fazla sayfanın adresini aldı, başka hiçbir şey almadı.",
   stopped_conn: "Bağlantı bunu yarı yolda durdurdu: önceki adımlar çalıştı, sonrasında hiçbir şey.",
   rw_halt_unknown: "taf'ın durdurulup durdurulmadığını kontrol edemedi",
   rw_halted: "taf veya hesabı durdurulmuş",
