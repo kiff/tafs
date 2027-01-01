@@ -669,6 +669,18 @@ final class AsksModelTests: XCTestCase {
         XCTAssertEqual(AppModel.askNote("Line one\r\nLine two"), "Line one\nLine two", "its line breaks kept")
     }
 
+    /// The taf's own version screens draw a version's note through the same helper as a computer's ask: its list, its page and a
+    /// try's, so one note never reads two ways.
+    func testATafsVersionScreensDrawItsNoteThroughTheOneHelper() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let detail = try String(contentsOf: views.appendingPathComponent("TafDetailView.swift"), encoding: .utf8)
+        let trial = try String(contentsOf: views.appendingPathComponent("TrialViews.swift"), encoding: .utf8)
+        XCTAssertTrue(detail.contains("            if let note = AppModel.askNote(v.note) {"), "the versions list")
+        XCTAssertTrue(detail.contains("Text(AppModel.askNote(version.note).map { Words.Version.numberNote("), "a version's page")
+        XCTAssertTrue(trial.contains("Text(AppModel.askNote(version.note).map { Words.Version.tryNumberNote("), "a try's page")
+        for source in [detail, trial] { XCTAssertFalse(source.contains("version.note.map") || source.contains("let note = v.note"), "no note drawn raw") }
+    }
+
     /// A version whose note is marks alone, asked by a computer: no note stands above the Cards that stay, and nothing draws
     /// as an empty line above Approve.
     func testAVersionAskWhoseNoteIsMarksAloneDrawsNoNote() async throws {

@@ -4121,16 +4121,16 @@ final class AppModel: ObservableObject {
         return (.version(note: Self.askNote(version.note), draft: draft), ready)
     }
 
-    /// Whether a yes may be given under `frame`: never where a job signed with its draft can't be drawn, where the card names no
-    /// taf ("The taf's Card"), or where tafs cloud can't make a version ready. The card draws no Approve for these
-    /// (`ComputerAskCard.heading`), and `approveAsk` sends nothing for them.
-    /// A version's note as a computer's ask draws it above a yes: as KIFF's lines are (`visibleLines`), its line breaks kept and
+    /// A version's note wherever the app draws it, on a computer's ask, the install sheet and the taf's own version screens: as KIFF's lines are (`visibleLines`), its line breaks kept and
     /// the marks that hide or turn text taken out, and one that shows nothing (`showsNothing`) is no note, as Android's.
     nonisolated static func askNote(_ note: String?) -> String? {
         guard let note, !KIFFMapping.showsNothing(note) else { return nil }
         return KIFFMapping.visibleLines(note)
     }
 
+    /// Whether a yes may be given under `frame`: never where a job signed with its draft can't be drawn, where the card names no
+    /// taf ("The taf's Card"), or where tafs cloud can't make a version ready. The card draws no Approve for these
+    /// (`ComputerAskCard.heading`), and `approveAsk` sends nothing for them.
     nonisolated static func askSignable(_ frame: AskFrame) -> Bool {
         switch frame {
         case .draft(let draft): return !draft.jobUnshown && !draft.namesNoTaf
