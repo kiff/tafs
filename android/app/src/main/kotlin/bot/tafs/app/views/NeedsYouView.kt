@@ -156,6 +156,8 @@ fun ComputerAsks(
   askFrame: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskFrame?,
   /** Whether an ask's digest couldn't be worked out here over planque's own words (AppModel.askUnchecked): its card says so. */
   askUnchecked: (bot.tafs.app.kiff.Ask) -> Boolean = { false },
+  /** Why a computer's ask for the yes over a landed account has no frame (AppModel.askWhy), in the shared words, or null. */
+  askWhy: (bot.tafs.app.kiff.Ask) -> String? = { null },
   /** Why the last answer to an ask didn't go through, or null. */
   askError: String? = null,
   /** What "This wasn't me" did (AppModel.askOutcome), in a line of its own: never drawn as a failure. */
@@ -206,7 +208,7 @@ fun ComputerAsks(
             // A draft is headed by KIFF's own title for it, which names its taf, known to this phone or not.
             else if (frame is bot.tafs.app.kiff.AskFrame.Draft) draftAskTitle(frame.draft)
             else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
-          AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask),
+          AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask), why = askWhy(ask),
             refused = (frame as? bot.tafs.app.kiff.AskFrame.Version)?.refused, notMe = onNotMe?.let { f -> { f(ask) } }) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
         }
       }
@@ -1108,6 +1110,8 @@ internal fun AskPanel(
   state: AppState? = null,
   /** Its digest couldn't be worked out here over planque's own words: it says so in place of "can't be approved here". */
   unchecked: Boolean = false,
+  /** Why it has no frame, in the shared words, where it's the yes over a landed account: said in place of "can't be approved here". */
+  why: String? = null,
   /** tafs cloud's words for why a version can't be made ready, drawn under "can't be approved here". */
   refused: String? = null,
   /** "This wasn't me", for an ask from a computer no phone paired ([bot.tafs.app.kiff.Ask.unpaired]). */
@@ -1129,6 +1133,7 @@ internal fun AskPanel(
     refused?.takeIf { title == null && it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_REFUSED + ask.id)) }
     // Its digest couldn't be worked out here over planque's own words: nothing is shown, and nothing approved.
     if (frame == null && unchecked) Text(Words.Approval.digestUnchecked, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_UNCHECKED + ask.id))
+    else if (frame == null && why != null) Text(why, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_WHY + ask.id))
     // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
     when (frame) {
       is bot.tafs.app.kiff.AskFrame.Lines -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
@@ -1173,6 +1178,12 @@ internal fun AskPanel(
         frame.words?.let { ProfileWordsLines(it) }
         // A new sign-in: the connections it brings back, as this phone read them, and that the account can't be compared.
         frame.freshMoves?.let { FreshMovesLines(it) }
+        // A yes over the account a new sign-in landed on: that account, by its name or the id it binds, then what the yes signs.
+        frame.landed?.let { view ->
+          Text(Words.Connect.landedSignedInAs(frame.grant.vendor, landedAccountName(view)), style = scaled(14, FontWeight.SemiBold, Theme.ink),
+            modifier = Modifier.testTag(LANDED_ACCOUNT + ":" + ask.id))
+          LandedLines(view)
+        }
       }
       null -> {}
     }
@@ -1224,6 +1235,7 @@ const val ASK_ERROR_GONE = "ask-error-gone"
 
 /** The tag on an ask's line that its digest couldn't be checked here, with the ask's id after it. */
 const val ASK_UNCHECKED = "ask-unchecked-"
+const val ASK_WHY = "ask-why-"
 
 /** The tag on an ask's line naming its words' language, with the ask's id after it. */
 const val ASK_LANGUAGE = "ask-language-"

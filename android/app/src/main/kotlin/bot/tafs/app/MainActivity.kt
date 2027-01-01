@@ -1146,6 +1146,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val asks by model.asks.collectAsState()
   val askFrames by model.askFrames.collectAsState()
   val askUnchecked by model.askUnchecked.collectAsState()
+  val askWhy by model.askWhy.collectAsState()
   val askError by model.askError.collectAsState()
   val askOutcome by model.askOutcome.collectAsState()
   val asksUnread by model.asksUnread.collectAsState()
@@ -1324,7 +1325,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         // Approved on Needs you: back to the chat that asked (back = true), once tafs cloud names it.
         // A computer's open asks stand first on the tab whatever it shows, the brief or Needs you, drawn once above it.
         Tab.NeedsYou -> bot.tafs.app.views.ComputerAsks(
-          state, asks, model::askAct, askFrame = { askFrames[it.id] }, askUnchecked = { it.id in askUnchecked }, askError = askError, askOutcome = askOutcome,
+          state, asks, model::askAct, askFrame = { askFrames[it.id] }, askUnchecked = { it.id in askUnchecked }, askWhy = { askWhy[it.id] }, askError = askError, askOutcome = askOutcome,
           // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
           onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
           // "This wasn't me" on an ask from a computer no phone paired: the decline that signs it out, signed too.

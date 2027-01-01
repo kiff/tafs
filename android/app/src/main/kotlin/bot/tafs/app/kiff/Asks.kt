@@ -88,7 +88,7 @@ sealed interface AskAct {
    * own approve body, and signs only when its bytes are the ask's. Sent to planque, never to KIFF or tafs cloud ([onPlanque]).
    * As the iPhone's `AskAct.planqueGrant`.
    */
-  data class PlanqueGrant(val tenant: String, val grant: String, val fresh: Boolean = false) : AskAct
+  data class PlanqueGrant(val tenant: String, val grant: String, val fresh: Boolean = false, val landed: Boolean = false) : AskAct
 }
 
 /** planque's grant approve: sent to planque alone, never to KIFF or tafs cloud. */
@@ -144,6 +144,8 @@ sealed interface AskFrame {
     val grant: bot.tafs.app.kiff.Grant, val words: ProfileWords? = null,
     /** A new sign-in's ask: the connections it brings back, as this phone read them alone, in planque's order. */
     val freshMoves: List<FreshMove>? = null,
+    /** A yes over the account a new sign-in landed on: that account, its mode and what it brings back, as this phone read them alone. */
+    val landed: LandedView? = null,
   ) : AskFrame
 }
 
@@ -194,6 +196,9 @@ object Asks {
         seg[4] == "approve" && grantApproveAskable(ask.body) -> AskAct.PlanqueGrant(seg[1], seg[3])
         // A new sign-in (`connect-fresh`): the same body with the hash of the list it brings back, as the computer drew it.
         seg[4] == "connect-fresh" && grantFreshAskable(ask.body) -> AskAct.PlanqueGrant(seg[1], seg[3], fresh = true)
+        // The yes over the account a new sign-in landed on (`connect-landed`): the approve's body with the hash of what the computer
+        // drew of that account, its mode and the connections a yes brings back.
+        seg[4] == "connect-landed" && grantLandedAskable(ask.body) -> AskAct.PlanqueGrant(seg[1], seg[3], landed = true)
         else -> null
       }
     }
@@ -271,6 +276,19 @@ object Asks {
     if (runCatching { Jcs.canonical(value) }.getOrNull() != body) return false
     if (!isHex64(value["with_sha256"])) return false
     return grantApproveAskable(Jcs.canonical(kotlinx.serialization.json.JsonObject(value - "with_sha256")))
+  }
+
+  /**
+   * Whether [body] is the ask of a yes over the account a new sign-in landed on (`connect-landed`): JCS bytes of the approve's
+   * [grantApproveAskable] fields and `landed_sha256`, the hash of the account, its mode and the list as the computer drew them
+   * (64 lower-case hex). Hashes only.
+   */
+  fun grantLandedAskable(body: String): Boolean {
+    if (!JsonKeysOnce(body).wholeValue()) return false
+    val value = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(body) }.getOrNull() as? kotlinx.serialization.json.JsonObject ?: return false
+    if (runCatching { Jcs.canonical(value) }.getOrNull() != body) return false
+    if (!isHex64(value["landed_sha256"])) return false
+    return grantApproveAskable(Jcs.canonical(kotlinx.serialization.json.JsonObject(value - "landed_sha256")))
   }
 
   /** A SHA-256 as KIFF takes one in an ask: a JSON string of 64 lower-case hex digits. */

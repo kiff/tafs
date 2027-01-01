@@ -1017,11 +1017,6 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
 - **A reply typed in its chat goes to it.** The person's message into the chat the question waits in, with no files, is
   their answer, in their words, and the run goes on where it stopped (kiff/agents' `wroteInstead`), with its request,
   its work and its counts. A spoken reply goes the same way: it's words, so it's not refused as `needs_your_phone`.
-- **Which card a line names:** walking back from the input past the person's own lines (sent, pending or not sent), the
-  first thing from the taf's side (its message, a card, a held call) has to be its question with no answer; then a line
-  typed with no files names it, as below. Anything else names nothing. The person's own lines are skipped so a second try
-  of an answer still names it; the taf's words after the question end it, since a line is then most likely about those.
-  Every app keeps this one rule (Android: `AppState.openQuestion`).
 - **A choice** is `POST …/components/{id}/answer {answer, session}`, the option's value, typed or spoken. tafs cloud
   sends it with the question's own chat (`session_id`): kiff/agents refuses it from any other (409 `other_session`).
 - **Only the person the run acts for answers it**, as their own chat's message. Home lists it in Needs you for them
@@ -1038,7 +1033,7 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
   card's call). Anything else, no card named, the card replaced or answered since (kiff/agents' 409
   `card_not_waiting`), another person on the account, goes to the live chat as before, as a message of its own, with the
   card left as it was. So the answer lands where it was asked, and never in a new chat that didn't see the question. A
-  door's run stays as it is.
+  door's run stays as it is. Every app keeps this one rule (Android: `AppState.openQuestion`).
 - **Stop ends it**, as any paused run: kiff/agents cancels a run paused only on cards, and withdraws any holds it made.
 - Decided by the run's own pause state and the card's type, never by what the question or the reply says: the same for
   every taf, page and language.

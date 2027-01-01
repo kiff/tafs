@@ -1027,7 +1027,10 @@ lowercase hex, of the JCS bytes of `{"account", "list", "mode"}`, `list` being t
 again) or where its own hash isn't the server's. The server refuses a yes over anything that moved since
 (`fresh_landed_changed`), one after the hold ran out (`fresh_landed_expired`), and an account it can't name
 (`fresh_landed_unnamed`); the app says each in the shared words. On Android: `AppModel.landedYes`, `LandedAccountSheet`,
-`LandedAccount.yesSha256`, `PlanqueClient.connectLanded`.
+`LandedAccount.yesSha256`, `PlanqueClient.connectLanded`. A computer asks a phone for this yes through KIFF's asks (kind
+`connect_landed`, drawn only by a phone that says it draws it): the ask's body is the yes's own, hashes only, and the phone
+draws the account from its own read of the grant alone and signs only where its own hash makes that body byte for byte
+(Android: `AppModel.landedAsked`, `Asks.grantLandedAskable`).
 Once the fresh sign-in is connected, the app reads the Setup page again with `?connected_again=<grant>`. When planque
 names the account it's on now (the grant's `account_name`) and the tafs that use it (`used_by`), the page answers
 `connected_again: {grant, words}`, for example "Gmail is connected again as name@example.com. These tafs use it now: …".
