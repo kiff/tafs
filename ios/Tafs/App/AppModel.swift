@@ -9740,6 +9740,98 @@ final class AppModel: ObservableObject {
         return read.freshMoves ?? []
     }
 
+    /// A new sign-in planque holds after the vendor's page for its person's yes over the account it landed on (`fresh_landed`):
+    /// the account, its mode and what a yes brings back, as the grant read alone serves them, drawn before the Face ID.
+    struct LandedAsk: Identifiable, Equatable {
+        let id: String
+        let vendor: String
+        let view: FreshLandedView
+    }
+    @Published private(set) var landedAsk: LandedAsk?
+    private var landedAnswer: CheckedContinuation<Bool, Never>?
+
+    /// The person's answer on the landed account's sheet: Yes goes on to Face ID; Not this account, or the sheet closed,
+    /// sends nothing, and the new sign-in waits and ends as one never confirmed does.
+    func answerLandedAsk(_ yes: Bool) {
+        let answer = landedAnswer
+        landedAnswer = nil
+        landedAsk = nil
+        answer?.resume(returning: yes)
+    }
+
+    /// The mode's line on the landed account's sheet: live or test in the shared words; none for an app with no modes
+    /// ("none"); and "couldn't read" for "unread" or a mode this app doesn't know, never test.
+    nonisolated static func landedModeLine(_ mode: String) -> String? {
+        switch mode {
+        case "live": return Words.Connect.landedModeLive
+        case "test": return Words.Connect.landedModeTest
+        case "none": return nil
+        default: return Words.Connect.landedModeUnread
+        }
+    }
+
+    /// The yes over the account a held new sign-in landed on (`connect-landed`): the grant is read alone, its account, mode
+    /// and list drawn (`landedAsk`); Yes asks Face ID again and signs this phone's own hash of what it drew with the approval
+    /// key, never planque's and never in a window. Nothing drawable (the list couldn't be read, or planque's hash isn't what's
+    /// drawn): no yes, and the person is told to read it again. planque's own refusals are said in its words, else the shared.
+    private func landedYes(_ grant: PlanqueClient.Grant, words: ProfileWords?, gen: Int,
+                           confirm: @MainActor () async throws -> Void) async -> PlanqueClient.Grant? {
+        guard let tenant = kiffTenant else { lastError = Words.Connect.landedChanged; return nil }
+        let signer = self.signer
+        planque.tenant = tenant
+        let read = try? await planque.grantAlone(grant.id, signedBy: { try signer.signConfirmed($0) })
+        guard gen == accountGeneration else { return nil }
+        guard let alone = read ?? nil, let view = alone.freshLanded, view.drawable,
+              let ours = FreshLanded.sha256(account: view.vendorAccount, mode: view.mode, moves: view.list) else {
+            lastError = Words.Connect.landedChanged
+            await refreshConnections()
+            return nil
+        }
+        answerLandedAsk(false)
+        let yes = await withCheckedContinuation { (answer: CheckedContinuation<Bool, Never>) in
+            landedAnswer = answer
+            landedAsk = LandedAsk(id: grant.id, vendor: grant.vendor, view: view)
+        }
+        guard yes, gen == accountGeneration else {
+            await refreshConnections()
+            return nil
+        }
+        do {
+            try await confirm()
+        } catch {
+            quietStop = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
+            return nil
+        }
+        guard gen == accountGeneration else { return nil }
+        do {
+            let approved = try await withApprovalKey { try await planque.connectLanded(alone, words: words, landedSHA256: ours) }
+            await refreshConnections()
+            guard approved.status == "connected" || approved.status == "listed" else {
+                lastError = Words.Coach.notConnected(vendor: grant.vendor)
+                return nil
+            }
+            return grants.first(where: { $0.id == grant.id }) ?? grant.marked(connected: true)
+        } catch PlanqueClient.PlanqueError.server(_, let code, let said) {
+            await refreshConnections()
+            lastError = said ?? Self.landedRefusal(code, app: grant.vendor)
+            return nil
+        } catch {
+            await refreshConnections()
+            lastError = Words.Connect.notConnected(why: "\(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    /// planque's refusal of a landed yes in the shared words, where planque sent none: the hold ran out, the app named no
+    /// account, or else what was drawn changed.
+    nonisolated static func landedRefusal(_ code: String, app: String) -> String {
+        switch code {
+        case "fresh_landed_expired": return Words.Connect.landedExpired
+        case "fresh_landed_unnamed": return Words.Connect.landedUnnamed(app: app)
+        default: return Words.Connect.landedChanged
+        }
+    }
+
     func reconnect(_ grantID: String, shown: String, fresh: Bool = false, freshMoves: [FreshMove]? = nil) async -> Bool {
         lastError = nil
         reconnectErrors[grantID] = nil
@@ -10186,6 +10278,8 @@ final class AppModel: ObservableObject {
                     let confirmed = try await inWindow { try await self.confirmSignIn(grantID: grant.id, vendor: grant.vendor, code: code) }
                     await refreshConnections()
                     guard gen == accountGeneration else { return nil }
+                    // planque holds the sign-in for its person's yes over the account it landed on: nothing moved yet.
+                    if confirmed.freshLanded != nil { return await landedYes(grant, words: words, gen: gen, confirm: confirmConnect) }
                     guard confirmed.connected || confirmed.listed else {
                         lastError = Words.Coach.notConnected(vendor: grant.vendor)
                         return nil
@@ -10233,6 +10327,11 @@ final class AppModel: ObservableObject {
             if case .server(_, "fresh_list_changed", _)? = error as? PlanqueClient.PlanqueError { freshListMoved.insert(grant.id) }
             await refreshConnections()
             return nil
+        }
+        // planque holds the sign-in for its person's yes over the account it landed on: nothing moved yet.
+        if connected.freshLanded != nil {
+            guard gen == accountGeneration else { return nil }
+            return await landedYes(grant, words: words, gen: gen, confirm: confirmConnect)
         }
         await refreshConnections()
         guard connected.connected || connected.listed else {

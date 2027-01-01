@@ -321,6 +321,11 @@ struct RootView: View {
             }
             .environmentObject(model)
         }
+        // A new sign-in planque holds for its person's yes over the account it landed on, drawn before Face ID. Closing the
+        // sheet is Not this account: nothing is sent.
+        .sheet(item: Binding(get: { model.landedAsk }, set: { if $0 == nil { model.answerLandedAsk(false) } })) { ask in
+            LandedAccountSheet(ask: ask) { model.answerLandedAsk($0) }
+        }
         .onChange(of: model.requestedTab) { requested in showRequestedTab(requested) }
         .onAppear { showRequestedTab(model.requestedTab) }
         // The AI-data consent, full screen, before anything the person writes reaches the model:

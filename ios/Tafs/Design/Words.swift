@@ -2599,6 +2599,26 @@ enum Words {
         static var freshBringsBack: String { Words.line("connect.fresh_brings_back") }
         /// A connection no taf uses
         static var freshNoTaf: String { Words.line("connect.fresh_no_taf") }
+        /// You signed in to {app} as {account}.
+        static func landedSignedInAs(app: String, account: String) -> String { Words.line("connect.landed_signed_in_as", app, account) }
+        /// This sign-in is live: what your tafs do with it is real.
+        static var landedModeLive: String { Words.line("connect.landed_mode_live") }
+        /// This sign-in is in test mode: what your tafs do with it isn't real.
+        static var landedModeTest: String { Words.line("connect.landed_mode_test") }
+        /// tafs couldn't read whether this sign-in is live or in test mode.
+        static var landedModeUnread: String { Words.line("connect.landed_mode_unread") }
+        /// Saying yes connects these again, on this account:
+        static var landedBringsBack: String { Words.line("connect.landed_brings_back") }
+        /// Yes, use this account
+        static var landedYes: String { Words.line("connect.landed_yes") }
+        /// Not this account
+        static var landedNotThis: String { Words.line("connect.landed_not_this") }
+        /// The account or the connections changed since you read them. Nothing was connected: read them again.
+        static var landedChanged: String { Words.line("connect.landed_changed") }
+        /// This sign-in waited too long for your answer. Nothing was connected: sign in again.
+        static var landedExpired: String { Words.line("connect.landed_expired") }
+        /// {app} didn't say which account you signed in to, so nothing was connected. Remove access, then connect {app} again.
+        static func landedUnnamed(app: String) -> String { Words.line("connect.landed_unnamed", app) }
         /// Sign in to the same account as before: tafs can't check that it's the same one.
         static var freshNotCompared: String { Words.line("connect.fresh_not_compared") }
         /// From removed tafs
