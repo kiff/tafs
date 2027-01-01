@@ -112,20 +112,24 @@ enum AskAct: Equatable {
     /// alone, draws its own list, and signs only when its own hash of that list is the ask's. As Android's
     /// `AskAct.PlanqueGrant(fresh = true)`.
     case planqueFresh(tenant: String, grant: String)
+    /// The yes over the account a computer's new sign-in landed on, at planque (`…/grants/{id}/connect-landed`): the approve
+    /// body with `landed_sha256`, the hash of the account, its mode and the connections it brings back as the computer drew
+    /// them. The phone reads the grant alone, draws them itself, and signs only when its own hash of them is the ask's.
+    case planqueLanded(tenant: String, grant: String)
 
     /// KIFF's own routes (its gateway's included): sent to KIFF. planque's grant approve goes to planque; the rest are tafs
     /// cloud's.
     var onKIFF: Bool {
         switch self {
         case .confirmDraft, .newCard, .extraRoom, .approveOnce, .coachTools: return true
-        case .switchTo, .live, .trialInstall, .planqueGrant, .planqueFresh: return false
+        case .switchTo, .live, .trialInstall, .planqueGrant, .planqueFresh, .planqueLanded: return false
         }
     }
 
     /// planque's grant approve: sent to planque, never to KIFF or tafs cloud.
     var onPlanque: Bool {
         switch self {
-        case .planqueGrant, .planqueFresh: return true
+        case .planqueGrant, .planqueFresh, .planqueLanded: return true
         default: return false
         }
     }
@@ -182,6 +186,8 @@ enum Asks {
             if seg[4] == "approve", grantApproveAskable(ask.body) { return .planqueGrant(tenant: seg[1], grant: seg[3]) }
             // A new sign-in: the same body with the hash of the list it brings back, as the computer drew it.
             if seg[4] == "connect-fresh", grantFreshAskable(ask.body) { return .planqueFresh(tenant: seg[1], grant: seg[3]) }
+            // The yes over the account a new sign-in landed on: the same body with the hash of what the computer drew.
+            if seg[4] == "connect-landed", grantLandedAskable(ask.body) { return .planqueLanded(tenant: seg[1], grant: seg[3]) }
             return nil
         }
         if onKIFF {
@@ -333,6 +339,24 @@ enum Asks {
               let rest = try? JSONSerialization.data(withJSONObject: fields), let value = try? JCS.parse(rest),
               let approve = try? JCS.canonical(value) else { return nil }
         return (approve, with)
+    }
+
+    /// Whether `body` is a landed yes's ask (`connect-landed`): its own JCS bytes, `landed_sha256` (64 lower-case hex) beside
+    /// the approve's own fields, and those fields alone a body `grantApproveAskable` takes, as `grantFreshAskable` reads its own.
+    static func grantLandedAskable(_ body: String) -> Bool { landedParts(body) != nil }
+
+    /// A landed yes ask's two halves: the approve body it carries (its fields but `landed_sha256`, in JCS bytes) and the hash of
+    /// the account, mode and list the computer drew. Nil for any other body.
+    static func landedParts(_ body: String) -> (approve: Data, landed: String)? {
+        let bytes = Data(body.utf8)
+        var keys = KeysOnce(Array(body.utf8))
+        guard keys.wholeValue(), let value = try? JCS.parse(bytes), let canonical = try? JCS.canonical(value), canonical == bytes,
+              var fields = (try? JSONSerialization.jsonObject(with: bytes)) as? [String: Any],
+              let landed = fields.removeValue(forKey: "landed_sha256") as? String, isHex64(landed),
+              let rest = try? JSONSerialization.data(withJSONObject: fields), let restValue = try? JCS.parse(rest),
+              let approve = try? JCS.canonical(restValue), let restBody = String(data: approve, encoding: .utf8),
+              grantApproveAskable(restBody) else { return nil }
+        return (approve, landed)
     }
 
     /// A SHA-256 as KIFF takes one in an ask: 64 lower-case hex digits.

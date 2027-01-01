@@ -102,6 +102,21 @@ struct ComputerAskCard: View {
                             Text("· " + (move.taf.isEmpty ? Words.Connect.freshNoTaf : move.taf)).scaledFont(14).foregroundColor(Theme.ink)
                         }
                     }
+                case .landed(let grant, let view):
+                    // The account the computer's sign-in landed on, as this phone's own sheet draws it (`LandedAccountSheet`):
+                    // from this phone's read, never the computer's.
+                    Text(Words.Connect.landedSignedInAs(app: grant.vendor, account: LandedAccountSheet.accountName(view)))
+                        .scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    if let mode = AppModel.landedModeLine(view.mode) {
+                        Text(mode).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if grant.profile != nil {
+                        ProfileWordsView(words: model.shownWords(for: grant), error: model.profileWordsError[grant.id])
+                    }
+                    Text(Words.Connect.landedBringsBack).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    ForEach(view.list) { move in
+                        Text("· " + (move.taf.isEmpty ? Words.Connect.freshNoTaf : move.taf)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                    }
                 case nil:
                     EmptyView()
                 }
@@ -212,7 +227,7 @@ struct ComputerAskCard: View {
             case .extraRoom: return Words.NeedsYou.extraRoom
             case .approveOnce: return Words.NeedsYou.approveOnce
             case .coachTools: return Words.Coach.Prompt.connectTools
-            case .planqueGrant, .planqueFresh: return Words.Connect.approveTitle
+            case .planqueGrant, .planqueFresh, .planqueLanded: return Words.Connect.approveTitle
             case .switchTo(let taf, let n), .live(let taf, let n):
                 return model.askTafName(taf).map { Words.Version.Prompt.use(n: "\(n)", taf: $0) }
             case .trialInstall(let taf):

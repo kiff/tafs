@@ -745,6 +745,14 @@ final class PlanqueClient {
         try await send("POST", "grants/\(escaped(grant.id))/connect-landed", body: try Self.landedBody(grant, words: words, landedSHA256: landedSHA256))
     }
 
+    /// The landed yes for a computer's ask (`connect-landed`), naming the ask (`Kiff-Ask`) so KIFF closes it when it checks
+    /// the signature: this phone's own body, with its own hash of what it drew. Signed with the approval key, never in a window.
+    func connectLandedAsked(_ grant: Grant, ask: String, words: ProfileWords? = nil, landedSHA256: String) async throws -> Approved {
+        let body = try JCS.canonical(try JSONEncoder().encode(try Self.landedBody(grant, words: words, landedSHA256: landedSHA256)))
+        let data = try await raw("POST", "grants/\(escaped(grant.id))/connect-landed", body: body, headers: [Asks.header: ask])
+        return try KIFFClient.decoder.decode(Approved.self, from: data)
+    }
+
     /// The body of `connectLanded`: the approve body's digest and profile, with the landed hash, and nothing else.
     struct LandedBody: Encodable, Equatable {
         let digest: String

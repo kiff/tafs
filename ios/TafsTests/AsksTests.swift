@@ -142,6 +142,26 @@ final class AsksTests: XCTestCase {
         let parts = try XCTUnwrap(Asks.freshParts(#"{"digest":"\#(d)","with_sha256":"\#(list)"}"#))
         XCTAssertEqual(String(decoding: parts.approve, as: UTF8.self), #"{"digest":"\#(d)"}"#)
         XCTAssertEqual(parts.with, list)
+        // The yes over the account a computer's new sign-in landed on (`connect-landed`): the same body with the hash of what
+        // the computer drew, read as a new sign-in's is; never on an approve or a new sign-in, and never with a list's hash.
+        let landed = "https://planque.kiff.dev/v1/accounts/t1/grants/grt_AbCdEfGhIjKlMnOp/connect-landed"
+        XCTAssertEqual(Asks.act(ask(landed, #"{"digest":"\#(d)","landed_sha256":"\#(list)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                       .planqueLanded(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
+        XCTAssertEqual(Asks.act(ask(landed, #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)"},"landed_sha256":"\#(list)"}"#),
+                                kiff: kiff, tafs: tafs, planque: planque), .planqueLanded(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
+        XCTAssertNil(Asks.act(ask(landed, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque), "a landed yes with no hash")
+        XCTAssertNil(Asks.act(ask(landed, #"{"digest":"\#(d)","with_sha256":"\#(list)"}"#), kiff: kiff, tafs: tafs, planque: planque), "a list's hash")
+        XCTAssertNil(Asks.act(ask(fresh, #"{"digest":"\#(d)","landed_sha256":"\#(list)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                     "a new sign-in with a landed hash")
+        XCTAssertNil(Asks.act(ask(url, #"{"digest":"\#(d)","landed_sha256":"\#(list)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                     "an approve with a landed hash")
+        XCTAssertNil(Asks.act(ask(landed, #"{"landed_sha256":"\#(list)","digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                     "not in JCS bytes")
+        XCTAssertTrue(AskAct.planqueLanded(tenant: "t1", grant: "g").onPlanque)
+        XCTAssertFalse(AskAct.planqueLanded(tenant: "t1", grant: "g").onKIFF)
+        let landedParts = try XCTUnwrap(Asks.landedParts(#"{"digest":"\#(d)","landed_sha256":"\#(list)"}"#))
+        XCTAssertEqual(String(decoding: landedParts.approve, as: UTF8.self), #"{"digest":"\#(d)"}"#)
+        XCTAssertEqual(landedParts.landed, list)
         // Not planque's host, or no planque named: never drawn.
         XCTAssertNil(Asks.act(ask(url, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs))
         XCTAssertNil(Asks.act(ask("https://api.kiff.dev/v1/accounts/t1/grants/g/approve", #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque))

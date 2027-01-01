@@ -645,6 +645,32 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertEqual(model.lastError, Words.Connect.landedChanged)
     }
 
+    /// A computer's landed yes is drawn on this phone only as its own read has it: the approve body the ask carries byte for byte
+    /// this phone's own, and its own hash of the account, mode and list it read alone the ask's. Any other hash, an account it
+    /// can't draw, another account's tenant, or no read at all: no frame, Decline only.
+    func testAComputersLandedAskIsDrawnOnlyWhenItsHashIsThisPhonesOwn() throws {
+        let grant = try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(PlanqueTests.grantJSONFor(status: "signed_in", signedIn: true).utf8))
+        let approve = try XCTUnwrap(String(data: try PlanqueClient.askedApproveBody(grant), encoding: .utf8))
+        let view = FreshLandedView(accountName: "Demo Shop", vendorAccount: "acct_1Synthetic0A", mode: "test",
+                                   list: [FreshMove(id: "grt_a1", taf: "Office pens buyer")],
+                                   landedSHA256: "29cf201d55058b4621643d8ed8638656fe88543447ef27eb0bebfeac5bf01602", until: nil)
+        func ask(_ landed: String) -> Ask {
+            let body = String(approve.dropLast()) + #","landed_sha256":"\#(landed)"}"#
+            return Ask(id: "a", method: "POST", url: "https://planque.test/v1/accounts/t_01/grants/g_01/connect-landed", body: body,
+                       bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
+        }
+        let right = ask(view.landedSHA256)
+        XCTAssertNotNil(Asks.landedParts(right.body), "the ask's body reads as a landed yes")
+        let framed = try XCTUnwrap(AppModel.landedAskFrame(grant, view: view, ask: right, tenant: "t_01", own: "t_01"))
+        XCTAssertEqual(framed.1, view)
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: view, ask: ask(String(repeating: "0", count: 64)), tenant: "t_01", own: "t_01"), "another hash")
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: nil, ask: right, tenant: "t_01", own: "t_01"), "nothing read alone")
+        var moved = view
+        moved.list = [FreshMove(id: "grt_a1", taf: "Another taf")]
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: moved, ask: right, tenant: "t_01", own: "t_01"), "a list that moved")
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: view, ask: right, tenant: "t_02", own: "t_01"), "another account's")
+    }
+
     /// The landed sheet's mode line and planque's refusals, in the shared words.
     func testTheLandedModeLineAndRefusalsAreTheSharedWords() {
         XCTAssertEqual(AppModel.landedModeLine("live"), Words.Connect.landedModeLive)
