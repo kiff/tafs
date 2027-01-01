@@ -1946,6 +1946,56 @@ final class ChatTests: XCTestCase {
 
     // MARK: A taf's question (docs/chat.md › A taf's question)
 
+    /// A line typed under a taf's question that still waits, the last card above the input, names it (`answers: {run, card}`)
+    /// and goes on the plain route, never the stream, which refuses it; a line under anything else carries none.
+    func testALineTypedUnderAnOpenQuestionNamesItAndGoesPlainly() async throws {
+        let (model, id) = await kiffModel()
+        let question = #"{"at":"2026-10-14T09:02:00Z","session":"s_r","run":"r_t","component":{"type":"ask_owner","id":"q9","text":"Is she staying?"}}"#
+        let first = #"{"at":"2026-10-14T09:01:00Z","from":"owner","kind":"message","text":"Keep an eye on cancellations","session":"s1"}"#
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, #"{"messages":[\#(first)],"components":[\#(question)]}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/messages"] = (200, #"{"session":"s_r","new_session":false}"#)
+        await model.loadChat(id)
+        XCTAssertEqual(model.chatState(id).questions.first?.run, "r_t", "the run the thread served")
+        StubProtocol.sent = []
+        let sent = await model.sendChat("Yes, she's staying", to: id)
+        XCTAssertTrue(sent)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/tafs/depl_1/messages/stream" }, "never streamed")
+        let post = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/depl_1/messages" })
+        let body = try XCTUnwrap(try JSONSerialization.jsonObject(with: post.httpBody ?? Data()) as? [String: Any])
+        XCTAssertEqual(body["answers"] as? [String: String], ["run": "r_t", "card": "q9"])
+
+        // The person's own line below it: the question isn't the last card above the input any more.
+        let after = #"{"at":"2026-10-14T09:03:00Z","from":"owner","kind":"message","text":"And the other one?","session":"s1"}"#
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, #"{"messages":[\#(first),\#(after)],"components":[\#(question)]}"#)
+        await model.loadChat(id)
+        StubProtocol.sent = []
+        _ = await model.sendChat("Thanks", to: id)
+        let plain = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/depl_1/messages" })
+        XCTAssertNil(try XCTUnwrap(try JSONSerialization.jsonObject(with: plain.httpBody ?? Data()) as? [String: Any])["answers"], "a line under the person's own carries none")
+
+        // Answered already: none.
+        let answered = #"{"at":"2026-10-14T09:02:00Z","session":"s_r","run":"r_t","component":{"type":"ask_owner","id":"q9","text":"Is she staying?"},"answer":{"state":"answered","words":"Answered"}}"#
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, #"{"messages":[\#(first)],"components":[\#(answered)]}"#)
+        await model.loadChat(id)
+        StubProtocol.sent = []
+        _ = await model.sendChat("Great", to: id)
+        let again = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/depl_1/messages" })
+        XCTAssertNil(try XCTUnwrap(try JSONSerialization.jsonObject(with: again.httpBody ?? Data()) as? [String: Any])["answers"], "an answered question takes none")
+    }
+
+    /// The card a line answers is the last one above the input, a taf's question still waiting whose run the thread named.
+    func testTheQuestionALineAnswersIsTheLastCardStillWaitingWithItsRun() {
+        let open = TafsCloud.TafQuestionCard(id: "q1", at: Date(), session: "s", text: "Which?", options: [], answered: nil, run: "r1")
+        XCTAssertEqual(AppModel.openQuestionAbove([.question(open)]), TafsCloud.ChatAnswers(run: "r1", card: "q1"))
+        var noRun = open
+        noRun.run = ""
+        XCTAssertNil(AppModel.openQuestionAbove([.question(noRun)]), "no run served: none")
+        var done = open
+        done.answered = "Answered"
+        XCTAssertNil(AppModel.openQuestionAbove([.question(done)]))
+        XCTAssertNil(AppModel.openQuestionAbove([]))
+    }
+
     /// The thread keeps a taf's `ask_owner` card, read from the thread response (never built by hand), and draws it in the
     /// taf's chat. A choice goes to the taf's own card route with the question's own chat (not the thread's), as data, and
     /// the run that goes on is followed again. A second tap, or a value the card doesn't offer, sends nothing.

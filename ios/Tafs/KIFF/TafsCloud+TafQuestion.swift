@@ -17,6 +17,8 @@ extension TafsCloud {
         let options: [Option]
         /// tafs cloud's words for how it was answered, once it was; nil while it waits.
         var answered: String?
+        /// The run that asked it, as the thread serves it: what a line typed under it names (`ChatAnswers`).
+        var run: String = ""
 
         /// One card of a thread's `components`: an `ask_owner` one with words, else nil. One the app can't read is nil too,
         /// never the thread with it. An option with no label or no value is left out.
@@ -26,7 +28,7 @@ extension TafsCloud {
                 struct Opt: Decodable { let label: String?; let value: String? }
                 struct Component: Decodable { let type: String; let id: String; let text: String?; let options: [Opt]? }
                 struct Answer: Decodable { let state: String?; let words: String? }
-                struct Shown: Decodable { let at: Date; let session: String?; let component: Component; let answer: Answer? }
+                struct Shown: Decodable { let at: Date; let session: String?; let run: String?; let component: Component; let answer: Answer? }
                 guard let shown = try? Shown(from: decoder), shown.component.type == "ask_owner",
                       let text = shown.component.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
                     card = nil
@@ -39,7 +41,7 @@ extension TafsCloud {
                 }
                 let answered = shown.answer.map { a in (a.words ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
                 card = TafQuestionCard(id: shown.component.id, at: shown.at, session: shown.session ?? "", text: text,
-                                       options: options, answered: answered)
+                                       options: options, answered: answered, run: shown.run ?? "")
             }
         }
     }
