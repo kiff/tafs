@@ -29,7 +29,29 @@ on:
         type: string
         required: true
       only:
-        description: "Optional: one test of LooksUITests to run alone (testVersionSheet). Empty runs them all."
+        description: "Optional: one test of LooksUITests to run alone (testVersionSheet, testCoachReply, testTypedAnswer). Empty runs them all."
+        type: string
+        default: ""
+      # The words a look types and the tafs it opens, as the tests read them (plain text, never a secret): a test
+      # whose names aren't given skips, and looks at nothing.
+      taf:
+        description: "The version sheet's look: the taf's name"
+        type: string
+        default: ""
+      coach_job:
+        description: "Coach's look: the job sentence typed to Coach"
+        type: string
+        default: ""
+      coach_reply:
+        description: "Coach's look: the answer typed under Coach's question"
+        type: string
+        default: ""
+      question_taf:
+        description: "The typed answer's look: the taf whose question it answers"
+        type: string
+        default: ""
+      question_answer:
+        description: "The typed answer's look: the answer typed under the taf's question"
         type: string
         default: ""
 
@@ -54,7 +76,14 @@ jobs:
           COMMIT: ${{ inputs.commit }}
           VERSION: ${{ inputs.version }}
           ONLY: ${{ inputs.only }}
+          NAMES: ${{ toJSON(inputs) }}
         run: |
+          # The look's names are plain text: one line each, at most 300 characters.
+          python3 -c 'import json,os,sys
+          d=json.loads(os.environ["NAMES"])
+          for k in ("taf","coach_job","coach_reply","question_taf","question_answer"):
+              v=d.get(k) or ""
+              if "\n" in v or "\r" in v or len(v)>300: sys.exit(f"::error::{k} must be one line of at most 300 characters")'
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be 40 lowercase hex characters"; exit 1; }
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || { echo "::error::version must look like 1.3.10"; exit 1; }
           [[ -z "$ONLY" || "$ONLY" =~ ^test[A-Za-z0-9_]+$ ]] || { echo "::error::only must be one test's name, such as testVersionSheet"; exit 1; }
@@ -152,6 +181,11 @@ jobs:
           TEST_RUNNER_LOOKS: "1"
           TEST_RUNNER_LOOK_EMAIL: ${{ secrets.TEST_RUNNER_LOOK_EMAIL }}
           TEST_RUNNER_LOOK_PASSWORD: ${{ secrets.TEST_RUNNER_LOOK_PASSWORD }}
+          TEST_RUNNER_LOOK_TAF: ${{ inputs.taf }}
+          TEST_RUNNER_LOOK_COACH_JOB: ${{ inputs.coach_job }}
+          TEST_RUNNER_LOOK_COACH_REPLY: ${{ inputs.coach_reply }}
+          TEST_RUNNER_LOOK_QUESTION_TAF: ${{ inputs.question_taf }}
+          TEST_RUNNER_LOOK_QUESTION_ANSWER: ${{ inputs.question_answer }}
           ONLY: ${{ inputs.only }}
         run: |
           cd version/ios
@@ -173,7 +207,35 @@ jobs:
             grep -r -a -F -q -- "$LOOK_PASSWORD" "$RUNNER_TEMP/looks.xcresult" && found=1
             all="$RUNNER_TEMP/attachments"; mkdir -p "$all"
             xcrun xcresulttool export attachments --path "$RUNNER_TEMP/looks.xcresult" --output-path "$all" || true
-            find "$all" -type f -name 'look-*.png' -exec cp {} "$out/" \;
+            # xcresulttool writes each attachment under a generated file name and the test's own name in its
+            # manifest.json (suggestedHumanReadableName): the pictures are chosen by that name, with the file name as
+            # a fallback where there's no manifest.
+            python3 - "$all" "$out" <<'PICK'
+          import json, os, shutil, sys
+          src, dst = sys.argv[1], sys.argv[2]
+          kept = 0
+          man = os.path.join(src, "manifest.json")
+          if os.path.exists(man):
+              def walk(o):
+                  if isinstance(o, dict):
+                      name, file = o.get("suggestedHumanReadableName"), o.get("exportedFileName")
+                      if isinstance(name, str) and isinstance(file, str) and name.startswith("look-"):
+                          yield name, file
+                      for v in o.values(): yield from walk(v)
+                  elif isinstance(o, list):
+                      for v in o: yield from walk(v)
+              for name, file in walk(json.load(open(man))):
+                  path = os.path.join(src, file)
+                  if os.path.isfile(path):
+                      base = os.path.basename(name)
+                      shutil.copy(path, os.path.join(dst, base if base.endswith(".png") else base + ".png")); kept += 1
+          else:
+              for root, _, files in os.walk(src):
+                  for f in files:
+                      if f.startswith("look-") and f.endswith(".png"):
+                          shutil.copy(os.path.join(root, f), os.path.join(dst, f)); kept += 1
+          print(f"{kept} look pictures kept")
+          PICK
             grep -r -a -F -q -- "$LOOK_PASSWORD" "$out" && found=2
             rm -rf "$RUNNER_TEMP/looks.xcresult" "$all"
           fi
