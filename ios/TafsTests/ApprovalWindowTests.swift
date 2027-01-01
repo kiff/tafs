@@ -652,7 +652,7 @@ final class ApprovalWindowTests: XCTestCase {
         let model = await model(TwoKeySigner())
         // Read as the app reads it, so its digest is checked over the bytes planque sent.
         StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, PlanqueTests.grantJSONFor(status: "signed_in", signedIn: true))
-        let read = try await model.planque.grantAlone("g_01")
+        let read = try await model.planque.grantAlone("g_01", signedBy: { _ in "sig" })
         let grant = try XCTUnwrap(read)
         XCTAssertTrue(grant.digestMatches)
         let approve = try XCTUnwrap(String(data: try PlanqueClient.askedApproveBody(grant), encoding: .utf8))
