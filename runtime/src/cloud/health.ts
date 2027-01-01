@@ -27,6 +27,8 @@ export interface HealthReason {
   check?: CheckCause;
   /** Where a taf reads several lists: the read of the list that couldn't be read while another could (ListRead). */
   tool?: string;
+  /** That list's app, by its connection's own name, where the reader could tell it (listAppsOf): its line names it. */
+  app?: string;
 }
 
 /**
@@ -217,8 +219,10 @@ export function healthOf(runs: Run[], fired: Fired[], now: Date, lists: ListRead
  * What happened, in words, with no "what to do": the line the list shows, and the alert's start. A check that couldn't
  * read says when, and names the app it reads by its connection's own name (`app`, checkAppOf), else "the app".
  */
-export function healthLine(r: HealthReason, lang: Lang = "en", zone = "UTC", now = new Date(), app?: string): string {
+export function healthLine(r: HealthReason, lang: Lang = "en", zone = "UTC", now = new Date(), taf?: string): string {
   const w = wordsIn(lang);
+  // A list's own app where it was told, else the one the taf's check reads.
+  const app = r.app ?? taf;
   switch (r.code) {
     case "too_large": return w.health_too_large(r.n ?? TOO_LARGE_FAILING);
     case "too_large_one": return w.health_too_large_one;
@@ -300,7 +304,7 @@ function healthFix(r: HealthReason, lang: Lang, reader: Reader): Omit<HealthFix,
 
 /** The level and each reason as a whole line: what happened, then what to do; and the buttons that fix them. */
 export function healthView(h: Health, lang: Lang = "en", reader: Reader = {}, zone = "UTC", now = new Date(), app?: string, tool?: string): HealthView {
-  const lines = h.reasons.map((r) => [healthLine(r, lang, zone, now, app) + ".", healthDo(r, lang, app, r.tool ?? tool)].filter(Boolean).join(" "));
+  const lines = h.reasons.map((r) => [healthLine(r, lang, zone, now, app) + ".", healthDo(r, lang, r.app ?? app, r.tool ?? tool)].filter(Boolean).join(" "));
   const fixes = h.reasons.flatMap((r, line) => {
     const fix = healthFix(r, lang, reader);
     return fix ? [{ line, ...fix }] : [];

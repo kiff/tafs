@@ -1701,6 +1701,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // signing in again (signedOutApp), whose line comes before all's well.
     const conns = deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]) : [];
     const checkApp = checkAppOf(fired?.some((x) => x.outcome === "failed_check") ? conns : [], taf.kiffAgent);
+    // A list its checks couldn't read names its own app (listAppsOf), read only where health says one couldn't be.
+    if (health?.reasons.some((r) => r.tool)) await listAppsOf(event, health, conns, taf.kiffAgent, deps);
     const signedOut = taf.kiffAgent ? signedOutApp(conns, taf.kiffAgent) : undefined;
     const checkTool = await checkToolOf(health, me.tenantID, taf, deps);
     const notSent = [...new Set(sent.filter((s) => s.status === "not_sent").map((s) => s.run))];
@@ -17055,6 +17057,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const state = halts[i] && card.active ? "halted" : stateOf(card, held, v.status === "paused" ? "paused" : "active", !everCarded.has(t.kiffAgent));
     const runs = recent[i];
     const health = runs && fired[i] ? healthOf(runs, fired[i]!, now, readsOfLists(engine[i]!.schedule)) : undefined;
+    // At home a list's app is named where the taf's connections are one app: no read per taf is made for it.
+    for (const r of health?.reasons ?? []) if (r.tool && !r.app) { const one = checkAppOf(accountConns, t.kiffAgent); if (one) r.app = one; }
     const work = runs ? summaryOf(runs, { waits: t.waits === true, paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), signedOut: t.kiffAgent ? signedOutApp(accountConns, t.kiffAgent) : undefined, doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
     // Beside "Times in …", said when its hours aren't in the account's zone: where the day its Card limits starts.
     const day = v.schedule_time_zone_words && limitsADay((cards.get(t.kiffAgent) ?? []).filter((c) => c.active))
@@ -20774,6 +20778,25 @@ const FAILING_KEPT_MS = 30 * 24 * 3600_000;
 
 /** How long an answer waits for a taf's firings before it goes without what they say. Home has them with its one ask. */
 const HEALTH_READ_MS = 1500;
+
+/**
+ * The app of each list its health says couldn't be read, by its connection's own name: the gateway names the read's app, and
+ * only a connection of this taf's whose catalog name or name is that app names it, so a name is never guessed; else the taf's
+ * one app where its connections are one; else none, and the line says "the app". A gateway that can't be read names none.
+ */
+async function listAppsOf(event: HTTPEvent, health: Health, conns: AccountConnection[], agent: string, deps: Deps): Promise<void> {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const gw = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway).catch(() => []);
+  const own = conns.filter((c) => c.agent === agent && c.vendor && c.vendor !== "an app");
+  for (const r of health.reasons) {
+    if (!r.tool || r.app) continue;
+    const app = fold(gw.find((c) => fold(c.name) === fold(r.tool))?.app);
+    const named = app ? own.filter((c) => fold(c.guide) === app || fold(c.vendor) === app) : [];
+    const vendors = [...new Set(named.map((c) => c.vendor))];
+    const one = vendors.length === 1 ? vendors[0] : checkAppOf(conns, agent);
+    if (one) r.app = one;
+  }
+}
 
 /**
  * Each list of a schedule that reads several, as kiff/agents answers it: its read, and how many firings in a row couldn't
