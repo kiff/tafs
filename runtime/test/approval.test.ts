@@ -7635,6 +7635,34 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     expect(other.w.told()).toBeUndefined();
   });
 
+  // The step can end a new taf's Cards within its minute: it's in no log line, no answer the assistant gets, and nothing kept.
+  it("keeps the step that gives a yes back out of every log line, every answer the assistant gets, and everything kept", async () => {
+    const lines: string[] = [];
+    const spies = (["log", "error", "warn", "info"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...a: unknown[]) => { lines.push(a.map((x) => typeof x === "string" ? x : JSON.stringify(x) ?? String(x)).join(" ")); }));
+    try {
+      const j = await setup({ cron: "0 9 * * 1-5", taf: { name: "Cleaning", kickoff: "Remind the team to clean the machine.", timed: true } });
+      await j.read();
+      await j.w.coach.put("t_acme#sends-outside#cleaning-x", { grants: { g_1: ["send_mail"] }, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+      j.backs.push(503);
+      expect((await j.yes())[0]).toBe(503);
+      j.later(60_000);
+      expect(await j.yes()).toEqual(TAKEN);
+      expect(j.gaveBack).toHaveLength(2);
+      // Each word's own step, whole and its signature alone.
+      const secrets = j.gaveBack.flatMap((a) => { const step = a.replace(/^Bearer /, ""); return [step, step.split(".").at(-1)!]; });
+      expect(secrets.every((s) => s.length > 20)).toBe(true);
+      const told = j.w.agents.calls.filter((c) => c.startsWith("answerResult ") || c.startsWith("answerCard "));
+      const kept = [...j.w.coach.held].map(([k, v]) => `${k} ${JSON.stringify(v)}`);
+      expect(told.length).toBeGreaterThan(0);
+      expect(kept.some((k) => k.includes("#approved-back#"))).toBe(true);
+      for (const [what, all] of [["log", lines], ["told", told], ["kept", kept], ["heard", [JSON.stringify(j.w.told())]]] as const) {
+        for (const s of secrets) expect(all.filter((l) => l.includes(s)), what).toEqual([]);
+      }
+    } finally {
+      for (const s of spies) s.mockRestore();
+    }
+  });
+
   it("keeps the hour that its card had drawn, and none that nobody was shown", async () => {
     const HOUR = { cron: "0 9 * * 1-5" };
     const j = await setup(HOUR);
