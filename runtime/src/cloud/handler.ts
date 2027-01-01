@@ -21426,7 +21426,9 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
     const late = () => r.requester ? keepLateYes(deps, tenant, r.requester.id, { draft, session: at.session, run: at.run, seq: at.seq, component: at.component, agent: approved.agent, name: card.taf.name ?? "", at: approved.at ?? now.toISOString() }) : undefined;
     if (!waits) await late();
     await keepAsDrawn(tenant, coach, at.component, draft, deps);
-    const misfit = listsMisfitSeen(events, card.taf);
+    // Judged by the reads made before the card, as it was when it was shown (wholeCardFaults): a read Coach made after it
+    // never turns a card its person already said yes to into one sent back.
+    const misfit = listsMisfitSeen(events.filter((e) => e.session !== at.session || e.seq < at.seq), card.taf);
     const came = askedAgain(card.taf.agent !== undefined && card.taf.agent !== approved.agent
       ? sentBack(r.id, "another_agent", ANOTHER_AGENT)
       : misfit ? sentBack(r.id, "check_misfit", misfit)

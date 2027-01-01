@@ -1,0 +1,1 @@
+A new taf that reads lists from two apps is no longer sent back after its person's yes because Coach read only one of the apps: each list is judged only by reads of its own tool, and at the yes only by the reads made before the card, as when it was shown.
