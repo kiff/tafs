@@ -18,6 +18,11 @@ struct ComputerAskCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title ?? Words.Approval.askCantApproveHere).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                if frame == nil, let why = model.askLandedWhy[ask.id] {
+                    // A computer's landed yes this phone draws no Approve for: why, in the shared words, and nothing approved.
+                    Text(why).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("ask.landed-why." + ask.id)
+                }
                 if frame == nil, model.askUnchecked.contains(ask.id) {
                     // Its digest couldn't be worked out here over planque's own words: nothing is shown, and nothing approved.
                     Text(Words.Approval.digestUnchecked).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)

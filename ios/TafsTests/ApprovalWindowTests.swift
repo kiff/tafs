@@ -669,6 +669,13 @@ final class ApprovalWindowTests: XCTestCase {
         moved.list = [FreshMove(id: "grt_a1", taf: "Another taf")]
         XCTAssertNil(AppModel.landedAskFrame(grant, view: moved, ask: right, tenant: "t_01", own: "t_01"), "a list that moved")
         XCTAssertNil(AppModel.landedAskFrame(grant, view: view, ask: right, tenant: "t_02", own: "t_01"), "another account's")
+        // Each way it ends without an Approve has its own words: the hold ran out, else what was read changed or doesn't match.
+        var ran = view
+        ran.until = Date(timeIntervalSince1970: 100)
+        XCTAssertEqual(AppModel.landedAskWhy(ran, now: Date(timeIntervalSince1970: 200)), Words.Connect.landedExpired)
+        XCTAssertEqual(AppModel.landedAskWhy(moved, now: Date(timeIntervalSince1970: 200)), Words.Connect.landedChanged)
+        XCTAssertEqual(AppModel.landedAskWhy(nil, now: Date()), Words.Connect.landedChanged, "planque no longer holds it")
+        XCTAssertNotEqual(Words.Connect.landedChanged, Words.Approval.digestUnchecked)
     }
 
     /// The landed sheet's mode line and planque's refusals, in the shared words.

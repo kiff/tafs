@@ -3841,6 +3841,7 @@ final class AppModel: ObservableObject {
             if gen == accountGeneration { asksUnread = true }
             return
         }
+        landedWhyRead = [:]
         var frames: [String: AskFrame] = [:]
         var unchecked: Set<String> = []
         var together: [String: TafsCloud.VersionReady] = [:]
@@ -3849,6 +3850,7 @@ final class AppModel: ObservableObject {
         askFrames = frames
         askTogether = together
         askUnchecked = unchecked
+        askLandedWhy = landedWhyRead
         asks = read
         asksUnread = false
     }
@@ -3856,6 +3858,11 @@ final class AppModel: ObservableObject {
     /// The asks for a connection whose digest this phone couldn't work out over planque's own words: no frame, and the card says
     /// so (`approval.digest_unchecked`) in place of "can't be approved here".
     @Published private(set) var askUnchecked: Set<String> = []
+    /// A computer's landed yes this phone draws no Approve for, by its ask, with why in the shared words: what it read changed
+    /// or doesn't match the computer's hash, the hold ran out, or the grant couldn't be read. Each its own words, never "nothing
+    /// to approve".
+    @Published private(set) var askLandedWhy: [String: String] = [:]
+    private var landedWhyRead: [String: String] = [:]
 
     private func askFrame(_ ask: Ask, unchecked: inout Set<String>, together: inout [String: TafsCloud.VersionReady]) async -> AskFrame? {
         guard let act = askAct(ask) else { return nil }
@@ -3991,13 +3998,18 @@ final class AppModel: ObservableObject {
                 do {
                     read = try await planque.grant(id, digest: digest, signedBy: { try signer.signConfirmed($0) })
                     alone = try await planque.grantAlone(id, signedBy: { try signer.signConfirmed($0) })
-                } catch PlanqueClient.PlanqueError.server(let status, _, _) where status == 404 {
+                } catch {
+                    // Not read: said so, never as nothing to approve.
+                    landedWhyRead[ask.id] = Words.Connect.approveNotRead(why: Words.Error.onOurSide)
+                    return nil
+                }
+                guard let checked = Self.askedGrant(read, digest: digest) else {
                     unchecked.insert(ask.id)
                     return nil
                 }
-                guard let checked = Self.askedGrant(read, digest: digest),
-                      let framed = Self.landedAskFrame(checked, view: alone?.id == id ? alone?.freshLanded : nil, ask: ask, tenant: tenant, own: kiffTenant) else {
-                    unchecked.insert(ask.id)
+                let view = alone?.id == id ? alone?.freshLanded : nil
+                guard let framed = Self.landedAskFrame(checked, view: view, ask: ask, tenant: tenant, own: kiffTenant) else {
+                    landedWhyRead[ask.id] = Self.landedAskWhy(view, now: clock())
                     return nil
                 }
                 if framed.0.profile != nil {
@@ -4019,6 +4031,13 @@ final class AppModel: ObservableObject {
     static func askedGrant(_ read: PlanqueClient.Grant?, digest: String) -> PlanqueClient.Grant? {
         guard let read, read.digestMatches, read.digest == digest else { return nil }
         return read
+    }
+
+    /// Why a computer's landed yes has no Approve here, once its grant was read: its hold ran out (`until` past), else what
+    /// this phone read changed or isn't what the computer hashed, or planque no longer holds it. The shared words for each.
+    nonisolated static func landedAskWhy(_ view: FreshLandedView?, now: Date) -> String {
+        if let until = view?.until, until <= now { return Words.Connect.landedExpired }
+        return Words.Connect.landedChanged
     }
 
     /// The account a computer's new sign-in landed on, drawn only as this phone reads it: its own account's grant, read by the
