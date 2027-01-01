@@ -2163,6 +2163,27 @@ extension PlanqueTests {
         }
     }
 
+    /// The account a held new sign-in landed on, read on the grant (`fresh_landed`): drawn only whole, with planque's hash the one
+    /// this phone works out; a list that moved, an account not told apart, a mode planque doesn't name, or a view of another
+    /// shape takes no yes, and none of them fails the grant's read.
+    func testTheLandedAccountIsReadOnTheGrantAndDrawnOnlyWhole() throws {
+        let whole = #""fresh_landed":{"account_name":"Demo Shop","vendor_account":"acct_1Synthetic0A","mode":"test","list":[{"id":"grt_a1","taf":"Office pens buyer"}],"landed_sha256":"29cf201d55058b4621643d8ed8638656fe88543447ef27eb0bebfeac5bf01602","until":"2027-01-01T10:15:00Z"},"#
+        func grant(_ landed: String) throws -> PlanqueClient.Grant {
+            var json = PlanqueTests.grantJSONFor(status: "signed_in", signedIn: true)
+            json.insert(contentsOf: landed, at: json.index(after: json.startIndex))
+            return try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(json.utf8))
+        }
+        let read = try XCTUnwrap(try grant(whole).freshLanded)
+        XCTAssertEqual(read.accountName, "Demo Shop")
+        XCTAssertEqual(read.list, [FreshMove(id: "grt_a1", taf: "Office pens buyer")])
+        XCTAssertTrue(read.drawable, "the shared case, whole")
+        XCTAssertFalse(try XCTUnwrap(try grant(whole.replacingOccurrences(of: "Office pens buyer", with: "Another taf")).freshLanded).drawable, "a list that moved")
+        XCTAssertFalse(try XCTUnwrap(try grant(whole.replacingOccurrences(of: "acct_1Synthetic0A", with: "")).freshLanded).drawable, "no account told apart")
+        XCTAssertFalse(try XCTUnwrap(try grant(whole.replacingOccurrences(of: #""mode":"test""#, with: #""mode":"sandbox""#)).freshLanded).drawable, "a mode planque doesn't name")
+        XCTAssertFalse(try XCTUnwrap(try grant(#""fresh_landed":"yes","#).freshLanded).drawable, "another shape, and the grant still reads")
+        XCTAssertNil(try grant("").freshLanded)
+    }
+
     /// The grant read alone carries the list, outside what its digest covers; the yes over it sends this phone's own hash of
     /// it, on `connect-fresh` alone, and none where no list was drawn.
     func testAFreshYesSendsTheHashOfTheListItDrewOnConnectFreshAlone() async throws {

@@ -275,7 +275,10 @@ final class PlanqueClient {
         /// The connections a new sign-in (`connect-fresh`) brings back, in planque's order, this one first: served only on the
         /// grant read alone (`grantAlone`) by its person's own session. Drawn before the yes, and its hash signed (`FreshMoves`).
         var freshMoves: [FreshMove]? = nil
-        enum CodingKeys: String, CodingKey { case freshMoves = "fresh_moves", id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", chromeScope = "chrome_scope", chromeScopeOffered = "chrome_scope_offered", chromeNamed = "chrome_named", pickedList = "picked", picking, setupReadsAsk = "setup_reads_ask" }
+        /// A new sign-in planque holds for its person's yes over the account it landed on (`fresh_landed`), read alone by that
+        /// person's own session: drawn before the yes, and its hash worked out here (`FreshLandedView.drawable`).
+        var freshLanded: FreshLandedView? = nil
+        enum CodingKeys: String, CodingKey { case freshLanded = "fresh_landed", freshMoves = "fresh_moves", id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", chromeScope = "chrome_scope", chromeScopeOffered = "chrome_scope_offered", chromeNamed = "chrome_named", pickedList = "picked", picking, setupReadsAsk = "setup_reads_ask" }
 
         /// A re-ask of Setup's reads, read leniently, never failing the grant: one with no digest is no re-ask (`reask`).
         struct SetupReadsAsk: Decodable, Equatable {
@@ -1447,6 +1450,40 @@ enum FreshMoves {
     static func sha256(_ moves: [FreshMove]) -> String {
         let text = moves.map { $0.id + "\t" + $0.taf + "\n" }.joined()
         return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// The account a held new sign-in landed on, as planque serves it (`fresh_landed`): its name to read, the vendor's own id or
+/// login, its mode, the connections a yes moves, this connection first, planque's hash over them, and when the hold runs out.
+/// Read leniently, never failing the grant: a part that doesn't read is left empty, and a view that isn't whole isn't drawn.
+struct FreshLandedView: Decodable, Equatable {
+    var accountName = ""
+    var vendorAccount = ""
+    var mode = ""
+    var list: [FreshMove] = []
+    var landedSHA256 = ""
+    var until: Date? = nil
+    enum CodingKeys: String, CodingKey { case accountName = "account_name", vendorAccount = "vendor_account", mode, list, landedSHA256 = "landed_sha256", until }
+    init(accountName: String, vendorAccount: String, mode: String, list: [FreshMove], landedSHA256: String, until: Date?) {
+        (self.accountName, self.vendorAccount, self.mode, self.list, self.landedSHA256, self.until) = (accountName, vendorAccount, mode, list, landedSHA256, until)
+    }
+    init(from decoder: Decoder) throws {
+        guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+        accountName = ((try? c.decodeIfPresent(String.self, forKey: .accountName)) ?? nil) ?? ""
+        vendorAccount = ((try? c.decodeIfPresent(String.self, forKey: .vendorAccount)) ?? nil) ?? ""
+        mode = ((try? c.decodeIfPresent(String.self, forKey: .mode)) ?? nil) ?? ""
+        list = ((try? c.decodeIfPresent([FreshMove].self, forKey: .list)) ?? nil) ?? []
+        landedSHA256 = ((try? c.decodeIfPresent(String.self, forKey: .landedSHA256)) ?? nil) ?? ""
+        until = (try? c.decodeIfPresent(Date.self, forKey: .until)) ?? nil
+    }
+
+    /// What its person reads before the yes, all of it there: an account the vendor told apart, a mode planque names, a list
+    /// with no connection unnamed, and planque's hash the one this phone works out from what it draws. Anything else takes no
+    /// yes here, and the card says to sign in again.
+    var drawable: Bool {
+        guard !vendorAccount.isEmpty, ["live", "test", "unread", "none"].contains(mode), !list.isEmpty,
+              !list.contains(where: { $0.id.isEmpty }) else { return false }
+        return FreshLanded.sha256(account: vendorAccount, mode: mode, moves: list) == landedSHA256
     }
 }
 
