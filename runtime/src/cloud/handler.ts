@@ -10791,6 +10791,41 @@ async function onePerson(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   return one === true;
 }
 
+/**
+ * The run a message starts. One sent as a taf question's answer (RunAt.answersCard) that kiff/agents refuses as no longer
+ * that question's (409 `card_not_waiting`: answered, replaced or run out meanwhile) goes to the live chat instead, as a
+ * message of its own, with nothing answered: the person's line is never lost for a card that moved.
+ */
+async function startOrLive(tenant: string, taf: string, input: string, at: RunAt, ai: Parameters<Deps["agents"]["startRun"]>[4], told: Parameters<Deps["agents"]["startRun"]>[5], deps: Deps) {
+  try {
+    return await deps.agents.startRun(tenant, taf, input, at, ai, told);
+  } catch (err) {
+    if (!at.answersCard || !(err instanceof AgentsError && err.status === 409 && err.code === "card_not_waiting")) throw err;
+    const { session: _s, answersCard: _c, ...live } = at;
+    return deps.agents.startRun(tenant, taf, input, { ...live, live: true }, ai, told);
+  }
+}
+
+/** The card a typed line answers, as the app sends it: the run and the card's id the thread served. None when either is missing. */
+function answersOf(body: Record<string, unknown>): { run: string; card: string } | undefined {
+  const a = body.answers as { run?: unknown; card?: unknown } | undefined;
+  const run = typeof a?.run === "string" ? a.run.trim() : "", card = typeof a?.card === "string" ? a.card.trim() : "";
+  return run && card ? { run, card } : undefined;
+}
+
+/**
+ * Where the line its person typed under a taf's question goes, and the question's call: the run the app named, when it's
+ * this taf's and nobody asked for it (its timetable's or an app event's), and the card is that run's own question, still
+ * waiting and not run out. None otherwise, or when the run can't be read.
+ */
+async function questionWaiting(tenant: string, taf: Taf, answers: { run: string; card: string }, deps: Deps): Promise<{ session: string; call: string } | undefined> {
+  const r = await deps.agents.getRun(tenant, taf.id, answers.run).catch(() => undefined);
+  if (!r || r.agent !== taf.id || (r.trigger !== "schedule" && r.trigger !== "event") || r.requester || !r.session) return undefined;
+  const q = cardAsked(r.requirements, answers.card);
+  const now = nowOf(deps).getTime();
+  return q && q.reply === true && cardWaits(r, q) && Date.parse(q.expires) > now ? { session: r.session, call: q.call_id } : undefined;
+}
+
 async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
   await requireAIConsent(event, me, deps);
   const own = ownCredits(event, me, taf, deps);
@@ -10799,6 +10834,19 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   if (one) at.onePerson = true;
   const attached = files(event);
   if (attached.length) at.attachments = attached;
+  // A line typed in a taf's chat under its timetable's or an app event's question, the card the person's app drew above it
+  // (`answers`), goes to that run as the question's answer in their words: the answer lands where it was asked, and the
+  // card ends answered. Only for the one person on the account (RunAt.onePerson), never with files, and only while that
+  // card is the one still waiting; anything else goes to the live chat as before, with the card left as it was.
+  const answers = answersOf(parseBody(event));
+  if (answers && at.live && one && !attached.length && taf.job !== SETUP_JOB) {
+    const asked = await questionWaiting(me.tenantID, taf, answers, deps);
+    if (asked) {
+      delete at.live;
+      at.session = asked.session;
+      at.answersCard = asked.call;
+    }
+  }
   // The watch's ask (`notify`) never joins: it follows the run it started to its answer.
   if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE, ...(deps.coach && !notify ? { joins: true } : {}) });
   const page = await pageFor(event, me, taf, deps);
@@ -10812,7 +10860,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const input = page ? withPageRead(said, page.host) : said;
   const told = notify ?? await runNotify(event, me, taf, deps);
   const began = deps.now?.() ?? new Date();
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, input, at, ai, told));
+  const run = await agentsCall(() => startOrLive(me.tenantID, taf.id, input, at, ai, told, deps));
   await keepChatZone(me, run.session, deps);
   if (run.joined && key) {
     await keepJoined(me, taf, key, run, coached.words, deps);
@@ -15449,6 +15497,9 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     const lines = await takeCoachLines(me, taf, deps, key, parseBody(event).new_chat === true, str(parseBody(event).session).trim() || undefined);
     timing.mark("lines");
     // A message sent while the person approves waits in the approval's run: no new run voids the card.
+    // A line that answers a taf's question goes on in the run that asked it, not in this chat's stream: it's sent on
+    // `messages`, where it's checked and routed (startMessage), and never taken here as a plain message by mistake.
+    if (answersOf(parseBody(event))) throw new HTTPError(400, "a line that answers a taf's question is sent on messages, not streamed", { code: "answers_not_streamed" });
     const waiting = await approvalWaiting(event, me, taf, deps);
     const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key, saidOf(owner)).catch(async (err) => { await lines.afterFailure(err, true, async () => undefined); throw err; }) : undefined;
     if (held) return takenStream({ session: held.session, new_session: false, run: held.id, held: "approval" });

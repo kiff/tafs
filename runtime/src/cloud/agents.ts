@@ -247,6 +247,8 @@ export interface Requirement {
   standing?: string;
   /** When the run took this card back, as no longer fitting (kiff/agents' `taken_back`): it can't be answered any more. */
   taken_back?: string;
+  /** A card that is the taf's own question (kiff/agents' `reply`): what its person writes while it waits is its answer. */
+  reply?: boolean;
 }
 
 /** Whether a requirement is settled: answered, or a card its run took back. Neither waits for anybody. */
@@ -576,6 +578,13 @@ export interface RunAt {
    */
   onePerson?: true;
   /**
+   * The call id of a taf's own question that this message answers in the person's words (kiff/agents' `answers`):
+   * the card the person's app drew above the line they typed, checked by tafs cloud as still waiting in the run this
+   * message is sent to. kiff/agents takes the words as that card's answer only while it's the card that waits, and
+   * otherwise refuses with 409 `card_not_waiting`, starting nothing.
+   */
+  answersCard?: string;
+  /**
    * The words the person typed in this message, as the shared masker leaves them (kiff/agents' `said`): only a member's
    * own chat message carries them, never what tafs cloud adds to the input around them (Coach's lines, the reply's
    * language, skills, the page marker). kiff/agents counts a value a browser act types as the person's only when it's
@@ -728,6 +737,7 @@ function runAt(at: RunAt): Record<string, unknown> {
     ...(at.aside ? { aside: at.aside, aside_tools: [...(at.asideTools ?? [])] } : {}),
     ...(at.said ? { said: at.said } : {}),
     ...(at.onePerson ? { one_person: true } : {}),
+    ...(at.answersCard ? { answers: at.answersCard } : {}),
     ...(at.deliverTo ? { deliver_to: at.deliverTo } : {}),
     ...(at.dedupKey ? { dedup_key: at.dedupKey, ...(at.source ? { source: at.source } : {}), ...(at.joins ? { joins: true } : {}) } : {}),
     ...(at.outcomes?.length ? { outcomes: at.outcomes } : {}),

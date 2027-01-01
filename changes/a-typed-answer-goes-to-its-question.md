@@ -1,0 +1,1 @@
+- **A reply typed under a taf's own question goes to that question** (tafs cloud, with kiff/agents and each app's next version): when a taf's timetable asks you something in its chat and you answer by typing, the answer now reaches the run that asked, so the taf goes on from where it was, and never from a new chat that didn't see the question ([docs/chat.md](../docs/chat.md)).

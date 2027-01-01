@@ -1021,7 +1021,16 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
   sends it with the question's own chat (`session_id`): kiff/agents refuses it from any other (409 `other_session`).
 - **Only the person the run acts for answers it**, as their own chat's message. Home lists it in Needs you for them
   alone (`replies_waiting`, [api.md](api.md#replies-waiting)). A run with no person behind it (a schedule's, a door's)
-  isn't listed: no one can answer it there yet, and it stops after its day.
+  isn't listed, and it stops after its day.
+- **A schedule's or an app event's question, answered in its taf's chat:** on an account that is one person's, a line they
+  type under it, with no files, goes to that run as the question's answer in their words. The app names the card it drew
+  above the line (`answers: {run, card}` on `messages`, never on `messages/stream`, which refuses it with 400
+  `answers_not_streamed`, nor on `steer`: a run that waits on its question isn't served as `working`), tafs cloud checks
+  it's that run's own question still waiting, and kiff/agents takes the words for that card alone (its `answers`, the
+  card's call). Anything else, no card named, the card replaced or answered since (kiff/agents' 409
+  `card_not_waiting`), another person on the account, goes to the live chat as before, as a message of its own, with the
+  card left as it was. So the answer lands where it was asked, and never in a new chat that didn't see the question. A
+  door's run stays as it is.
 - **Stop ends it**, as any paused run: kiff/agents cancels a run paused only on cards, and withdraws any holds it made.
 - Decided by the run's own pause state and the card's type, never by what the question or the reply says: the same for
   every taf, page and language.
