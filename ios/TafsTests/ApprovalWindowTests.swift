@@ -314,7 +314,7 @@ final class ApprovalWindowTests: XCTestCase {
         let sha = SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined()
         let quoted = body.replacingOccurrences(of: "\"", with: "\\\"")
         let ask = #"{"id":"ask_f","status":"open","computer":"dev_mac","computer_name":"Studio Mac","method":"POST","url":"https://planque.test/v1/accounts/t_01/grants/g_02/connect-fresh","body":"\#(quoted)","body_sha256":"\#(sha)","expires_at":"2099-12-15T15:00:00Z"}"#
-        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks"] = (200, #"{"asks":[\#(ask)]}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me&says=who_asks&says=connect_fresh&says=connect_landed"] = (200, #"{"asks":[\#(ask)]}"#)
         await model.loadAsks()
         guard case .fresh(let drawn, let drawnMoves)? = model.askFrames["ask_f"] else { return XCTFail("drawn from the words its digest is of") }
         XCTAssertEqual(drawn.id, "g_02")

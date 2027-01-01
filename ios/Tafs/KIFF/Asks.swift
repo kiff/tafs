@@ -143,7 +143,10 @@ enum Asks {
     /// KIFF's route for the asks waiting on this phone.
     /// Says that this app tells its person which computer asks (`says=who_asks`), now that the card draws a computer this phone
     /// never let in, since when, with "This wasn't me": so KIFF may ask this phone for such a computer, and never before.
-    static let forMePath = "/v1/me/asks?for=me&says=who_asks"
+    /// It says too which of planque's asks it draws, so KIFF serves them to this phone and tells a computer "not yet" for a
+    /// phone that doesn't (`AskOnceDrawn`): a new sign-in (`connect_fresh`) and the yes over the account one landed on
+    /// (`connect_landed`). Only those: a kind this phone has no frame for is never said.
+    static let forMePath = "/v1/me/asks?for=me&says=who_asks&says=connect_fresh&says=connect_landed"
     /// The highest version a phone reads (the vector's 2147483647), whatever the width of an `Int` here.
     static let highestVersion = Int(Int32.max)
 
