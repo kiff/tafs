@@ -337966,6 +337966,116 @@
         }
       }
     },
+    "connect.landed_brings_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saying yes connects these again, on this account:"
+          }
+        }
+      }
+    },
+    "connect.landed_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account or the connections changed since you read them. Nothing was connected: read them again."
+          }
+        }
+      }
+    },
+    "connect.landed_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in waited too long for your answer. Nothing was connected: sign in again."
+          }
+        }
+      }
+    },
+    "connect.landed_mode_live": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a live account: what it does is real."
+          }
+        }
+      }
+    },
+    "connect.landed_mode_test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a test account: what it does isn't real."
+          }
+        }
+      }
+    },
+    "connect.landed_mode_unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whether this account is live or a test one couldn't be read."
+          }
+        }
+      }
+    },
+    "connect.landed_not_this": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not this account"
+          }
+        }
+      }
+    },
+    "connect.landed_signed_in_as": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You signed in to %1$@ as %2$@."
+          }
+        }
+      }
+    },
+    "connect.landed_unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ didn't say which account you signed in to, so nothing was connected. Remove access, then connect %1$@ again."
+          }
+        }
+      }
+    },
+    "connect.landed_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, use this account"
+          }
+        }
+      }
+    },
     "connect.last_failed": {
       "extractionState": "manual",
       "localizations": {
