@@ -960,7 +960,7 @@ struct VersionsPanel: View {
                 }
                 Spacer(minLength: 0)
             }
-            if let note = v.note, !note.isEmpty {
+            if let note = AppModel.askNote(v.note) {
                 Text(note).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
             }
             Text(Self.byline(v)).scaledFont(12).foregroundColor(Theme.dim)
@@ -1076,7 +1076,7 @@ struct VersionCardSheet: View {
         NavStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(version.note.map { Words.Version.numberNote(version: "\(version.n)", note: $0) } ?? Words.Version.number(version: "\(version.n)"))
+                    Text(AppModel.askNote(version.note).map { Words.Version.numberNote(version: "\(version.n)", note: $0) } ?? Words.Version.number(version: "\(version.n)"))
                         .scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if let draft, draft.cards != nil {
