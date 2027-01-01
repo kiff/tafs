@@ -8606,7 +8606,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const run = (over: Record<string, unknown> = {}, q: Record<string, unknown> = {}, more: unknown[] = []) => ({ tenant: "t_acme", id: "run_q", agent: RAE,
       session: "sess_q", trigger: "schedule", status: "PAUSED", cost_micro_usd: 0, turns: 2, requirements: [{ ...stay, ...q }, ...more], ...over });
     const saw = { run: "run_q", card: "stay" };
-    const cases: Array<[string, unknown[], Array<Record<string, unknown>>, unknown, string | undefined]> = [
+    const cases: Array<[string, unknown[], Array<Record<string, unknown>>, unknown, string | undefined, Record<string, unknown>?]> = [
       ["its question waits", [ana], [run()], saw, "sess_q"],
       ["an app event's run", [ana], [run({ trigger: "event" })], saw, "sess_q"],
       ["no card drawn above the line", [ana], [run()], undefined, undefined],
@@ -8617,8 +8617,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       ["a person's own run", [ana], [run({ requester: { kind: "member", id: ME.subject } })], saw, undefined],
       ["its person's message", [ana], [run({ trigger: "owner" })], saw, undefined],
       ["a run that isn't there", [ana], [run()], { run: "run_gone", card: "stay" }, undefined],
+      ["a line with files", [ana], [run()], saw, undefined, { attachments: ["att_" + "0".repeat(31) + "1"] }],
     ];
-    for (const [name, members, runs, answers, session] of cases) {
+    for (const [name, members, runs, answers, session, extra] of cases) {
       const w = world();
       const base = depsOf(w);
       for (const r of runs) w.agents.runs.unshift(r as never);
@@ -8629,9 +8630,28 @@ describe("a taf's versions (kiff/tafs#107)", () => {
           if (String(url).endsWith("/v1/tenant/members")) return new Response(JSON.stringify({ members }), { status: 200 });
           return (base.fetch as typeof fetch)(url, init);
         }) as typeof fetch };
-      await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "She's staying. Go ahead.", ...(answers ? { answers } : {}) }, deps });
+      await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "She's staying. Go ahead.", ...(answers ? { answers } : {}), ...(extra ?? {}) }, deps });
       expect(at.map((a) => [a.session, a.live, a.answersCard]), name).toEqual([session ? [session, undefined, "q1"] : [undefined, true, undefined]]);
     }
+  });
+
+  // The run is read under the taf it's sent for, and kiff/agents answers one of that taf's alone; should a read ever give back
+  // another taf's run, tafs cloud still sends nothing there, and the line goes to the live chat.
+  it("sends no line to another taf's run, even when the read gives one back", async () => {
+    const w = world();
+    const base = depsOf(w);
+    const other = { tenant: "t_acme", id: "run_q", agent: "taf-bbbb0000000000000000", session: "sess_q", trigger: "schedule", status: "PAUSED", cost_micro_usd: 0, turns: 2,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] };
+    const at: Array<{ session?: string; live?: boolean; answersCard?: string }> = [];
+    const deps = { ...base,
+      agents: { ...base.agents,
+        getRun: (async () => ({ ...other })) as unknown as Deps["agents"]["getRun"],
+        startRun: (async (...a: Parameters<Deps["agents"]["startRun"]>) => { at.push(a[3] ?? {}); return base.agents.startRun(...a); }) as Deps["agents"]["startRun"] },
+      fetch: (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/tenant/members")
+        ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+        : (base.fetch as typeof fetch)(url, init)) as typeof fetch };
+    await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "She's staying.", answers: { run: "run_q", card: "stay" } }, deps });
+    expect(at.map((a) => [a.session, a.live, a.answersCard])).toEqual([[undefined, true, undefined]]);
   });
 
   // kiff/agents takes a line as a question's answer only while that card waits, and refuses it otherwise, starting nothing:

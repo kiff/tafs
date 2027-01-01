@@ -1,0 +1,1 @@
+- **Where a typed reply to a taf's question goes:** it reaches the run that asked only on an account that's yours alone, and only when the question is the last thing the taf said above your reply; anywhere else it goes to the taf's chat as before ([docs/chat.md](../docs/chat.md)).
