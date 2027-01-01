@@ -677,6 +677,8 @@ final class ApprovalWindowTests: XCTestCase {
         // Each way it ends without an Approve has its own words: the hold ran out, else what was read changed or doesn't match.
         var ran = view
         ran.until = Date(timeIntervalSince1970: 100)
+        XCTAssertNil(AppModel.landedAskFrame(grant, view: ran, ask: right, tenant: "t_01", own: "t_01", now: Date(timeIntervalSince1970: 200)),
+                     "a hold past its end draws no Approve, even with the right hash")
         XCTAssertEqual(AppModel.landedAskWhy(ran, now: Date(timeIntervalSince1970: 200)), Words.Connect.landedExpired)
         XCTAssertEqual(AppModel.landedAskWhy(moved, now: Date(timeIntervalSince1970: 200)), Words.Connect.landedChanged)
         XCTAssertEqual(AppModel.landedAskWhy(nil, now: Date()), Words.Connect.landedChanged, "planque no longer holds it")

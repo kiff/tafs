@@ -4008,7 +4008,7 @@ final class AppModel: ObservableObject {
                     return nil
                 }
                 let view = alone?.id == id ? alone?.freshLanded : nil
-                guard let framed = Self.landedAskFrame(checked, view: view, ask: ask, tenant: tenant, own: kiffTenant) else {
+                guard let framed = Self.landedAskFrame(checked, view: view, ask: ask, tenant: tenant, own: kiffTenant, now: clock()) else {
                     landedWhyRead[ask.id] = Self.landedAskWhy(view, now: clock())
                     return nil
                 }
@@ -4043,7 +4043,10 @@ final class AppModel: ObservableObject {
     /// The account a computer's new sign-in landed on, drawn only as this phone reads it: its own account's grant, read by the
     /// ask's digest, its digest checked, the approve body the ask carries byte for byte this phone's own; and the account, mode
     /// and list read alone, drawable, with this phone's own hash of them the ask's (`FreshLanded.sha256`). Nil otherwise.
-    static func landedAskFrame(_ grant: PlanqueClient.Grant?, view: FreshLandedView?, ask: Ask, tenant: String, own: String?) -> (PlanqueClient.Grant, FreshLandedView)? {
+    static func landedAskFrame(_ grant: PlanqueClient.Grant?, view: FreshLandedView?, ask: Ask, tenant: String, own: String?,
+                               now: Date = Date()) -> (PlanqueClient.Grant, FreshLandedView)? {
+        // A hold past planque's own end draws no Approve for a yes that can't count (`landedAskWhy` says it waited too long).
+        if let until = view?.until, until <= now { return nil }
         guard let grant, let view, let own, tenant == own, grant.digestMatches, view.drawable,
               let parts = Asks.landedParts(ask.body), (try? PlanqueClient.askedApproveBody(grant)) == parts.approve,
               FreshLanded.sha256(account: view.vendorAccount, mode: view.mode, moves: view.list) == parts.landed else { return nil }
