@@ -7192,14 +7192,19 @@ class AppModel(
     if (sha != null) freshListSigned[act.grant] = sha
     // The list was drawn for this ask: read for its yes ([freshListRead]).
     if (act.fresh) freshListRead.add(act.grant)
-    val result = try { connect(key, act.grant, drawn.digest, ask = ask, fresh = act.fresh) } finally {
+    val connected = try { connect(key, act.grant, drawn.digest, ask = ask, fresh = act.fresh) } finally {
       if (act.fresh) freshListRead.remove(act.grant)
       if (sha != null) freshListSigned.remove(act.grant, sha)
     }
+    // A landing here is always this phone's own: [connect] ran the sign-in on this phone and confirmed it at planque itself. So
+    // planque holds it for this phone's own yes over the account, as its own card's is ([connectAfterFreshList]); the computer
+    // holds nothing of it. KIFF closed the computer's ask at the approve, so that yes names no ask. A computer's own landed ask
+    // is another one ([approveLandedAsk], above).
+    val result = if (connected is Connected.Landed) landedYes(connected.grant, accountGeneration) else connected
     val done = when (val c = result) {
       is Connected.Done, is Connected.AlreadyApproved -> true
       is Connected.Failed -> { _askError.value = c.why; false }
-      // A computer's sign-in is confirmed on the computer, so its hold comes back there, never as this phone's answer.
+      // Never from [landedYes], which answers the landing.
       is Connected.Landed -> false
       // Stopped says what stopped it on the card's note, when there is one; no line of the app's own stands in for it.
       Connected.Stopped -> { _askError.value = _state.value.coachNotes[key]; false }

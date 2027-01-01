@@ -2915,7 +2915,11 @@ how many are open and how many are ready to draw (a frame was made for them, not
   phone's own full approve body (the digest, and KIFF's words for a profile as shown) behind its fingerprint, in JCS bytes,
   with the ask's id in `Kiff-Ask`, never inside an approval window (`PlanqueClient.approveAsked`). KIFF closes the ask only
   when the signed digest and profile hash are the ask's. An ask that no longer matches says it can't be approved here
-  (`approval.ask_cant_approve_here`). The vendor's sign-in follows here as it does for this phone's own Connect. The generic
+  (`approval.ask_cant_approve_here`). The vendor's sign-in follows here as it does for this phone's own Connect. Where
+  planque then holds that sign-in on the account it landed on (`fresh_landed`), the landing is this phone's, since this
+  phone ran the sign-in and confirmed it: it answers with its own sheet and yes, as its own Connect does (`AppModel.landedYes`,
+  `LandedAccountSheet`), and that yes names no ask, since KIFF closed the computer's at the approve. "Not this account" sends
+  nothing. The computer holds nothing of it. A computer's own landed ask is the bullet above. The generic
   path never sends it to KIFF or tafs cloud (`AskAct.onPlanque`). The same on the iPhone (`AskAct.planqueGrant`).
 - **The visible alert** (frame A1): tafs cloud's alert naming `computer_ask` (the ask's id) shows tafs cloud's words, which
   name no item, and opens Needs you, where the ask is drawn first. It's tagged `ask:{id}`, so an `answered` push naming the same
@@ -2927,7 +2931,8 @@ Tests: `AsksTest` (the drawn and never-drawn vectors, the stored bytes and heade
 asked, the drawn held call and its answer naming the ask, a hold this phone doesn't hold never sent) and
 `ComputerAskAlertTest` (the alert's tag and its clear), and `PlanqueAskTest` (a connection's ask drawn from this phone's
 read and signed by the approval key naming the ask with no window; another body, a grant no longer pending, another
-account's: no frame, nothing sent).
+account's: no frame, nothing sent; a computer's approve whose sign-in lands: this phone's own sheet and yes, naming no ask,
+with "Not this account", a hold that ran out and a hash that isn't this phone's; a computer's own landed ask never opening that sheet).
 
 ## How a taf uses websites, and sign-in health
 
