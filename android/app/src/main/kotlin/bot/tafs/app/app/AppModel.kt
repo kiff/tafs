@@ -1813,6 +1813,14 @@ class AppModel(
   val askUnchecked: StateFlow<Set<String>> = _askUnchecked
 
   /**
+   * Why a computer's ask for the yes over a landed account has no frame, by ask, in the shared words: the sign-in couldn't be read
+   * here, what the computer drew isn't what this phone reads, or it waited too long. Its card says so above Decline; never drawn as
+   * nothing to approve.
+   */
+  private val _askWhy = MutableStateFlow<Map<String, String>>(emptyMap())
+  val askWhy: StateFlow<Map<String, String>> = _askWhy
+
+  /**
    * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
    * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
    */
@@ -2271,6 +2279,7 @@ class AppModel(
     _asks.value = emptyList()
     _asksUnread.value = false
     _askUnchecked.value = emptySet()
+    _askWhy.value = emptyMap()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
@@ -3044,6 +3053,7 @@ class AppModel(
     _asks.value = emptyList()
     _asksUnread.value = false
     _askUnchecked.value = emptySet()
+    _askWhy.value = emptyMap()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
@@ -5852,9 +5862,18 @@ class AppModel(
     _landedAsk.value = LandedAsk(grant, view, answer)
     val yes = try { answer.await() } finally { _landedAsk.update { if (it?.answer === answer) null else it } }
     if (!yes || generation != accountGeneration) return Connected.Stopped
+    return sendLanded(grant, words, sha)
+  }
+
+  /**
+   * Sends the yes over the account [grant]'s new sign-in landed on: this phone's own hash [sha] of what it drew, signed by the
+   * approval key behind its own fingerprint, naming [ask] where a computer asked. planque's own refusal (changed, expired, unnamed)
+   * is said in its words.
+   */
+  private suspend fun sendLanded(grant: Grant, words: bot.tafs.app.kiff.ProfileWords?, sha: String, ask: String? = null): Connected {
     return try {
       val prompt = bot.tafs.app.model.ConnectionWords.connectPrompt(grant, _state.value.connectApps) { _state.value.taf(it)?.name }
-      val approved = planque.connectLanded(grant, words, sha) { built -> signer.signCritical(prompt, built) }
+      val approved = planque.connectLanded(grant, words, sha, ask) { built -> signer.signCritical(prompt, built) }
       refreshConnections()
       if (approved.status == "connected" || approved.status == "listed") Connected.Done(_state.value.grants.firstOrNull { it.id == grant.id } ?: grant.marked(true))
       else Connected.Failed(CoachWords.notConnected(grant.vendor), "the yes over the account it landed on came back ${approved.status}")
@@ -6790,17 +6809,19 @@ class AppModel(
       return
     }
     val unchecked = mutableSetOf<String>()
+    val why = java.util.concurrent.ConcurrentHashMap<String, String>()
     // One answered here stays off while KIFF still lists it; once a read leaves it out, it's forgotten.
     val answered = askAnswered.value.filterTo(mutableSetOf()) { id -> asks.any { it.id == id } }
     val open = asks.filter { it.id !in answered }
     val refused = askRefused.value.filterTo(mutableSetOf()) { id -> open.any { it.id == id } }
-    val frames = open.filter { it.id !in refused }.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
+    val frames = open.filter { it.id !in refused }.mapNotNull { ask -> askFrame(ask, unchecked, why)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
     askAnswered.value = answered
     askRefused.value = refused
     runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} ready") }
     _askFrames.value = frames
     _askUnchecked.value = unchecked
+    _askWhy.value = why.toMap()
     _asks.value = open
     _asksUnread.value = false
   }
@@ -6816,7 +6837,9 @@ class AppModel(
     return null
   }
 
-  private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask, unchecked: MutableSet<String>? = null): bot.tafs.app.kiff.AskFrame? {
+  private suspend fun askFrame(
+    ask: bot.tafs.app.kiff.Ask, unchecked: MutableSet<String>? = null, why: MutableMap<String, String>? = null,
+  ): bot.tafs.app.kiff.AskFrame? {
     val act = askAct(ask) ?: return notDrawn(null, "no_act")
     return try {
       when (act) {
@@ -6845,7 +6868,7 @@ class AppModel(
         is bot.tafs.app.kiff.AskAct.ApproveOnce -> bot.tafs.app.kiff.AskFrame.Held(act.exception)
         // Coach's tools step: drawn from this phone's own start and KIFF's own lines for its draft, never from the ask.
         bot.tafs.app.kiff.AskAct.CoachTools -> coachToolsAsked(ask)
-        is bot.tafs.app.kiff.AskAct.PlanqueGrant -> planqueGrantAsked(ask, act, unchecked)
+        is bot.tafs.app.kiff.AskAct.PlanqueGrant -> planqueGrantAsked(ask, act, unchecked, why)
         else -> null
       }
     } catch (e: CancellationException) {
@@ -6949,6 +6972,7 @@ class AppModel(
    */
   private suspend fun planqueGrantAsked(
     ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant, unchecked: MutableSet<String>? = null,
+    why: MutableMap<String, String>? = null,
   ): bot.tafs.app.kiff.AskFrame? {
     if (act.tenant != kiffTenant) return notDrawn(act, "other_account")
     // planque is read first, then asked whether it's ready: at a start the asks are read before planque is, and judged by the
@@ -6967,6 +6991,7 @@ class AppModel(
       return notDrawn(act, "digest_not_this")
     }
     val grant = askedGrant(read, digest) ?: run { unchecked?.add(ask.id); return notDrawn(act, "digest_unchecked") }
+    if (act.landed) return landedAsked(ask, act, grant, why)
     if (!askWaits(act.fresh, grant)) return notDrawn(act, "grant_not_waiting")
     // A new sign-in's ask: this phone reads, alone, the list it brings back, and draws the ask only where its own hash of that
     // list is the ask's: what the person reads is what the computer drew, and what this phone signs.
@@ -6979,6 +7004,45 @@ class AppModel(
     loadProfileWords(grant.id)
     val words = _state.value.profileWordsFor(grant) ?: return notDrawn(act, "profile_words_unread")
     return bot.tafs.app.kiff.AskFrame.Grant(grant, words, moves)
+  }
+
+  /**
+   * A computer's ask for the yes over the account a new sign-in landed on (`connect-landed`): this phone reads, alone, the account
+   * planque holds the sign-in on, its mode and the connections a yes brings back, and draws the ask only where its own hash of them
+   * ([bot.tafs.app.kiff.LandedAccount.yesSha256]) makes the ask's body byte for byte. A sign-in that no longer waits, a hash this
+   * phone can't make, or one that isn't the computer's: no frame, so the ask offers Decline only.
+   */
+  private suspend fun landedAsked(
+    ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant, grant: Grant, why: MutableMap<String, String>?,
+  ): bot.tafs.app.kiff.AskFrame? {
+    fun no(reason: String, words: String): bot.tafs.app.kiff.AskFrame? { why?.put(ask.id, words); return notDrawn(act, reason) }
+    val view = landedViewOf(grant.id) ?: return no("landed_unread", Words.Approval.digestUnchecked)
+    // It waited past planque's own end for it: said so, never drawn for a yes that can't count.
+    val until = view.until?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }
+    if (until != null && !clock().isBefore(until)) return no("landed_expired", Words.Connect.landedExpired)
+    val sha = bot.tafs.app.kiff.LandedAccount.yesSha256(view) ?: return no("landed_unhashed", Words.Connect.landedChanged)
+    val mine = bot.tafs.app.kiff.PlanqueClient.askedLandedBody(grant, sha) ?: return notDrawn(act, "no_body_here")
+    if (!mine.contentEquals(ask.body.toByteArray())) return no("landed_differs", Words.Connect.landedChanged)
+    if (grant.request.profile == null) return bot.tafs.app.kiff.AskFrame.Grant(grant, landed = view)
+    loadProfileWords(grant.id)
+    val words = _state.value.profileWordsFor(grant) ?: return notDrawn(act, "profile_words_unread")
+    return bot.tafs.app.kiff.AskFrame.Grant(grant, words, landed = view)
+  }
+
+  /** The account a held new sign-in on [grantId] landed on, read alone, signed by this device; null where it couldn't be read. */
+  private suspend fun landedViewOf(grantId: String): bot.tafs.app.kiff.LandedView? {
+    val tenant = kiffTenant ?: return null
+    return try {
+      planque.tenant = tenant
+      planque.deviceLoader = { kiff.thisDeviceId() }
+      val signer = signer
+      planque.signer = { signer.signConfirmed(it) }
+      try { planque.grantAlone(grantId)?.freshLanded } finally { planque.signer = null }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    }
   }
 
   /**
@@ -7118,6 +7182,7 @@ class AppModel(
     if (drawn.id != act.grant) return false
     _askError.value = null
     _askOutcome.value = null
+    if (act.landed) return approveLandedAsk(ask)
     // The ask's own key for what the connection would say on a card: read back here, then dropped.
     val key = "ask:" + ask.id
     // A new sign-in: signed over the list drawn, by this phone's own hash of it, never the ask's.
@@ -7140,6 +7205,25 @@ class AppModel(
       Connected.Stopped -> { _askError.value = _state.value.coachNotes[key]; false }
     }
     _state.update { it.copy(coachNotes = it.coachNotes - key) }
+    if (done) answeredAsk(ask.id)
+    loadAsks()
+    return done
+  }
+
+  /**
+   * A computer's ask for the yes over the account a new sign-in landed on: the account this phone drew ([AskFrame.Grant.landed]),
+   * signed by its own hash of it behind the fingerprint, naming the ask, as the phone's own yes is ([sendLanded]). Nothing of the
+   * computer's is signed. One no longer drawn, or whose hash this phone can't make again, sends nothing.
+   */
+  private suspend fun approveLandedAsk(ask: bot.tafs.app.kiff.Ask): Boolean {
+    val frame = _askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Grant ?: return false
+    val view = frame.landed ?: return false
+    val sha = bot.tafs.app.kiff.LandedAccount.yesSha256(view) ?: return false
+    val done = when (val c = sendLanded(frame.grant, frame.words, sha, ask.id)) {
+      is Connected.Done, is Connected.AlreadyApproved -> true
+      is Connected.Failed -> { _askError.value = c.why; false }
+      else -> false
+    }
     if (done) answeredAsk(ask.id)
     loadAsks()
     return done

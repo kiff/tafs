@@ -31,18 +31,25 @@ fun LandedAccountSheet(app: String, view: LandedView, onAnswer: (Boolean) -> Uni
     onDismissRequest = { onAnswer(false) },
     modifier = Modifier.testTag(LANDED_ACCOUNT),
     title = { Text(Words.Connect.landedSignedInAs(app, landedAccountName(view)), style = scaled(18, FontWeight.Bold, Theme.ink)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        landedModeLine(view.mode)?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
-        Text(Words.Connect.landedBringsBack, style = scaled(14, color = Theme.ink))
-        view.list.forEach { move ->
-          Text("• " + move.taf.ifBlank { Words.Connect.freshNoTaf }, style = scaled(14, FontWeight.SemiBold, Theme.ink))
-        }
-      }
-    },
+    text = { LandedLines(view) },
     confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(Words.Connect.landedYes) } },
     dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(Words.Connect.landedNotThis) } },
   )
+}
+
+/**
+ * What a yes over a landed account signs, under its title: the mode's line, then each connection it brings back onto that account,
+ * by its taf's name in planque's order. Drawn by the phone's own sheet and by a computer's ask alike.
+ */
+@Composable
+fun LandedLines(view: LandedView) {
+  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    landedModeLine(view.mode)?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+    Text(Words.Connect.landedBringsBack, style = scaled(14, color = Theme.ink))
+    view.list.forEach { move ->
+      Text("• " + move.taf.ifBlank { Words.Connect.freshNoTaf }, style = scaled(14, FontWeight.SemiBold, Theme.ink))
+    }
+  }
 }
 
 /** The account as the sheet names it: its name where planque has one, else the id or login the yes binds. */

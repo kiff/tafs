@@ -2884,6 +2884,17 @@ how many are open and how many are ready to draw (a frame was made for them, not
   byte for byte (`PlanqueClient.askedFreshBody`). The frame lists those connections by their tafs (`FreshMovesLines`, as the
   phone's own sheet does). The yes signs planque's connect-fresh with this phone's own hash, never the ask's
   (`AppModel.freshListSigned`, `PlanqueClient.approveAsked`). A list that can't be read, or that hashes otherwise, isn't drawn.
+- **The yes over the account a new sign-in landed on** (`connect-landed`): a computer asks for
+  `POST /v1/accounts/{tenant}/grants/{id}/connect-landed` on planque's own host, with the approve's body and `landed_sha256`,
+  the hash of the account, its mode and the connections it brings back as the computer drew them (`AskAct.PlanqueGrant` with
+  `landed`, `Asks.grantLandedAskable`): hashes only, never the account's name or login. The phone says it draws them
+  (`says=connect_landed`), so KIFF asks it for them. It reads the grant alone (`GET …/grants/{id}`, `fresh_landed`) and draws
+  the ask only where its own hash of that read (`LandedAccount.yesSha256`, by `vectors/fresh-landed.json`) makes the ask's body
+  byte for byte (`PlanqueClient.askedLandedBody`). The frame names the account and draws what the yes signs (`LandedLines`, as
+  the phone's own sheet does), all from this phone's read, never the computer's. The yes signs planque's connect-landed with
+  this phone's own hash, behind the approval key, naming the ask (`AppModel.sendLanded`, as the phone's own yes). With no frame
+  the card says why above Decline (`AppModel.askWhy`): it couldn't be checked (the sign-in couldn't be read), the account or the
+  connections changed (what the computer drew isn't what this phone reads), or it waited too long (past planque's `until`).
 - **A connection's approve at planque**: a computer asks for `POST /v1/accounts/{tenant}/grants/{id}/approve` on planque's own
   host, with a body that is exactly its own JCS bytes and hashes only: `digest` (64 lower-case hex) and, for a grant with a
   profile, `kiff_profile` with its `profile_sha256` alone, and no other field (`AskAct.PlanqueGrant`,

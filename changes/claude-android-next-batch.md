@@ -1,0 +1,1 @@
+- Android: when a computer asks for the yes over the account a new sign-in landed on, the phone draws that account from its own read and signs only its own hash of it; a request it can't check says why.

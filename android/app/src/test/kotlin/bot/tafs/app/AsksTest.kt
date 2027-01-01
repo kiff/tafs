@@ -96,6 +96,31 @@ class AsksTest {
     for ((why, ask) in never) assertNull(why, Asks.act(ask, kiff, tafs, gateway, planque))
   }
 
+  /**
+   * The yes over the account a new sign-in landed on, asked by a computer (planque's `connect-landed`): drawn only with the approve's
+   * JCS hashes and `landed_sha256`. An account's name, a login or anything else in it, a fresh list's hash, or no hash, is never
+   * drawn: the ask carries hashes only. Fails when the landed body check is dropped (plant: `grantLandedAskable` always true).
+   */
+  @Test fun aLandedAccountsAskCarriesItsHashAndNothingElse() {
+    val landed = "$planque/v1/accounts/t_01/grants/g_1/connect-landed"
+    val plain = """{"digest":"$hex","landed_sha256":"$hex3"}"""
+    val profiled = """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2"},"landed_sha256":"$hex3"}"""
+    assertEquals(AskAct.PlanqueGrant("t_01", "g_1", landed = true), Asks.act(asked(landed, plain), kiff, tafs, gateway, planque))
+    assertEquals(AskAct.PlanqueGrant("t_01", "g_1", landed = true), Asks.act(asked(landed, profiled), kiff, tafs, gateway, planque))
+    val never = mapOf(
+      "no hash" to asked(landed, """{"digest":"$hex"}"""),
+      "a fresh list's hash in its place" to asked(landed, """{"digest":"$hex","with_sha256":"$hex3"}"""),
+      "the account's name in it" to asked(landed, """{"account_name":"Demo Shop","digest":"$hex","landed_sha256":"$hex3"}"""),
+      "the account's login in it" to asked(landed, """{"digest":"$hex","landed_sha256":"$hex3","vendor_account":"acct_1"}"""),
+      "an upper-case hash" to asked(landed, """{"digest":"$hex","landed_sha256":"${hex3.uppercase()}"}"""),
+      "keys out of JCS order" to asked(landed, """{"landed_sha256":"$hex3","digest":"$hex"}"""),
+      "a hash named twice" to asked(landed, """{"digest":"$hex","landed_sha256":"$hex3","landed_sha256":"$hex3"}"""),
+      "a new sign-in's route carrying it" to asked("$planque/v1/accounts/t_01/grants/g_1/connect-fresh", plain),
+      "on KIFF's host" to asked("https://api.kiff.dev/v1/accounts/t_01/grants/g_1/connect-landed", plain),
+    )
+    for ((why, ask) in never) assertNull(why, Asks.act(ask, kiff, tafs, gateway, planque))
+  }
+
   @Test fun aConnectionsApproveIsPlanquesRouteWithItsJcsHashesOnly() {
     val plain = """{"digest":"$hex"}"""
     // A profile is named by its own hash alone: KIFF's words for it are the phone's to read, in its own language, and sign.

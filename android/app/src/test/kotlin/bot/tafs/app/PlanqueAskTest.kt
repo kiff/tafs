@@ -168,6 +168,105 @@ class PlanqueAskTest {
     assertTrue(transport.requestsTo(connectFresh).isEmpty())
   }
 
+  private val landedUrl = "https://planque.kiff.dev/v1/accounts/t_01/grants/g1/connect-landed"
+  private val connectLanded = "POST /v1/accounts/t_01/grants/g1/connect-landed"
+  private val landedMoves = listOf(bot.tafs.app.kiff.FreshMove("g1", "Mail"))
+  private val landedSha = bot.tafs.app.kiff.LandedAccount.sha256("acct_1Synthetic0A", "test", landedMoves)
+  private fun landedBody(sha: String) = """{"digest":"${digestOf(request)}","landed_sha256":"$sha"}"""
+  private fun landedGrant(sha: String = landedSha, until: String = "2026-12-18T15:00:00Z") = grant("signed_in").dropLast(1) +
+    ""","fresh_landed":{"account_name":"Demo Shop","vendor_account":"acct_1Synthetic0A","mode":"test",""" +
+    """"list":[{"id":"g1","taf":"Mail"}],"landed_sha256":"$sha","until":"$until"}}"""
+
+  /**
+   * A computer's ask for the yes over the account a new sign-in landed on (`connect-landed`): this phone reads the grant alone, draws
+   * the account from that read (the ask carries hashes only, and the account's name is in planque's answer alone), and signs
+   * planque's connect-landed with its own hash of what it drew, naming the ask, behind the approval key and never a window. Fails
+   * when the route is dropped, or the phone signs the ask's hash in place of its own (plants in the PR).
+   */
+  @Test fun aLandedAccountsAskIsDrawnFromThisPhonesOwnReadAndSignedOverItsOwnHash() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(landedBody(landedSha), landedUrl)))
+    transport.answer(alone, 200, landedGrant())
+    transport.answer(connectLanded, 200, """{"status":"connected"}""")
+    val m = model(status = "signed_in")
+    m.loadAsks()
+    assertEquals(AskAct.PlanqueGrant("t_01", "g1", landed = true), m.askAct(m.asks.value.single()))
+    val frame = m.askFrames.value["ask_1"] as AskFrame.Grant
+    assertEquals("the account from this phone's own read", "Demo Shop", frame.landed?.accountName)
+    assertEquals(landedMoves, frame.landed?.list)
+    assertNull(m.askWhy.value["ask_1"])
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    assertTrue("askError: ${m.askError.value}", m.approveAsk(m.asks.value.single(), Words.Connect.landedYes))
+    val sent = transport.requestsTo(connectLanded).single()
+    assertArrayEquals("the ask's own bytes, this phone's hash in them", landedBody(landedSha).toByteArray(), sent.body)
+    assertEquals("ask_1", sent.headers[Asks.HEADER])
+    val signature = sent.headers["Planque-Device-Signature"]!!
+    assertTrue("signed by the approval key, never a window's tap: $signature", signature.contains(",v1=") && !signature.contains(",w="))
+    assertTrue("never an approve or a new sign-in", transport.requestsTo(approve).isEmpty() && transport.requestsTo(connectFresh).isEmpty())
+    assertEquals("one fingerprint", 1, auth.fingerprints.size)
+  }
+
+  /**
+   * What the computer hashed isn't what this phone reads: no frame, so no Approve, the card says it changed in the shared words,
+   * and a tap sends nothing. Fails when the body check is dropped (plant: the ask drawn whatever its bytes).
+   */
+  @Test fun aLandedAsksHashThatIsntThisPhonesIsNotDrawnAndSaysItChanged() = runTest {
+    val other = bot.tafs.app.kiff.LandedAccount.sha256("acct_2Other0B", "test", landedMoves)
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(landedBody(other), landedUrl)))
+    transport.answer(alone, 200, landedGrant())
+    val m = model(status = "signed_in")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertEquals(Words.Connect.landedChanged, m.askWhy.value["ask_1"])
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.landedYes))
+    assertTrue(transport.requestsTo(connectLanded).isEmpty())
+  }
+
+  /** planque's own hash isn't the one this phone works out of what it would draw: no frame, said to have changed, nothing sent. */
+  @Test fun aLandedAskWhosePlanqueHashIsntThisPhonesIsNotDrawn() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(landedBody(landedSha), landedUrl)))
+    transport.answer(alone, 200, landedGrant(sha = "0".repeat(64)))
+    val m = model(status = "signed_in")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertEquals(Words.Connect.landedChanged, m.askWhy.value["ask_1"])
+    assertTrue(transport.requestsTo(connectLanded).isEmpty())
+  }
+
+  /** The sign-in can't be read here: no frame, and the card says it couldn't be checked, never that there's nothing to approve. */
+  @Test fun aLandedAskWhoseAccountCantBeReadSaysSo() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(landedBody(landedSha), landedUrl)))
+    transport.answer(alone, 503, """{"error":"unavailable"}""")
+    val m = model(status = "signed_in")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertEquals(Words.Approval.digestUnchecked, m.askWhy.value["ask_1"])
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.landedYes))
+    assertTrue(transport.requestsTo(connectLanded).isEmpty())
+  }
+
+  /** It waited past planque's end for it: no frame, and the card says it waited too long. */
+  @Test fun aLandedAskPastItsTimeSaysSo() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(landedBody(landedSha), landedUrl)))
+    transport.answer(alone, 200, landedGrant(until = "2026-12-18T13:59:00Z"))
+    val m = model(status = "signed_in")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertEquals(Words.Connect.landedExpired, m.askWhy.value["ask_1"])
+    assertTrue(transport.requestsTo(connectLanded).isEmpty())
+  }
+
+  /** One grant, one yes: the same body asked on another grant's route isn't drawn, and nothing is sent to either. */
+  @Test fun aLandedAskForOneGrantIsNeverDrawnOnAnother() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(landedBody(landedSha), "https://planque.kiff.dev/v1/accounts/t_01/grants/g2/connect-landed")))
+    transport.answer(alone, 200, landedGrant())
+    val m = model(status = "signed_in")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.landedYes))
+    assertTrue(transport.requestsTo(connectLanded).isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/accounts/t_01/grants/g2/connect-landed").isEmpty())
+  }
+
   /**
    * The body a profile grant's ask carries: its digest and its profile's own hash alone, never KIFF's words (a computer can't know
    * them in the phone's language). A grant in the owner's own Chrome gives none: its approve carries this phone's sites signature.
