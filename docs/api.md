@@ -1013,6 +1013,21 @@ before, with no hash. On Android every way in reads it first (a taf's Connect ag
 Coach's own sign-in card, the list's Approve), and a new sign-in whose list wasn't read for that yes sends nothing, whoever
 asked for it: `AppModel.connectAfterFreshList`, `AppModel.connect` (`freshListCheck`), `FreshSignInSheet`,
 `FreshMoves.sha256`.
+**The account it landed on, before anything moves:** where the connection server holds a sign-in after the vendor's page for
+its person's yes, the confirm answers `signed_in` with `fresh_landed`, and nothing is connected yet. The app reads the grant
+alone again, which serves `fresh_landed`: the account's name to read (`account_name`, shown and never bound), the vendor's
+own id for it or its login (`vendor_account`), its `mode` (`live`, `test`, `unread` for an app with modes that didn't say,
+`none` for one without), the connections the yes brings back (`list`, as `fresh_moves`), their hash `landed_sha256`, and
+`until`. A sheet names the account ("You signed in to {app} as {account}."), says its mode, and lists what it brings back,
+in the shared words (`connect.landed_*`); **Yes, use this account** goes on to the fingerprint and **Not this account** sends
+nothing. The yes is `POST …/grants/{id}/connect-landed` with `{digest, kiff_profile?, landed_sha256}`, signed by the approval
+key behind its own fingerprint, never inside a window; `landed_sha256` is the app's own hash of what it drew (sha256,
+lowercase hex, of the JCS bytes of `{"account", "list", "mode"}`, `list` being the list's own hash; the shared cases are
+`vectors/fresh-landed.json`). The app sends no yes where the server served no hash (the list couldn't be read: read it
+again) or where its own hash isn't the server's. The server refuses a yes over anything that moved since
+(`fresh_landed_changed`), one after the hold ran out (`fresh_landed_expired`), and an account it can't name
+(`fresh_landed_unnamed`); the app says each in the shared words. On Android: `AppModel.landedYes`, `LandedAccountSheet`,
+`LandedAccount.yesSha256`, `PlanqueClient.connectLanded`.
 Once the fresh sign-in is connected, the app reads the Setup page again with `?connected_again=<grant>`. When planque
 names the account it's on now (the grant's `account_name`) and the tafs that use it (`used_by`), the page answers
 `connected_again: {grant, words}`, for example "Gmail is connected again as name@example.com. These tafs use it now: …".
