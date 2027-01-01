@@ -1017,6 +1017,11 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
 - **A reply typed in its chat goes to it.** The person's message into the chat the question waits in, with no files, is
   their answer, in their words, and the run goes on where it stopped (kiff/agents' `wroteInstead`), with its request,
   its work and its counts. A spoken reply goes the same way: it's words, so it's not refused as `needs_your_phone`.
+- **The app names the question a line answers.** Where the last card a taf's chat draws (held calls counted) is its open
+  question, a line typed with no files goes on `POST …/messages` alone, never streamed or steered, with
+  `answers: {run, card}`: the run that asked and the card's id, as the thread served them. tafs cloud takes it as that
+  question's answer only where it still waits; anywhere else the line goes to the live chat, with nothing answered.
+  Android sends it (`AppState.openQuestion`); the other apps follow their own change.
 - **A choice** is `POST …/components/{id}/answer {answer, session}`, the option's value, typed or spoken. tafs cloud
   sends it with the question's own chat (`session_id`): kiff/agents refuses it from any other (409 `other_session`).
 - **Only the person the run acts for answers it**, as their own chat's message. Home lists it in Needs you for them
