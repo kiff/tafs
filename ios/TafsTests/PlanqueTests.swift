@@ -2148,6 +2148,21 @@ extension PlanqueTests {
         }
     }
 
+    /// The hash a yes over the account a new sign-in landed on signs, by the shared cases (vectors/fresh-landed.json): the list's
+    /// own hash and the whole one, each as planque works it out.
+    func testTheLandedAccountsHashIsTheSharedVectors() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let vector = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("vectors/fresh-landed.json"))) as? [String: Any])
+        let cases = try XCTUnwrap(vector["cases"] as? [[String: Any]])
+        XCTAssertFalse(cases.isEmpty)
+        for c in cases {
+            let name = c["name"] as? String ?? ""
+            let moves = (c["moves"] as? [[String: String]] ?? []).map { FreshMove(id: $0["id"] ?? "", taf: $0["taf"] ?? "") }
+            XCTAssertEqual(FreshMoves.sha256(moves), c["list_sha256"] as? String, name)
+            XCTAssertEqual(FreshLanded.sha256(account: c["account"] as? String ?? "", mode: c["mode"] as? String ?? "", moves: moves), c["sha256"] as? String, name)
+        }
+    }
+
     /// The grant read alone carries the list, outside what its digest covers; the yes over it sends this phone's own hash of
     /// it, on `connect-fresh` alone, and none where no list was drawn.
     func testAFreshYesSendsTheHashOfTheListItDrewOnConnectFreshAlone() async throws {

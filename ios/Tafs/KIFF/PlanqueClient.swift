@@ -1449,3 +1449,15 @@ enum FreshMoves {
         return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
+
+/// The hash a yes over the account a new sign-in landed on signs (`landed_sha256`), as planque works it out: sha256, lowercase
+/// hex, of the JCS bytes of {"account": the vendor's own id for the account or its login, "list": the hash of the connections
+/// it moves (`FreshMoves.sha256`), "mode": "live", "test", "unread" or "none"}. A display name is drawn and never hashed,
+/// since two accounts can share one. The shared cases are `vectors/fresh-landed.json`.
+enum FreshLanded {
+    static func sha256(account: String, mode: String, moves: [FreshMove]) -> String? {
+        let value = JCS.Value.object(["account": .string(account), "list": .string(FreshMoves.sha256(moves)), "mode": .string(mode)])
+        guard let bytes = try? JCS.canonical(value) else { return nil }
+        return SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+    }
+}
