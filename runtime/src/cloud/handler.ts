@@ -7616,14 +7616,14 @@ const showingOf = (component: string, c: ThreadComponent): string => `${componen
  * check reads that answer, so a showing is checked afresh. Keyed by the draft alone, the refusal kept from the first
  * showing was drawn on the next one, and Coach was told nothing: the phone had nothing to approve, and Coach waited.
  */
+const precheckKeys = {
+  claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck#${draft}#${version}#${session}#${showing}`,
+  told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck-told#${draft}#${version}#${session}#${showing}`,
+};
 /** Where a whole card's check of what its apps send outside is told once, for a draft's version and a showing (markJob). */
 const sendingKeys = {
   claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-sending#${draft}#${version}#${session}#${showing}`,
   told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-sending-told#${draft}#${version}#${session}#${showing}`,
-};
-const precheckKeys = {
-  claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck#${draft}#${version}#${session}#${showing}`,
-  told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck-told#${draft}#${version}#${session}#${showing}`,
 };
 /** A refusal Coach was told on a chat's read: its answer, so every phone draws the card as answered. */
 /** `told` is false from when an answer is kept until Coach has it; absent on one kept once Coach had it. */
