@@ -7640,7 +7640,7 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       expect(told.startsWith("failed: Fix this and show the approval again, with a new draft: ")).toBe(true);
       expect(told).toMatch(/kickoff/);
       expect(told).toMatch(/sources|source/);
-      expect(told).toMatch(/leave check out/);
+      expect(told).toMatch(/leave checks out/);
       await card(j);
       expect(j.answers()).toBe(1);
       expect(await j.yes()).toEqual(TAKEN);
@@ -7894,10 +7894,10 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
         return String(j.w.told()?.answer);
       };
       const few = await faulty(2), many = await faulty(17);
-      expect(few).toMatch(/keep the job's instructions to .*leave check out\. disclose names send_mail, which .* as the result's tools do$/);
+      expect(few).toMatch(/keep the job's instructions to .*leave checks out\. disclose names send_mail, which .* as the result's tools do$/);
       expect(few).not.toMatch(/more to fix/);
       expect([...many].length).toBeLessThanOrEqual(2000);
-      expect(many).toMatch(/keep the job's instructions to .*leave check out\. 1 more to fix after these$/);
+      expect(many).toMatch(/keep the job's instructions to .*leave checks out\. 1 more to fix after these$/);
     });
   });
 

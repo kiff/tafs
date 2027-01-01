@@ -20017,7 +20017,7 @@ export async function itemsReach(taf: Taf, tenant: string, doorStore: DoorsDeps[
   return tafReach({
     tools: taf.tools, appEvents: taf.appEvents, doors,
     // Whether it reads any list now or once did: one is enough to make it read what others write.
-    check: listsOf(taf)[0] ?? listsOf(taf.checkDropped)[0] ?? versions.map((k) => listsOf(k)).find((l) => l.length)?.[0],
+    check: listsOf(taf)[0] ?? taf.checkDropped ?? versions.map((k) => listsOf(k)).find((l) => l.length)?.[0],
     wakes: versions.flatMap((k) => k.wakes ?? []),
     sources: taf.work?.sources?.length ?? 0,
   }, () => false);
