@@ -7427,6 +7427,8 @@ final class AppModel: ObservableObject {
         func current() -> Bool { gen == accountGeneration }
         chatErrors[tafID] = nil
         let latest = chats[tafID]?.map(\.at).max()
+        // The card above the input when the person sent, before their own line stands below it.
+        let answers = files.isEmpty ? Self.openQuestionAbove(chatItems(tafID)) : nil
         let pending = TafsCloud.ChatMessage(at: SentMessages.stamp(after: latest, now: clock()), from: .owner, text: text, session: "pending",
                                             attachments: files)
         chats[tafID, default: []].append(pending)
@@ -7506,7 +7508,8 @@ final class AppModel: ObservableObject {
             // Streamed, so the taf's words show as it writes them (#64); sent plainly
             // when the stream can't open.
             // A trial's turn runs in the background, and its chat reloads as it goes.
-            if trialChats[tafID] == nil, let events = try await openStream(c.id, text: text, files: files, messageID: messageID) {
+            // A line under an open question goes plainly with it: the stream refuses one (`answers_not_streamed`).
+            if trialChats[tafID] == nil, answers == nil, let events = try await openStream(c.id, text: text, files: files, messageID: messageID) {
                 guard current() else { return .notTried }
                 chatStates[tafID, default: ChatState()].awaiting = clock()
                 chatStates[tafID]?.live = LiveAnswer(started: clock())
@@ -7519,7 +7522,7 @@ final class AppModel: ObservableObject {
             if trialChats[tafID] != nil {
                 _ = try await cloud.trialMessage(c.id, text: text)
             } else {
-                let sent = try await cloud.sendMessage(c.id, text: text, files: files, messageID: messageID)
+                let sent = try await cloud.sendMessage(c.id, text: text, files: files, messageID: messageID, answers: answers)
                 if current(), let id = sent.message?.id { markSent(pending.id, serverID: id, in: tafID) }
             }
             guard current() else { return .notTried }
@@ -8424,6 +8427,18 @@ final class AppModel: ObservableObject {
     /// since the thread's first message, each as one line. A held call stays where the
     /// taf made it (kiff/tafs#206): after the words it wrote before it, never by clock
     /// alone. The answer streaming now comes last, in the order it came.
+    /// The taf's question a typed line answers: walking back from the input past the person's own lines (sent, pending or failed),
+    /// the first thing the taf drew, where it's its question still waiting and the thread named its run. A message, card or held
+    /// call of the taf's after it, an answered one, or one with no run, is none, and the line goes as any.
+    nonisolated static func openQuestionAbove(_ items: [ChatItem]) -> TafsCloud.ChatAnswers? {
+        let tafs = items.last { item in
+            if case .message(let m) = item, m.from == .owner { return false }
+            return true
+        }
+        guard case .question(let card)? = tafs, card.answered == nil, !card.run.isEmpty else { return nil }
+        return TafsCloud.ChatAnswers(run: card.run, card: card.id)
+    }
+
     func chatItems(_ tafID: UUID) -> [ChatItem] {
         let messages = chats[tafID] ?? []
         let held = heldCalls(for: tafID)

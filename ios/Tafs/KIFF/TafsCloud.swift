@@ -1794,6 +1794,14 @@ final class TafsCloud {
         static let new = ChatTarget(newChat: true)
     }
 
+    /// The taf's question a typed line answers (`answers`), by its run and its card, as the thread served them: sent only on the
+    /// plain route, with the person's words alone, where the last card above the input is that question still open. tafs cloud
+    /// takes it to the run that asked, or to the live chat as any line where that run no longer waits on it.
+    struct ChatAnswers: Encodable, Equatable {
+        let run: String
+        let card: String
+    }
+
     /// A message as tafs cloud takes it: the live chat unless it names one or asks for a new one.
     private struct MessageBody: Encodable {
         let text: String
@@ -1804,13 +1812,16 @@ final class TafsCloud {
         let attachments: [String]?
         /// The message's own id, the same on the stream and the plain send that takes its place.
         let clientMessageID: String?
+        /// The open question it answers, where one stands above the input (`ChatAnswers`).
+        let answers: ChatAnswers?
         enum CodingKeys: String, CodingKey {
             case text, session, attachments, newChat = "new_chat", newChatAfterHandover = "new_chat_after_handover"
-            case clientMessageID = "client_message_id"
+            case clientMessageID = "client_message_id", answers
         }
 
-        init(_ text: String, _ target: ChatTarget, files: [AttachmentRef] = [], messageID: UUID? = nil) {
+        init(_ text: String, _ target: ChatTarget, files: [AttachmentRef] = [], messageID: UUID? = nil, answers: ChatAnswers? = nil) {
             self.text = text
+            self.answers = files.isEmpty ? answers : nil
             clientMessageID = TafsCloud.messageID(messageID)
             session = target.session
             newChat = target.newChat ? true : nil
@@ -2065,9 +2076,10 @@ final class TafsCloud {
 
     /// Sends the owner's message: into the taf's current run, or a new one.
     /// `messageID`: the message's own id, as on its stream, so a message sent again is acted on once.
+    /// `answers`: the open question the line answers, sent here alone, never on the stream (`ChatAnswers`).
     func sendMessage(_ id: String, text: String, to target: ChatTarget = .live, files: [AttachmentRef] = [],
-                     messageID: UUID? = nil) async throws -> Sent {
-        try await send("POST", "/v1/tafs/\(escaped(id))/messages", body: MessageBody(text, target, files: files, messageID: messageID))
+                     messageID: UUID? = nil, answers: ChatAnswers? = nil) async throws -> Sent {
+        try await send("POST", "/v1/tafs/\(escaped(id))/messages", body: MessageBody(text, target, files: files, messageID: messageID, answers: answers))
     }
 
     /// 409: this message's id (`client_message_id`) was already used for another message.
