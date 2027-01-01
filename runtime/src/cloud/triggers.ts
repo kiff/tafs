@@ -32,6 +32,8 @@ export interface PlannedSchedule {
   at?: string;
   busy: "skip" | "latest";
   skip?: string[];
+  /** Its lists, written as `listsField` writes them: one as `check`, several as `checks`. */
+  check?: Check;
   checks?: Check[];
 }
 
@@ -106,6 +108,15 @@ function canonicalArgs(v: unknown): unknown {
  */
 export function listsOf(v: { check?: Check; checks?: Check[] } | undefined): Check[] {
   return v?.checks?.length ? v.checks : v?.check ? [v.check] : [];
+}
+
+/**
+ * Lists as they're written: one as `check`, as a taf, a dial and a schedule have always kept it, so a taf that reads one list
+ * is written as it was; several as `checks`; none, neither. Both fields are set, the other one undefined, so a spread over a
+ * record that had the other form leaves no stale one behind.
+ */
+export function listsField(lists: Check[]): { check: Check | undefined; checks: Check[] | undefined } {
+  return lists.length === 1 ? { check: lists[0], checks: undefined } : { check: undefined, checks: lists.length ? lists : undefined };
 }
 
 /**
@@ -215,7 +226,7 @@ export function schedulesOf(t: Trigger, busy: "skip" | "latest" = "skip"): Plann
     if (!t.operation || !t.cursor) throw new TriggerError("an app check names its read and the field it compares");
     const n = every(t.every_minutes);
     return [{ kind: "cron", cron: n < 60 ? `*/${n} * * * *` : `0 */${n / 60} * * *`, ...base,
-      checks: [{ tool: t.operation, arguments: t.args ?? {}, items: t.items ?? "", cursor: t.cursor }] }];
+      check: { tool: t.operation, arguments: t.args ?? {}, items: t.items ?? "", cursor: t.cursor } }];
   }
   switch (t.form) {
     case "daily": { const { h, m } = time(t.at, "at"); return [{ kind: "cron", cron: `${m} ${h} * * *`, ...base }]; }
@@ -267,7 +278,7 @@ export function schedulesOf(t: Trigger, busy: "skip" | "latest" = "skip"): Plann
  * keeps one timetable, which reads all its lists, and more is refused with the nearest one, never merged silently.
  */
 export function plannedOf(wakes: Trigger[], busy: "skip" | "latest" = "skip", checks: Check[] = []): PlannedSchedule[] {
-  const planned = wakes.flatMap((t) => schedulesOf(t, busy).map((p) => (checks.length && t.kind === "schedule" ? { ...p, checks } : p)));
+  const planned = wakes.flatMap((t) => schedulesOf(t, busy).map((p) => (checks.length && t.kind === "schedule" ? { ...p, ...listsField(checks) } : p)));
   if (checks.length && planned.length > 1) {
     throw new TriggerError("a taf that checks its work first keeps one timetable, since two would hand it the same work twice",
       oneTimetable(wakes.filter((t) => t.kind === "schedule" || t.kind === "app_check")));

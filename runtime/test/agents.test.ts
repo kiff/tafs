@@ -251,6 +251,23 @@ describe("kiff/agents client", () => {
     for (const x of sent) expect((JSON.parse(x.body ?? "") as { check: unknown }).check).toEqual({ tool: "list_invoices_iyjq", arguments: {}, items: "data", cursor: "created" });
   });
 
+  // A taf that waits for an answer reads where it comes, beside its work: a schedule with several lists sends them as
+  // `checks`, each without its connection; one list goes as `check`, exactly as a schedule always has, for any kiff/agents.
+  it("sends one list as check and several as checks, each without its connection", async () => {
+    const { agents, sent } = server((s) => new Response(s.body ?? "{}", { status: s.method === "POST" ? 201 : 200 }));
+    const work = { tool: "list_invoices_iyjq", arguments: {}, items: "data", cursor: "created", grant: "grt_iyjqR4tNp8" };
+    const answers = { tool: "list_messages_m4ql", arguments: { folder: "inbox" }, items: "value", cursor: "receivedDateTime", grant: "grt_m4qlZ9xWb2" };
+    const base = { id: "taf1", agent: "taf1", cron: "0 * * * *", input: "Work the queue.", enabled: true };
+    await agents.createSchedule("t_acme", { ...base, checks: [work, answers] });
+    await agents.createSchedule("t_acme", { ...base, checks: [work] });
+    const [two, one] = sent.map((x) => JSON.parse(x.body ?? "") as { check?: unknown; checks?: unknown });
+    expect(two).toMatchObject({ checks: [{ tool: "list_invoices_iyjq", arguments: {}, items: "data", cursor: "created" },
+      { tool: "list_messages_m4ql", arguments: { folder: "inbox" }, items: "value", cursor: "receivedDateTime" }] });
+    expect(two!.check).toBeUndefined();
+    expect(one).toMatchObject({ check: { tool: "list_invoices_iyjq", arguments: {}, items: "data", cursor: "created" } });
+    expect(one!.checks).toBeUndefined();
+  });
+
   it("never sends an id that isn't one", async () => {
     const { agents, sent } = server();
     for (const id of ["", ".", "..", "../agents", "a/b", "a b", "x".repeat(129)]) {

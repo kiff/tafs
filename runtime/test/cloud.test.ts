@@ -5713,6 +5713,29 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(starter.body.error).toContain("job of its own");
   });
 
+  // A job that watches cancellations and waits for the customer's answer reads both lists, on one yes: the new taf's
+  // schedule carries each, each one's first as its card said, and a run begins when any of them lists something new.
+  it("makes a new taf that reads a few lists, each on its one schedule, and refuses a card with both forms or one list twice", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    const answers = { ...WORK_CHECK, arguments: { status: "answered" }, cursor: "updated" };
+    const r = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, check: undefined, checks: [WORK_CHECK, answers] } }, "the open refund requests");
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    const lists = [{ ...WORK_CHECK, first: "all" }, { ...answers, first: "all" }];
+    const s = w.agents.schedules.get(`t_acme|${NEW}`)!;
+    expect(s).toMatchObject({ cron: "*/30 * * * *", enabled: true, checks: lists });
+    expect(s.check).toBeUndefined();
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.checks).toEqual(lists);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.check).toBeUndefined();
+    w.agents.setupDrafts.set("drf_s2", { tenant: "t_acme", agent: "leads-x" });
+    for (const body of [{ check: WORK_CHECK, checks: [answers] }, { checks: [WORK_CHECK, { ...WORK_CHECK }] }]) {
+      const bad = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, check: undefined, name: "Leads", draft_id: "drf_s2", ...body } });
+      expect(bad.status).toBe(400);
+      expect(bad.body.error).toMatch(body.check ? /send checks alone/ : /checks\[1\] reads the same list/);
+    }
+    expect(w.agents.schedules.get(`t_acme|${NEW2}`)).toBeUndefined();
+  });
+
   it("creates the schedule with the check, and where its card said it works at once, the first check hands the open queue, fired through the schedule, never a run of its own", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
@@ -9644,6 +9667,40 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   // Row 24: from the app, with the person's session, whose a read is comes from planque's list of the connection's
   // tools, not from its name: planque keeps a plain name (`drive_upload_file`) until another connection holds it, and
   // two connections can share four letters. A check sent back as the version has it isn't read again.
+  // A job that waits for somebody's answer reads where it comes, beside the work it watches: one timetable reads each list,
+  // and a run begins when any lists something new. A taf with one list is written as it always was.
+  it("a dial with a few lists: one timetable reads them all, one list stays written as check, and a fifth or the same list twice is refused", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    // Its read is one of its tools, as Coach's result named them.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, tools: [WORK_TOOL] });
+    const answers = { ...WORK_CHECK, arguments: { status: "answered" }, cursor: "updated" };
+    const lists = [WORK_CHECK, answers];
+    const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "weekdays", at: "10:00" }], busy: "skip", results: ["app"], checks: lists } });
+    expect(put.status, JSON.stringify(put.body)).toBe(200);
+    expect(put.body.words[0]).toBe("Weekdays at 10:00 · UTC · checks for new work first");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${put.body.version}/live`, { token: "ana" })).status).toBe(200);
+    const s = w.agents.schedules.get(`t_acme|${RAE}`)!;
+    expect(s).toMatchObject({ cron: "0 10 * * 1-5", checks: lists });
+    expect(s.check).toBeUndefined();
+    const knob = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
+    expect(knob.body.setting.checks).toEqual(lists);
+    // Back to one list: written as check, with no stale checks left beside it.
+    const one = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "weekdays", at: "10:00" }], busy: "skip", results: ["app"], checks: [WORK_CHECK] } });
+    expect(one.status, JSON.stringify(one.body)).toBe(200);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${one.body.version}/live`, { token: "ana" })).status).toBe(200);
+    const s1 = w.agents.schedules.get(`t_acme|${RAE}`)!;
+    expect(s1.check).toEqual(WORK_CHECK);
+    expect(s1.checks).toBeUndefined();
+    // A fifth list, and the same list twice, are refused, and nothing is made.
+    const five = [1, 2, 3, 4, 5].map((n) => ({ ...WORK_CHECK, arguments: { status: `s${n}` } }));
+    for (const checks of [five, [WORK_CHECK, { ...WORK_CHECK }]]) {
+      const r = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "weekdays", at: "10:00" }], busy: "skip", results: ["app"], checks } });
+      expect(r.status).toBe(400);
+      expect(r.body.error).toMatch(checks === five ? /checks is at most 4 reads/ : /checks\[1\] reads the same list/);
+    }
+  });
+
   it("checks a dial's read against planque's list of the connection's tools, from the app", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
@@ -12059,7 +12116,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const dial = async (made: Awaited<ReturnType<typeof madeUnder>>, args: object, session?: string) => {
       const kiff = made.deps.fetch!;
       const as = (async (url: string, init?: RequestInit) => (String(url).endsWith("/v1/coach/act") ? new Response(JSON.stringify({ use: true, oversee: true, manage: true })) : kiff(url, init))) as typeof fetch;
-      const said = await coachTool("taf_dial", { taf: NEW, ...args }, { ...callOf, ...(session ? { session } : {}) }, { ...made.deps, fetch: as }) as { check_reads: string | null; check_left_out?: string };
+      const said = await coachTool("taf_dial", { taf: NEW, ...args }, { ...callOf, ...(session ? { session } : {}) }, { ...made.deps, fetch: as }) as { check_reads: string[] | null; check_left_out?: string };
       return { said, knob: Object.values(made.w.tafs.held.get(`t_acme#${NEW}`)!.knobs!).at(-1)! };
     };
     // Said in the chat its rules were agreed in, and in a later one that agreed none.
@@ -12075,7 +12132,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(next.said).not.toHaveProperty("check_left_out");
       expect(next.knob).toMatchObject({ unchecked: "asks" });
       const read = await dial(made, { wakes: daily, check: { ...WORK_CHECK, tool: other } }, made.chat);
-      expect(read.said).toMatchObject({ check_reads: other });
+      expect(read.said).toMatchObject({ check_reads: [other] });
       expect(read.knob).toMatchObject({ check: { tool: other } });
       expect(read.knob).not.toHaveProperty("unchecked");
     }
@@ -16283,17 +16340,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@11", "the-dial@23"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@11", "the-dial@24"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@11", "the-dial@23"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@11", "the-dial@24"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@11", "the-dial@23"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@11", "the-dial@24"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@11", "the-dial@23", "halting@3"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@11", "the-dial@24", "halting@3"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {

@@ -1,0 +1,1 @@
+A taf can read a few lists on its one timetable, up to four: one for each list that brings it work, an answer it waits for among them. A firing reads each, and a run begins when any of them lists something new. So a taf that asks somebody something is woken by their answer, beside the work it watches. A taf with one list works and is kept exactly as before.

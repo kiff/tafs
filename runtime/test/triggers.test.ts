@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkOf, instantIn, nearestEvery, onceOver, placedWords, plannedOf, schedulesOf, stillToCome, TriggerError, triggerOf, triggerWords, wakeOf, type Trigger } from "../src/cloud/triggers.js";
+import { checkOf, checksOf, listsField, listsOf, MAX_CHECKS, instantIn, nearestEvery, onceOver, placedWords, plannedOf, schedulesOf, stillToCome, TriggerError, triggerOf, triggerWords, wakeOf, type Trigger } from "../src/cloud/triggers.js";
 import { sameCron } from "../src/cloud/cron.js";
 import { hasOwnWords, type Lang, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
@@ -198,15 +198,15 @@ describe("a taf that checks its work first", () => {
 
   it("puts the taf's check on each schedule trigger's schedule, and leaves an app check's own", () => {
     const appCheck: Trigger = { kind: "app_check", operation: "list_charges", items: "data", cursor: "created", every_minutes: 30 };
-    expect(plannedOf([{ kind: "schedule", form: "weekdays", at: "09:00" }, { kind: "door" }], "skip", check)).toEqual([{ kind: "cron", cron: "0 9 * * 1-5", busy: "skip", check }]);
-    expect(plannedOf([appCheck], "skip", check)[0]!.check).toEqual({ tool: "list_charges", arguments: {}, items: "data", cursor: "created" });
+    expect(plannedOf([{ kind: "schedule", form: "weekdays", at: "09:00" }, { kind: "door" }], "skip", [check])).toEqual([{ kind: "cron", cron: "0 9 * * 1-5", busy: "skip", check }]);
+    expect(plannedOf([appCheck], "skip", [check])[0]!.check).toEqual({ tool: "list_charges", arguments: {}, items: "data", cursor: "created" });
     // Without a check, nothing changes: as many schedules as the triggers make.
     expect(plannedOf([{ kind: "schedule", form: "times_a_day", times: ["09:00", "12:30"] }]).map((p) => p.cron)).toEqual(["0 9 * * *", "30 12 * * *"]);
   });
 
   it("keeps one timetable: more is refused with the nearest one in words, never merged", () => {
     const refused = (wakes: Trigger[]) => {
-      try { plannedOf(wakes, "skip", check); } catch (err) { return err instanceof TriggerError ? err.nearest : "not a TriggerError"; }
+      try { plannedOf(wakes, "skip", [check]); } catch (err) { return err instanceof TriggerError ? err.nearest : "not a TriggerError"; }
       return "kept";
     };
     expect(refused([{ kind: "schedule", form: "times_a_day", times: ["09:00", "12:30", "17:00"] }])).toBe("one list of times on the same minute: every day at 09:00, 12:00 and 17:00");
@@ -242,5 +242,51 @@ describe("how often, in words", () => {
     expect(triggerWords({ kind: "schedule", form: "every", every_minutes: 120, between: { from: "09:00", to: "17:00" }, days: ["mon"] }, "en")).toMatch(/^Every 2 hours from 09:00 to 17:00/);
     expect(triggerWords({ kind: "app_check", operation: "disputes", every_minutes: 240 } as Trigger)).toBe("Checks disputes every 4 hours, and works only on what's new");
     expect(triggerWords({ kind: "app_check", operation: "disputes", every_minutes: 60 } as Trigger, "de")).toBe("Prüft disputes jede Stunde und bearbeitet nur Neues");
+  });
+});
+
+// A job that waits for somebody's answer reads where it comes, beside the work it watches: a few lists on one timetable.
+describe("a taf that reads a few lists", () => {
+  const work = { tool: "list_subscriptions", arguments: { status: "canceled" }, items: "data", cursor: "created" };
+  const answers = { tool: "list_messages", arguments: { folder: "inbox" }, items: "value", cursor: "receivedDateTime" };
+
+  it("takes checks, 1 to 4, each held as one check is, and one check as a list of one", () => {
+    expect(checksOf({ checks: [work, answers] })).toEqual([work, answers]);
+    expect(checksOf({ check: work })).toEqual([work]);
+    expect(MAX_CHECKS).toBe(4);
+    expect(checksOf({ checks: [1, 2, 3, 4].map((n) => ({ ...answers, arguments: { folder: `f${n}` } })) })).toHaveLength(4);
+  });
+
+  it("refuses a fifth list, none, both forms at once, and names the list that's wrong", () => {
+    const five = [1, 2, 3, 4, 5].map((n) => ({ ...answers, arguments: { folder: `f${n}` } }));
+    expect(() => checksOf({ checks: five })).toThrow("checks is at most 4 reads");
+    expect(() => checksOf({ checks: [] })).toThrow("checks is a list of 1 to 4 reads");
+    expect(() => checksOf({ check: work, checks: [answers] })).toThrow("send checks alone");
+    expect(() => checksOf({ checks: [work, { ...answers, cursor: "" }] })).toThrow(/^checks\[1\]: check\.cursor/);
+    expect(() => checksOf({ checks: [work, answers] }, ["list_subscriptions"])).toThrow(/^checks\[1\]: check\.tool names list_messages/);
+  });
+
+  it("refuses the same list twice as kiff/agents counts it, whatever its connection or the order of its arguments", () => {
+    const again = { ...work, arguments: { status: "canceled" }, grant: "grt_other" };
+    expect(() => checksOf({ checks: [work, again] })).toThrow("checks[1] reads the same list as one before it");
+    const reordered = { ...answers, arguments: { top: 10, folder: "inbox" } };
+    expect(() => checksOf({ checks: [{ ...answers, arguments: { folder: "inbox", top: 10 } }, reordered] })).toThrow("checks[1] reads the same list");
+    // Another field it's read by is another list.
+    expect(checksOf({ checks: [work, { ...work, cursor: "canceled_at" }] })).toHaveLength(2);
+  });
+
+  it("reads a stored record's lists in either form, and writes one as check and several as checks", () => {
+    expect(listsOf({ check: work })).toEqual([work]);
+    expect(listsOf({ checks: [work, answers] })).toEqual([work, answers]);
+    expect(listsOf({})).toEqual([]);
+    expect(listsOf(undefined)).toEqual([]);
+    expect(listsField([work])).toEqual({ check: work, checks: undefined });
+    expect(listsField([work, answers])).toEqual({ check: undefined, checks: [work, answers] });
+    expect(listsField([])).toEqual({ check: undefined, checks: undefined });
+  });
+
+  it("puts every list on the one timetable's schedule, and keeps a second timetable refused", () => {
+    expect(plannedOf([{ kind: "schedule", form: "daily", at: "09:00" }], "skip", [work, answers])).toEqual([{ kind: "cron", cron: "0 9 * * *", busy: "skip", checks: [work, answers] }]);
+    expect(() => plannedOf([{ kind: "schedule", form: "daily", at: "09:00" }, { kind: "schedule", form: "daily", at: "17:00" }], "skip", [work, answers])).toThrow(TriggerError);
   });
 });

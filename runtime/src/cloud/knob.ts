@@ -5,7 +5,7 @@
  */
 import type { Schedule } from "./agents.js";
 import type { ResultPlace } from "./handler.js";
-import { canonical, triggerOnly, type Check, listsOf, plannedOf, type Trigger, triggerOf, wakeOf, triggerWords, placedWords, hasHour, hoursLang, onceOver, sameAppEvent } from "./triggers.js";
+import { canonical, triggerOnly, type Check, listsField, listsOf, plannedOf, type Trigger, triggerOf, wakeOf, triggerWords, placedWords, hasHour, hoursLang, onceOver, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
 import { cardDayLine, placeOfZone } from "./zonetime.js";
@@ -260,8 +260,9 @@ export interface KnobInput {
   now: Date;
   /** The person's language (docs/languages.md): the dial's words are written in it. */
   lang?: Lang;
-  /** The lists its schedules read first, as the taf keeps them: when the live version's dial names none. */
+  /** The lists its schedules read first, as the taf keeps them (read with `listsOf`): when the live version's dial names none. */
   checks?: Check[];
+  check?: Check;
   /** Whether its Card limits a day: the day starts in `zone`, said beside an hour that's in another. */
   limitsADay?: boolean;
 }
@@ -334,7 +335,8 @@ export function knobOf(input: KnobInput): Knob {
   // The taf's lists, unless the live version has none of its own and more than one timetable: that version was
   // written unchecked (applyKnob), so its schedules don't check first and the words don't say they do.
   const itsLists = k.setting ? listsOf(k.setting) : [];
-  const checked = itsLists.length > 0 || (!!k.checks?.length && (!k.setting || takesChecks(k.setting, k.checks)));
+  const tafs = listsOf(k);
+  const checked = itsLists.length > 0 || (tafs.length > 0 && (!k.setting || takesChecks(k.setting, tafs)));
   if (!k.unscheduled && k.schedule && (!k.setting || timed.length)) {
     const s = k.schedule;
     const next = s.enabled && s.next ? w.dial_next(timeIn(s.next, own, k.now, hoursLang(lang))) : "";
@@ -409,7 +411,7 @@ export function knobOf(input: KnobInput): Knob {
   // The taf's dial as it runs, where no version kept one.
   const readBack: KnobSetting = {
     wakes: [...(k.doors.length ? [{ kind: "door" as const }] : []), ...(fromSchedule ? [fromSchedule] : [])],
-    busy, results: k.places, ...(k.checks?.length ? { checks: k.checks } : {}),
+    busy, results: k.places, ...(listsOf(k).length ? listsField(listsOf(k)) : {}),
   };
   const setting = k.setting ?? readBack;
   sizeStops(wakes, results, setting, lang);

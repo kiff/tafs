@@ -8,6 +8,7 @@ import { wordsIn } from "./words/index.js";
 import listedFile from "./coach-listed.json" with { type: "json" };
 import { phoneLinesOn } from "./doors/phone-connect.js";
 import { HOLD_EXPIRY_DEFAULT } from "./card-grammar.js";
+import { MAX_CHECKS } from "./triggers.js";
 
 /**
  * Coach's tools (kiff/tafs#206): one small MCP server, at POST /v1/mcp, that
@@ -178,13 +179,16 @@ export const TOOLS: ToolDef[] = [
         description: "The taf's recipe, its steps in order, for the dial's What ring: [{label: 2 or 3 words (\"Check\", \"Act\", \"Log\"), words: one line, tool?: its KIFF tool}]. Few steps, each with a purpose.",
       },
       why: { type: "string", description: "The taf's purpose in 2 to 4 words, for the dial's face, in the owner's words." },
-      check: {
-        type: "object",
-        description: "The read every schedule of the taf makes first, without the AI: {tool: the read tool that lists its open work, arguments: {…}, " +
+      checks: {
+        type: "array", maxItems: MAX_CHECKS,
+        description: "The reads every schedule of the taf makes first, without the AI, one for each list that brings it work, an answer it waits for among them: " +
+          "a run begins when any of them lists something new, with what each found. Each is {tool: the read tool that lists it, arguments: {…}, " +
           "items: where the list is in its result (\"\" when the result is the list), cursor: a field that only grows: a created time where the read has one, an increasing id only where it has none, id?, " +
           "first?: \"all\" to hand the queue already there, \"new\" (the default) to hand only what comes after this version is installed (with an id cursor, what comes before its first check is skipped), grant?: the connection it reads on, " +
-          "needed when the taf has that app on two connections, with that connection's own read}. Omitted, the taf's check stays as it is. It goes here, beside wakes, never inside a wake. " +
-          "The answer's check_reads is the read the version stored: say only that one to the owner.",
+          "needed when the taf has that app on two connections, with that connection's own read}. Where the read can return it, its items say who each is from and what it answers, so the taf can tell an answer from anybody else's. " +
+          "Omitted, the taf's checks stay as they are. They go here, beside wakes, never inside a wake. " +
+          "The answer's check_reads are the reads the version stored: say only those to the owner.",
+        items: { type: "object" },
       },
       declines: {
         type: "integer", minimum: 1,

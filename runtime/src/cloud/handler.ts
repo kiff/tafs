@@ -82,7 +82,7 @@ import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reen
 import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
-import { type Check, checkOf, checksOf, listsOf, MAX_CHECKS, hasHour, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, hoursLang, placedWords, triggerOf, triggerWords, wakeOf } from "./triggers.js";
+import { type Check, checkOf, checksOf, listsField, listsOf, hasHour, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, hoursLang, placedWords, triggerOf, triggerWords, wakeOf } from "./triggers.js";
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, momentOf, plusDays, timesWords } from "./calendar.js";
 import { firesAt } from "./cron.js";
 
@@ -2881,8 +2881,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), ...(ownWords ? { ownWords } : {}), definition: digest(def), color,
     ...(waits ? { waits: true } : {}), ...(planWait ? { planWait: true as const } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
-    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ownerLang, ownerLangFrom: "owner", ...(workChecks.length ? { checks: workChecks } : {}),
-    ...(asked.length ? { checkDropped: { at: (deps.now?.() ?? new Date()).toISOString(), why: "its person is asked for each call of it", checks: asked, asks: true as const } } : {}),
+    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ownerLang, ownerLangFrom: "owner", ...(workChecks.length ? listsField(workChecks) : {}),
+    ...(asked.length ? { checkDropped: { at: (deps.now?.() ?? new Date()).toISOString(), why: "its person is asked for each call of it", ...listsField(asked), asks: true as const } } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
     ...(handsOff.length ? { actionResults: handsOff } : {}), zone: timezone,
     // No run of its start's to leave out of its pace (estimate.ts): its first one is its timetable's.
@@ -2893,7 +2893,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     await deps.agents.putAgent(me.tenantID, tafID, def);
     // Kept off for a taf that works from its chat, so the rest of tafs reads it as any other, and for one that waits for its
     // person's Start, which turns it on.
-    const schedule: Schedule = { id: tafID, agent: tafID, ...(onceAt ? { cron: "", kind: "once" as const, at: onceAt } : { cron: firesAt }), time_zone: timezone, input: job.kickoff, enabled: !unscheduled && !waits, ...(workChecks.length ? { checks: workChecks } : {}) };
+    const schedule: Schedule = { id: tafID, agent: tafID, ...(onceAt ? { cron: "", kind: "once" as const, at: onceAt } : { cron: firesAt }), time_zone: timezone, input: job.kickoff, enabled: !unscheduled && !waits, ...(workChecks.length ? listsField(workChecks) : {}) };
     await deps.agents.createSchedule(me.tenantID, schedule).catch(async (err) => {
       // A retry of a start whose schedule was made: the same schedule.
       if (refused(err, "schedule_exists") && await deps.agents.getSchedule(me.tenantID, tafID)) return;
@@ -3137,7 +3137,7 @@ async function keepScheduleWithoutCheck(tenant: string, taf: Taf, checks: Check[
   try {
     await deps.agents.updateSchedule(tenant, { id: when.schedule, agent: taf.id, cron: when.cron, time_zone: when.timezone, input: when.kickoff, enabled: true });
     // The lists are kept beside, so Coach's taf_dial fixes them rather than draft them from nothing.
-    const kept: Taf = { ...taf, check: undefined, checks: undefined, checkDropped: { at: (deps.now?.() ?? new Date()).toISOString(), why: why.slice(0, 500), checks } };
+    const kept: Taf = { ...taf, ...listsField([]), checkDropped: { at: (deps.now?.() ?? new Date()).toISOString(), why: why.slice(0, 500), ...listsField(checks) } };
     await deps.tafs.put(tenant, kept);
     console.log(JSON.stringify({ event: "first_check_dropped", taf: taf.id }));
     await tellChange(tenant, "taf", taf.id, deps);
@@ -11466,8 +11466,7 @@ async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { mov
         const cur = await deps.tafs.get(me.tenantID, taf.id);
         const own = cur?.knobs?.[String(n)];
         if (!cur || !own) return false;
-        const { check: _one, ...rest } = own;
-        const moved: KnobSetting = { ...rest, checks: withMove(listsInForce(cur, own)) };
+        const moved: KnobSetting = { ...own, ...listsField(withMove(listsInForce(cur, own))) };
         if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(n)]: moved } }, cur)) {
           taf.knobs = { ...taf.knobs, [String(n)]: moved };
           await tellChange(me.tenantID, "taf", taf.id, deps);
@@ -11479,8 +11478,7 @@ async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { mov
     }
     const schedule = await deps.agents.getSchedule(me.tenantID, taf.id);
     if (!schedule) return false;
-    const { check: _one, ...rest } = schedule;
-    await deps.agents.updateSchedule(me.tenantID, { ...rest, checks: withMove(listsOf(schedule)) });
+    await deps.agents.updateSchedule(me.tenantID, { ...schedule, ...listsField(withMove(listsOf(schedule))) });
     console.log(JSON.stringify({ event: "check_moved", taf: taf.id, version: n }));
     return true;
   } catch {
@@ -12269,15 +12267,14 @@ async function standingDial(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf
   const own = taf.knobs?.[String(live)];
   if (own) {
     const checks = listsInForce(taf, own);
-    const { check: _one, ...rest } = own;
-    return { ...rest, ...(checks.length ? { checks } : { unchecked: own.unchecked ?? (true as const) }) };
+    return { ...own, ...(checks.length ? listsField(checks) : { unchecked: own.unchecked ?? (true as const) }) };
   }
   if (taf.unscheduled) return undefined;
   const s = await agentsCall(() => deps.agents.getSchedule(me.tenantID, taf.id));
   if (!s && !taf.appEvents?.length) return undefined;
   const zone = s?.time_zone || taf.zone || me.timeZone || "UTC";
   return { wakes: [...(s && !taf.untimed ? [{ ...wakeOf(s, zone), ...(s.skip?.length ? { skip: s.skip } : {}) }] : []), ...(taf.appEvents ?? [])], busy: s?.busy === "latest" ? "latest" : "skip",
-    results: everyPlaceOf(taf), zone, ...(listsOf(s).length ? { checks: listsOf(s) } : { unchecked: true as const }), kept: true };
+    results: everyPlaceOf(taf), zone, ...(listsOf(s).length ? listsField(listsOf(s)) : { unchecked: true as const }), kept: true };
 }
 
 /** What the taf runs on now, for the line that says its hours (hoursLine): undefined where that couldn't be read, or not in time. */
@@ -13094,9 +13091,9 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // Hours Coach writes are where the person said them; from the app's dial, or with no hours sent, they stay where they were.
   const zone = (!event && body.wakes !== undefined ? await keptPersonZone(me.tenantID, me.subject, deps, session) : undefined)
     ?? latest?.zone ?? await scheduleZone(me.tenantID, taf, deps);
-  const words = settingWords({ wakes, busy, results, zone, ...(checks.length ? { checks } : {}) });
+  const words = settingWords({ wakes, busy, results, zone, ...(checks.length ? listsField(checks) : {}) });
   const { version } = await makeVersion({ note: oneLine(`The dial: ${words.join("; ")}`, VERSION_NOTE) }, me, taf, deps, event, undefined, undefined,
-    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(checks.length ? { checks } : unchecked ? { unchecked: "asks" as const } : {}) }, session);
+    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(checks.length ? listsField(checks) : unchecked ? { unchecked: "asks" as const } : {}) }, session);
   return { version, words, ...(asked ? { asked: true as const } : {}) };
 }
 
@@ -13199,7 +13196,7 @@ async function applyKnob(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: T
   const ids = planned.map((_, i) => (i === 0 ? taf.id : `${taf.id}-t${i + 1}`));
   for (const [i, p] of planned.entries()) {
     const s: Schedule = { id: ids[i]!, agent: taf.id, cron: p.cron ?? "", time_zone: zone, input, enabled, ...(p.kind !== "cron" ? { kind: p.kind } : {}),
-      ...(p.at ? { at: instantIn(p.at, zone) } : {}), busy: p.busy, ...(p.skip ? { skip: p.skip } : {}), ...(p.checks?.length ? { checks: p.checks } : {}),
+      ...(p.at ? { at: instantIn(p.at, zone) } : {}), busy: p.busy, ...(p.skip ? { skip: p.skip } : {}), ...(listsOf(p).length ? listsField(listsOf(p)) : {}),
       // Every timetable of a browsing taf keeps its sign-in check (syncSignIn): a dial written anew never drops it.
       ...(own?.sign_in ? { sign_in: own.sign_in } : {}) };
     const exists = i === 0 ? own : await agentsCall(() => deps.agents.getSchedule(me.tenantID, s.id));
@@ -13214,7 +13211,7 @@ async function applyKnob(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: T
     if (!cur) break;
     const vendor = k.results.filter((p): p is VendorPlace => typeof p !== "string");
     const next: Taf = { ...cur, results: k.results.filter((p): p is ResultPlace => typeof p === "string"), scheduleIds: ids.slice(1), knobApplied: n,
-      ...(listsOf(k).length ? { checks: listsOf(k), check: undefined } : {}) };
+      ...(listsOf(k).length ? listsField(listsOf(k)) : {}) };
     if (k.unchecked) { delete next.check; delete next.checks; }
     // One that worked from its chat has a timetable from here on.
     if (ids.length === 0) next.untimed = true; else { delete next.untimed; delete next.unscheduled; }
