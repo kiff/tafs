@@ -1317,6 +1317,16 @@
     <string name="connect_key_goes_to">Kunci dikirim dari ponsel ini ke server koneksi, yang hanya meneruskannya ke %1$s. Tidak pernah dikirim ke Coach.</string>
     <string name="connect_key_not_given">Kunci tidak diberikan. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Kata-kata KIFF untuk koneksi ini tidak dapat dibaca. Tidak ada yang disetujui.</string>
+    <string name="connect_landed_brings_back">Menjawab ya menghubungkan kembali ini, di akun ini:</string>
+    <string name="connect_landed_changed">Akun atau koneksinya berubah sejak Anda membacanya. Tidak ada yang terhubung: baca lagi.</string>
+    <string name="connect_landed_expired">Proses masuk ini menunggu jawaban Anda terlalu lama. Tidak ada yang terhubung: masuk lagi.</string>
+    <string name="connect_landed_mode_live">Proses masuk ini asli: apa yang dilakukan tafs Anda dengannya adalah nyata.</string>
+    <string name="connect_landed_mode_test">Proses masuk ini dalam mode uji: apa yang dilakukan tafs Anda dengannya tidak nyata.</string>
+    <string name="connect_landed_mode_unread">tafs tidak bisa membaca apakah proses masuk ini asli atau dalam mode uji.</string>
+    <string name="connect_landed_not_this">Bukan akun ini</string>
+    <string name="connect_landed_signed_in_as">Anda masuk ke %1$s sebagai %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s tidak menyebutkan akun mana yang Anda masuki, jadi tidak ada yang terhubung. Hapus akses, lalu hubungkan %1$s lagi.</string>
+    <string name="connect_landed_yes">Ya, gunakan akun ini</string>
     <string name="connect_last_failed">Terakhir gagal: %1$s · %2$s</string>
     <string name="connect_login_invalid">Masukkan satu alamat email, tanpa spasi.</string>
     <string name="connect_login_placeholder">nama@perusahaan.com</string>

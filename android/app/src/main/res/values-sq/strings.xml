@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">Çelësi shkon nga ky telefon te serveri i lidhjes, që e dërgon vetëm te %1$s. Nuk shkon kurrë te Coach.</string>
     <string name="connect_key_not_given">Çelësi nuk u dha. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Fjalët e KIFF për këtë lidhje nuk u lexuan dot. Asgjë nuk u miratua.</string>
+    <string name="connect_landed_brings_back">Po të thoni po, këto lidhen sërish, në këtë llogari:</string>
+    <string name="connect_landed_changed">Llogaria ose lidhjet ndryshuan që kur i lexuat. Nuk u lidh asgjë: lexojini sërish.</string>
+    <string name="connect_landed_expired">Kjo hyrje e priti përgjigjen tuaj shumë gjatë. Nuk u lidh asgjë: hyni sërish.</string>
+    <string name="connect_landed_mode_live">Kjo hyrje është reale: ajo që bëjnë tafs-ët tuaj me të është e vërtetë.</string>
+    <string name="connect_landed_mode_test">Kjo hyrje është në modalitetin e provës: ajo që bëjnë tafs-ët tuaj me të nuk është e vërtetë.</string>
+    <string name="connect_landed_mode_unread">tafs nuk mundi të lexonte nëse kjo hyrje është reale apo në modalitetin e provës.</string>
+    <string name="connect_landed_not_this">Jo këtë llogari</string>
+    <string name="connect_landed_signed_in_as">Hytë në %1$s si %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s nuk tha në cilën llogari hytë, prandaj nuk u lidh asgjë. Hiqni qasjen, pastaj lidheni sërish %1$s.</string>
+    <string name="connect_landed_yes">Po, përdor këtë llogari</string>
     <string name="connect_last_failed">Dështoi së fundi: %1$s · %2$s</string>
     <string name="connect_login_invalid">Futni një adresë emaili, pa hapësira.</string>
     <string name="connect_login_placeholder">emri@kompania.com</string>

@@ -1455,6 +1455,16 @@
     <string name="connect_key_goes_to">Klucz trafia z tego telefonu na serwer połączeń, który wysyła go tylko do %1$s. Nigdy nie trafia do Coacha.</string>
     <string name="connect_key_not_given">Klucz nie został przekazany. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Nie udało się odczytać opisu KIFF dla tego połączenia. Nic nie zostało zatwierdzone.</string>
+    <string name="connect_landed_brings_back">Odpowiedź „tak” połączy je ponownie, na tym koncie:</string>
+    <string name="connect_landed_changed">Konto lub połączenia zmieniły się, odkąd je przeczytano. Nic nie zostało połączone: przeczytaj je ponownie.</string>
+    <string name="connect_landed_expired">To logowanie zbyt długo czekało na Twoją odpowiedź. Nic nie zostało połączone: zaloguj się ponownie.</string>
+    <string name="connect_landed_mode_live">To logowanie jest produkcyjne: to, co Twoje tafs z nim robią, jest prawdziwe.</string>
+    <string name="connect_landed_mode_test">To logowanie jest w trybie testowym: to, co Twoje tafs z nim robią, nie jest prawdziwe.</string>
+    <string name="connect_landed_mode_unread">tafs nie mógł odczytać, czy to logowanie jest produkcyjne, czy w trybie testowym.</string>
+    <string name="connect_landed_not_this">Nie to konto</string>
+    <string name="connect_landed_signed_in_as">Zalogowano się do %1$s jako %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s nie podał, na które konto się zalogowano, więc nic nie zostało połączone. Usuń dostęp, a potem połącz ponownie: %1$s.</string>
+    <string name="connect_landed_yes">Tak, użyj tego konta</string>
     <string name="connect_last_failed">Ostatnio nie powiodło się: %1$s · %2$s</string>
     <string name="connect_login_invalid">Wpisz jeden adres e-mail, bez spacji.</string>
     <string name="connect_login_placeholder">imie@firma.com</string>

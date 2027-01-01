@@ -1409,6 +1409,16 @@
     <string name="connect_key_goes_to">Atslēga no šī tālruņa nonāk savienojumu serverī, kas to sūta tikai uz %1$s. Tā nekad nenonāk pie Coach.</string>
     <string name="connect_key_not_given">Atslēga netika nodota. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">KIFF formulējumu šim savienojumam nevarēja nolasīt. Nekas netika apstiprināts.</string>
+    <string name="connect_landed_brings_back">Ja atbildēsi “jā”, šie atkal tiks savienoti, šajā kontā:</string>
+    <string name="connect_landed_changed">Konts vai savienojumi ir mainījušies, kopš tu tos izlasīji. Nekas netika savienots: izlasi tos vēlreiz.</string>
+    <string name="connect_landed_expired">Šī pieteikšanās pārāk ilgi gaidīja tavu atbildi. Nekas netika savienots: piesakies vēlreiz.</string>
+    <string name="connect_landed_mode_live">Šī pieteikšanās ir īsta: tas, ko tavi taf ar to dara, ir īsts.</string>
+    <string name="connect_landed_mode_test">Šī pieteikšanās ir testa režīmā: tas, ko tavi taf ar to dara, nav īsts.</string>
+    <string name="connect_landed_mode_unread">tafs nevarēja nolasīt, vai šī pieteikšanās ir īsta vai testa režīmā.</string>
+    <string name="connect_landed_not_this">Ne šo kontu</string>
+    <string name="connect_landed_signed_in_as">Tu pieteicies %1$s kā %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s nepateica, kurā kontā tu pierakstījies, tāpēc nekas netika savienots. Noņem piekļuvi, pēc tam atkal savieno %1$s.</string>
+    <string name="connect_landed_yes">Jā, izmantot šo kontu</string>
     <string name="connect_last_failed">Pēdējoreiz neizdevās: %1$s · %2$s</string>
     <string name="connect_login_invalid">Ievadi vienu e-pasta adresi, bez atstarpēm.</string>
     <string name="connect_login_placeholder">vards@uznemums.lv</string>

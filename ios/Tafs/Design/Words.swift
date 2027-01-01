@@ -2633,6 +2633,26 @@ enum Words {
         static func keyNotGiven(why: String) -> String { Words.line("connect.key_not_given", why) }
         /// KIFF's words for this connection couldn't be read. Nothing was approved.
         static var kiffWordsConnectionCouldNot: String { Words.line("connect.kiff_words_connection_could_not") }
+        /// Saying yes connects these again, on this account:
+        static var landedBringsBack: String { Words.line("connect.landed_brings_back") }
+        /// The account or the connections changed since you read them. Nothing was connected: read them again.
+        static var landedChanged: String { Words.line("connect.landed_changed") }
+        /// This sign-in waited too long for your answer. Nothing was connected: sign in again.
+        static var landedExpired: String { Words.line("connect.landed_expired") }
+        /// This sign-in is live: what your tafs do with it is real.
+        static var landedModeLive: String { Words.line("connect.landed_mode_live") }
+        /// This sign-in is in test mode: what your tafs do with it isn't real.
+        static var landedModeTest: String { Words.line("connect.landed_mode_test") }
+        /// tafs couldn't read whether this sign-in is live or in test mode.
+        static var landedModeUnread: String { Words.line("connect.landed_mode_unread") }
+        /// Not this account
+        static var landedNotThis: String { Words.line("connect.landed_not_this") }
+        /// You signed in to {app} as {account}.
+        static func landedSignedInAs(app: String, account: String) -> String { Words.line("connect.landed_signed_in_as", app, account) }
+        /// {app} didn't say which account you signed in to, so nothing was connected. Remove access, then connect {app} again.
+        static func landedUnnamed(app: String) -> String { Words.line("connect.landed_unnamed", app) }
+        /// Yes, use this account
+        static var landedYes: String { Words.line("connect.landed_yes") }
         /// Last failed: {title} · {detail}
         static func lastFailed(title: String, detail: String) -> String { Words.line("connect.last_failed", title, detail) }
         /// Enter one email address, with no spaces.

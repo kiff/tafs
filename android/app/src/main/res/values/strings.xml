@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">The key goes from this phone to the connection server, which sends it only to %1$s. It never goes to Coach.</string>
     <string name="connect_key_not_given">The key wasn\'t given. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">KIFF\'s words for this connection couldn\'t be read. Nothing was approved.</string>
+    <string name="connect_landed_brings_back">Saying yes connects these again, on this account:</string>
+    <string name="connect_landed_changed">The account or the connections changed since you read them. Nothing was connected: read them again.</string>
+    <string name="connect_landed_expired">This sign-in waited too long for your answer. Nothing was connected: sign in again.</string>
+    <string name="connect_landed_mode_live">This sign-in is live: what your tafs do with it is real.</string>
+    <string name="connect_landed_mode_test">This sign-in is in test mode: what your tafs do with it isn\'t real.</string>
+    <string name="connect_landed_mode_unread">tafs couldn\'t read whether this sign-in is live or in test mode.</string>
+    <string name="connect_landed_not_this">Not this account</string>
+    <string name="connect_landed_signed_in_as">You signed in to %1$s as %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s didn\'t say which account you signed in to, so nothing was connected. Remove access, then connect %1$s again.</string>
+    <string name="connect_landed_yes">Yes, use this account</string>
     <string name="connect_last_failed">Last failed: %1$s · %2$s</string>
     <string name="connect_login_invalid">Enter one email address, with no spaces.</string>
     <string name="connect_login_placeholder">name@company.com</string>

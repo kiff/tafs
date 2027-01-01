@@ -1455,6 +1455,16 @@
     <string name="connect_key_goes_to">Raktas iš šio telefono siunčiamas į ryšių serverį, kuris jį siunčia tik %1$s. Jis niekada nepatenka pas Coach.</string>
     <string name="connect_key_not_given">Raktas nepateiktas. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Nepavyko nuskaityti KIFF formuluotės šiam ryšiui. Niekas nepatvirtinta.</string>
+    <string name="connect_landed_brings_back">Atsakius „taip“, šie vėl prijungiami, šioje paskyroje:</string>
+    <string name="connect_landed_changed">Paskyra ar ryšiai pasikeitė nuo tada, kai juos perskaitėte. Niekas neprijungta: perskaitykite juos dar kartą.</string>
+    <string name="connect_landed_expired">Šis prisijungimas per ilgai laukė jūsų atsakymo. Niekas neprijungta: prisijunkite dar kartą.</string>
+    <string name="connect_landed_mode_live">Šis prisijungimas yra tikras: tai, ką su juo daro jūsų tafs, yra tikra.</string>
+    <string name="connect_landed_mode_test">Šis prisijungimas yra bandomajame režime: tai, ką su juo daro jūsų tafs, nėra tikra.</string>
+    <string name="connect_landed_mode_unread">tafs nepavyko perskaityti, ar šis prisijungimas tikras, ar bandomajame režime.</string>
+    <string name="connect_landed_not_this">Ne šią paskyrą</string>
+    <string name="connect_landed_signed_in_as">Prisijungėte prie %1$s kaip %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s nenurodė, prie kurios paskyros prisijungėte, todėl niekas neprijungta. Pašalinkite prieigą, tada vėl prijunkite %1$s.</string>
+    <string name="connect_landed_yes">Taip, naudoti šią paskyrą</string>
     <string name="connect_last_failed">Paskutinį kartą nepavyko: %1$s · %2$s</string>
     <string name="connect_login_invalid">Įveskite vieną el. pašto adresą be tarpų.</string>
     <string name="connect_login_placeholder">vardas@imone.lt</string>

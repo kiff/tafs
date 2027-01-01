@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">La clave va de este teléfono al servidor de conexiones, que solo la envía a %1$s. Nunca va a Coach.</string>
     <string name="connect_key_not_given">No se dio la clave. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">No se pudieron leer las palabras de KIFF para esta conexión. No se aprobó nada.</string>
+    <string name="connect_landed_brings_back">Al decir que sí, se vuelven a conectar estas, en esta cuenta:</string>
+    <string name="connect_landed_changed">La cuenta o las conexiones cambiaron desde que las leíste. No se conectó nada: vuelve a leerlas.</string>
+    <string name="connect_landed_expired">Este inicio de sesión esperó demasiado tu respuesta. No se conectó nada: vuelve a iniciar sesión.</string>
+    <string name="connect_landed_mode_live">Este inicio de sesión es real: lo que tus tafs hagan con él es real.</string>
+    <string name="connect_landed_mode_test">Este inicio de sesión está en modo de prueba: lo que tus tafs hagan con él no es real.</string>
+    <string name="connect_landed_mode_unread">tafs no pudo leer si este inicio de sesión es real o está en modo de prueba.</string>
+    <string name="connect_landed_not_this">Esta cuenta no</string>
+    <string name="connect_landed_signed_in_as">Iniciaste sesión en %1$s como %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s no dijo en qué cuenta iniciaste sesión, así que no se conectó nada. Quita el acceso y vuelve a conectar %1$s.</string>
+    <string name="connect_landed_yes">Sí, usar esta cuenta</string>
     <string name="connect_last_failed">Último fallo: %1$s · %2$s</string>
     <string name="connect_login_invalid">Escribe una sola dirección de correo, sin espacios.</string>
     <string name="connect_login_placeholder">nombre@empresa.com</string>
