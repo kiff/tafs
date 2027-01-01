@@ -1,0 +1,4 @@
+Nouveautés :
+• Avant votre première empreinte, une page dit à quoi elle sert et qu'elle reste sur le téléphone.
+• Une étape qui attend votre oui montre chaque chiffre envoyé, comme un pourcentage ou un nombre de mois.
+• Une réponse que vous tapez juste sous la question d'un taf atteint désormais cette question, sur un compte qui n'est qu'à vous, même quand le taf l'a posée selon son propre horaire.

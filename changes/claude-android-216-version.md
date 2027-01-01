@@ -1,0 +1,2 @@
+- Android 216 (1.116.0): a line you type under a taf's question answers it; its Play notes carry 215's lines.
+- On Android, a sign-in a computer hands to the phone that lands on another account now asks the phone's own yes over that account. Before, it waited until it ran out.

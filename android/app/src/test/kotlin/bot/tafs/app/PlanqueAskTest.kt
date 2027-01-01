@@ -14,6 +14,8 @@ import bot.tafs.app.kiff.VendorSignIn
 import bot.tafs.app.model.Words
 import java.security.MessageDigest
 import java.time.Instant
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -508,5 +510,107 @@ class PlanqueAskTest {
       val drawn = askable && listed != null && bot.tafs.app.kiff.FreshMoves.sha256(listed) == theirs
       assertEquals("$name: drawn", a.getValue("drawn").jsonPrimitive.content.toBoolean(), drawn)
     }
+  }
+
+  /** A computer's plain approve that this phone signs in for, and that planque holds landed on an account: the state up to the sheet. */
+  private fun landsOnAsk() {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(ownBody)))
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(confirm, 200, landedGrant())
+    transport.answer(alone, 200, landedGrant())
+  }
+
+  private suspend fun landedSheetOf(m: AppModel): AppModel.LandedAsk {
+    repeat(300) { m.landedAsk.value?.let { return it }; delay(10) }
+    throw AssertionError("no landed account sheet")
+  }
+
+  /**
+   * A computer hands this phone a plain approve, the phone runs the vendor's page and confirms the sign-in itself, and planque
+   * holds it landed on an account: the phone's own sheet names that account, nothing is sent before its yes, and the yes signs
+   * this phone's own hash of what it drew, naming no ask (KIFF closed the computer's at the approve). Fails when the landing is
+   * dropped, as it was: no sheet, no yes, and the hold stood until it ran out (plant in the PR).
+   */
+  @Test fun aComputersAskThatLandsDrawsThisPhonesOwnSheetAndItsYesSignsItsOwnHash() = runTest {
+    landsOnAsk()
+    transport.answer(connectLanded, 200, """{"status":"connected"}""")
+    val m = model()
+    m.loadAsks()
+    assertEquals(AskAct.PlanqueGrant("t_01", "g1"), m.askAct(m.asks.value.single()))
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    val going = async { m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle) }
+    val sheet = landedSheetOf(m)
+    assertEquals("the account from this phone's own read of planque", "Demo Shop", sheet.view.accountName)
+    assertEquals(landedMoves, sheet.view.list)
+    assertTrue("nothing sent before the yes", transport.requestsTo(connectLanded).isEmpty())
+    m.answerLandedAsk(true)
+    assertTrue("askError: ${m.askError.value}", going.await())
+    val sent = transport.requestsTo(connectLanded).single()
+    assertArrayEquals("this phone's own hash of what it drew", landedBody(landedSha).toByteArray(), sent.body)
+    assertNull("the phone's own yes names no ask", sent.headers[Asks.HEADER])
+    val signature = sent.headers["Planque-Device-Signature"]!!
+    assertTrue("signed by the approval key, never a window's tap: $signature", signature.contains(",v1=") && !signature.contains(",w="))
+    assertEquals("the approve's fingerprint, then the yes's", 2, auth.fingerprints.size)
+    assertNull(m.landedAsk.value)
+    assertNull(m.askError.value)
+  }
+
+  /** "Not this account" on a computer's ask that landed: nothing sent after the approve, no error, and the sheet gone. */
+  @Test fun notThisAccountOnAComputersAskThatLandedSendsNothing() = runTest {
+    landsOnAsk()
+    val m = model()
+    m.loadAsks()
+    val going = async { m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle) }
+    landedSheetOf(m)
+    m.answerLandedAsk(false)
+    assertFalse(going.await())
+    assertTrue(transport.requestsTo(connectLanded).isEmpty())
+    assertNull(m.askError.value)
+    assertNull(m.landedAsk.value)
+  }
+
+  /** The hold ran out before the yes: planque refuses it, the ask says so in the shared words, and nothing is connected. */
+  @Test fun aComputersAskWhoseLandingRanOutSaysSo() = runTest {
+    landsOnAsk()
+    transport.answer(connectLanded, 409, """{"error":"expired","code":"fresh_landed_expired"}""")
+    val m = model()
+    m.loadAsks()
+    val going = async { m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle) }
+    landedSheetOf(m)
+    m.answerLandedAsk(true)
+    assertFalse(going.await())
+    assertEquals(Words.Connect.landedExpired, m.askError.value)
+  }
+
+  /** planque's hash over the landing isn't this phone's: no sheet, no yes, and the ask says it changed. */
+  @Test fun aComputersAskThatLandedOnAHashThatIsntOursShowsNoSheet() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(ownBody)))
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    val other = bot.tafs.app.kiff.LandedAccount.sha256("acct_1Synthetic0B", "test", landedMoves)
+    transport.answer(confirm, 200, landedGrant(sha = other))
+    transport.answer(alone, 200, landedGrant(sha = other))
+    val m = model()
+    m.loadAsks()
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
+    assertNull(m.landedAsk.value)
+    assertTrue(transport.requestsTo(connectLanded).isEmpty())
+    assertEquals(Words.Connect.landedChanged, m.askError.value)
+  }
+
+  /**
+   * The two landed yeses aren't mixed up: a computer's own landed ask is answered from its frame, naming the ask, and never opens
+   * this phone's sheet, runs a sign-in or sends an approve.
+   */
+  @Test fun aComputersOwnLandedAskNeverOpensThePhonesSheet() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(landedBody(landedSha), landedUrl)))
+    transport.answer(alone, 200, landedGrant())
+    transport.answer(connectLanded, 200, """{"status":"connected"}""")
+    val m = model(status = "signed_in")
+    m.loadAsks()
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    assertTrue("askError: ${m.askError.value}", m.approveAsk(m.asks.value.single(), Words.Connect.landedYes))
+    assertNull("never this phone's own sheet", m.landedAsk.value)
+    assertEquals("ask_1", transport.requestsTo(connectLanded).single().headers[Asks.HEADER])
+    assertTrue(transport.requestsTo(approve).isEmpty() && transport.requestsTo(confirm).isEmpty())
   }
 }
