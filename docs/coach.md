@@ -1785,6 +1785,10 @@ and only the tools and cards each feature switched on needs (`runtime/src/cloud/
 - **Its first feature** is a job that reads and tells: its one page, `setting-up-a-taf`; the cards to ask, say, get the yes and
   hand over (`coach_types`); and the tools of the one Card that reads what a person has (`tafs_state`, `taf_run`). Which tools a
   Coach sees is held by its own Cards in KIFF, so a fresh Coach is offered that Card alone.
+- **No website yet:** opening a site isn't one of its features yet, so its start says "- No browser for a taf: no taf you set
+  up opens a website yet, so none can read a site or buy on a shop's website", in place of the hosted browser's and Chrome's
+  lines, whatever planque offers the account (`FRESH_NO_BROWSER_LINE`). A card it drafts never promises a browser nothing
+  holds. The line goes when its sites feature comes, with `a-browser-taf`.
 - **Who has it:** only a Coach whose record an Upgrade marked fresh (`Taf.freshCoach`). The Upgrade marks one where its request
   names the account in its `fresh` list, among the accounts it writes; the list comes from a secret of each stack's own, and
   unset, nobody is marked. Later Upgrades keep the mark, and a way back ends it. A new sign-up's Coach, and every other, is
@@ -1846,7 +1850,9 @@ it's given and on no other, and is asked once (`a-browser-taf@41`). Since `a-bro
 rule that a site its person didn't name is never requested: a site Coach knows for a carrier or shop is its suggestion,
 as the planque tool's description says, marked on the card the person signs. A site's address spelled in a record of theirs is no longer brought to the card through them
 (`a-browser-taf@44`, in place of `@43`'s look-up): a host read in text can be anyone's, so Coach goes by a name it read and
-the host it knows for it. The Full lines, where a taf may pay under it, and a new
+the host it knows for it. Since `a-browser-taf@45` a step that didn't go is followed by no tool or Card line for its
+person to allow, and nothing there keeps from them the address they approved: a refused page's end gives it to them to
+open themselves. The Full lines, where a taf may pay under it, and a new
 list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
 In the owner's Chrome a search is the site's own box, a fill then Enter, whether or not the owner says "box": the
 Chrome opens only the start page and the links a read gives, so a search address is written into a taf's instructions
