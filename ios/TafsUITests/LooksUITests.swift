@@ -10,8 +10,8 @@ import XCTest
 /// email and, on the page's next step, its password. KIFF makes the session there and binds this simulator's own keys
 /// to it, as for anybody. Both come from the runner's environment (`LOOK_EMAIL`, `LOOK_PASSWORD`), never from a file or the
 /// test's text. Both are pasted, never typed, since XCUITest keeps every typed string in the run's result; the password goes
-/// only into the page's password field, no picture is kept from the page opening to the signed-in screen, and neither value
-/// is printed. A run with either missing fails before the app opens. A page that asks for a code, or to check that a person
+/// only into the page's password field, no picture is kept of signing in, and neither value is printed. Each picture is of
+/// the one element its line is about, never a whole screen. A run with either missing fails before the app opens. A page that asks for a code, or to check that a person
 /// is there, stops the test: it is never gone round.
 final class LooksUITests: TafsUITestCase {
     private var email = ""
@@ -41,9 +41,8 @@ final class LooksUITests: TafsUITestCase {
         XCTAssertTrue(tafs.waitForExistence(timeout: 30), "the Tafs tab")
         tafs.tap()
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "taf-row", taf)).firstMatch
-        let listed = row.waitForExistence(timeout: 60)
-        keep("tafs", app)
-        XCTAssertTrue(listed, "the taf the look names, on the account's list")
+        XCTAssertTrue(row.waitForExistence(timeout: 60), "the taf the look names, on the account's list")
+        keep("the taf on the list", row)
         row.tap()
         let install = app.buttons.matching(NSPredicate(format: "label == %@", "Install this version")).firstMatch
         var found = install.waitForExistence(timeout: 30)
@@ -52,14 +51,13 @@ final class LooksUITests: TafsUITestCase {
             app.swipeUp()
             found = install.waitForExistence(timeout: 3)
         }
-        keep("the taf's versions", app)
         XCTAssertTrue(found, "a version of \(taf) to install")
+        keep("the version to install", install)
         install.tap()
         let lines = app.descendants(matching: .any)["version.kiff-lines"]
         let refused = app.descendants(matching: .any)["version.not-installable"]
-        let drawn = waitForEither(lines, refused, timeout: 30)
-        keep("the version's sheet", app)
-        XCTAssertTrue(drawn, "the version's sheet, in KIFF's lines or saying it can't be read")
+        XCTAssertTrue(waitForEither(lines, refused, timeout: 30), "the version's sheet, in KIFF's lines or saying it can't be read")
+        keep("the version's sheet", lines.exists ? lines : refused)
         // Closed by its own Cancel: nothing is installed by a look.
         let cancel = app.buttons["Cancel"].firstMatch
         if cancel.waitForExistence(timeout: 10) { cancel.tap() }
@@ -86,17 +84,17 @@ final class LooksUITests: TafsUITestCase {
         app.buttons["chat-send"].tap()
         let answers = app.descendants(matching: .any).matching(identifier: "taf-message")
         XCTAssertTrue(answered(app, after: 0, timeout: 240), "Coach answers the job")
-        keep("Coach's first answer", app)
+        keep("Coach's first answer", answers.element(boundBy: answers.count - 1))
         let before = answers.count
         typeInto(field, text: reply)
         app.buttons["chat-send"].tap()
         let mine = app.descendants(matching: .any).matching(identifier: "owner-message")
         let kept = mine.matching(NSPredicate(format: "label CONTAINS %@", reply)).firstMatch
         XCTAssertTrue(kept.waitForExistence(timeout: 30), "the reply, in Coach's chat")
-        keep("the reply in Coach's chat", app)
+        keep("the reply in Coach's chat", kept)
         XCTAssertTrue(answered(app, after: before, timeout: 240), "Coach answers the reply, in the same chat")
         XCTAssertTrue(field.exists, "still Coach's chat: no other screen opened")
-        keep("Coach's answer to the reply", app)
+        keep("Coach's answer to the reply", answers.element(boundBy: answers.count - 1))
     }
 
     /// 1.3.10: an answer typed right under a taf's question reaches that question. The taf the runner names
@@ -117,15 +115,15 @@ final class LooksUITests: TafsUITestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 30), "the taf's chat")
         let said = app.descendants(matching: .any).matching(identifier: "taf-message")
         XCTAssertTrue(said.firstMatch.waitForExistence(timeout: 30), "the taf's question in its chat")
-        keep("the taf's question", app)
+        keep("the taf's question", said.element(boundBy: said.count - 1))
         let before = said.count
         typeInto(field, text: answer)
         app.buttons["chat-send"].tap()
         let mine = app.descendants(matching: .any).matching(identifier: "owner-message").matching(NSPredicate(format: "label CONTAINS %@", answer)).firstMatch
         XCTAssertTrue(mine.waitForExistence(timeout: 30), "the answer, under the question")
-        keep("the answer under the question", app)
+        keep("the answer under the question", mine)
         XCTAssertTrue(answered(app, after: before, timeout: 300), "the taf goes on from the answer, in its chat")
-        keep("the taf going on from the answer", app)
+        keep("the taf going on from the answer", said.element(boundBy: said.count - 1))
     }
 
     // MARK: Signing in
@@ -165,7 +163,8 @@ final class LooksUITests: TafsUITestCase {
         // Past the pages the app shows once after a sign-in, by their own Next and Skip; a system ask (notifications) is
         // declined. No card is answered and nothing is approved on the way.
         let bar = app.buttons["bar.Tafs"]
-        let deny = springboard.alerts.firstMatch.buttons["Don’t Allow"]
+        // The system's own words, not the app's: found by label, as `TafsUITestCase` finds springboard's buttons.
+        let deny = springboard.alerts.firstMatch.buttons.matching(NSPredicate(format: "label == %@", "Don’t Allow")).firstMatch
         let signedInBy = Date()
         while !bar.exists, Date().timeIntervalSince(signedInBy) < 120 {
             if deny.exists { deny.tap() }
@@ -175,7 +174,7 @@ final class LooksUITests: TafsUITestCase {
             }
             RunLoop.current.run(until: Date().addingTimeInterval(1))
         }
-        keep("signed in", app)
+        // No picture of signing in: whatever stands when it doesn't finish can be the sign-in page, with the account's email.
         XCTAssertTrue(bar.exists, "signed in, on the app's own screens, within two minutes of the page")
         return app
     }
@@ -189,7 +188,8 @@ final class LooksUITests: TafsUITestCase {
         defer { UIPasteboard.general.items = [] }
         field.tap()
         field.press(forDuration: 1.2)
-        let paste = menu.menuItems["Paste"]
+        // The system's edit menu, in its own words, found by label.
+        let paste = menu.menuItems.matching(NSPredicate(format: "label == %@", "Paste")).firstMatch
         XCTAssertTrue(paste.waitForExistence(timeout: 10), "the password field's own Paste")
         paste.tap()
     }
@@ -230,11 +230,12 @@ final class LooksUITests: TafsUITestCase {
         return false
     }
 
-    /// Keeps the screen as it is now in the test's result, named for the step: the look's picture. Its name starts `look-`,
-    /// in lower case with dashes, which is how the look's run tells its pictures from anything else in the result.
+    /// Keeps a picture of the one element a line is about, never the whole screen, so no picture shows what else is on the
+    /// account (its email, a name, an address): the look's picture, taken only once the check before it has passed. Its name
+    /// starts `look-`, in lower case with dashes, which is how the look's run tells its pictures from anything else.
     @MainActor
-    private func keep(_ name: String, _ app: XCUIApplication) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+    private func keep(_ name: String, _ element: XCUIElement) {
+        let attachment = XCTAttachment(screenshot: element.screenshot())
         attachment.name = Self.pictureName(name)
         attachment.lifetime = .keepAlways
         add(attachment)
