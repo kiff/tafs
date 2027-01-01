@@ -18569,6 +18569,13 @@ describe("GET /v1/brief and Later", () => {
     const get = async (path: string) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", path) } }, deps)).body);
     const page = await get(`/v1/tafs/${RAE}/work`);
     expect(page.health).toMatchObject({ level: "failing", lines: [expect.stringMatching(/^The scheduled check couldn't read the app 3 times in a row, since Tue 09:00\./)] });
+    // On two apps, the list's own app is named: the gateway names its read's app, and it's one of the taf's connections.
+    const conns = [{ agent: "rae", vendor: "Stripe", guide: "stripe", kind: "key", status: "connected" }, { agent: "rae", vendor: "Outlook", guide: "outlook", kind: "vendor_sign_in", status: "connected" }];
+    w.account.connections = [{ name: WORK_TOOL, app: "outlook" }] as never;
+    const named = { ...deps, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : deps.fetch!(url, init)) as Deps["fetch"] };
+    const two = JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", `/v1/tafs/${RAE}/work`) } }, named)).body);
+    expect(two.health.lines[0]).toMatch(/^The scheduled check couldn't read Outlook 3 times in a row, since Tue 09:00\./);
     // Read well again: nothing said.
     w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, checks: [work, replies] as never });
     expect((await get(`/v1/tafs/${RAE}/work`)).health).toMatchObject({ level: "healthy" });
