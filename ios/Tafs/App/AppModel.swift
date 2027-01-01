@@ -4118,12 +4118,19 @@ final class AppModel: ObservableObject {
               let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }) else { return nil }
         let draft = try await kiff.draft(id: id)
         guard draft.version == at, draft.status == "draft", !(draft.cards ?? []).isEmpty, !draft.jobUnshown else { return nil }
-        return (.version(note: version.note, draft: draft), ready)
+        return (.version(note: Self.askNote(version.note), draft: draft), ready)
     }
 
     /// Whether a yes may be given under `frame`: never where a job signed with its draft can't be drawn, where the card names no
     /// taf ("The taf's Card"), or where tafs cloud can't make a version ready. The card draws no Approve for these
     /// (`ComputerAskCard.heading`), and `approveAsk` sends nothing for them.
+    /// A version's note as a computer's ask draws it above a yes: as KIFF's lines are (`visibleLines`), its line breaks kept and
+    /// the marks that hide or turn text taken out, and one that shows nothing (`showsNothing`) is no note, as Android's.
+    nonisolated static func askNote(_ note: String?) -> String? {
+        guard let note, !KIFFMapping.showsNothing(note) else { return nil }
+        return KIFFMapping.visibleLines(note)
+    }
+
     nonisolated static func askSignable(_ frame: AskFrame) -> Bool {
         switch frame {
         case .draft(let draft): return !draft.jobUnshown && !draft.namesNoTaf
@@ -4156,7 +4163,7 @@ final class AppModel: ObservableObject {
 
     /// A version tafs cloud can't make ready: its note, and tafs cloud's words, with Decline alone.
     private func askVersionRefused(taf: String, n: Int, words: String) async throws -> AskFrame? {
-        let note = try await cloud.versionState(taf).versions.first(where: { $0.n == n })?.note
+        let note = Self.askNote(try await cloud.versionState(taf).versions.first(where: { $0.n == n })?.note)
         return .versionRefused(note: note, words: words)
     }
 
@@ -4167,7 +4174,7 @@ final class AppModel: ObservableObject {
               let agent = cloudTafs.first(where: { $0.value.id == taf })?.key, !agent.isEmpty,
               let kept = try? await kiff.cardLinesInForce(agent: agent),
               !kept.isEmpty, !kept.contains(where: { $0.isEmpty }) else { return nil }
-        return .versionKept(note: version.note, kept: kept)
+        return .versionKept(note: Self.askNote(version.note), kept: kept)
     }
 
     private func askVersionFrame(taf: String, n: Int) async throws -> AskFrame? {
@@ -4179,8 +4186,9 @@ final class AppModel: ObservableObject {
             draft = read
         }
         // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
-        if draft == nil, (version.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
-        return .version(note: version.note, draft: draft)
+        let note = Self.askNote(version.note)
+        if draft == nil, note == nil { return nil }
+        return .version(note: note, draft: draft)
     }
 
     /// Approves `ask`: the stored request, sent by this phone byte for byte, signed with the approval key (else the device
@@ -6947,7 +6955,7 @@ final class AppModel: ObservableObject {
     /// Shows what a tap-installed version changes and waits for Install (true) or Cancel (false).
     func askTapInstall(n: Int, change: TafsCloud.VersionChange, note: String?) async -> Bool {
         answerTapInstall(false)
-        let note = note.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+        let note = Self.askNote(note)
         return await withCheckedContinuation { continuation in
             var answered = false
             tapInstall = TapInstall(n: n, line: Self.tapLine(change), note: note) { ok in
