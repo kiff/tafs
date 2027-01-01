@@ -87,7 +87,7 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, momentOf, plusDays, ti
 import { firesAt } from "./cron.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, heldApps, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, changeLine, tafsCountLine, toldNoTools, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
+import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, heldApps, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, changeLine, tafsCountLine, toldNoTools, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, FRESH_NO_BROWSER_LINE, purchaseLine, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -10458,7 +10458,9 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, 
     // likewise, with whether it pays, so Coach's rules for a browser that can't pay carry no payment line (kiff/tafs#2238).
     // A signed-in connection no taf uses (an earlier conversation's, whose taf was never made) is offered too, by its vendor.
     const live = new Set(records.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent!));
-    return { lines: [...connectionLines(conns, tafs, live, wordsIn(langOf(event))), ...chromeLine(chromes), ...browserLine(browser), ...noBrowserLine(browser, chromes), ...bankLine()], guides };
+    // The fresh Coach has no way to open a website yet (its features come one by one): it's told so, whatever planque offers.
+    const browsers = fresh ? [FRESH_NO_BROWSER_LINE] : [...chromeLine(chromes), ...browserLine(browser), ...noBrowserLine(browser, chromes)];
+    return { lines: [...connectionLines(conns, tafs, live, wordsIn(langOf(event))), ...browsers, ...bankLine()], guides };
   } catch (err) {
     console.error(`coach connections for ${me.tenantID}:`, errorKind(err));
     return { lines: [], guides: none };

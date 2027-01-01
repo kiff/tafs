@@ -46,7 +46,7 @@ import { sealFor, testKeys } from "./sealed-claim-keys.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { connectsToday, servedToday } from "../src/cloud/recipes.js";
 import { boundWords, keptWordsIn, readWords } from "../src/cloud/own-words.js";
-import { changeLine } from "../src/cloud/connections.js";
+import { changeLine, FRESH_NO_BROWSER_LINE } from "../src/cloud/connections.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 import { noteSendingOutside } from "../src/cloud/sends-outside.js";
 
@@ -16995,6 +16995,28 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text).not.toContain("# Stripe");
     expect(text).toContain("- Stripe, for Bo");
     expect(ownerWords(text)).toBe("refund disputed charges");
+  });
+
+  // The fresh Coach comes by its features one at a time, and opening a website isn't one yet: whatever planque offers the
+  // account, its start says that no taf it sets up opens one, and never that a browser is there, so no card it drafts
+  // promises one. Today's Coach is told of the account's browsers as before.
+  it("tells the fresh Coach that no taf it sets up opens a website, whatever browser the account is offered", async () => {
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const offered = planque(w, () => new Response(JSON.stringify({ connections, browser: { pay: true }, chromes: [{ name: "Work Mac" }] }), { status: 200 }));
+    const today = (await firstMessage(w, (await send(offered, `/v1/tafs/${COACH}/messages`, { text: "read the news on a site each Monday", new_chat: true })).session))!;
+    expect(today).toContain("- Hosted browser: offered; it pays\n");
+    expect(today).toContain("- Chrome: paired: Work Mac");
+    expect(today).not.toContain(FRESH_NO_BROWSER_LINE);
+    Object.assign(w.tafs.held.get(`t_acme#${COACH}`)!, { freshCoach: true });
+    for (const answer of [{ connections, browser: { pay: true }, chromes: [{ name: "Work Mac" }] }, { connections }]) {
+      const deps = planque(w, () => new Response(JSON.stringify(answer), { status: 200 }));
+      const fresh = (await firstMessage(w, (await send(deps, `/v1/tafs/${COACH}/messages`, { text: "read the news on a site each Monday", new_chat: true })).session))!;
+      expect(fresh, JSON.stringify(answer)).toContain(`${FRESH_NO_BROWSER_LINE}\n`);
+      expect(fresh).not.toContain("Hosted browser");
+      expect(fresh).not.toContain("Chrome:");
+      expect(fresh).not.toContain("none on this account opens a website");
+    }
   });
 
   // A version is made from Coach's result with no person's session: each taf's live browser sites are kept from the
