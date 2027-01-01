@@ -33,7 +33,7 @@ final class LooksUITests: TafsUITestCase {
     /// version to install; its Install opens the sheet, and the picture is the look: KIFF's lines drawn, or the sheet saying
     /// that version can't be read.
     @MainActor
-    func testAVersionsSheetInKIFFsLines() throws {
+    func testVersionSheet() throws {
         let taf = ProcessInfo.processInfo.environment["LOOK_TAF"] ?? ""
         guard !taf.isEmpty else { throw XCTSkip("no taf named for the version sheet's look (LOOK_TAF)") }
         let app = signedIn()
@@ -70,7 +70,7 @@ final class LooksUITests: TafsUITestCase {
     /// is typed under it. The pictures are the look: the reply in the same chat, and Coach's answer after it, with no other
     /// screen opened.
     @MainActor
-    func testAReplyStaysInCoachsChat() throws {
+    func testCoachReply() throws {
         let env = ProcessInfo.processInfo.environment
         let job = env["LOOK_COACH_JOB"] ?? "", reply = env["LOOK_COACH_REPLY"] ?? ""
         guard !job.isEmpty, !reply.isEmpty else { throw XCTSkip("no job and reply named for Coach's look (LOOK_COACH_JOB, LOOK_COACH_REPLY)") }
@@ -104,7 +104,7 @@ final class LooksUITests: TafsUITestCase {
     /// in its chat. The pictures are the look: the question, the answer under it, and the taf going on from it in the same
     /// chat. With no such taf named, the line has nothing to be seen on, and it's cut.
     @MainActor
-    func testATypedAnswerReachesTheTafsQuestion() throws {
+    func testTypedAnswer() throws {
         let env = ProcessInfo.processInfo.environment
         let taf = env["LOOK_QUESTION_TAF"] ?? "", answer = env["LOOK_QUESTION_ANSWER"] ?? ""
         guard !taf.isEmpty, !answer.isEmpty else { throw XCTSkip("no taf with an open question named (LOOK_QUESTION_TAF, LOOK_QUESTION_ANSWER)") }
@@ -230,12 +230,20 @@ final class LooksUITests: TafsUITestCase {
         return false
     }
 
-    /// Keeps the screen as it is now in the test's result, named for the step: the look's picture.
+    /// Keeps the screen as it is now in the test's result, named for the step: the look's picture. Its name starts `look-`,
+    /// in lower case with dashes, which is how the look's run tells its pictures from anything else in the result.
     @MainActor
     private func keep(_ name: String, _ app: XCUIApplication) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
+        attachment.name = Self.pictureName(name)
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    /// "the taf's versions" → "look-the-tafs-versions": `look-`, then the words in lower case, letters and digits alone,
+    /// joined by single dashes.
+    static func pictureName(_ words: String) -> String {
+        let kept = words.lowercased().map { $0.isLetter || $0.isNumber ? $0 : " " }
+        return "look-" + String(kept).split(separator: " ").joined(separator: "-")
     }
 }
