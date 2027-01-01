@@ -7470,6 +7470,8 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     s.drafts.drf_items = { status: "draft", version: "v1", agent_id: "cleaning-x", label: "Cleaning reminder", cards: [] };
     const w = await world(s, { ...CARD, ...card });
     let clock = NOW;
+    /** KIFF's answers to a give-back, in turn (204 once they're out), and each give-back asked, by its step. */
+    const backs: number[] = [], gaveBack: string[] = [];
     const read = () => w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
     /** KIFF's own word of the yes, read back as KIFF answers it. */
     const yes = async (over: Record<string, unknown> = {}) => {
@@ -7478,7 +7480,9 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       const t = `${enc({ alg: "Ed25519", typ: "kiff-approved-step+jwt", kid: "k1" })}.${enc({ iss: ISSUER, aud: `${SELF}/v1/kiff-yes`, iat, exp: iat + 60, jti: "j1", tenant: "t_acme", draft: "drf_items" })}`;
       const token = `${t}.${sign(null, Buffer.from(t), privateKey).toString("base64url")}`, inner = net(s);
       const r = await handle({ rawPath: "/v1/kiff-yes", requestContext: { http: { method: "POST" } }, headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ tenant: "t_acme", draft: "drf_items" }) },
-        { ...w.deps(), publicURL: SELF, permitKeys: async () => publicKey, fetch: (async (url: string, init?: RequestInit) => new URL(String(url)).pathname.startsWith("/v1/approved-steps/")
+        { ...w.deps(), publicURL: SELF, permitKeys: async () => publicKey, fetch: (async (url: string, init?: RequestInit) => new URL(String(url)).pathname.startsWith("/v1/approved-steps/") && init?.method === "DELETE"
+          ? (gaveBack.push(String((init.headers as Record<string, string>).authorization)), new Response(null, { status: backs.shift() ?? 204 }))
+          : new URL(String(url)).pathname.startsWith("/v1/approved-steps/")
           ? new Response(JSON.stringify({ id: "drf_items", agent_id: "cleaning-x", status: "confirmed", version: "v1", confirmed_by: "u_ana", confirmed_at: clock.toISOString(), retires: [], ...over }), { status: 200 }) : inner(url as never, init)) as typeof fetch });
       return [r.statusCode, JSON.parse(r.body)];
     };
@@ -7491,7 +7495,7 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       return (JSON.parse(r.body) as { coach_waiting?: unknown[] }).coach_waiting ?? [];
     };
     const answers = () => w.agents.calls.filter((c) => c.startsWith("answerCard ")).length;
-    return { s, w, read, yes, waiting, answers, later: (ms: number) => { clock = new Date(clock.getTime() + ms); w.at(clock); } };
+    return { s, w, read, yes, waiting, answers, backs, gaveBack, later: (ms: number) => { clock = new Date(clock.getTime() + ms); w.at(clock); } };
   };
   const TAKEN = [200, { done: true, made: false }];
 
@@ -7558,6 +7562,47 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     await j.read();
     expect(await j.yes({ confirmed_by: "u_max" })).toEqual(TAKEN);
     expect(j.w.told()).toBeUndefined();
+  });
+
+  // A yes that made nothing leaves its Cards issued for no taf, and the card put right nothing to sign (1 Jan). It's given back to
+  // KIFF, by the step that told of it, before Coach hears of it; a give-back KIFF didn't take leaves the yes owed, and KIFF tells it
+  // again with a fresh step. A yes that made its taf gives nothing back.
+  it("gives a yes that made nothing back to KIFF before Coach hears of it, and leaves it owed where KIFF didn't take it", async () => {
+    const whole = { cron: "0 9 * * 1-5", taf: { name: "Cleaning", kickoff: "Remind the team to clean the machine.", timed: true } };
+    // What its agent sends outside is noted after the card was shown, so the yes sends the taf back: disclose doesn't name it.
+    const sentBack = async () => {
+      const j = await setup(whole);
+      await j.read();
+      await j.w.coach.put("t_acme#sends-outside#cleaning-x", { grants: { g_1: ["send_mail"] }, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+      return j;
+    };
+    const j = await sentBack();
+    j.backs.push(503);
+    expect((await j.yes())[0]).toBe(503);
+    expect([j.gaveBack.length, j.w.told()]).toEqual([1, undefined]);
+    expect(await j.w.coach.get("t_acme#approved-made#drf_items")).toBeUndefined();
+    // KIFF tells it again: given back this time, and only then is Coach told why nothing was made.
+    j.later(60_000);
+    expect(await j.yes()).toEqual(TAKEN);
+    expect(j.gaveBack).toHaveLength(2);
+    expect(j.gaveBack.every((a) => a.startsWith("Bearer ") && a.length > 20)).toBe(true);
+    expect(JSON.stringify(j.w.told()?.answer)).toMatch(/disclose doesn't name send_mail/);
+    // Told again once it's taken: nothing is given back twice, and Coach hears it once.
+    j.later(60_000);
+    expect(await j.yes()).toEqual(TAKEN);
+    expect([j.gaveBack.length, j.w.agents.calls.filter((c) => c.startsWith("answerResult ")).length]).toEqual([2, 1]);
+    // Where KIFF says the draft stands (409), nothing moves there, and Coach is told all the same.
+    const stands = await sentBack();
+    stands.backs.push(409);
+    expect(await stands.yes()).toEqual(TAKEN);
+    expect(JSON.stringify(stands.w.told()?.answer)).toMatch(/disclose doesn't name send_mail/);
+    // A yes that made its taf gives nothing back.
+    const made = await setup(whole);
+    await made.read();
+    made.w.agents.setupDrafts.set("drf_items", { tenant: "t_acme", agent: "cleaning-x" });
+    made.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
+    expect((await made.yes())[1]).toMatchObject({ made: true });
+    expect(made.gaveBack).toEqual([]);
   });
 
   it("keeps the hour that its card had drawn, and none that nobody was shown", async () => {

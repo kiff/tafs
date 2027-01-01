@@ -1,0 +1,1 @@
+A new taf's yes that made nothing is given back to KIFF before Coach hears of it, so its Cards end and the card put right has something to sign; where KIFF doesn't take the give-back, the yes stays owed and KIFF tells it again.
