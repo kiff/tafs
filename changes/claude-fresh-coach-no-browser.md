@@ -1,0 +1,1 @@
+- **Coach says it plainly when a taf can't open a website, and gives you back the address you approved:** the new Coach being tried on our own test account no longer offers a taf that works on a website before it can set one up; and where a site turns a taf's browser away, nothing in Coach's guidance keeps the address you approved from you ([docs/coach.md](../docs/coach.md)).

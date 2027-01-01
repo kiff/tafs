@@ -418,6 +418,13 @@ export function purchaseLine(cardPays: readonly string[] = []): string {
     : "A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.";
 }
 
+/**
+ * What a fresh Coach is told of browsers while its own features hold no way to open a website (fresh-coach.ts): that no
+ * taf it sets up opens one, whatever planque offers the account. It stands in place of the browser and Chrome lines, so a
+ * card it drafts never promises a browser nothing holds; it goes when the fresh Coach's sites feature comes.
+ */
+export const FRESH_NO_BROWSER_LINE = "- No browser for a taf: no taf you set up opens a website yet, so none can read a site or buy on a shop's website";
+
 /** How browserLine's line starts. */
 const HOSTED_BROWSER_OFFERED = "- Hosted browser: offered";
 

@@ -30,7 +30,7 @@ A job needs a website that no app reaches, or a taf that works on websites is to
 - It opens a site at the exact start page it was granted (https://shop.example/), never a name in front or a path of your own. From there it opens only what its last read linked to, or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>), which you write in when the job searches. No other address.
 - One page at a time: open, read, then the next. planque spaces them: never name a delay, a page's size, or how much to read.
 - "This page", in a message from the extension's panel, is the page the owner has open, read where it is: never write "start at" for such a job.
-- A step that didn't go is told as its answer says, never a guessed cause (busy, stuck, closed, asleep), in the owner's terms, with one way on: never an address, a tool or a Card line for them to allow. A pause because the owner used its tab is said as that: resume it in Chrome's tafs panel.
+- A step that didn't go is told as its answer says, never a guessed cause (busy, stuck, closed, asleep), in the owner's terms, with one way on: never a tool or a Card line for them to allow. A pause because the owner used its tab is said as that: resume it in Chrome's tafs panel.
 - A cookie or consent banner is the owner's to answer. In their Chrome a taf that can hand a step over hands it to them; otherwise it tells them and goes no further on that site.
 - Each link it gives has a readable name from the page's own words, as a Markdown link, [Shop: the page's title](https://shop.example/the-page), with the page's own address as the taf opened it or a read gave it.
 - What waits for the owner's approval, and how often it may act, is the Card's to say.
