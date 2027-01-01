@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">Açar bu telefondan birikme serwerine gidýär, ol ony diňe %1$s salgysyna iberýär. Ol hiç haçan Coach-a gitmeýär.</string>
     <string name="connect_key_not_given">Açar berilmedi. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Bu birikme üçin KIFF-iň sözleri okalyp bilinmedi. Hiç zat tassyklanmady.</string>
+    <string name="connect_landed_brings_back">Hawa diýseňiz, bular şu hasapda täzeden birikdirilýär:</string>
+    <string name="connect_landed_changed">Siz okandan bäri hasap ýa-da birikmeler üýtgedi. Hiç zat birikdirilmedi: olary täzeden okaň.</string>
+    <string name="connect_landed_expired">Bu giriş jogabyňyza gaty uzak garaşdy. Hiç zat birikdirilmedi: täzeden giriň.</string>
+    <string name="connect_landed_mode_live">Bu giriş hakyky: tafs-laryňyzyň onuň bilen edýänleri hakyky.</string>
+    <string name="connect_landed_mode_test">Bu giriş synag režiminde: tafs-laryňyzyň onuň bilen edýänleri hakyky däl.</string>
+    <string name="connect_landed_mode_unread">tafs bu girişiň hakykydygyny ýa-da synag režimindedigini okap bilmedi.</string>
+    <string name="connect_landed_not_this">Bu hasap däl</string>
+    <string name="connect_landed_signed_in_as">Siz %1$s hyzmatyna %2$s hökmünde girdiňiz.</string>
+    <string name="connect_landed_unnamed">%1$s haýsy hasaba girendigiňizi aýtmady, şonuň üçin hiç zat birikdirilmedi. Elýeterligi aýyryň, soňra %1$s hyzmatyny täzeden birikdiriň.</string>
+    <string name="connect_landed_yes">Hawa, bu hasaby ulan</string>
     <string name="connect_last_failed">Soňky şowsuz: %1$s · %2$s</string>
     <string name="connect_login_invalid">Boşluksyz bir email salgysyny giriziň.</string>
     <string name="connect_login_placeholder">name@company.com</string>

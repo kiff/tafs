@@ -337966,6 +337966,2636 @@
         }
       }
     },
+    "connect.landed_brings_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قول نعم يعيد ربط هذه، على هذا الحساب:"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bəli demək bunları bu hesabda yenidən qoşur:"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С „да“ тези се свързват отново, в този профил:"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হ্যাঁ বললে এগুলো এই অ্যাকাউন্টে আবার যুক্ত হয়:"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si dius que sí, es tornen a connectar aquestes, en aquest compte:"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Když řeknete ano, tato se znovu připojí, k tomuto účtu:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ja verbindet diese wieder, mit diesem Konto:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saying yes connects these again, on this account:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al decir que sí, se vuelven a conectar estas, en esta cuenta:"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jah ütlemine ühendab need uuesti, selle kontoga:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dire oui reconnecte celles-ci, sur ce compte :"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אמירת כן מחברת מחדש את אלה, בחשבון הזה:"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हाँ कहने से ये इस खाते पर फिर से जुड़ जाते हैं:"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako kažete da, ovo se ponovno povezuje, na ovom računu:"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha igent mond, ezek újra összekapcsolódnak, ezen a fiókon:"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Այո» ասելով՝ սրանք կրկին կապվում են այս հաշվով."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menjawab ya menghubungkan kembali ini, di akun ini:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicendo sì, questi si ricollegano, su questo account:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「はい」と答えると、次がこのアカウントで再接続されます："
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„დიახ“-ით ეს ხელახლა დაკავშირდება, ამ ანგარიშზე:"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការឆ្លើយថាបាទ/ចាស ភ្ជាប់ទាំងនេះឡើងវិញ លើគណនីនេះ៖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예라고 하면 다음이 이 계정으로 다시 연결됩니다:"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການຕອບວ່າແມ່ນ ຈະເຊື່ອມຕໍ່ລາຍການເຫຼົ່ານີ້ຄືນ ໃນບັນຊີນີ້:"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atsakius „taip“, šie vėl prijungiami, šioje paskyroje:"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja atbildēsi “jā”, šie atkal tiks savienoti, šajā kontā:"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ако кажете да, овие повторно се поврзуваат, на оваа сметка:"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тийм гэвэл эдгээр энэ бүртгэл дээр дахин холбогдоно:"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो भन्दा यिनीहरू यही खातामा फेरि जोडिन्छन्:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met ja worden deze opnieuw verbonden, met dit account:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiedź „tak” połączy je ponownie, na tym koncie:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizer que sim volta a ligar estas, nesta conta:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizer sim reconecta estas, nesta conta:"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dacă spui da, acestea se reconectează, pe acest cont:"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keď poviete áno, tieto sa znova pripoja, k tomuto účtu:"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Če rečete da, se ti znova povežejo, v tem računu:"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po të thoni po, këto lidhen sërish, në këtë llogari:"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako kažete da, ovo se ponovo povezuje, na ovom nalogu:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การตอบว่าใช่จะเชื่อมต่อรายการเหล่านี้อีกครั้ง ในบัญชีนี้:"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hawa diýseňiz, bular şu hasapda täzeden birikdirilýär:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evet demek bunları bu hesapta yeniden bağlar:"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہاں کہنے سے یہ اسی اکاؤنٹ پر دوبارہ جڑ جاتے ہیں:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trả lời có sẽ kết nối lại những mục này, trên tài khoản này:"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "答應後，以下項目會在這個帳號上重新連接："
+          }
+        }
+      }
+    },
+    "connect.landed_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر الحساب أو الاتصالات منذ أن قرأتها. لم يُربط شيء: اقرأها مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxuduğunuzdan bəri hesab və ya bağlantılar dəyişib. Heç nə qoşulmadı: onları yenidən oxuyun."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профилът или връзките се промениха, откакто ги прочетохте. Нищо не беше свързано: прочетете ги отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি পড়ার পর থেকে অ্যাকাউন্ট বা সংযোগগুলো বদলে গেছে। কিছুই যুক্ত হয়নি: সেগুলো আবার পড়ুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El compte o les connexions han canviat des que els vas llegir. No s'ha connectat res: torna-les a llegir."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Účet nebo připojení se od vašeho přečtení změnily. Nic se nepřipojilo: přečtěte si je znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Konto oder die Verbindungen haben sich geändert, seit du sie gelesen hast. Nichts wurde verbunden: Lies sie noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account or the connections changed since you read them. Nothing was connected: read them again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cuenta o las conexiones cambiaron desde que las leíste. No se conectó nada: vuelve a leerlas."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto või ühendused on pärast lugemist muutunud. Midagi ei ühendatud: loe need uuesti läbi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le compte ou les connexions ont changé depuis que vous les avez lus. Rien n'a été connecté : relisez-les."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון או החיבורים השתנו מאז שקראת אותם. שום דבר לא חובר: כדאי לקרוא אותם שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके पढ़ने के बाद खाता या कनेक्शन बदल गए। कुछ नहीं जुड़ा: उन्हें फिर से पढ़ें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Račun ili veze promijenili su se otkako ste ih pročitali. Ništa nije povezano: pročitajte ih ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fiók vagy a kapcsolatok megváltoztak, mióta elolvasta őket. Semmi sem kapcsolódott össze: olvassa el őket újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաշիվը կամ կապերը փոխվել են այն պահից, երբ կարդացել եք դրանք։ Ոչինչ չկապվեց. կարդացեք դրանք նորից։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akun atau koneksinya berubah sejak Anda membacanya. Tidak ada yang terhubung: baca lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'account o i collegamenti sono cambiati da quando li hai letti. Non è stato collegato nulla: rileggili."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読んだ後にアカウントか接続が変わりました。何も接続されていません。もう一度読んでください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ანგარიში ან კავშირები შეიცვალა მას შემდეგ, რაც წაიკითხეთ. არაფერი დაკავშირდა: წაიკითხეთ ისინი ხელახლა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "គណនី ឬការតភ្ជាប់បានផ្លាស់ប្តូរ តាំងពីអ្នកបានអានវា។ គ្មានអ្វីត្រូវបានភ្ជាប់ទេ៖ សូមអានវាម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽은 뒤에 계정이나 연결이 바뀌었습니다. 아무것도 연결되지 않았습니다. 다시 읽어 주세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັນຊີ ຫຼື ການເຊື່ອມຕໍ່ປ່ຽນໄປຕັ້ງແຕ່ທ່ານອ່ານ. ບໍ່ມີຫຍັງຖືກເຊື່ອມຕໍ່: ອ່ານມັນອີກຄັ້ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paskyra ar ryšiai pasikeitė nuo tada, kai juos perskaitėte. Niekas neprijungta: perskaitykite juos dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konts vai savienojumi ir mainījušies, kopš tu tos izlasīji. Nekas netika savienots: izlasi tos vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сметката или врските се сменија откако ги прочитавте. Ништо не е поврзано: прочитајте ги повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таныг уншсанаас хойш бүртгэл эсвэл холболтууд өөрчлөгдсөн. Юу ч холбогдсонгүй: дахин уншина уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले पढेपछि खाता वा जडानहरू बदलिए। केही जोडिएन: तिनलाई फेरि पढ्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het account of de verbindingen zijn veranderd sinds je ze las. Er is niets verbonden: lees ze opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto lub połączenia zmieniły się, odkąd je przeczytano. Nic nie zostało połączone: przeczytaj je ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A conta ou as ligações mudaram desde que as leu. Nada foi ligado: leia-as novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A conta ou as conexões mudaram desde que você as leu. Nada foi conectado: leia-as de novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contul sau conexiunile s-au schimbat de când le-ai citit. Nu s-a conectat nimic: citește-le din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Účet alebo pripojenia sa od vášho prečítania zmenili. Nič sa nepripojilo: prečítajte si ich znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Račun ali povezave so se spremenili, odkar ste jih prebrali. Nič ni bilo povezano: preberite jih znova."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llogaria ose lidhjet ndryshuan që kur i lexuat. Nuk u lidh asgjë: lexojini sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nalog ili veze su se promenili otkako ste ih pročitali. Ništa nije povezano: pročitajte ih ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บัญชีหรือการเชื่อมต่อเปลี่ยนไปตั้งแต่คุณอ่าน ไม่มีอะไรเชื่อมต่อ: อ่านอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz okandan bäri hasap ýa-da birikmeler üýtgedi. Hiç zat birikdirilmedi: olary täzeden okaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okuduğunuzdan beri hesap veya bağlantılar değişti. Hiçbir şey bağlanmadı: onları yeniden okuyun."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے پڑھنے کے بعد اکاؤنٹ یا کنکشن بدل گئے۔ کچھ نہیں جڑا: انہیں دوبارہ پڑھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài khoản hoặc các kết nối đã thay đổi kể từ khi bạn đọc. Không có gì được kết nối: hãy đọc lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自你讀過之後，帳號或連接已經變更。沒有連接任何項目：請重新讀一次。"
+          }
+        }
+      }
+    },
+    "connect.landed_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتظر تسجيل الدخول هذا ردك طويلًا. لم يُربط شيء: سجّل الدخول مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş cavabınızı çox gözlədi. Heç nə qoşulmadı: yenidən daxil olun."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това влизане чака отговора ви твърде дълго. Нищо не беше свързано: влезте отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সাইন-ইনটি আপনার উত্তরের জন্য অনেকক্ষণ অপেক্ষা করেছে। কিছুই যুক্ত হয়নি: আবার সাইন ইন করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest inici de sessió ha esperat massa la teva resposta. No s'ha connectat res: torna a iniciar la sessió."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto přihlášení čekalo na vaši odpověď příliš dlouho. Nic se nepřipojilo: přihlaste se znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anmeldung hat zu lange auf deine Antwort gewartet. Nichts wurde verbunden: Melde dich erneut an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in waited too long for your answer. Nothing was connected: sign in again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este inicio de sesión esperó demasiado tu respuesta. No se conectó nada: vuelve a iniciar sesión."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See sisselogimine ootas sinu vastust liiga kaua. Midagi ei ühendatud: logi uuesti sisse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion a attendu votre réponse trop longtemps. Rien n'a été connecté : reconnectez-vous."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו חיכתה לתשובה שלך זמן רב מדי. שום דבר לא חובר: יש להיכנס מחדש."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस साइन-इन ने आपके जवाब का बहुत देर तक इंतज़ार किया। कुछ नहीं जुड़ा: फिर साइन इन करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova je prijava predugo čekala vaš odgovor. Ništa nije povezano: prijavite se ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a bejelentkezés túl sokáig várt a válaszára. Semmi sem kapcsolódott össze: jelentkezzen be újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս մուտքը չափազանց երկար սպասեց ձեր պատասխանին։ Ոչինչ չկապվեց. նորից մուտք գործեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proses masuk ini menunggu jawaban Anda terlalu lama. Tidak ada yang terhubung: masuk lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo accesso ha aspettato la tua risposta troppo a lungo. Non è stato collegato nulla: accedi di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサインインはあなたの回答を長く待ちすぎました。何も接続されていません。もう一度サインインしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ შესვლამ თქვენს პასუხს ზედმეტად დიდხანს უცადა. არაფერი დაკავშირდა: კვლავ შედით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចូលនេះបានរង់ចាំចម្លើយរបស់អ្នកយូរពេក។ គ្មានអ្វីត្រូវបានភ្ជាប់ទេ៖ សូមចូលម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 로그인이 답변을 너무 오래 기다렸습니다. 아무것도 연결되지 않았습니다. 다시 로그인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຂົ້າສູ່ລະບົບນີ້ລໍຖ້າຄຳຕອບຂອງທ່ານດົນເກີນໄປ. ບໍ່ມີຫຍັງຖືກເຊື່ອມຕໍ່: ເຂົ້າສູ່ລະບົບອີກ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis prisijungimas per ilgai laukė jūsų atsakymo. Niekas neprijungta: prisijunkite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī pieteikšanās pārāk ilgi gaidīja tavu atbildi. Nekas netika savienots: piesakies vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа најава предолго го чекаше вашиот одговор. Ништо не е поврзано: најавете се повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ нэвтрэлт таны хариуг хэт удаан хүлээсэн. Юу ч холбогдсонгүй: дахин нэвтэрнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो साइन-इनले तपाईंको जवाफ धेरै लामो समय पर्खियो। केही जोडिएन: फेरि साइन इन गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze aanmelding heeft te lang op je antwoord gewacht. Er is niets verbonden: log opnieuw in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To logowanie zbyt długo czekało na Twoją odpowiedź. Nic nie zostało połączone: zaloguj się ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este início de sessão esperou demasiado tempo pela sua resposta. Nada foi ligado: inicie sessão novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este login esperou demais pela sua resposta. Nada foi conectado: entre novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această conectare a așteptat prea mult răspunsul tău. Nu s-a conectat nimic: conectează-te din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto prihlásenie čakalo na vašu odpoveď príliš dlho. Nič sa nepripojilo: prihláste sa znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta prijava je na vaš odgovor čakala predolgo. Nič ni bilo povezano: znova se prijavite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo hyrje e priti përgjigjen tuaj shumë gjatë. Nuk u lidh asgjë: hyni sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova prijava je predugo čekala vaš odgovor. Ništa nije povezano: prijavite se ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การลงชื่อเข้าใช้นี้รอคำตอบของคุณนานเกินไป ไม่มีอะไรเชื่อมต่อ: เข้าสู่ระบบอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş jogabyňyza gaty uzak garaşdy. Hiç zat birikdirilmedi: täzeden giriň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oturum açma yanıtınızı çok uzun bekledi. Hiçbir şey bağlanmadı: tekrar oturum açın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس سائن اِن نے آپ کے جواب کا بہت دیر انتظار کیا۔ کچھ نہیں جڑا: دوبارہ سائن اِن کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần đăng nhập này đã chờ câu trả lời của bạn quá lâu. Không có gì được kết nối: hãy đăng nhập lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這次登入等你的回覆太久了。沒有連接任何項目：請重新登入。"
+          }
+        }
+      }
+    },
+    "connect.landed_mode_live": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول هذا مباشر: ما تفعله tafs الخاصة بك به حقيقي."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş canlıdır: tafs-larınızın onunla etdikləri realdır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това влизане е в реален режим: каквото правят вашите tafs с него, е истинско."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সাইন-ইনটি লাইভ: এটি দিয়ে আপনার tafs যা করে তা বাস্তব।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest inici de sessió és real: el que hi facin els teus taf és real."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto přihlášení je ostré: co s ním vaše tafs udělají, je skutečné."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anmeldung ist live: Was deine tafs damit tun, ist echt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in is live: what your tafs do with it is real."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este inicio de sesión es real: lo que tus tafs hagan con él es real."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See sisselogimine on päris: mida sinu tafs'id sellega teevad, on päriselt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion est réelle : ce que vos tafs font avec elle est réel."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו אמיתית: מה שה-tafs שלך עושים איתה אמיתי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह साइन-इन लाइव है: आपके tafs इससे जो करते हैं, वह असली है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova je prijava stvarna: ono što vaši tafs s njom rade je stvarno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a bejelentkezés éles: amit a tafs-ai ezzel tesznek, az valódi."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս մուտքը իրական է. այն, ինչ ձեր tafs-երն անում են դրանով, իրական է։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proses masuk ini asli: apa yang dilakukan tafs Anda dengannya adalah nyata."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo accesso è reale: ciò che i tuoi tafs fanno con esso è reale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサインインは本番です。tafs がこれで行うことは実際に行われます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს შესვლა რეალურია: რასაც თქვენი tafs-ები მისით აკეთებენ, რეალურია."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចូលនេះជាការពិត៖ អ្វីដែល tafs របស់អ្នកធ្វើជាមួយវាគឺពិតប្រាកដ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 로그인은 실제 모드입니다. tafs가 이것으로 하는 일은 실제로 일어납니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຂົ້າສູ່ລະບົບນີ້ເປັນຂອງແທ້: ສິ່ງທີ່ tafs ຂອງທ່ານເຮັດກັບມັນເປັນຄວາມຈິງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis prisijungimas yra tikras: tai, ką su juo daro jūsų tafs, yra tikra."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī pieteikšanās ir īsta: tas, ko tavi taf ar to dara, ir īsts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа најава е вистинска: она што вашите tafs го прават со неа е вистинско."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ нэвтрэлт бодит горимд байна: таны tafs үүгээр хийх зүйл бодитой."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो साइन-इन लाइभ हो: तपाईंका tafs ले यसबाट जे गर्छन्, त्यो वास्तविक हो।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze aanmelding is live: wat je tafs ermee doen, is echt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To logowanie jest produkcyjne: to, co Twoje tafs z nim robią, jest prawdziwe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este início de sessão é real: o que os seus tafs fazem com ele é real."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este login é real: o que seus tafs fazem com ele é real."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această conectare este reală: ce fac tafs-urile tale cu ea este real."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto prihlásenie je ostré: čo s ním vaše tafs urobia, je skutočné."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta prijava je prava: kar vaši tafs z njo naredijo, je resnično."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo hyrje është reale: ajo që bëjnë tafs-ët tuaj me të është e vërtetë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova prijava je stvarna: ono što vaši tafs rade s njom je stvarno."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การลงชื่อเข้าใช้นี้เป็นโหมดจริง: สิ่งที่ tafs ของคุณทำด้วยการลงชื่อเข้าใช้นี้เกิดขึ้นจริง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş hakyky: tafs-laryňyzyň onuň bilen edýänleri hakyky."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oturum açma canlı: tafs'larınızın bununla yaptıkları gerçek."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ سائن اِن لائیو ہے: آپ کے tafs اس کے ساتھ جو کرتے ہیں وہ حقیقی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần đăng nhập này là thật: những gì tafs của bạn làm với nó là thật."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這次登入是正式模式：你的 tafs 用它做的事都是真的。"
+          }
+        }
+      }
+    },
+    "connect.landed_mode_test": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول هذا في وضع الاختبار: ما تفعله tafs الخاصة بك به ليس حقيقيًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş test rejimindədir: tafs-larınızın onunla etdikləri real deyil."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това влизане е в тестов режим: каквото правят вашите tafs с него, не е истинско."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সাইন-ইনটি পরীক্ষা মোডে: এটি দিয়ে আপনার tafs যা করে তা বাস্তব নয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest inici de sessió és en mode de prova: el que hi facin els teus taf no és real."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto přihlášení je v testovacím režimu: co s ním vaše tafs udělají, není skutečné."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anmeldung ist im Testmodus: Was deine tafs damit tun, ist nicht echt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in is in test mode: what your tafs do with it isn't real."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este inicio de sesión está en modo de prueba: lo que tus tafs hagan con él no es real."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See sisselogimine on testrežiimis: mida sinu tafs'id sellega teevad, ei ole päriselt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion est en mode test : ce que vos tafs font avec elle n'est pas réel."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו במצב בדיקה: מה שה-tafs שלך עושים איתה אינו אמיתי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह साइन-इन टेस्ट मोड में है: आपके tafs इससे जो करते हैं, वह असली नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova je prijava u testnom načinu: ono što vaši tafs s njom rade nije stvarno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a bejelentkezés teszt módban van: amit a tafs-ai ezzel tesznek, az nem valódi."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս մուտքը փորձարկման ռեժիմում է. այն, ինչ ձեր tafs-երն անում են դրանով, իրական չէ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proses masuk ini dalam mode uji: apa yang dilakukan tafs Anda dengannya tidak nyata."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo accesso è in modalità di prova: ciò che i tuoi tafs fanno con esso non è reale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサインインはテストモードです。tafs がこれで行うことは実際には行われません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს შესვლა სატესტო რეჟიმშია: რასაც თქვენი tafs-ები მისით აკეთებენ, რეალური არ არის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចូលនេះស្ថិតក្នុងរបៀបសាកល្បង៖ អ្វីដែល tafs របស់អ្នកធ្វើជាមួយវាមិនមែនពិតប្រាកដទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 로그인은 테스트 모드입니다. tafs가 이것으로 하는 일은 실제로 일어나지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຂົ້າສູ່ລະບົບນີ້ຢູ່ໃນໂໝດທົດສອບ: ສິ່ງທີ່ tafs ຂອງທ່ານເຮັດກັບມັນບໍ່ແມ່ນຄວາມຈິງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis prisijungimas yra bandomajame režime: tai, ką su juo daro jūsų tafs, nėra tikra."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī pieteikšanās ir testa režīmā: tas, ko tavi taf ar to dara, nav īsts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа најава е во тест-режим: она што вашите tafs го прават со неа не е вистинско."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ нэвтрэлт туршилтын горимд байна: таны tafs үүгээр хийх зүйл бодит биш."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो साइन-इन परीक्षण मोडमा छ: तपाईंका tafs ले यसबाट जे गर्छन्, त्यो वास्तविक होइन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze aanmelding staat in testmodus: wat je tafs ermee doen, is niet echt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To logowanie jest w trybie testowym: to, co Twoje tafs z nim robią, nie jest prawdziwe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este início de sessão está em modo de teste: o que os seus tafs fazem com ele não é real."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este login está no modo de teste: o que seus tafs fazem com ele não é real."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această conectare este în modul de test: ce fac tafs-urile tale cu ea nu este real."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto prihlásenie je v testovacom režime: čo s ním vaše tafs urobia, nie je skutočné."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta prijava je v preizkusnem načinu: kar vaši tafs z njo naredijo, ni resnično."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo hyrje është në modalitetin e provës: ajo që bëjnë tafs-ët tuaj me të nuk është e vërtetë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova prijava je u test režimu: ono što vaši tafs rade s njom nije stvarno."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การลงชื่อเข้าใช้นี้อยู่ในโหมดทดสอบ: สิ่งที่ tafs ของคุณทำด้วยการลงชื่อเข้าใช้นี้ไม่ได้เกิดขึ้นจริง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş synag režiminde: tafs-laryňyzyň onuň bilen edýänleri hakyky däl."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oturum açma test modunda: tafs'larınızın bununla yaptıkları gerçek değil."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ سائن اِن ٹیسٹ موڈ میں ہے: آپ کے tafs اس کے ساتھ جو کرتے ہیں وہ حقیقی نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần đăng nhập này ở chế độ thử nghiệm: những gì tafs của bạn làm với nó không phải là thật."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這次登入是測試模式：你的 tafs 用它做的事都不是真的。"
+          }
+        }
+      }
+    },
+    "connect.landed_mode_unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يستطع tafs أن يقرأ ما إذا كان تسجيل الدخول هذا مباشرًا أم في وضع الاختبار."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs bu girişin canlı, yoxsa test rejimində olduğunu oxuya bilmədi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs не можа да прочете дали това влизане е в реален или в тестов режим."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সাইন-ইনটি লাইভ নাকি পরীক্ষা মোডে, tafs তা পড়তে পারেনি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs no ha pogut llegir si aquest inici de sessió és real o en mode de prova."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nedokázal přečíst, zda je toto přihlášení ostré, nebo v testovacím režimu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs konnte nicht lesen, ob diese Anmeldung live oder im Testmodus ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs couldn't read whether this sign-in is live or in test mode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs no pudo leer si este inicio de sesión es real o está en modo de prueba."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ei saanud lugeda, kas see sisselogimine on päris või testrežiimis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs n'a pas pu lire si cette connexion est réelle ou en mode test."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs לא הצליח לקרוא אם הכניסה הזו אמיתית או במצב בדיקה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs यह नहीं पढ़ सका कि यह साइन-इन लाइव है या टेस्ट मोड में।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nije mogao pročitati je li ova prijava stvarna ili u testnom načinu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafs nem tudta kiolvasni, hogy ez a bejelentkezés éles vagy teszt módban van."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ը չկարողացավ կարդալ՝ այս մուտքը իրական է, թե փորձարկման ռեժիմում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs tidak bisa membaca apakah proses masuk ini asli atau dalam mode uji."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs non è riuscito a leggere se questo accesso è reale o in modalità di prova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサインインが本番かテストモードかを tafs は読み取れませんでした。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-მა ვერ წაიკითხა, ეს შესვლა რეალურია თუ სატესტო რეჟიმში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs មិនអាចអានថាការចូលនេះជាការពិត ឬស្ថិតក្នុងរបៀបសាកល្បងទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs가 이 로그인이 실제 모드인지 테스트 모드인지 읽지 못했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ອ່ານບໍ່ໄດ້ວ່າການເຂົ້າສູ່ລະບົບນີ້ເປັນຂອງແທ້ ຫຼື ຢູ່ໃນໂໝດທົດສອບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nepavyko perskaityti, ar šis prisijungimas tikras, ar bandomajame režime."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nevarēja nolasīt, vai šī pieteikšanās ir īsta vai testa režīmā."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs не можеше да прочита дали оваа најава е вистинска или во тест-режим."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ нэвтрэлт бодит эсвэл туршилтын горимд байгааг tafs уншиж чадсангүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो साइन-इन लाइभ हो कि परीक्षण मोडमा, tafs ले पढ्न सकेन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs kon niet lezen of deze aanmelding live is of in testmodus staat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nie mógł odczytać, czy to logowanie jest produkcyjne, czy w trybie testowym."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs não conseguiu ler se este início de sessão é real ou está em modo de teste."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs não conseguiu ler se este login é real ou está no modo de teste."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs n-a putut citi dacă această conectare este reală sau în modul de test."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nedokázal prečítať, či je toto prihlásenie ostré, alebo v testovacom režime."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ni mogel prebrati, ali je ta prijava prava ali v preizkusnem načinu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nuk mundi të lexonte nëse kjo hyrje është reale apo në modalitetin e provës."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nije mogao da pročita da li je ova prijava stvarna ili u test režimu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs อ่านไม่ได้ว่าการลงชื่อเข้าใช้นี้เป็นโหมดจริงหรือโหมดทดสอบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs bu girişiň hakykydygyny ýa-da synag režimindedigini okap bilmedi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs bu oturum açmanın canlı mı yoksa test modunda mı olduğunu okuyamadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs یہ نہیں پڑھ سکا کہ یہ سائن اِن لائیو ہے یا ٹیسٹ موڈ میں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs không thể đọc được lần đăng nhập này là thật hay ở chế độ thử nghiệm."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs 無法讀取這次登入是正式模式還是測試模式。"
+          }
+        }
+      }
+    },
+    "connect.landed_not_this": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس هذا الحساب"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesab deyil"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не този профил"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই অ্যাকাউন্ট নয়"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest compte no"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento účet ne"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht dieses Konto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not this account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta no"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitte see konto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas ce compte"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא החשבון הזה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह खाता नहीं"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne ovaj račun"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem ezt a fiókot"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ոչ այս հաշիվը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bukan akun ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non questo account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントではない"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს ანგარიში არა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនមែនគណនីនេះទេ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정 아님"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ແມ່ນບັນຊີນີ້"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne šią paskyrą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne šo kontu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не оваа сметка"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ бүртгэл биш"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो खाता होइन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet dit account"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie to konto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta não"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não esta conta"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu acest cont"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento účet nie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne ta račun"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jo këtë llogari"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne ovaj nalog"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ใช่บัญชีนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hasap däl"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesap değil"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ اکاؤنٹ نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không phải tài khoản này"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不是這個帳號"
+          }
+        }
+      }
+    },
+    "connect.landed_signed_in_as": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت الدخول إلى %1$@ باسم %2$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ xidmətinə %2$@ kimi daxil oldunuz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Влязохте в %1$@ като %2$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি %2$@ হিসেবে %1$@-এ সাইন ইন করেছেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has iniciat la sessió a %1$@ com a %2$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlásili jste se do %1$@ jako %2$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast dich bei %1$@ als %2$@ angemeldet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You signed in to %1$@ as %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciaste sesión en %1$@ como %2$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logisid teenusesse %1$@ sisse kui %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion à %1$@ en tant que %2$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נכנסת ל-%1$@ בתור %2$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपने %1$@ में %2$@ के रूप में साइन इन किया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijavili ste se u %1$@ kao %2$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ön %2$@ néven jelentkezett be ide: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դուք մուտք եք գործել %1$@ որպես %2$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda masuk ke %1$@ sebagai %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai effettuato l'accesso a %1$@ come %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ に %2$@ としてサインインしました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენ შეხვედით %1$@-ში როგორც %2$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកបានចូល %1$@ ជា %2$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에 %2$@(으)로 로그인했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທ່ານເຂົ້າສູ່ລະບົບ %1$@ ເປັນ %2$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prisijungėte prie %1$@ kaip %2$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu pieteicies %1$@ kā %2$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Се најавивте на %1$@ како %2$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та %1$@-д %2$@ нэрээр нэвтэрлээ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले %1$@ मा %2$@ को रूपमा साइन इन गर्नुभयो।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt je bij %1$@ aangemeld als %2$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zalogowano się do %1$@ jako %2$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciou sessão no %1$@ como %2$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você entrou no %1$@ como %2$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te-ai conectat la %1$@ ca %2$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlásili ste sa do %1$@ ako %2$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V %1$@ ste se prijavili kot %2$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hytë në %1$@ si %2$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijavili ste se u %1$@ kao %2$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณลงชื่อเข้าใช้ %1$@ ในชื่อ %2$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz %1$@ hyzmatyna %2$@ hökmünde girdiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hizmetine %2$@ olarak giriş yaptınız."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ نے %1$@ میں %2$@ کے طور پر سائن اِن کیا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã đăng nhập vào %1$@ với tên %2$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已用 %2$@ 登入 %1$@。"
+          }
+        }
+      }
+    },
+    "connect.landed_unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يذكر %1$@ الحساب الذي سجّلت الدخول إليه، لذا لم يُربط شيء. أزل الوصول، ثم اربط %1$@ من جديد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hansı hesaba daxil olduğunuzu demədi, ona görə heç nə qoşulmadı. Girişi silin, sonra %1$@ xidmətini yenidən qoşun."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ не каза в кой профил влязохте, затова нищо не беше свързано. Премахнете достъпа, после свържете %1$@ отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি কোন অ্যাকাউন্টে সাইন ইন করেছেন, %1$@ তা জানায়নি, তাই কিছুই যুক্ত হয়নি। প্রবেশাধিকার সরান, তারপর %1$@ আবার যুক্ত করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no ha dit a quin compte has iniciat la sessió, així que no s'ha connectat res. Treu l'accés i torna a connectar %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ neuvedla, ke kterému účtu jste se přihlásili, takže se nic nepřipojilo. Odeberte přístup a pak %1$@ připojte znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat nicht gesagt, bei welchem Konto du dich angemeldet hast, deshalb wurde nichts verbunden. Entferne den Zugriff und verbinde %1$@ dann neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ didn't say which account you signed in to, so nothing was connected. Remove access, then connect %1$@ again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no dijo en qué cuenta iniciaste sesión, así que no se conectó nada. Quita el acceso y vuelve a conectar %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ei öelnud, millisesse kontosse sa sisse logisid, nii et midagi ei ühendatud. Eemalda juurdepääs ja ühenda %1$@ seejärel uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ n'a pas indiqué sur quel compte la connexion a eu lieu, donc rien n'a été connecté. Retirez l'accès, puis connectez %1$@ à nouveau."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ לא אמר לאיזה חשבון נכנסת, ולכן שום דבר לא חובר. יש להסיר את הגישה, ואז לחבר שוב את %1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ने नहीं बताया कि आपने किस खाते में साइन इन किया, इसलिए कुछ नहीं जुड़ा। पहुँच हटाएँ, फिर %1$@ को फिर से जोड़ें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nije rekao na koji ste se račun prijavili, pa ništa nije povezano. Uklonite pristup, a zatim ponovno povežite %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A(z) %1$@ nem árulta el, melyik fiókba jelentkezett be, ezért semmi sem kapcsolódott össze. Szüntesse meg a hozzáférést, majd kapcsolja össze újra: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ը չասաց, թե որ հաշվով եք մուտք գործել, ուստի ոչինչ չկապվեց։ Հեռացրեք հասանելիությունը, ապա նորից կապեք %1$@-ը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tidak menyebutkan akun mana yang Anda masuki, jadi tidak ada yang terhubung. Hapus akses, lalu hubungkan %1$@ lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ non ha detto a quale account hai effettuato l'accesso, quindi non è stato collegato nulla. Rimuovi l'accesso, poi collega di nuovo %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ がどのアカウントにサインインしたかを伝えなかったため、何も接続されていません。アクセスを削除してから、%1$@ をもう一度接続してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-მა არ თქვა, რომელ ანგარიშზე შეხვედით, ამიტომ არაფერი დაკავშირდა. ამოიღეთ წვდომა, შემდეგ კვლავ დააკავშირეთ %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ មិនបានប្រាប់ថាអ្នកបានចូលគណនីណាទេ ដូច្នេះគ្មានអ្វីត្រូវបានភ្ជាប់ទេ។ ដកការចូលប្រើ រួចភ្ជាប់ %1$@ ម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서 어느 계정으로 로그인했는지 알려 주지 않아 아무것도 연결되지 않았습니다. 접근 권한을 삭제한 다음 %1$@을(를) 다시 연결하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ບໍ່ໄດ້ບອກວ່າທ່ານເຂົ້າສູ່ລະບົບບັນຊີໃດ, ສະນັ້ນບໍ່ມີຫຍັງຖືກເຊື່ອມຕໍ່. ເອົາສິດເຂົ້າເຖິງອອກ, ແລ້ວເຊື່ອມຕໍ່ %1$@ ອີກຄັ້ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nenurodė, prie kurios paskyros prisijungėte, todėl niekas neprijungta. Pašalinkite prieigą, tada vėl prijunkite %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nepateica, kurā kontā tu pierakstījies, tāpēc nekas netika savienots. Noņem piekļuvi, pēc tam atkal savieno %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ не кажа на која сметка се најавивте, па ништо не е поврзано. Отстранете го пристапот, па повторно поврзете го %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ таныг аль бүртгэлээр нэвтэрснийг хэлээгүй тул юу ч холбогдсонгүй. Хандах эрхийг хасаад, %1$@-г дахин холбоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले कुन खातामा साइन इन गर्नुभयो भनी %1$@ ले बताएन, त्यसैले केही जोडिएन। पहुँच हटाउनुहोस्, अनि %1$@ फेरि जोड्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ heeft niet gezegd bij welk account je je hebt aangemeld, dus er is niets verbonden. Trek de toegang in en koppel %1$@ daarna opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nie podał, na które konto się zalogowano, więc nic nie zostało połączone. Usuń dostęp, a potem połącz ponownie: %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ não disse em que conta iniciou sessão, por isso nada foi ligado. Remova o acesso e volte a ligar o %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ não disse em qual conta você entrou, então nada foi conectado. Remova o acesso e conecte o %1$@ de novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ n-a spus la ce cont te-ai conectat, așa că nu s-a conectat nimic. Elimină accesul, apoi conectează %1$@ din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ neuviedla, do ktorého účtu ste sa prihlásili, takže sa nič nepripojilo. Odoberte prístup a potom %1$@ pripojte znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ni povedal, v kateri račun ste se prijavili, zato ni bilo povezano nič. Odstranite dostop, nato znova povežite %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nuk tha në cilën llogari hytë, prandaj nuk u lidh asgjë. Hiqni qasjen, pastaj lidheni sërish %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nije rekao na koji ste se nalog prijavili, pa ništa nije povezano. Uklonite pristup, a zatim ponovo povežite %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ไม่ได้บอกว่าคุณลงชื่อเข้าใช้บัญชีใด จึงไม่มีอะไรเชื่อมต่อ ถอนสิทธิ์เข้าถึง แล้วเชื่อมต่อ %1$@ อีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ haýsy hasaba girendigiňizi aýtmady, şonuň üçin hiç zat birikdirilmedi. Elýeterligi aýyryň, soňra %1$@ hyzmatyny täzeden birikdiriň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hangi hesaba giriş yaptığınızı söylemedi, bu yüzden hiçbir şey bağlanmadı. Erişimi kaldırın, sonra %1$@ hizmetini yeniden bağlayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ نے نہیں بتایا کہ آپ نے کس اکاؤنٹ میں سائن اِن کیا، اس لیے کچھ نہیں جڑا۔ رسائی ہٹائیں، پھر %1$@ کو دوبارہ جوڑیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ không cho biết bạn đã đăng nhập vào tài khoản nào, nên không có gì được kết nối. Hãy gỡ quyền truy cập, rồi kết nối lại %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 沒有說明你登入的是哪個帳號，所以沒有連接任何項目。請移除存取權限，再重新連接 %1$@。"
+          }
+        }
+      }
+    },
+    "connect.landed_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نعم، استخدم هذا الحساب"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bəli, bu hesabdan istifadə et"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да, използвай този профил"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হ্যাঁ, এই অ্যাকাউন্ট ব্যবহার করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, fes servir aquest compte"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano, použít tento účet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, dieses Konto verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, use this account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, usar esta cuenta"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jah, kasuta seda kontot"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, utiliser ce compte"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כן, להשתמש בחשבון הזה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हाँ, यह खाता इस्तेमाल करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da, koristi ovaj račun"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igen, ezt a fiókot használom"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այո, օգտագործել այս հաշիվը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya, gunakan akun ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, usa questo account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はい、このアカウントを使う"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დიახ, ამ ანგარიშის გამოყენება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បាទ/ចាស ប្រើគណនីនេះ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예, 이 계정 사용"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ແມ່ນ, ໃຊ້ບັນຊີນີ້"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taip, naudoti šią paskyrą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jā, izmantot šo kontu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да, користи ја оваа сметка"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тийм, энэ бүртгэлийг ашиглах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो, यो खाता प्रयोग गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, dit account gebruiken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tak, użyj tego konta"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, usar esta conta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, usar esta conta"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da, folosește acest cont"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áno, použiť tento účet"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da, uporabi ta račun"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po, përdor këtë llogari"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da, koristi ovaj nalog"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช่ ใช้บัญชีนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hawa, bu hasaby ulan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evet, bu hesabı kullan"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہاں، یہ اکاؤنٹ استعمال کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có, dùng tài khoản này"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是，使用這個帳號"
+          }
+        }
+      }
+    },
     "connect.last_failed": {
       "extractionState": "manual",
       "localizations": {

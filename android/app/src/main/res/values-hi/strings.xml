@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">कुंजी इस फ़ोन से कनेक्शन सर्वर तक जाती है, जो उसे केवल %1$s को भेजता है। यह कभी Coach तक नहीं जाती।</string>
     <string name="connect_key_not_given">कुंजी नहीं दी गई। %1$s</string>
     <string name="connect_kiff_words_connection_could_not">इस कनेक्शन के लिए KIFF के शब्द पढ़े नहीं जा सके। कुछ मंज़ूर नहीं हुआ।</string>
+    <string name="connect_landed_brings_back">हाँ कहने से ये इस खाते पर फिर से जुड़ जाते हैं:</string>
+    <string name="connect_landed_changed">आपके पढ़ने के बाद खाता या कनेक्शन बदल गए। कुछ नहीं जुड़ा: उन्हें फिर से पढ़ें।</string>
+    <string name="connect_landed_expired">इस साइन-इन ने आपके जवाब का बहुत देर तक इंतज़ार किया। कुछ नहीं जुड़ा: फिर साइन इन करें।</string>
+    <string name="connect_landed_mode_live">यह साइन-इन लाइव है: आपके tafs इससे जो करते हैं, वह असली है।</string>
+    <string name="connect_landed_mode_test">यह साइन-इन टेस्ट मोड में है: आपके tafs इससे जो करते हैं, वह असली नहीं है।</string>
+    <string name="connect_landed_mode_unread">tafs यह नहीं पढ़ सका कि यह साइन-इन लाइव है या टेस्ट मोड में।</string>
+    <string name="connect_landed_not_this">यह खाता नहीं</string>
+    <string name="connect_landed_signed_in_as">आपने %1$s में %2$s के रूप में साइन इन किया।</string>
+    <string name="connect_landed_unnamed">%1$s ने नहीं बताया कि आपने किस खाते में साइन इन किया, इसलिए कुछ नहीं जुड़ा। पहुँच हटाएँ, फिर %1$s को फिर से जोड़ें।</string>
+    <string name="connect_landed_yes">हाँ, यह खाता इस्तेमाल करें</string>
     <string name="connect_last_failed">आखिरी विफल: %1$s · %2$s</string>
     <string name="connect_login_invalid">बिना स्पेस के एक ईमेल पता दर्ज करें।</string>
     <string name="connect_login_placeholder">name@company.com</string>

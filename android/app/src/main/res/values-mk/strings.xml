@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">Клучот оди од овој телефон до серверот за врски, кој го испраќа само до %1$s. Никогаш не оди до Coach.</string>
     <string name="connect_key_not_given">Клучот не е даден. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Зборовите на KIFF за оваа врска не можеа да се прочитаат. Ништо не е одобрено.</string>
+    <string name="connect_landed_brings_back">Ако кажете да, овие повторно се поврзуваат, на оваа сметка:</string>
+    <string name="connect_landed_changed">Сметката или врските се сменија откако ги прочитавте. Ништо не е поврзано: прочитајте ги повторно.</string>
+    <string name="connect_landed_expired">Оваа најава предолго го чекаше вашиот одговор. Ништо не е поврзано: најавете се повторно.</string>
+    <string name="connect_landed_mode_live">Оваа најава е вистинска: она што вашите tafs го прават со неа е вистинско.</string>
+    <string name="connect_landed_mode_test">Оваа најава е во тест-режим: она што вашите tafs го прават со неа не е вистинско.</string>
+    <string name="connect_landed_mode_unread">tafs не можеше да прочита дали оваа најава е вистинска или во тест-режим.</string>
+    <string name="connect_landed_not_this">Не оваа сметка</string>
+    <string name="connect_landed_signed_in_as">Се најавивте на %1$s како %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s не кажа на која сметка се најавивте, па ништо не е поврзано. Отстранете го пристапот, па повторно поврзете го %1$s.</string>
+    <string name="connect_landed_yes">Да, користи ја оваа сметка</string>
     <string name="connect_last_failed">Последно не успеа: %1$s · %2$s</string>
     <string name="connect_login_invalid">Внеси една адреса на е-пошта, без празни места.</string>
     <string name="connect_login_placeholder">ime@kompanija.com</string>

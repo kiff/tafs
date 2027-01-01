@@ -1409,6 +1409,16 @@
     <string name="connect_key_goes_to">Ključ ide s ovog telefona na server veze, koji ga šalje samo na %1$s. Nikad ne ide Coachu.</string>
     <string name="connect_key_not_given">Ključ nije dan. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">KIFF-ove reči za ovu vezu nije bilo moguće pročitati. Ništa nije odobreno.</string>
+    <string name="connect_landed_brings_back">Ako kažete da, ovo se ponovo povezuje, na ovom nalogu:</string>
+    <string name="connect_landed_changed">Nalog ili veze su se promenili otkako ste ih pročitali. Ništa nije povezano: pročitajte ih ponovo.</string>
+    <string name="connect_landed_expired">Ova prijava je predugo čekala vaš odgovor. Ništa nije povezano: prijavite se ponovo.</string>
+    <string name="connect_landed_mode_live">Ova prijava je stvarna: ono što vaši tafs rade s njom je stvarno.</string>
+    <string name="connect_landed_mode_test">Ova prijava je u test režimu: ono što vaši tafs rade s njom nije stvarno.</string>
+    <string name="connect_landed_mode_unread">tafs nije mogao da pročita da li je ova prijava stvarna ili u test režimu.</string>
+    <string name="connect_landed_not_this">Ne ovaj nalog</string>
+    <string name="connect_landed_signed_in_as">Prijavili ste se u %1$s kao %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s nije rekao na koji ste se nalog prijavili, pa ništa nije povezano. Uklonite pristup, a zatim ponovo povežite %1$s.</string>
+    <string name="connect_landed_yes">Da, koristi ovaj nalog</string>
     <string name="connect_last_failed">Poslednje nije uspelo: %1$s · %2$s</string>
     <string name="connect_login_invalid">Unesite jednu adresu e-pošte, bez razmaka.</string>
     <string name="connect_login_placeholder">ime@kompanija.com</string>

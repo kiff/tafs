@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">Բանալին գնում է այս հեռախոսից կապի սերվերին, որը այն ուղարկում է միայն՝ %1$s։ Այն երբեք չի գնում Coach-ին։</string>
     <string name="connect_key_not_given">Բանալին չտրվեց։ %1$s</string>
     <string name="connect_kiff_words_connection_could_not">KIFF-ի բառերը այս կապի համար չկարողացան կարդացվել։ Ոչինչ չհաստատվեց։</string>
+    <string name="connect_landed_brings_back">«Այո» ասելով՝ սրանք կրկին կապվում են այս հաշվով.</string>
+    <string name="connect_landed_changed">Հաշիվը կամ կապերը փոխվել են այն պահից, երբ կարդացել եք դրանք։ Ոչինչ չկապվեց. կարդացեք դրանք նորից։</string>
+    <string name="connect_landed_expired">Այս մուտքը չափազանց երկար սպասեց ձեր պատասխանին։ Ոչինչ չկապվեց. նորից մուտք գործեք։</string>
+    <string name="connect_landed_mode_live">Այս մուտքը իրական է. այն, ինչ ձեր tafs-երն անում են դրանով, իրական է։</string>
+    <string name="connect_landed_mode_test">Այս մուտքը փորձարկման ռեժիմում է. այն, ինչ ձեր tafs-երն անում են դրանով, իրական չէ։</string>
+    <string name="connect_landed_mode_unread">tafs-ը չկարողացավ կարդալ՝ այս մուտքը իրական է, թե փորձարկման ռեժիմում։</string>
+    <string name="connect_landed_not_this">Ոչ այս հաշիվը</string>
+    <string name="connect_landed_signed_in_as">Դուք մուտք եք գործել %1$s որպես %2$s։</string>
+    <string name="connect_landed_unnamed">%1$s-ը չասաց, թե որ հաշվով եք մուտք գործել, ուստի ոչինչ չկապվեց։ Հեռացրեք հասանելիությունը, ապա նորից կապեք %1$s-ը։</string>
+    <string name="connect_landed_yes">Այո, օգտագործել այս հաշիվը</string>
     <string name="connect_last_failed">Վերջին անգամ ձախողվեց՝ %1$s · %2$s</string>
     <string name="connect_login_invalid">Մուտքագրեք մեկ էլ. փոստի հասցե՝ առանց բացատների։</string>
     <string name="connect_login_placeholder">name@company.com</string>

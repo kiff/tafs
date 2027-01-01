@@ -1317,6 +1317,16 @@
     <string name="connect_key_goes_to">金鑰會從這部手機送到連線伺服器，伺服器只會將它傳給 %1$s。它絕不會傳給 Coach。</string>
     <string name="connect_key_not_given">未提供金鑰。%1$s</string>
     <string name="connect_kiff_words_connection_could_not">無法讀取 KIFF 針對此連線的文字。未核准任何項目。</string>
+    <string name="connect_landed_brings_back">答應後，以下項目會在這個帳號上重新連接：</string>
+    <string name="connect_landed_changed">自你讀過之後，帳號或連接已經變更。沒有連接任何項目：請重新讀一次。</string>
+    <string name="connect_landed_expired">這次登入等你的回覆太久了。沒有連接任何項目：請重新登入。</string>
+    <string name="connect_landed_mode_live">這次登入是正式模式：你的 tafs 用它做的事都是真的。</string>
+    <string name="connect_landed_mode_test">這次登入是測試模式：你的 tafs 用它做的事都不是真的。</string>
+    <string name="connect_landed_mode_unread">tafs 無法讀取這次登入是正式模式還是測試模式。</string>
+    <string name="connect_landed_not_this">不是這個帳號</string>
+    <string name="connect_landed_signed_in_as">你已用 %2$s 登入 %1$s。</string>
+    <string name="connect_landed_unnamed">%1$s 沒有說明你登入的是哪個帳號，所以沒有連接任何項目。請移除存取權限，再重新連接 %1$s。</string>
+    <string name="connect_landed_yes">是，使用這個帳號</string>
     <string name="connect_last_failed">最近一次失敗：%1$s · %2$s</string>
     <string name="connect_login_invalid">請輸入一個電子郵件地址，不含空格。</string>
     <string name="connect_login_placeholder">name@company.com</string>

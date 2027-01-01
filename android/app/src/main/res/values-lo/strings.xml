@@ -1317,6 +1317,16 @@
     <string name="connect_key_goes_to">ກຸນແຈໄປຈາກໂທລະສັບນີ້ຫາເຊີບເວີການເຊື່ອມຕໍ່ ຊຶ່ງສົ່ງມັນໄປ %1$s ເທົ່ານັ້ນ. ມັນບໍ່ເຄີຍໄປຫາ Coach.</string>
     <string name="connect_key_not_given">ບໍ່ໄດ້ໃຫ້ກຸນແຈ. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບການເຊື່ອມຕໍ່ນີ້ບໍ່ໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
+    <string name="connect_landed_brings_back">ການຕອບວ່າແມ່ນ ຈະເຊື່ອມຕໍ່ລາຍການເຫຼົ່ານີ້ຄືນ ໃນບັນຊີນີ້:</string>
+    <string name="connect_landed_changed">ບັນຊີ ຫຼື ການເຊື່ອມຕໍ່ປ່ຽນໄປຕັ້ງແຕ່ທ່ານອ່ານ. ບໍ່ມີຫຍັງຖືກເຊື່ອມຕໍ່: ອ່ານມັນອີກຄັ້ງ.</string>
+    <string name="connect_landed_expired">ການເຂົ້າສູ່ລະບົບນີ້ລໍຖ້າຄຳຕອບຂອງທ່ານດົນເກີນໄປ. ບໍ່ມີຫຍັງຖືກເຊື່ອມຕໍ່: ເຂົ້າສູ່ລະບົບອີກ.</string>
+    <string name="connect_landed_mode_live">ການເຂົ້າສູ່ລະບົບນີ້ເປັນຂອງແທ້: ສິ່ງທີ່ tafs ຂອງທ່ານເຮັດກັບມັນເປັນຄວາມຈິງ.</string>
+    <string name="connect_landed_mode_test">ການເຂົ້າສູ່ລະບົບນີ້ຢູ່ໃນໂໝດທົດສອບ: ສິ່ງທີ່ tafs ຂອງທ່ານເຮັດກັບມັນບໍ່ແມ່ນຄວາມຈິງ.</string>
+    <string name="connect_landed_mode_unread">tafs ອ່ານບໍ່ໄດ້ວ່າການເຂົ້າສູ່ລະບົບນີ້ເປັນຂອງແທ້ ຫຼື ຢູ່ໃນໂໝດທົດສອບ.</string>
+    <string name="connect_landed_not_this">ບໍ່ແມ່ນບັນຊີນີ້</string>
+    <string name="connect_landed_signed_in_as">ທ່ານເຂົ້າສູ່ລະບົບ %1$s ເປັນ %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s ບໍ່ໄດ້ບອກວ່າທ່ານເຂົ້າສູ່ລະບົບບັນຊີໃດ, ສະນັ້ນບໍ່ມີຫຍັງຖືກເຊື່ອມຕໍ່. ເອົາສິດເຂົ້າເຖິງອອກ, ແລ້ວເຊື່ອມຕໍ່ %1$s ອີກຄັ້ງ.</string>
+    <string name="connect_landed_yes">ແມ່ນ, ໃຊ້ບັນຊີນີ້</string>
     <string name="connect_last_failed">ລົ້ມເຫຼວຄັ້ງຫຼ້າສຸດ: %1$s · %2$s</string>
     <string name="connect_login_invalid">ໃສ່ທີ່ຢູ່ອີເມວໜຶ່ງ, ໂດຍບໍ່ມີຍະຫວ່າງ.</string>
     <string name="connect_login_placeholder">name@company.com</string>

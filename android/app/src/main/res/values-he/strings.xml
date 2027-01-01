@@ -1409,6 +1409,16 @@
     <string name="connect_key_goes_to">המפתח עובר מהטלפון הזה לשרת החיבור, ששולח אותו רק אל %1$s. הוא אף פעם לא מגיע ל-Coach.</string>
     <string name="connect_key_not_given">המפתח לא ניתן. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">לא ניתן היה לקרוא את המילים של KIFF לחיבור הזה. שום דבר לא אושר.</string>
+    <string name="connect_landed_brings_back">אמירת כן מחברת מחדש את אלה, בחשבון הזה:</string>
+    <string name="connect_landed_changed">החשבון או החיבורים השתנו מאז שקראת אותם. שום דבר לא חובר: כדאי לקרוא אותם שוב.</string>
+    <string name="connect_landed_expired">הכניסה הזו חיכתה לתשובה שלך זמן רב מדי. שום דבר לא חובר: יש להיכנס מחדש.</string>
+    <string name="connect_landed_mode_live">הכניסה הזו אמיתית: מה שה-tafs שלך עושים איתה אמיתי.</string>
+    <string name="connect_landed_mode_test">הכניסה הזו במצב בדיקה: מה שה-tafs שלך עושים איתה אינו אמיתי.</string>
+    <string name="connect_landed_mode_unread">tafs לא הצליח לקרוא אם הכניסה הזו אמיתית או במצב בדיקה.</string>
+    <string name="connect_landed_not_this">לא החשבון הזה</string>
+    <string name="connect_landed_signed_in_as">נכנסת ל-%1$s בתור %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s לא אמר לאיזה חשבון נכנסת, ולכן שום דבר לא חובר. יש להסיר את הגישה, ואז לחבר שוב את %1$s.</string>
+    <string name="connect_landed_yes">כן, להשתמש בחשבון הזה</string>
     <string name="connect_last_failed">נכשל לאחרונה: %1$s · %2$s</string>
     <string name="connect_login_invalid">יש להזין כתובת דוא״ל אחת, בלי רווחים.</string>
     <string name="connect_login_placeholder">name@company.com</string>

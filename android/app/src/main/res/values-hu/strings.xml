@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">A kulcs erről a telefonról a kapcsolatszerverre kerül, amely csak ide küldi: %1$s. Soha nem kerül a Coachhoz.</string>
     <string name="connect_key_not_given">A kulcs nem lett megadva. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">A KIFF szövegét ehhez a kapcsolathoz nem sikerült beolvasni. Semmi sem lett jóváhagyva.</string>
+    <string name="connect_landed_brings_back">Ha igent mond, ezek újra összekapcsolódnak, ezen a fiókon:</string>
+    <string name="connect_landed_changed">A fiók vagy a kapcsolatok megváltoztak, mióta elolvasta őket. Semmi sem kapcsolódott össze: olvassa el őket újra.</string>
+    <string name="connect_landed_expired">Ez a bejelentkezés túl sokáig várt a válaszára. Semmi sem kapcsolódott össze: jelentkezzen be újra.</string>
+    <string name="connect_landed_mode_live">Ez a bejelentkezés éles: amit a tafs-ai ezzel tesznek, az valódi.</string>
+    <string name="connect_landed_mode_test">Ez a bejelentkezés teszt módban van: amit a tafs-ai ezzel tesznek, az nem valódi.</string>
+    <string name="connect_landed_mode_unread">A tafs nem tudta kiolvasni, hogy ez a bejelentkezés éles vagy teszt módban van.</string>
+    <string name="connect_landed_not_this">Nem ezt a fiókot</string>
+    <string name="connect_landed_signed_in_as">Ön %2$s néven jelentkezett be ide: %1$s.</string>
+    <string name="connect_landed_unnamed">A(z) %1$s nem árulta el, melyik fiókba jelentkezett be, ezért semmi sem kapcsolódott össze. Szüntesse meg a hozzáférést, majd kapcsolja össze újra: %1$s.</string>
+    <string name="connect_landed_yes">Igen, ezt a fiókot használom</string>
     <string name="connect_last_failed">Utoljára sikertelen: %1$s · %2$s</string>
     <string name="connect_login_invalid">Adj meg egy e-mail-címet, szóközök nélkül.</string>
     <string name="connect_login_placeholder">nev@ceg.hu</string>

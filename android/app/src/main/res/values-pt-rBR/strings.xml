@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">A chave vai deste telefone para o servidor de conexões, que só a envia para %1$s. Nunca vai para o Coach.</string>
     <string name="connect_key_not_given">A chave não foi dada. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Não foi possível ler as palavras do KIFF para esta conexão. Nada foi aprovado.</string>
+    <string name="connect_landed_brings_back">Dizer sim reconecta estas, nesta conta:</string>
+    <string name="connect_landed_changed">A conta ou as conexões mudaram desde que você as leu. Nada foi conectado: leia-as de novo.</string>
+    <string name="connect_landed_expired">Este login esperou demais pela sua resposta. Nada foi conectado: entre novamente.</string>
+    <string name="connect_landed_mode_live">Este login é real: o que seus tafs fazem com ele é real.</string>
+    <string name="connect_landed_mode_test">Este login está no modo de teste: o que seus tafs fazem com ele não é real.</string>
+    <string name="connect_landed_mode_unread">O tafs não conseguiu ler se este login é real ou está no modo de teste.</string>
+    <string name="connect_landed_not_this">Não esta conta</string>
+    <string name="connect_landed_signed_in_as">Você entrou no %1$s como %2$s.</string>
+    <string name="connect_landed_unnamed">O %1$s não disse em qual conta você entrou, então nada foi conectado. Remova o acesso e conecte o %1$s de novo.</string>
+    <string name="connect_landed_yes">Sim, usar esta conta</string>
     <string name="connect_last_failed">Última falha: %1$s · %2$s</string>
     <string name="connect_login_invalid">Digite um único endereço de email, sem espaços.</string>
     <string name="connect_login_placeholder">nome@empresa.com</string>
