@@ -1829,6 +1829,27 @@ xcodebuild test -project Tafs.xcodeproj -scheme Tafs \
   -destination 'platform=iOS Simulator,name=iPhone 14 Pro'
 ```
 
+### Looks: each line of a version's notes, on its own code
+
+A version's notes say only what somebody saw on that version. On iPhone and iPad that's
+seen by `.github/workflows/ios-looks.yml`, started by hand from main with the version's
+commit and its number. It takes `ios/TafsUITests/LooksUITests.swift` from main, lays that
+one file over the version's commit, builds it for a simulator and runs those tests alone.
+Each test reaches one line of the notes and takes its picture, named `look-…`; a line no
+test can reach comes out of the notes.
+
+- **Sign-in.** The tests sign in through KIFF's own sign-in page, as a person does, with a
+  test account's email and password. They're the `iphone-looks` environment's secrets,
+  which only a dispatch from main reads, and which a reviewer approves each run. A CAPTCHA,
+  an emailed code or any other check of a person stops the test; nothing goes round it. The
+  tests run only where `LOOKS` is `1`, so the ordinary UI tests never run them.
+- **Where the password can't stay.** The job runs on GitHub's hosted macOS runner, which is
+  thrown away afterwards. XCUITest writes typed text into its result bundle, so the bundle
+  is searched for the password (the search is proven on a planted copy first), is never
+  uploaded, and is deleted in the job. The simulator is erased at the end.
+- **What goes up.** Only the `look-` pictures, which the tests take after the signed-in
+  screen, and a note of the version and commit they were taken on.
+
 ## What a refusal says
 
 No raw reason reaches the person. tafs cloud's `words`, and its `error`, which it writes for the person in their
