@@ -1,13 +1,17 @@
 What to test in this build (iPhone, iPad and Mac):
 
-1. A photo shows as a picture. Send a photo in Coach's chat or a taf's chat: it shows as the picture itself, with its name under it, not as a file's name. Two or more show two across.
+1. A typed answer reaches the question. When a taf asks you something in its chat, type your answer right under it and send: the taf takes it as the answer to that question, on an account that's yours alone.
 
-2. A photo opens at a tap. Tap a sent photo: it opens large over the chat. Try Zoom, then Close, a swipe down, or a tap outside it. With several, the arrows go to the message's other photos.
+2. A question card closes once it's answered. Answer a question card in words, or let Coach take it back: the card closes, with nothing left to tap.
 
-3. Save and Share. In the opened photo, tap Save to Photos (Download on a Mac): the first time the system asks to add to your photos only. Then Share: what goes is the picture itself, never a link.
+3. A card that no longer waits says so. When a card was answered somewhere else, or no longer waits, it closes here and says why.
 
-4. A photo before it's sent. Attach a photo and tap it in the tray, before sending: it opens with Close and Remove, and neither Share nor Save.
+4. A version's sheet. Open a taf's versions: each version is described in the lines KIFF wrote for it, and a version with no note shows none.
 
-5. Approving a taf's Card. Ask Coach to set up a new job that uses one of your apps, and approve its Card: it goes through as before, with your Face ID or Touch ID.
+5. A card waiting for an app names its taf. When a card waits for you to connect an app, it says which taf it's for.
+
+6. A sign-in that lands on another account. If you sign in to an app again and it opens a different account than before, tafs names that account and asks you before anything moves.
+
+7. Approving a taf's Card. Ask Coach to set up a new job that uses one of your apps, and approve its Card: it goes through as before, with your Face ID or Touch ID.
 
 Tell us anything that reads oddly, any screen with empty lines or blank words, or any screen where you weren't sure what to do next.
