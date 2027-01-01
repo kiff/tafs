@@ -126,6 +126,29 @@ final class LooksUITests: TafsUITestCase {
         keep("the taf going on from the answer", said.element(boundBy: said.count - 1))
     }
 
+    /// 1.3.10: a card waiting to connect an app says which taf it's for, by tafs cloud's title ("Connect {app} to {taf}").
+    /// A new conversation with the job the runner names (`LOOK_CONNECT_JOB`), one that needs an app the account hasn't
+    /// connected; once Coach's card to connect it stands, its title is the look. The card is never tapped: nothing is
+    /// connected or signed by a look.
+    @MainActor
+    func testConnectCardTitle() throws {
+        let job = ProcessInfo.processInfo.environment["LOOK_CONNECT_JOB"] ?? ""
+        guard !job.isEmpty else { throw XCTSkip("no job named that needs an app to connect (LOOK_CONNECT_JOB)") }
+        let app = signedIn()
+        let coach = app.buttons["bar.Coach"]
+        XCTAssertTrue(coach.waitForExistence(timeout: 30), "Coach in the bar")
+        coach.tap()
+        let fresh = app.buttons.matching(NSPredicate(format: "label == %@", "New conversation")).firstMatch
+        if fresh.waitForExistence(timeout: 20) { fresh.tap() }
+        let field = app.descendants(matching: .any)["chat-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 30), "Coach's field")
+        typeInto(field, text: job)
+        app.buttons["chat-send"].tap()
+        let title = app.descendants(matching: .any)["approval.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 300), "Coach's card to connect the app, with tafs cloud's title")
+        keep("the connect card's title", title)
+    }
+
     // MARK: Signing in
 
     /// The app, signed in to the test account through its own sign-in, on its first screen past the welcome's pages.
