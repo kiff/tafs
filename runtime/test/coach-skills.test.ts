@@ -58,7 +58,7 @@ describe("Coach's skills, as files", () => {
   // One skill sets up and changes a taf: the job, what each part does, the floor, and the person's say. What a tool needs,
   // the tool says, in its description and its refusal, so no skill repeats it.
   it("are ten, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@43", "ask-a-taf@7", "cards-and-holds@5", "did-this-happen@1", "drive-the-app@5", "halting@3", "the-dial@23", "the-mission@7", "the-tafs@11", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@44", "ask-a-taf@7", "cards-and-holds@5", "did-this-happen@1", "drive-the-app@5", "halting@3", "the-dial@23", "the-mission@7", "the-tafs@11", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -219,24 +219,25 @@ describe("Coach's core", () => {
   });
 
   // A taf on websites: the sites are its person's, and what it may do there is what they gave it.
-  it("asks once which sites a job uses, by their address, and never adds one", () => {
+  it("asks once which sites a job uses, by their address, and keeps no word of the rule that ended on suggested sites", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("Ask once which sites the job uses, by their web address, with an example (shop.example): the taf works on those and on no other. Request exactly the hosts they named, and never add one yourself, however helpful.");
-    expect(body).toContain("This is Site access, Limited; Full isn't offered: never propose it. Where they don't know it");
-    expect(body).toContain("Else don't ask again: say in one line it's the one thing missing, sendable any time, and the rest stands.");
+    expect(body).toContain("Ask once which sites the job uses, by their web address, with an example (shop.example): the taf works on those and on no other.");
+    // A site Coach knows for a carrier or shop is its suggestion, as the planque tool says: the page forbids it nowhere.
+    expect(body).not.toContain("never add one yourself");
+    expect(body).not.toContain("A site the owner didn't name is never in the request.");
+    expect(body).not.toContain("Else don't ask again");
+    expect(body).toContain("This is Site access, Limited; Full isn't offered: never propose it.");
     expect(body).toContain("A bank, wallet, health or government site stays blocked until the owner allows it by name on the phone: say so, never work around it.");
     expect(body).toContain("Name only the hosts the job writes on, from the owner's words and your plan");
     expect(body).toContain("Never name another host, and never ask for or send Full or a scope.");
   });
 
-  // A site its person doesn't know, named in a record of theirs that a connected app holds: Coach offers to look, on one
-  // yes, and the host goes in only once they agree to the address it found. Nothing is guessed, and none is added unasked.
-  it("offers once to look up a site its person doesn't know in their own connected records, and requests it only on their yes", () => {
+  // A site's address spelled in a record of theirs isn't brought to the card through them: a host read in text can be anyone's.
+  // Coach goes by a name it read, and the host it knows for that name, as the planque tool says.
+  it("never brings a site's address from a record of theirs to the card through the person", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("Where they don't know it and a connected app of theirs holds a record naming it (a mail, a document), offer once to look there, saying what you'd read;");
-    expect(body).toContain("on their yes, show them the address found and request it only once they agree.");
-    // The offer comes before the one line that says what's missing, never after it, and is the only way past it.
-    expect(body.indexOf("offer once to look there")).toBeLessThan(body.indexOf("Else don't ask again"));
+    expect(body).not.toContain("show them the address found");
+    expect(body).not.toContain("offer once to look there");
   });
 
   it("tells a step that didn't go as its answer says, and leaves a consent banner to the person", () => {
@@ -481,7 +482,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@5", "halting@3", "the-mission@7", "the-tafs@11"]);
     expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@5", "halting@3", "the-mission@7", "the-tafs@11"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@43", "cards-and-holds@5", "halting@3", "the-mission@7", "the-tafs@11"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@44", "cards-and-holds@5", "halting@3", "the-mission@7", "the-tafs@11"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@5", "halting@3", "the-tafs@11"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
