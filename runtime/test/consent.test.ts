@@ -138,6 +138,18 @@ describe("the AI-data consent", () => {
     expect(started(w)).toEqual([]);
   });
 
+  // A line that answers a taf's question goes on messages, where it's checked and sent to the run that asked: the stream
+  // refuses it by name, starting nothing, so an app that sends it there learns so and never has it taken as a plain message.
+  it("refuses a streamed line that answers a taf's question, starting nothing", async () => {
+    const w = world();
+    const r = await handleStream(event("POST", `/v1/tafs/${RAE}/messages/stream`, { token: "ana", body: { text: "She's staying.", answers: { run: "run_q", card: "stay" } } }), deps(w, false));
+    let raw = "";
+    for await (const chunk of r.body) raw += chunk;
+    expect(r.statusCode).toBe(400);
+    expect(JSON.parse(raw).code).toBe("answers_not_streamed");
+    expect(started(w)).toEqual([]);
+  });
+
   it("speaks the person's language", async () => {
     const w = world();
     const r = await call(w, "GET", "/v1/me/ai-consent", { token: "ana", language: "fr" });

@@ -144,6 +144,11 @@ describe("kiff/agents client", () => {
     expect(JSON.parse(sent[6]!.body ?? "")).toEqual({ input: "Hello", aside: "Address: https://shop.example/", aside_tools: ["tafs_state"], background: true });
     await agents.startRun("t_acme", "taf1", "Hello", { aside: "Address: https://shop.example/" });
     expect(JSON.parse(sent[7]!.body ?? "")).toEqual({ input: "Hello", aside: "Address: https://shop.example/", aside_tools: [], background: true });
+    // The taf's question a typed line answers goes by its call id, beside the one person it's from, and never without one.
+    await agents.startRun("t_acme", "taf1", "She's staying.", { session: "s1", onePerson: true, answersCard: "q1" });
+    expect(JSON.parse(sent[8]!.body ?? "")).toEqual({ input: "She's staying.", session_id: "s1", one_person: true, answers: "q1", background: true });
+    await agents.startRun("t_acme", "taf1", "Hello", {});
+    expect(JSON.parse(sent[9]!.body ?? "")).not.toHaveProperty("answers");
   });
 
   it("sends the person's typed words as `said`, beside the input on a start and beside the text on their own steer only", async () => {
