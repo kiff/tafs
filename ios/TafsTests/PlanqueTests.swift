@@ -2191,7 +2191,10 @@ extension PlanqueTests {
         planque.tenant = "t_01"
         planque.signer = { _ in "sig" }
         planque.deviceID = "dev_phone01"
-        let grant = try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(grantJSON().utf8))
+        // Read as the app reads it, so its digest is checked over the bytes planque sent.
+        StubProtocol.responses["GET /v1/accounts/t_01/grants/g_01"] = (200, grantJSON())
+        let read = try await planque.grantAlone("g_01")
+        let grant = try XCTUnwrap(read)
         StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/connect-landed"] = (200, #"{"status":"connected"}"#)
         let hash = String(repeating: "a", count: 64)
         _ = try await planque.connectLanded(grant, landedSHA256: hash)
