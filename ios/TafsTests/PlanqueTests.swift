@@ -2184,6 +2184,23 @@ extension PlanqueTests {
         XCTAssertNil(try grant("").freshLanded)
     }
 
+    /// The yes over the account a held new sign-in landed on goes to `connect-landed` with the grant's digest and the hash this
+    /// phone worked out, and nothing else: planque's body is strict, so a field more would refuse every yes.
+    func testTheLandedYesSendsItsDigestAndItsOwnHashAlone() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        let grant = try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(grantJSON().utf8))
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/connect-landed"] = (200, #"{"status":"connected"}"#)
+        let hash = String(repeating: "a", count: 64)
+        _ = try await planque.connectLanded(grant, landedSHA256: hash)
+        let sent = body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/connect-landed").last)
+        XCTAssertEqual(Set(sent.keys), ["digest", "landed_sha256"], "no profile here, and nothing else")
+        XCTAssertEqual(sent["digest"] as? String, grant.digest)
+        XCTAssertEqual(sent["landed_sha256"] as? String, hash)
+    }
+
     /// The grant read alone carries the list, outside what its digest covers; the yes over it sends this phone's own hash of
     /// it, on `connect-fresh` alone, and none where no list was drawn.
     func testAFreshYesSendsTheHashOfTheListItDrewOnConnectFreshAlone() async throws {

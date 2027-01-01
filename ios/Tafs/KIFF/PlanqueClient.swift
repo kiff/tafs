@@ -737,6 +737,27 @@ final class PlanqueClient {
         try await send("POST", "grants/\(escaped(grant.id))/connect-fresh", body: try Self.freshBody(grant, words: words, withSHA256: withSHA256))
     }
 
+    /// The yes over the account a held new sign-in landed on (`connect-landed`): the grant's digest, KIFF's words for its
+    /// profile as shown, and `landedSHA256`, this phone's own hash of the account, mode and list it drew
+    /// (`FreshLandedView.drawable`), never planque's. planque takes these three alone, and moves nothing when what it works out
+    /// now isn't what the yes names.
+    func connectLanded(_ grant: Grant, words: ProfileWords? = nil, landedSHA256: String) async throws -> Approved {
+        try await send("POST", "grants/\(escaped(grant.id))/connect-landed", body: try Self.landedBody(grant, words: words, landedSHA256: landedSHA256))
+    }
+
+    /// The body of `connectLanded`: the approve body's digest and profile, with the landed hash, and nothing else.
+    struct LandedBody: Encodable, Equatable {
+        let digest: String
+        let kiffProfile: ApproveBody.KIFFProfile?
+        let landedSHA256: String
+        enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile", landedSHA256 = "landed_sha256" }
+    }
+
+    static func landedBody(_ grant: Grant, words: ProfileWords?, landedSHA256: String) throws -> LandedBody {
+        let approve = try approveBody(grant, words: words)
+        return LandedBody(digest: approve.digest, kiffProfile: approve.kiffProfile, landedSHA256: landedSHA256)
+    }
+
     /// A new sign-in's approve body: the approve body, with the hash of the list this phone drew.
     static func freshBody(_ grant: Grant, words: ProfileWords?, withSHA256: String?) throws -> ApproveBody {
         var body = try approveBody(grant, words: words)
