@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">Võti läheb sellest telefonist ühendusserverisse, mis saadab selle ainult hostile %1$s. See ei lähe kunagi Coachile.</string>
     <string name="connect_key_not_given">Võtit ei antud. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">KIFFi sõnu selle ühenduse kohta ei õnnestunud lugeda. Midagi ei kinnitatud.</string>
+    <string name="connect_landed_brings_back">Jah ütlemine ühendab need uuesti, selle kontoga:</string>
+    <string name="connect_landed_changed">Konto või ühendused on pärast lugemist muutunud. Midagi ei ühendatud: loe need uuesti läbi.</string>
+    <string name="connect_landed_expired">See sisselogimine ootas sinu vastust liiga kaua. Midagi ei ühendatud: logi uuesti sisse.</string>
+    <string name="connect_landed_mode_live">See sisselogimine on päris: mida sinu tafs\'id sellega teevad, on päriselt.</string>
+    <string name="connect_landed_mode_test">See sisselogimine on testrežiimis: mida sinu tafs\'id sellega teevad, ei ole päriselt.</string>
+    <string name="connect_landed_mode_unread">tafs ei saanud lugeda, kas see sisselogimine on päris või testrežiimis.</string>
+    <string name="connect_landed_not_this">Mitte see konto</string>
+    <string name="connect_landed_signed_in_as">Logisid teenusesse %1$s sisse kui %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s ei öelnud, millisesse kontosse sa sisse logisid, nii et midagi ei ühendatud. Eemalda juurdepääs ja ühenda %1$s seejärel uuesti.</string>
+    <string name="connect_landed_yes">Jah, kasuta seda kontot</string>
     <string name="connect_last_failed">Viimati ebaõnnestus: %1$s · %2$s</string>
     <string name="connect_login_invalid">Sisesta üks e-posti aadress, ilma tühikuteta.</string>
     <string name="connect_login_placeholder">nimi@ettevote.ee</string>

@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">کلید اس فون سے کنکشن سرور تک جاتی ہے، جو اسے صرف %1$s کو بھیجتا ہے۔ یہ کبھی Coach تک نہیں جاتی۔</string>
     <string name="connect_key_not_given">کلید نہیں دی گئی۔ %1$s</string>
     <string name="connect_kiff_words_connection_could_not">اس کنکشن کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔ کچھ منظور نہیں ہوا۔</string>
+    <string name="connect_landed_brings_back">ہاں کہنے سے یہ اسی اکاؤنٹ پر دوبارہ جڑ جاتے ہیں:</string>
+    <string name="connect_landed_changed">آپ کے پڑھنے کے بعد اکاؤنٹ یا کنکشن بدل گئے۔ کچھ نہیں جڑا: انہیں دوبارہ پڑھیں۔</string>
+    <string name="connect_landed_expired">اس سائن اِن نے آپ کے جواب کا بہت دیر انتظار کیا۔ کچھ نہیں جڑا: دوبارہ سائن اِن کریں۔</string>
+    <string name="connect_landed_mode_live">یہ سائن اِن لائیو ہے: آپ کے tafs اس کے ساتھ جو کرتے ہیں وہ حقیقی ہے۔</string>
+    <string name="connect_landed_mode_test">یہ سائن اِن ٹیسٹ موڈ میں ہے: آپ کے tafs اس کے ساتھ جو کرتے ہیں وہ حقیقی نہیں ہے۔</string>
+    <string name="connect_landed_mode_unread">tafs یہ نہیں پڑھ سکا کہ یہ سائن اِن لائیو ہے یا ٹیسٹ موڈ میں۔</string>
+    <string name="connect_landed_not_this">یہ اکاؤنٹ نہیں</string>
+    <string name="connect_landed_signed_in_as">آپ نے %1$s میں %2$s کے طور پر سائن اِن کیا۔</string>
+    <string name="connect_landed_unnamed">%1$s نے نہیں بتایا کہ آپ نے کس اکاؤنٹ میں سائن اِن کیا، اس لیے کچھ نہیں جڑا۔ رسائی ہٹائیں، پھر %1$s کو دوبارہ جوڑیں۔</string>
+    <string name="connect_landed_yes">ہاں، یہ اکاؤنٹ استعمال کریں</string>
     <string name="connect_last_failed">آخری ناکام: %1$s · %2$s</string>
     <string name="connect_login_invalid">بغیر اسپیس کے ایک ای میل پتہ درج کریں۔</string>
     <string name="connect_login_placeholder">name@company.com</string>

@@ -1317,6 +1317,16 @@
     <string name="connect_key_goes_to">キーはこのスマートフォンから接続サーバーに送られ、サーバーは%1$sにだけ送信します。Coachに送られることはありません。</string>
     <string name="connect_key_not_given">キーは渡されませんでした。%1$s</string>
     <string name="connect_kiff_words_connection_could_not">この接続に関するKIFFの説明を読み込めませんでした。何も承認されていません。</string>
+    <string name="connect_landed_brings_back">「はい」と答えると、次がこのアカウントで再接続されます：</string>
+    <string name="connect_landed_changed">読んだ後にアカウントか接続が変わりました。何も接続されていません。もう一度読んでください。</string>
+    <string name="connect_landed_expired">このサインインはあなたの回答を長く待ちすぎました。何も接続されていません。もう一度サインインしてください。</string>
+    <string name="connect_landed_mode_live">このサインインは本番です。tafs がこれで行うことは実際に行われます。</string>
+    <string name="connect_landed_mode_test">このサインインはテストモードです。tafs がこれで行うことは実際には行われません。</string>
+    <string name="connect_landed_mode_unread">このサインインが本番かテストモードかを tafs は読み取れませんでした。</string>
+    <string name="connect_landed_not_this">このアカウントではない</string>
+    <string name="connect_landed_signed_in_as">%1$s に %2$s としてサインインしました。</string>
+    <string name="connect_landed_unnamed">%1$s がどのアカウントにサインインしたかを伝えなかったため、何も接続されていません。アクセスを削除してから、%1$s をもう一度接続してください。</string>
+    <string name="connect_landed_yes">はい、このアカウントを使う</string>
     <string name="connect_last_failed">前回の失敗：%1$s・%2$s</string>
     <string name="connect_login_invalid">メールアドレスを1つ、スペースなしで入力してください。</string>
     <string name="connect_login_placeholder">name@company.com</string>

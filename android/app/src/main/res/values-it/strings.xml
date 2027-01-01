@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">La chiave va da questo telefono al server dei collegamenti, che la invia solo a %1$s. Non va mai a Coach.</string>
     <string name="connect_key_not_given">La chiave non è stata data. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Non è stato possibile leggere le parole di KIFF per questo collegamento. Non è stato approvato nulla.</string>
+    <string name="connect_landed_brings_back">Dicendo sì, questi si ricollegano, su questo account:</string>
+    <string name="connect_landed_changed">L\'account o i collegamenti sono cambiati da quando li hai letti. Non è stato collegato nulla: rileggili.</string>
+    <string name="connect_landed_expired">Questo accesso ha aspettato la tua risposta troppo a lungo. Non è stato collegato nulla: accedi di nuovo.</string>
+    <string name="connect_landed_mode_live">Questo accesso è reale: ciò che i tuoi tafs fanno con esso è reale.</string>
+    <string name="connect_landed_mode_test">Questo accesso è in modalità di prova: ciò che i tuoi tafs fanno con esso non è reale.</string>
+    <string name="connect_landed_mode_unread">tafs non è riuscito a leggere se questo accesso è reale o in modalità di prova.</string>
+    <string name="connect_landed_not_this">Non questo account</string>
+    <string name="connect_landed_signed_in_as">Hai effettuato l\'accesso a %1$s come %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s non ha detto a quale account hai effettuato l\'accesso, quindi non è stato collegato nulla. Rimuovi l\'accesso, poi collega di nuovo %1$s.</string>
+    <string name="connect_landed_yes">Sì, usa questo account</string>
     <string name="connect_last_failed">Ultimo non riuscito: %1$s · %2$s</string>
     <string name="connect_login_invalid">Inserisci un solo indirizzo email, senza spazi.</string>
     <string name="connect_login_placeholder">nome@azienda.com</string>

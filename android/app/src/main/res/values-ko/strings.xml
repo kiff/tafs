@@ -1317,6 +1317,16 @@
     <string name="connect_key_goes_to">키는 이 휴대폰에서 연결 서버로 가고, 연결 서버는 %1$s에만 보냅니다. Coach에게는 절대 가지 않습니다.</string>
     <string name="connect_key_not_given">키를 입력하지 못했습니다. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">이 연결에 대한 KIFF의 설명을 읽지 못했습니다. 승인된 것은 없습니다.</string>
+    <string name="connect_landed_brings_back">예라고 하면 다음이 이 계정으로 다시 연결됩니다:</string>
+    <string name="connect_landed_changed">읽은 뒤에 계정이나 연결이 바뀌었습니다. 아무것도 연결되지 않았습니다. 다시 읽어 주세요.</string>
+    <string name="connect_landed_expired">이 로그인이 답변을 너무 오래 기다렸습니다. 아무것도 연결되지 않았습니다. 다시 로그인하세요.</string>
+    <string name="connect_landed_mode_live">이 로그인은 실제 모드입니다. tafs가 이것으로 하는 일은 실제로 일어납니다.</string>
+    <string name="connect_landed_mode_test">이 로그인은 테스트 모드입니다. tafs가 이것으로 하는 일은 실제로 일어나지 않습니다.</string>
+    <string name="connect_landed_mode_unread">tafs가 이 로그인이 실제 모드인지 테스트 모드인지 읽지 못했습니다.</string>
+    <string name="connect_landed_not_this">이 계정 아님</string>
+    <string name="connect_landed_signed_in_as">%1$s에 %2$s(으)로 로그인했습니다.</string>
+    <string name="connect_landed_unnamed">%1$s에서 어느 계정으로 로그인했는지 알려 주지 않아 아무것도 연결되지 않았습니다. 접근 권한을 삭제한 다음 %1$s을(를) 다시 연결하세요.</string>
+    <string name="connect_landed_yes">예, 이 계정 사용</string>
     <string name="connect_last_failed">최근 실패: %1$s · %2$s</string>
     <string name="connect_login_invalid">공백 없이 이메일 주소 하나를 입력하세요.</string>
     <string name="connect_login_placeholder">name@company.com</string>

@@ -1317,6 +1317,16 @@
     <string name="connect_key_goes_to">Khóa đi từ điện thoại này tới máy chủ kết nối, nơi chỉ gửi nó tới %1$s. Nó không bao giờ đến Coach.</string>
     <string name="connect_key_not_given">Khóa chưa được đưa. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Không thể đọc lời của KIFF cho kết nối này. Chưa phê duyệt gì.</string>
+    <string name="connect_landed_brings_back">Trả lời có sẽ kết nối lại những mục này, trên tài khoản này:</string>
+    <string name="connect_landed_changed">Tài khoản hoặc các kết nối đã thay đổi kể từ khi bạn đọc. Không có gì được kết nối: hãy đọc lại.</string>
+    <string name="connect_landed_expired">Lần đăng nhập này đã chờ câu trả lời của bạn quá lâu. Không có gì được kết nối: hãy đăng nhập lại.</string>
+    <string name="connect_landed_mode_live">Lần đăng nhập này là thật: những gì tafs của bạn làm với nó là thật.</string>
+    <string name="connect_landed_mode_test">Lần đăng nhập này ở chế độ thử nghiệm: những gì tafs của bạn làm với nó không phải là thật.</string>
+    <string name="connect_landed_mode_unread">tafs không thể đọc được lần đăng nhập này là thật hay ở chế độ thử nghiệm.</string>
+    <string name="connect_landed_not_this">Không phải tài khoản này</string>
+    <string name="connect_landed_signed_in_as">Bạn đã đăng nhập vào %1$s với tên %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s không cho biết bạn đã đăng nhập vào tài khoản nào, nên không có gì được kết nối. Hãy gỡ quyền truy cập, rồi kết nối lại %1$s.</string>
+    <string name="connect_landed_yes">Có, dùng tài khoản này</string>
     <string name="connect_last_failed">Lần thất bại gần nhất: %1$s · %2$s</string>
     <string name="connect_login_invalid">Hãy nhập một địa chỉ email, không có khoảng trắng.</string>
     <string name="connect_login_placeholder">name@company.com</string>

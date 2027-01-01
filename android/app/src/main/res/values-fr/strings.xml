@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">La clé va de ce téléphone au serveur de connexion, qui ne l\'envoie qu\'à %1$s. Elle ne va jamais à Coach.</string>
     <string name="connect_key_not_given">La clé n\'a pas été donnée. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Les textes de KIFF pour cette connexion n\'ont pas pu être lus. Rien n\'a été approuvé.</string>
+    <string name="connect_landed_brings_back">Dire oui reconnecte celles-ci, sur ce compte :</string>
+    <string name="connect_landed_changed">Le compte ou les connexions ont changé depuis que vous les avez lus. Rien n\'a été connecté : relisez-les.</string>
+    <string name="connect_landed_expired">Cette connexion a attendu votre réponse trop longtemps. Rien n\'a été connecté : reconnectez-vous.</string>
+    <string name="connect_landed_mode_live">Cette connexion est réelle : ce que vos tafs font avec elle est réel.</string>
+    <string name="connect_landed_mode_test">Cette connexion est en mode test : ce que vos tafs font avec elle n\'est pas réel.</string>
+    <string name="connect_landed_mode_unread">tafs n\'a pas pu lire si cette connexion est réelle ou en mode test.</string>
+    <string name="connect_landed_not_this">Pas ce compte</string>
+    <string name="connect_landed_signed_in_as">Connexion à %1$s en tant que %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s n\'a pas indiqué sur quel compte la connexion a eu lieu, donc rien n\'a été connecté. Retirez l\'accès, puis connectez %1$s à nouveau.</string>
+    <string name="connect_landed_yes">Oui, utiliser ce compte</string>
     <string name="connect_last_failed">Dernier échec : %1$s · %2$s</string>
     <string name="connect_login_invalid">Saisissez une seule adresse e-mail, sans espaces.</string>
     <string name="connect_login_placeholder">nom@entreprise.com</string>

@@ -1547,6 +1547,16 @@
     <string name="connect_key_goes_to">يذهب المفتاح من هذا الهاتف إلى خادم الاتصال، الذي يرسله إلى %1$s فقط. ولا يذهب إلى Coach أبدًا.</string>
     <string name="connect_key_not_given">لم يُسلَّم المفتاح. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">تعذّرت قراءة كلمات KIFF لهذا الاتصال. لم تتم الموافقة على شيء.</string>
+    <string name="connect_landed_brings_back">قول نعم يعيد ربط هذه، على هذا الحساب:</string>
+    <string name="connect_landed_changed">تغيّر الحساب أو الاتصالات منذ أن قرأتها. لم يُربط شيء: اقرأها مرة أخرى.</string>
+    <string name="connect_landed_expired">انتظر تسجيل الدخول هذا ردك طويلًا. لم يُربط شيء: سجّل الدخول مرة أخرى.</string>
+    <string name="connect_landed_mode_live">تسجيل الدخول هذا مباشر: ما تفعله tafs الخاصة بك به حقيقي.</string>
+    <string name="connect_landed_mode_test">تسجيل الدخول هذا في وضع الاختبار: ما تفعله tafs الخاصة بك به ليس حقيقيًا.</string>
+    <string name="connect_landed_mode_unread">لم يستطع tafs أن يقرأ ما إذا كان تسجيل الدخول هذا مباشرًا أم في وضع الاختبار.</string>
+    <string name="connect_landed_not_this">ليس هذا الحساب</string>
+    <string name="connect_landed_signed_in_as">سجّلت الدخول إلى %1$s باسم %2$s.</string>
+    <string name="connect_landed_unnamed">لم يذكر %1$s الحساب الذي سجّلت الدخول إليه، لذا لم يُربط شيء. أزل الوصول، ثم اربط %1$s من جديد.</string>
+    <string name="connect_landed_yes">نعم، استخدم هذا الحساب</string>
     <string name="connect_last_failed">فشل آخر مرة: %1$s · %2$s</string>
     <string name="connect_login_invalid">أدخل عنوان بريد إلكتروني واحدًا، بلا مسافات.</string>
     <string name="connect_login_placeholder">name@company.com</string>

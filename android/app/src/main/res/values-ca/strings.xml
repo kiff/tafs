@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">La clau va d\'aquest telèfon al servidor de connexions, que només l\'envia a %1$s. Mai no va a Coach.</string>
     <string name="connect_key_not_given">No s\'ha donat la clau. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">No s\'han pogut llegir les paraules de KIFF per a aquesta connexió. No s\'ha aprovat res.</string>
+    <string name="connect_landed_brings_back">Si dius que sí, es tornen a connectar aquestes, en aquest compte:</string>
+    <string name="connect_landed_changed">El compte o les connexions han canviat des que els vas llegir. No s\'ha connectat res: torna-les a llegir.</string>
+    <string name="connect_landed_expired">Aquest inici de sessió ha esperat massa la teva resposta. No s\'ha connectat res: torna a iniciar la sessió.</string>
+    <string name="connect_landed_mode_live">Aquest inici de sessió és real: el que hi facin els teus taf és real.</string>
+    <string name="connect_landed_mode_test">Aquest inici de sessió és en mode de prova: el que hi facin els teus taf no és real.</string>
+    <string name="connect_landed_mode_unread">tafs no ha pogut llegir si aquest inici de sessió és real o en mode de prova.</string>
+    <string name="connect_landed_not_this">Aquest compte no</string>
+    <string name="connect_landed_signed_in_as">Has iniciat la sessió a %1$s com a %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s no ha dit a quin compte has iniciat la sessió, així que no s\'ha connectat res. Treu l\'accés i torna a connectar %1$s.</string>
+    <string name="connect_landed_yes">Sí, fes servir aquest compte</string>
     <string name="connect_last_failed">Darrer error: %1$s · %2$s</string>
     <string name="connect_login_invalid">Introdueix una sola adreça de correu, sense espais.</string>
     <string name="connect_login_placeholder">nom@empresa.com</string>

@@ -1455,6 +1455,16 @@
     <string name="connect_key_goes_to">Klíč jde z tohoto telefonu na server připojení, který ho posílá jen do %1$s. K Coachovi se nikdy nedostane.</string>
     <string name="connect_key_not_given">Klíč se nezadal. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Slova KIFF k tomuto připojení se nepodařilo načíst. Nic se neschválilo.</string>
+    <string name="connect_landed_brings_back">Když řeknete ano, tato se znovu připojí, k tomuto účtu:</string>
+    <string name="connect_landed_changed">Účet nebo připojení se od vašeho přečtení změnily. Nic se nepřipojilo: přečtěte si je znovu.</string>
+    <string name="connect_landed_expired">Toto přihlášení čekalo na vaši odpověď příliš dlouho. Nic se nepřipojilo: přihlaste se znovu.</string>
+    <string name="connect_landed_mode_live">Toto přihlášení je ostré: co s ním vaše tafs udělají, je skutečné.</string>
+    <string name="connect_landed_mode_test">Toto přihlášení je v testovacím režimu: co s ním vaše tafs udělají, není skutečné.</string>
+    <string name="connect_landed_mode_unread">tafs nedokázal přečíst, zda je toto přihlášení ostré, nebo v testovacím režimu.</string>
+    <string name="connect_landed_not_this">Tento účet ne</string>
+    <string name="connect_landed_signed_in_as">Přihlásili jste se do %1$s jako %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s neuvedla, ke kterému účtu jste se přihlásili, takže se nic nepřipojilo. Odeberte přístup a pak %1$s připojte znovu.</string>
+    <string name="connect_landed_yes">Ano, použít tento účet</string>
     <string name="connect_last_failed">Naposledy selhalo: %1$s · %2$s</string>
     <string name="connect_login_invalid">Zadejte jednu e-mailovou adresu, bez mezer.</string>
     <string name="connect_login_placeholder">jmeno@firma.cz</string>

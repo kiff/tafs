@@ -1317,6 +1317,16 @@
     <string name="connect_key_goes_to">กุญแจไปจากโทรศัพท์เครื่องนี้ถึงเซิร์ฟเวอร์การเชื่อมต่อ ซึ่งส่งให้ %1$s เท่านั้น ไม่เคยไปถึง Coach</string>
     <string name="connect_key_not_given">ยังไม่ได้ให้กุญแจ %1$s</string>
     <string name="connect_kiff_words_connection_could_not">อ่านถ้อยคำของ KIFF สำหรับการเชื่อมต่อนี้ไม่ได้ ยังไม่ได้อนุมัติอะไร</string>
+    <string name="connect_landed_brings_back">การตอบว่าใช่จะเชื่อมต่อรายการเหล่านี้อีกครั้ง ในบัญชีนี้:</string>
+    <string name="connect_landed_changed">บัญชีหรือการเชื่อมต่อเปลี่ยนไปตั้งแต่คุณอ่าน ไม่มีอะไรเชื่อมต่อ: อ่านอีกครั้ง</string>
+    <string name="connect_landed_expired">การลงชื่อเข้าใช้นี้รอคำตอบของคุณนานเกินไป ไม่มีอะไรเชื่อมต่อ: เข้าสู่ระบบอีกครั้ง</string>
+    <string name="connect_landed_mode_live">การลงชื่อเข้าใช้นี้เป็นโหมดจริง: สิ่งที่ tafs ของคุณทำด้วยการลงชื่อเข้าใช้นี้เกิดขึ้นจริง</string>
+    <string name="connect_landed_mode_test">การลงชื่อเข้าใช้นี้อยู่ในโหมดทดสอบ: สิ่งที่ tafs ของคุณทำด้วยการลงชื่อเข้าใช้นี้ไม่ได้เกิดขึ้นจริง</string>
+    <string name="connect_landed_mode_unread">tafs อ่านไม่ได้ว่าการลงชื่อเข้าใช้นี้เป็นโหมดจริงหรือโหมดทดสอบ</string>
+    <string name="connect_landed_not_this">ไม่ใช่บัญชีนี้</string>
+    <string name="connect_landed_signed_in_as">คุณลงชื่อเข้าใช้ %1$s ในชื่อ %2$s</string>
+    <string name="connect_landed_unnamed">%1$s ไม่ได้บอกว่าคุณลงชื่อเข้าใช้บัญชีใด จึงไม่มีอะไรเชื่อมต่อ ถอนสิทธิ์เข้าถึง แล้วเชื่อมต่อ %1$s อีกครั้ง</string>
+    <string name="connect_landed_yes">ใช่ ใช้บัญชีนี้</string>
     <string name="connect_last_failed">ล้มเหลวล่าสุด: %1$s · %2$s</string>
     <string name="connect_login_invalid">ใส่ที่อยู่อีเมลหนึ่งที่อยู่ โดยไม่มีช่องว่าง</string>
     <string name="connect_login_placeholder">name@company.com</string>

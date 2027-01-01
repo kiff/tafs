@@ -1317,6 +1317,16 @@
     <string name="connect_key_goes_to">កូនសោទៅពីទូរសព្ទនេះទៅម៉ាស៊ីនមេការតភ្ជាប់ ដែលផ្ញើវាទៅ %1$s តែប៉ុណ្ណោះ។ វាមិនដែលទៅ Coach ទេ។</string>
     <string name="connect_key_not_given">កូនសោមិនត្រូវបានឱ្យទេ។ %1$s</string>
     <string name="connect_kiff_words_connection_could_not">មិនអាចអានពាក្យរបស់ KIFF សម្រាប់ការតភ្ជាប់នេះបានទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
+    <string name="connect_landed_brings_back">ការឆ្លើយថាបាទ/ចាស ភ្ជាប់ទាំងនេះឡើងវិញ លើគណនីនេះ៖</string>
+    <string name="connect_landed_changed">គណនី ឬការតភ្ជាប់បានផ្លាស់ប្តូរ តាំងពីអ្នកបានអានវា។ គ្មានអ្វីត្រូវបានភ្ជាប់ទេ៖ សូមអានវាម្តងទៀត។</string>
+    <string name="connect_landed_expired">ការចូលនេះបានរង់ចាំចម្លើយរបស់អ្នកយូរពេក។ គ្មានអ្វីត្រូវបានភ្ជាប់ទេ៖ សូមចូលម្តងទៀត។</string>
+    <string name="connect_landed_mode_live">ការចូលនេះជាការពិត៖ អ្វីដែល tafs របស់អ្នកធ្វើជាមួយវាគឺពិតប្រាកដ។</string>
+    <string name="connect_landed_mode_test">ការចូលនេះស្ថិតក្នុងរបៀបសាកល្បង៖ អ្វីដែល tafs របស់អ្នកធ្វើជាមួយវាមិនមែនពិតប្រាកដទេ។</string>
+    <string name="connect_landed_mode_unread">tafs មិនអាចអានថាការចូលនេះជាការពិត ឬស្ថិតក្នុងរបៀបសាកល្បងទេ។</string>
+    <string name="connect_landed_not_this">មិនមែនគណនីនេះទេ</string>
+    <string name="connect_landed_signed_in_as">អ្នកបានចូល %1$s ជា %2$s។</string>
+    <string name="connect_landed_unnamed">%1$s មិនបានប្រាប់ថាអ្នកបានចូលគណនីណាទេ ដូច្នេះគ្មានអ្វីត្រូវបានភ្ជាប់ទេ។ ដកការចូលប្រើ រួចភ្ជាប់ %1$s ម្តងទៀត។</string>
+    <string name="connect_landed_yes">បាទ/ចាស ប្រើគណនីនេះ</string>
     <string name="connect_last_failed">បរាជ័យចុងក្រោយ៖ %1$s · %2$s</string>
     <string name="connect_login_invalid">បញ្ចូលអាសយដ្ឋានអ៊ីមែលមួយ ដោយគ្មានចន្លោះ។</string>
     <string name="connect_login_placeholder">name@company.com</string>

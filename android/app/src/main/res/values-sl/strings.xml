@@ -1455,6 +1455,16 @@
     <string name="connect_key_goes_to">Ključ gre iz tega telefona na strežnik povezave, ki ga pošlje samo na %1$s. Nikoli ne gre Coachu.</string>
     <string name="connect_key_not_given">Ključ ni bil vnesen. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Besed KIFF za to povezavo ni bilo mogoče prebrati. Nič ni bilo odobreno.</string>
+    <string name="connect_landed_brings_back">Če rečete da, se ti znova povežejo, v tem računu:</string>
+    <string name="connect_landed_changed">Račun ali povezave so se spremenili, odkar ste jih prebrali. Nič ni bilo povezano: preberite jih znova.</string>
+    <string name="connect_landed_expired">Ta prijava je na vaš odgovor čakala predolgo. Nič ni bilo povezano: znova se prijavite.</string>
+    <string name="connect_landed_mode_live">Ta prijava je prava: kar vaši tafs z njo naredijo, je resnično.</string>
+    <string name="connect_landed_mode_test">Ta prijava je v preizkusnem načinu: kar vaši tafs z njo naredijo, ni resnično.</string>
+    <string name="connect_landed_mode_unread">tafs ni mogel prebrati, ali je ta prijava prava ali v preizkusnem načinu.</string>
+    <string name="connect_landed_not_this">Ne ta račun</string>
+    <string name="connect_landed_signed_in_as">V %1$s ste se prijavili kot %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s ni povedal, v kateri račun ste se prijavili, zato ni bilo povezano nič. Odstranite dostop, nato znova povežite %1$s.</string>
+    <string name="connect_landed_yes">Da, uporabi ta račun</string>
     <string name="connect_last_failed">Nazadnje ni uspelo: %1$s · %2$s</string>
     <string name="connect_login_invalid">Vnesite en e-poštni naslov, brez presledkov.</string>
     <string name="connect_login_placeholder">ime@podjetje.si</string>

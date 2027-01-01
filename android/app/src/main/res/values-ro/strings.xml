@@ -1409,6 +1409,16 @@
     <string name="connect_key_goes_to">Cheia pleacă de pe acest telefon la serverul de conexiune, care o trimite doar la %1$s. Nu ajunge niciodată la Coach.</string>
     <string name="connect_key_not_given">Cheia nu a fost dată. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Textul KIFF pentru această conexiune nu a putut fi citit. Nu s-a aprobat nimic.</string>
+    <string name="connect_landed_brings_back">Dacă spui da, acestea se reconectează, pe acest cont:</string>
+    <string name="connect_landed_changed">Contul sau conexiunile s-au schimbat de când le-ai citit. Nu s-a conectat nimic: citește-le din nou.</string>
+    <string name="connect_landed_expired">Această conectare a așteptat prea mult răspunsul tău. Nu s-a conectat nimic: conectează-te din nou.</string>
+    <string name="connect_landed_mode_live">Această conectare este reală: ce fac tafs-urile tale cu ea este real.</string>
+    <string name="connect_landed_mode_test">Această conectare este în modul de test: ce fac tafs-urile tale cu ea nu este real.</string>
+    <string name="connect_landed_mode_unread">tafs n-a putut citi dacă această conectare este reală sau în modul de test.</string>
+    <string name="connect_landed_not_this">Nu acest cont</string>
+    <string name="connect_landed_signed_in_as">Te-ai conectat la %1$s ca %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s n-a spus la ce cont te-ai conectat, așa că nu s-a conectat nimic. Elimină accesul, apoi conectează %1$s din nou.</string>
+    <string name="connect_landed_yes">Da, folosește acest cont</string>
     <string name="connect_last_failed">Ultimul eșuat: %1$s · %2$s</string>
     <string name="connect_login_invalid">Introduceți o singură adresă de e-mail, fără spații.</string>
     <string name="connect_login_placeholder">nume@companie.ro</string>

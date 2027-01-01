@@ -2639,11 +2639,11 @@ enum Words {
         static var landedChanged: String { Words.line("connect.landed_changed") }
         /// This sign-in waited too long for your answer. Nothing was connected: sign in again.
         static var landedExpired: String { Words.line("connect.landed_expired") }
-        /// This is a live account: what it does is real.
+        /// This sign-in is live: what your tafs do with it is real.
         static var landedModeLive: String { Words.line("connect.landed_mode_live") }
-        /// This is a test account: what it does isn't real.
+        /// This sign-in is in test mode: what your tafs do with it isn't real.
         static var landedModeTest: String { Words.line("connect.landed_mode_test") }
-        /// Whether this account is live or a test one couldn't be read.
+        /// tafs couldn't read whether this sign-in is live or in test mode.
         static var landedModeUnread: String { Words.line("connect.landed_mode_unread") }
         /// Not this account
         static var landedNotThis: String { Words.line("connect.landed_not_this") }

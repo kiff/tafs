@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">Түлхүүр энэ утаснаас холболтын сервер рүү очиж, сервер түүнийг зөвхөн %1$s руу илгээнэ. Coach руу хэзээ ч очдоггүй.</string>
     <string name="connect_key_not_given">Түлхүүрийг өгсөнгүй. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">Энэ холболтод зориулсан KIFF-ийн үгсийг уншиж чадсангүй. Юу ч зөвшөөрөгдсөнгүй.</string>
+    <string name="connect_landed_brings_back">Тийм гэвэл эдгээр энэ бүртгэл дээр дахин холбогдоно:</string>
+    <string name="connect_landed_changed">Таныг уншсанаас хойш бүртгэл эсвэл холболтууд өөрчлөгдсөн. Юу ч холбогдсонгүй: дахин уншина уу.</string>
+    <string name="connect_landed_expired">Энэ нэвтрэлт таны хариуг хэт удаан хүлээсэн. Юу ч холбогдсонгүй: дахин нэвтэрнэ үү.</string>
+    <string name="connect_landed_mode_live">Энэ нэвтрэлт бодит горимд байна: таны tafs үүгээр хийх зүйл бодитой.</string>
+    <string name="connect_landed_mode_test">Энэ нэвтрэлт туршилтын горимд байна: таны tafs үүгээр хийх зүйл бодит биш.</string>
+    <string name="connect_landed_mode_unread">Энэ нэвтрэлт бодит эсвэл туршилтын горимд байгааг tafs уншиж чадсангүй.</string>
+    <string name="connect_landed_not_this">Энэ бүртгэл биш</string>
+    <string name="connect_landed_signed_in_as">Та %1$s-д %2$s нэрээр нэвтэрлээ.</string>
+    <string name="connect_landed_unnamed">%1$s таныг аль бүртгэлээр нэвтэрснийг хэлээгүй тул юу ч холбогдсонгүй. Хандах эрхийг хасаад, %1$s-г дахин холбоно уу.</string>
+    <string name="connect_landed_yes">Тийм, энэ бүртгэлийг ашиглах</string>
     <string name="connect_last_failed">Сүүлд бүтэлгүйтсэн: %1$s · %2$s</string>
     <string name="connect_login_invalid">Нэг имэйл хаяг оруулна уу, хоосон зайгүй.</string>
     <string name="connect_login_placeholder">name@company.com</string>

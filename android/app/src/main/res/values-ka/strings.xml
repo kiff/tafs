@@ -1363,6 +1363,16 @@
     <string name="connect_key_goes_to">გასაღები ამ ტელეფონიდან მიდის კავშირის სერვერზე, რომელიც მას აგზავნის მხოლოდ აქ: %1$s. ის არასოდეს მიდის Coach-თან.</string>
     <string name="connect_key_not_given">გასაღები არ მიეცა. %1$s</string>
     <string name="connect_kiff_words_connection_could_not">KIFF-ის სიტყვები ამ კავშირისთვის ვერ წაიკითხა. არაფერი დამტკიცებულა.</string>
+    <string name="connect_landed_brings_back">„დიახ“-ით ეს ხელახლა დაკავშირდება, ამ ანგარიშზე:</string>
+    <string name="connect_landed_changed">ანგარიში ან კავშირები შეიცვალა მას შემდეგ, რაც წაიკითხეთ. არაფერი დაკავშირდა: წაიკითხეთ ისინი ხელახლა.</string>
+    <string name="connect_landed_expired">ამ შესვლამ თქვენს პასუხს ზედმეტად დიდხანს უცადა. არაფერი დაკავშირდა: კვლავ შედით.</string>
+    <string name="connect_landed_mode_live">ეს შესვლა რეალურია: რასაც თქვენი tafs-ები მისით აკეთებენ, რეალურია.</string>
+    <string name="connect_landed_mode_test">ეს შესვლა სატესტო რეჟიმშია: რასაც თქვენი tafs-ები მისით აკეთებენ, რეალური არ არის.</string>
+    <string name="connect_landed_mode_unread">tafs-მა ვერ წაიკითხა, ეს შესვლა რეალურია თუ სატესტო რეჟიმში.</string>
+    <string name="connect_landed_not_this">ეს ანგარიში არა</string>
+    <string name="connect_landed_signed_in_as">თქვენ შეხვედით %1$s-ში როგორც %2$s.</string>
+    <string name="connect_landed_unnamed">%1$s-მა არ თქვა, რომელ ანგარიშზე შეხვედით, ამიტომ არაფერი დაკავშირდა. ამოიღეთ წვდომა, შემდეგ კვლავ დააკავშირეთ %1$s.</string>
+    <string name="connect_landed_yes">დიახ, ამ ანგარიშის გამოყენება</string>
     <string name="connect_last_failed">ბოლოს ვერ შესრულდა: %1$s · %2$s</string>
     <string name="connect_login_invalid">შეიყვანეთ ერთი ელფოსტის მისამართი, ჰარების გარეშე.</string>
     <string name="connect_login_placeholder">name@company.com</string>
