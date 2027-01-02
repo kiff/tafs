@@ -1157,6 +1157,9 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(runs[1]!.session).not.toBe(runs[0]!.session);
     expect(runs[2]!.session).toBe(runs[1]!.session);
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${RAE} new`, `startRun ${RAE} new`, `startRun ${RAE} live`]);
+    // Said in the answer, whatever the field's words a Coach was connected with: where it started, and how to go on.
+    expect(first.json.started_in).toBe("a new chat, with none of an earlier chat's turns: to go on from what the taf said or asked there, hand it over with chat \"live\"");
+    expect(onward.json.started_in).toBe("your live chat with the taf");
   });
 
   it("in a person's chat, does only what KIFF says they may, and hands tasks over as theirs", async () => {

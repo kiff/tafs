@@ -19737,7 +19737,9 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     const run = await agentsCall(() => deps.agents.startRun(call.tenant, taf.id, text, at, undefined, notify));
     await keepTask(call, notify, { taf: taf.id, run: run.id, coachRun: watch ? watch.coach_run : await coachRun(call, deps), what: text.slice(0, 120), person: call.person?.subject, ...(watch ? { ask: watch.id } : {}) }, deps);
     if (watch) await watchHandedOver(call.tenant, watch, taf, run, deps);
-    return { taf: taf.name, run: run.id, chat: run.session, status: run.status, result: "comes back to you when the run ends: don't poll" };
+    // Where it started, in the answer: a Coach connected before the default became a new chat still reads the old field.
+    return { taf: taf.name, run: run.id, chat: run.session, started_in: live ? "your live chat with the taf" : "a new chat, with none of an earlier chat's turns: to go on from what the taf said or asked there, hand it over with chat \"live\"",
+      status: run.status, result: "comes back to you when the run ends: don't poll" };
   }
   if (name === "run_stop") {
     if (may) {
