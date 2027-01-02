@@ -60,7 +60,9 @@ each connected (with what the taf calls through it), signed in, waiting for you,
 in planque's words for its state (`status_words`), never planque's `reason`, which is English, for the log; and the Card KIFF drafted, dashed until it's confirmed. Before anything, one
 line says what will show there. Nothing is fetched, signed or sent from it, and the cards to answer
 stay in the conversation; beside it, the plan's line above the thread steps aside, since the panel
-shows it (`SetupShapeTest`).
+shows it (`SetupShapeTest`). An approval card Coach took back and asks again with a new one (tafs cloud's settled `asked again`
+or `rules first`) is a step set aside there, never a failed one, and no longer the card that waits: nobody's press failed
+(`SetupShape.approvalFromStored`, `CardState.AskedAgain`, as iOS's `askedAgain`; `SetupShapeTest`, `ApprovalAnswerTest`).
 
 **Nothing on screen moves while you watch.** A chat screen keeps the order it has already drawn
 (`Chat.steady`, one `Chat.Shown` per open chat): a turn that streams, a card that comes with it, and the thread read again
@@ -868,7 +870,10 @@ a place of its own.
 Resume's confirmation is bounded: unanswered after 10 seconds, the fingerprint check is
 cancelled, the prompt with it, so a late answer sends nothing, and the screen says "The fingerprint
 check timed out. Try again." (`RESUME_CONFIRM_MS`). Android can't tell whether its prompt is on
-screen, so the wait itself is what's bounded, and only for Resume.
+screen, so the wait itself is what's bounded, and only for Resume. The page about the yes
+("Your fingerprint is your yes"), shown before a fingerprint until its person has read it, is
+asked before those 10 seconds start (`ApprovalSigning.beforePrompt`), so reading it never runs
+them out; leaving it resumes nothing and says "Cancelled. Nothing changed."
 
 **One account per phone, and signing out asks first.** Account ends with **Sign out**: another
 account is signing out, then signing in with it. Sign out, and Sign in again on the line shown

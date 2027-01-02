@@ -919,6 +919,7 @@ export const pl: Words = {
   next_ask_message: (taf, what, said) => `${taf ? `Zmień ${taf}: ` : ""}${what}: nie powiodło się.${said ? ` Aplikacja odpowiedziała: „${said}”` : ""}`,
   refused_conn: (why) => `Połączenie to odrzuciło: ${why}. Nic nie zostało wysłane.`,
   refused_conn_none: "Połączenie odrzuciło to przed wysłaniem. Nic nie zostało wysłane.",
+  refused_site: "Witryna odrzuciła przeglądarkę tafa, więc na tym się skończyło. Witryna otrzymała co najwyżej adres strony i nic więcej.",
   stopped_conn: "Połączenie zatrzymało to w połowie: wcześniejsze kroki się wykonały, a nic później.",
   rw_halt_unknown: "nie mogło sprawdzić, czy taf był zablokowany",
   rw_halted: "taf lub jego konto jest zablokowane",

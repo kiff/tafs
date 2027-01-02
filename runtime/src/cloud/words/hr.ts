@@ -913,6 +913,7 @@ export const hr: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Promijenite ${taf}: ` : ""}${what} nije uspjelo.${said ? ` Aplikacija je rekla: „${said}”` : ""}`,
   refused_conn: (why: string) => `Veza je to odbila: ${why}. Ništa nije poslano.`,
   refused_conn_none: "Veza je to odbila prije slanja. Ništa nije poslano.",
+  refused_site: "Web-mjesto je odbilo preglednik tafa, pa je poziv tu stao. Web-mjesto je dobilo najviše adresu stranice i ništa drugo.",
   stopped_conn: "Veza je to zaustavila na pola puta: koraci prije toga su izvršeni, a ništa poslije.",
   rw_halt_unknown: "nije mogao provjeriti je li taf zaustavljen",
   rw_halted: "taf ili njegov račun je zaustavljen",

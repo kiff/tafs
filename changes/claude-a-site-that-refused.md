@@ -1,0 +1,1 @@
+A site that turned a taf's browser away is said as what holds, at most the page's address and nothing else, never as nothing sent, and with no sign-in offered, in every language that writes tafs cloud's lines.

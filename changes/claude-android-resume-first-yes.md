@@ -1,0 +1,1 @@
+- Android: where "Your fingerprint is your yes" hasn't been read yet, Resume shows that page before the fingerprint with no clock on it. Reading it used to run out Resume's 10 seconds, so a halted taf wasn't resumed and the page came back at every press.

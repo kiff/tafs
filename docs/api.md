@@ -894,6 +894,11 @@ A call that its connection stopped part of the way is `stopped_by: connection` w
 `refused_by`: the steps before it ran, and nothing after. It's said so, "The connection stopped it part of the way:
 the steps before it ran, and nothing after.", never as the app's refusal or as refused before sending, with Ask Coach
 beside it (`refusal.ts` `connectionStoppedWords`).
+A site that turned the taf's browser away is the code `site_refused`: it comes both for a call the site refused, which
+reached it with the page's address, and for one the connection stopped after such a refusal, which reached nothing. So
+it's said as what holds in both, "The site turned the taf's browser away, so it stopped there. At most, the site got the
+page's address, and nothing else.", never "Nothing was sent", and no step is offered beside it, whatever status its
+message carries: neither a sign-in nor a retry changes a site's refusal.
 A vendor's refusal quotes the words KIFF recorded for it, as the app's, only when they're one plain short
 sentence (at most 160 characters, nothing that looks like JSON or markup, no email address) and the reader
 manages the taf: `The app refused it: "Agent Mail refused it (it answered 403): Forbidden."`. Otherwise, people

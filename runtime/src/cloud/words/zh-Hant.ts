@@ -913,6 +913,7 @@ export const zhHant: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `修改 ${taf}：` : ""}${what} 失敗了。${said ? `應用程式說：「${said}」` : ""}`,
   refused_conn: (why: string) => `連線拒絕了它：${why}。沒有傳送任何東西。`,
   refused_conn_none: "連線在傳送前拒絕了它。沒有傳送任何東西。",
+  refused_site: "網站拒絕了 taf 的瀏覽器，所以這次呼叫就停在那裡。網站最多只收到了頁面的網址，沒有其他任何東西。",
   stopped_conn: "連線在中途停止了它：之前的步驟已執行，之後的都沒有。",
   rw_halt_unknown: "它無法檢查 taf 是否已停止",
   rw_halted: "taf 或它的帳號已停止",
