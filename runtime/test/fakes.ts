@@ -165,8 +165,10 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     }
     if (at.session) {
       const found = sessions.find((x) => x.tenant === tenant && x.id === at.session);
-      // The service's turn offered no tool (no_tools) alone may say a line in a person's chat, as kiff/agents allows it.
-      if (!found || found.agent !== agent || !(continuedBy(found, owner) || (at.noTools && !owner))) throw gone();
+      // The service's turn offered no tool (no_tools) alone may say a line in a person's chat, as kiff/agents allows it. A line
+      // that answers a question waiting in a session nobody owns (a timetable's or an app event's) goes there, as kiff/agents'
+      // answerNobodys takes it.
+      if (!found || found.agent !== agent || !(continuedBy(found, owner) || (at.noTools && !owner) || (!!at.answersCard && !found.owner))) throw gone();
       return { session: found.id, opened: false };
     }
     if (at.live && owner) {

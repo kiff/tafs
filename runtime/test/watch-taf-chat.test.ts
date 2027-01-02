@@ -363,3 +363,23 @@ describe("a taf's line on the watch", () => {
     expect(cut.line!.endsWith("…")).toBe(true);
   });
 });
+
+// Last in the file, so no count an earlier test keeps moves.
+describe("a watch's ask and a question that waits", () => {
+  // Whoever asks from their wrist doesn't see the taf's question: their ask never answers one it doesn't name.
+  it("never takes a watch's ask for the answer to a question it didn't name, on an account of one person", async () => {
+    const w = world();
+    const { id: q } = await w.agents.api.startRun(T, CAL, "Look at the week");
+    Object.assign(w.agents.runs.find((x) => x.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+    const session = w.agents.runs.find((x) => x.id === q)!.session;
+    const base = w.deps.fetch as typeof fetch;
+    w.deps.fetch = (async (u: RequestInfo | URL, i?: RequestInit) => new URL(String(u)).pathname === "/v1/tenant/members"
+      ? new Response(JSON.stringify({ members: [{ subject: ANA, status: "active" }] }), { status: 200 })
+      : base(u, i)) as typeof fetch;
+    const r = await w.send(MSG);
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(w.agents.calls.filter((c) => c === `startRun ${CAL} ${session}`)).toEqual([]);
+    expect(w.agents.runs.find((x) => x.id === q)!.status).toBe("PAUSED");
+  });
+});
