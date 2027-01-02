@@ -147,15 +147,35 @@ data class CheckNotMoved(val words: String, val label: String, val tool: String,
   }
 }
 
-/** What going live answered about the version's check: moved (`check_moved`), or not moved after the switch (`check_not_moved`). Neither when nothing had to move. */
-data class LiveAnswer(val moved: CheckMoved? = null, val notMoved: CheckNotMoved? = null)
+/**
+ * What going live answered about the version's check: moved (`check_moved`), or not moved after the switch (`check_not_moved`).
+ * Neither when nothing had to move. [event]: the app event the install carried, as tafs cloud answers it (`event: {trigger,
+ * subscribed}`), or null when it carried none or the answer doesn't say.
+ */
+data class LiveAnswer(val moved: CheckMoved? = null, val notMoved: CheckNotMoved? = null, val event: EventAtInstall? = null)
+
+/**
+ * The app event an install carried: its stop, and whether planque subscribed it. Not subscribed leaves it waiting on its own
+ * card, as before; subscribed, that card asks nothing more.
+ */
+data class EventAtInstall(val trigger: String, val subscribed: Boolean) {
+  companion object {
+    /** tafs cloud's `event`: `{trigger, subscribed}`, with a non-blank trigger and a boolean, or none. */
+    fun of(sent: JsonElement?): EventAtInstall? = (sent as? JsonObject)?.let { o ->
+      val trigger = (o["trigger"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+      val subscribed = (o["subscribed"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull()
+      if (trigger != null && subscribed != null) EventAtInstall(trigger, subscribed) else null
+    }
+  }
+}
 
 @Serializable
 internal data class LiveResponse(
   @SerialName("check_moved") val checkMovedSent: JsonElement? = null,
   @SerialName("check_not_moved") val checkNotMovedSent: JsonElement? = null,
+  @SerialName("event") val eventSent: JsonElement? = null,
 ) {
-  val answer: LiveAnswer get() = LiveAnswer(CheckMoved.of(checkMovedSent), CheckNotMoved.of(checkNotMovedSent))
+  val answer: LiveAnswer get() = LiveAnswer(CheckMoved.of(checkMovedSent), CheckNotMoved.of(checkNotMovedSent), EventAtInstall.of(eventSent))
 }
 
 @Serializable

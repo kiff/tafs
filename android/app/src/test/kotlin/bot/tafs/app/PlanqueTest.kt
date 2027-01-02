@@ -2566,6 +2566,114 @@ class PlanqueTest {
     assertTrue(m.state.value.approvingEvent.isEmpty())
   }
 
+  // MARK: One yes for a version and the one app event it wakes on (docs/doors.md, "An app event at install")
+
+  private val installVersions = "GET /v1/tafs/taf_1/versions"
+  private val installSwitch = "POST /v1/tafs/taf_1/versions/2/switch"
+  private val installLive = "POST /v1/tafs/taf_1/versions/2/live"
+  private val installV2 = bot.tafs.app.kiff.Version(2, "Weekdays only", null, t0, false)
+  private fun installEventKnob(needed: Int = 1) =
+    """{"version":1,"shown":2,"wakes":[${(1..needed).joinToString(",") { n ->
+      """{"id":"trg_event_$n","kind":"app_event","grant":"gs","label":"New deal","words":"A won deal in HubSpot starts a check.","ok":"approve",
+        "approval":{"state":"needed","grant":"gs","event":"HUBSPOT_DEAL_WON","config":$filters}}"""
+    }}],"rim":{}}"""
+
+  private fun installReads(knob: String) {
+    transport.answer(installVersions, 200, """{"versions":[{"n":1,"created":"2026-10-20T09:00:00Z","live":true},{"n":2,"created":"2026-10-27T09:00:00Z","live":false}],"switching":null}""")
+    transport.answer(installSwitch, 200, """{"switching":{"n":2,"draft":null,"at":"2026-10-28T09:00:00Z"}}""")
+    transport.answer(knobRoute, 200, knob)
+  }
+
+  private fun header(request: bot.tafs.app.kiff.HttpRequest, name: String): Map<String, String> =
+    request.headers.getValue(name).split(",").associate { it.substringBefore("=") to it.substringAfter("=") }
+
+  @Test fun anInstallCarriesItsOneWaitingEventUnderOneFingerprint() = runTest {
+    val m = slackModel()
+    installReads(installEventKnob())
+    transport.answer(installLive, 200, """{"live":2,"event":{"trigger":"trg_event_1","subscribed":true}}""")
+    assertTrue(m.useVersion(installV2, "refunds-1"))
+    assertEquals("one fingerprint for the version and its event", 1, auth.asked.size)
+    assertTrue("planque isn't called by the phone: tafs cloud forwards the subscription as signed", transport.requestsTo(eventTriggers).isEmpty())
+    val live = transport.requestsTo(installLive).single()
+    val event = KiffClient.json.parseToJsonElement(String(live.body!!)).jsonObject.getValue("event").jsonObject
+    assertEquals("trg_event_1", event.getValue("trigger").jsonPrimitive.content)
+    assertEquals("gs", event.getValue("grant").jsonPrimitive.content)
+    val subscribe = event.getValue("subscribe").jsonPrimitive.content
+    assertEquals(
+      "planque's app-event form: the account, the event and exactly its filters",
+      KiffClient.json.parseToJsonElement("""{"account":"ca_1","slug":"HUBSPOT_DEAL_WON","config":$filters}"""),
+      KiffClient.json.parseToJsonElement(subscribe),
+    )
+    val kiff = header(live, "KIFF-Device-Signature")
+    val theirs = header(live, "Planque-Subscribe-Signature")
+    val at = kiff.getValue("t")
+    assertEquals("one signed time", at, theirs.getValue("t"))
+    assertEquals("one signature, carried twice", kiff.getValue("v3"), theirs.getValue("v3"))
+    assertEquals("dev_1", theirs.getValue("d"))
+    val installHash = KiffClient.messageHash(KiffClient.requestMessage("t_01", "POST", "/v1/tafs/taf_1/versions/2/live", live.body!!, at))
+    val subscribeHash = KiffClient.messageHash(PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/gs/triggers", subscribe.toByteArray(), at))
+    assertEquals("KIFF's names planque's message", "sha256:$subscribeHash", kiff.getValue("with"))
+    assertEquals("planque's names the install's", "sha256:$installHash", theirs.getValue("with"))
+    val key = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(signer.approvalPublicKeyDER))
+    assertTrue("the approval key signed both hashes once", Signature.getInstance("SHA256withECDSA").run {
+      initVerify(key)
+      update(KiffClient.requestsMessage("t_01", at, installHash, subscribeHash))
+      verify(Base64.getDecoder().decode(kiff.getValue("v3")))
+    })
+    assertTrue("the read proof, for tafs cloud to check the connection is this taf's", live.headers.containsKey("Planque-Device-Signature"))
+  }
+
+  @Test fun aPairTafsCloudRefusesGoesAgainAsTheInstallAlone() = runTest {
+    val m = slackModel()
+    installReads(installEventKnob())
+    transport.answer(installLive, 409, """{"error":"this event isn't the one signed with the install","code":"event_pair_mismatch"}""")
+    transport.answer(installLive, 200, """{"live":2}""")
+    assertTrue(m.useVersion(installV2, "refunds-1"))
+    val sent = transport.requestsTo(installLive)
+    assertEquals(2, sent.size)
+    assertNotNull("the first carried the event", KiffClient.json.parseToJsonElement(String(sent[0].body!!)).jsonObject["event"])
+    assertNull("the second is the install alone", KiffClient.json.parseToJsonElement(String(sent[1].body!!)).jsonObject["event"])
+    assertTrue("signed alone, as before", sent[1].headers.getValue("KIFF-Device-Signature").contains(",v1="))
+    assertNull(sent[1].headers["Planque-Subscribe-Signature"])
+    assertEquals("asked once more for the install alone", 2, auth.asked.size)
+    assertNull(m.state.value.versionErrors["refunds-1"])
+  }
+
+  @Test fun anyOtherRefusalOfACarriedInstallIsSaidAndNeverSentAgain() = runTest {
+    val m = slackModel()
+    installReads(installEventKnob())
+    transport.answer(installLive, 409, """{"error":"moved","code":"version_moved"}""")
+    assertFalse(m.useVersion(installV2, "refunds-1"))
+    assertEquals(1, transport.requestsTo(installLive).size)
+    assertNotNull(m.state.value.versionErrors["refunds-1"])
+  }
+
+  @Test fun twoWaitingEventsCarryNoneAndTheInstallGoesAsBefore() = runTest {
+    val m = slackModel()
+    installReads(installEventKnob(needed = 2))
+    transport.answer(installLive, 200, """{"live":2}""")
+    assertTrue(m.useVersion(installV2, "refunds-1"))
+    val live = transport.requestsTo(installLive).single()
+    assertNull(KiffClient.json.parseToJsonElement(String(live.body!!)).jsonObject["event"])
+    assertTrue(live.headers.getValue("KIFF-Device-Signature").contains(",v1="))
+  }
+
+  @Test fun anEventHeardThroughAnotherTafsConnectionIsNeverCarried() = runTest {
+    val m = slackModel(bots = slackBot.replace("\"agent\":\"refunds-1\"", "\"agent\":\"other-1\""))
+    installReads(installEventKnob())
+    transport.answer(installLive, 200, """{"live":2}""")
+    assertTrue(m.useVersion(installV2, "refunds-1"))
+    assertNull(KiffClient.json.parseToJsonElement(String(transport.requestsTo(installLive).single().body!!)).jsonObject["event"])
+  }
+
+  @Test fun theLiveAnswerSaysWhetherTheCarriedEventIsSubscribed() {
+    fun of(s: String) = bot.tafs.app.kiff.EventAtInstall.of(KiffClient.json.parseToJsonElement(s))
+    assertEquals(bot.tafs.app.kiff.EventAtInstall("trg_event_1", true), of("""{"trigger":"trg_event_1","subscribed":true}"""))
+    assertEquals(bot.tafs.app.kiff.EventAtInstall("trg_event_1", false), of("""{"trigger":"trg_event_1","subscribed":false}"""))
+    assertNull("a subscribed that isn't a boolean reads as not said", of("""{"trigger":"trg_event_1","subscribed":"true"}"""))
+    assertNull("no trigger", of("""{"subscribed":true}"""))
+  }
+
   @Test fun anEventWhoseFiltersChangedSinceTheyWereShownIsNeverApproved() = runTest {
     val m = slackModel()
     transport.answer(knobRoute, 200, eventKnob())

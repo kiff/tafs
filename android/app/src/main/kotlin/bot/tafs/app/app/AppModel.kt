@@ -11918,6 +11918,63 @@ class AppModel(
     return CoachInstall(call, taf.id, version, hasCard = sw.draft != null)
   }
 
+  /** The one app event an install carries: its stop on the dial, its connection, the account it's heard on, and its filters. */
+  internal class CarriedEvent(val trigger: String, val grant: String, val account: String, val event: String, val config: kotlinx.serialization.json.JsonObject)
+
+  /**
+   * The app event version [n] can carry at install, read from that version's dial as tafs cloud serves it: the one app event still
+   * waiting for its yes, heard through this taf's own connection, with the account planque names for it. Null (the install goes as
+   * before, and the event asks on its own card) when there's none or more than one, when its connection isn't this taf's or has
+   * no account, when this phone can't sign planque's half, or when the dial can't be read.
+   */
+  internal suspend fun eventToCarry(tafId: String, cloudId: String, n: Int): CarriedEvent? {
+    val s = _state.value
+    if (s.mode != Mode.kiff || !s.sessionHasKey || !s.planqueReady) return null
+    val dial = try {
+      cloud.knob(cloudId, n)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      return null
+    }
+    val item = dial.wakes.filter { it.kind == "app_event" && it.approval?.needed == true }.singleOrNull() ?: return null
+    val approval = item.approval ?: return null
+    if (!Regex("^trg_event_[1-9][0-9]{0,3}$").matches(item.id) || approval.event.isBlank()) return null
+    val grant = _state.value.grants.firstOrNull { it.id == approval.grant && it.connected && it.request.agent == tafId } ?: return null
+    val account = grant.account?.takeIf { it.isNotBlank() } ?: return null
+    return CarriedEvent(item.id, approval.grant, account, approval.event, approval.config)
+  }
+
+  /**
+   * Makes version [n] live carrying [carried]: the install (`kiff.request.v1`) and planque's subscribe (`planque.request.v1`), each
+   * built here with one `signed_at`, both hashes signed once by the approval key behind its fingerprint (`kiff.requests.v1`), as a
+   * connection's tools and its Card are. tafs cloud checks the pair before anything is made and forwards the subscription as signed;
+   * its read proof, under the same confirmation, lets it check the connection is this taf's own. Backed out, nothing is sent.
+   */
+  private suspend fun liveWithEvent(cloudId: String, n: Int, check: bot.tafs.app.kiff.CheckMoved?, tenant: String, carried: CarriedEvent, reason: String): bot.tafs.app.kiff.LiveAnswer {
+    planque.tenant = tenant
+    planque.deviceLoader = { kiff.thisDeviceId() }
+    kiff.tenant = tenant
+    val subscribe = planque.subscribeEventBody(carried.account, carried.event, carried.config)
+    val body = cloud.liveBody(check, bot.tafs.app.kiff.TafsCloud.InstallEvent(carried.trigger, carried.grant, subscribe))
+    val path = cloud.livePath(cloudId, n)
+    var signedAt = ""
+    var installHash = ""
+    var subscribeHash = ""
+    val signature = signer.signCritical(reason) {
+      signedAt = kiff.nextSignedAt()
+      installHash = KiffClient.messageHash(KiffClient.requestMessage(tenant, "POST", path, body, signedAt))
+      subscribeHash = KiffClient.messageHash(planque.subscribeEventMessage(carried.grant, subscribe, signedAt))
+      KiffClient.requestsMessage(tenant, signedAt, installHash, subscribeHash)
+    }
+    val headers = mapOf(
+      "KIFF-Device-Signature" to "t=$signedAt,v3=$signature,with=sha256:$subscribeHash",
+      "Planque-Subscribe-Signature" to planque.togetherSignature(signedAt, signature, with = installHash),
+      "Planque-Device-Signature" to planque.grantsReadProof { signer.signConfirmed(it) },
+    )
+    return cloud.makeLiveTogether(cloudId, n, body, headers)
+  }
+
   private suspend fun install(
     version: Version,
     tafId: String,
@@ -12049,9 +12106,24 @@ class AppModel(
     // (docs/api.md, `…/live`), as a removal is signed, and as iOS signs it. Backed out, nothing is sent.
     val signsLive = sw.draft == null && !tapped
     if (generation != accountGeneration) return false
-    val signedLive: suspend () -> bot.tafs.app.kiff.LiveAnswer = {
+    // The one app event the version wakes on, still waiting for its yes, goes with the install under the same fingerprint
+    // (docs/doors.md, "An app event at install"), so its card asks nothing more. None, or more than one: as before.
+    val carried = if (signsLive) eventToCarry(tafId, cloudId, version.n) else null
+    if (generation != accountGeneration) return false
+    val plainLive: suspend () -> bot.tafs.app.kiff.LiveAnswer = {
       cloud.makeLiveSigned(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant) { built ->
         signer.signCritical(Words.Version.Prompt.use(n = version.n.toString(), taf = name)) { built() }
+      }
+    }
+    val signedLive: suspend () -> bot.tafs.app.kiff.LiveAnswer = {
+      if (carried == null) plainLive()
+      else try {
+        liveWithEvent(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant, carried, Words.Version.Prompt.use(n = version.n.toString(), taf = name))
+      } catch (e: CloudError) {
+        // tafs cloud refuses the whole install when the pair doesn't hold (`event_…`, `one_pair_per_install`): nothing was made, so
+        // the install is asked once more on its own, and the event waits on its own card, as before. Any other refusal says so below.
+        if (!(e.status == 400 || e.status == 409) || e.code?.let { it.startsWith("event_") || it == "one_pair_per_install" } != true || generation != accountGeneration) throw e
+        plainLive()
       }
     }
     val live = try {

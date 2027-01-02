@@ -873,8 +873,12 @@ class PlanqueClient(
    * Subscribes a connection to an app's event, [slug], with the owner's filters [config] as tafs cloud gave them, signed by
    * this device: planque checks them against the event's own schema and subscribes exactly those.
    */
-  suspend fun subscribeEvent(grantId: String, account: String, slug: String, config: JsonObject): GrantTrigger {
-    val body = KiffClient.json.encodeToString(
+  suspend fun subscribeEvent(grantId: String, account: String, slug: String, config: JsonObject): GrantTrigger =
+    decode(raw("POST", "grants/${escaped(grantId)}/triggers", subscribeEventBody(account, slug, config)))
+
+  /** planque's app-event subscribe body (`{account, slug, config}`), encoded once, so the hash signed is the hash of what's sent. */
+  fun subscribeEventBody(account: String, slug: String, config: JsonObject): ByteArray =
+    KiffClient.json.encodeToString(
       JsonObject.serializer(),
       JsonObject(mapOf(
         "account" to kotlinx.serialization.json.JsonPrimitive(account),
@@ -882,7 +886,24 @@ class PlanqueClient(
         "config" to config,
       )),
     ).toByteArray()
-    return decode(raw("POST", "grants/${escaped(grantId)}/triggers", body))
+
+  /**
+   * planque's own message for subscribing [grantId] with [body] at [signedAt] (`planque.request.v1`), whose SHA-256 goes into
+   * `kiff.requests.v1` beside an install's: the install carries the subscription, and tafs cloud forwards it as signed.
+   */
+  fun subscribeEventMessage(grantId: String, body: ByteArray, signedAt: String): ByteArray {
+    val account = tenant ?: throw PlanqueError.NotSigning
+    return message(baseUrl, account, "POST", "/v1/accounts/${escaped(account)}/grants/${escaped(grantId)}/triggers", body, signedAt)
+  }
+
+  /**
+   * planque's header for a request signed together with another (`kiff.requests.v1`): [signature] is the approval key's over both
+   * hashes, [with] the other request's message hash, and this device's id. As [approveTogether] sends it, for tafs cloud to carry.
+   */
+  suspend fun togetherSignature(signedAt: String, signature: String, with: String): String {
+    val account = tenant ?: throw PlanqueError.NotSigning
+    val device = deviceId ?: deviceLoader?.invoke()?.also { if (tenant == account) deviceId = it } ?: throw PlanqueError.NoDevice
+    return "t=$signedAt,v3=$signature,with=sha256:$with,d=$device"
   }
 
   /** Removes a trigger planque subscribed, signed by this device: its delivery stops first, then the provider's listener. */

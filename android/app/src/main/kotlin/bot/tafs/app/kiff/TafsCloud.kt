@@ -1402,15 +1402,46 @@ class TafsCloud(
     makeLive(id, version, notMoved.tool to notMoved.grant, null)
 
   private suspend fun makeLive(id: String, version: Int, read: Pair<String, String>?, signed: Pair<String, suspend (() -> ByteArray) -> String>?): LiveAnswer {
+    val path = livePath(id, version)
+    val bytes = liveBody(read, null)
+    return liveSent(send("POST", path, bytes, signed?.let { (tenant, sign) -> signedRequest(tenant, "POST", path, bytes, sign) } ?: emptyMap()))
+  }
+
+  /**
+   * The one app event an install carries (docs/doors.md, "An app event at install"): the version's stop for it on the dial
+   * (`trg_event_<n>`), the connection it's heard through, and planque's subscribe body, byte for byte as it's signed.
+   */
+  class InstallEvent(val trigger: String, val grant: String, val subscribe: ByteArray)
+
+  /** `POST …/live`'s path for version [version] of [id]: what the phone signs and where it sends it. */
+  fun livePath(id: String, version: Int): String = "/v1/tafs/${escaped(id)}/versions/$version/live"
+
+  /** `POST …/live`'s body, encoded once so the hash signed is the hash of what's sent: the check it moves, and the event it carries. */
+  fun liveBody(check: CheckMoved?, event: InstallEvent?): ByteArray = liveBody(check?.let { it.tool to it.grant }, event)
+
+  private fun liveBody(read: Pair<String, String>?, event: InstallEvent?): ByteArray {
     val body = kotlinx.serialization.json.buildJsonObject {
       if (read != null) put("check", kotlinx.serialization.json.buildJsonObject { put("tool", read.first); put("grant", read.second) })
+      if (event != null) put("event", kotlinx.serialization.json.buildJsonObject {
+        put("trigger", event.trigger)
+        put("grant", event.grant)
+        put("subscribe", String(event.subscribe))
+      })
     }
-    val path = "/v1/tafs/${escaped(id)}/versions/$version/live"
-    val bytes = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray()
-    val sent = send("POST", path, bytes, signed?.let { (tenant, sign) -> signedRequest(tenant, "POST", path, bytes, sign) } ?: emptyMap())
-    // A live answer that doesn't read changes nothing: the version is live, and the versions are read again.
-    return runCatching { KiffClient.json.decodeFromString<LiveResponse>(String(sent)).answer }.getOrDefault(LiveAnswer())
+    return KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray()
   }
+
+  /**
+   * Makes version n live with its one app event, the two signed together with one fingerprint ([body] from [liveBody], exactly as
+   * signed). [headers]: `KIFF-Device-Signature`, planque's `Planque-Subscribe-Signature`, and its read proof `Planque-Device-Signature`.
+   * tafs cloud checks the pair before anything is made, and refuses the whole install (400/409 `event_…`) when it doesn't hold.
+   */
+  suspend fun makeLiveTogether(id: String, version: Int, body: ByteArray, headers: Map<String, String>): LiveAnswer =
+    liveSent(send("POST", livePath(id, version), body, headers))
+
+  // A live answer that doesn't read changes nothing: the version is live, and the versions are read again.
+  private fun liveSent(sent: ByteArray): LiveAnswer =
+    runCatching { KiffClient.json.decodeFromString<LiveResponse>(String(sent)).answer }.getOrDefault(LiveAnswer())
 
   // MARK: Trying a version (kiff/tafs#173)
 
