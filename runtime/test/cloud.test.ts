@@ -21194,6 +21194,144 @@ describe("Coach's improve builds on the newest version", () => {
     return { w, deps, run, result, note, made, read, answer, said };
   }
 
+  // One yes for a change and the job in hand (NOW 5): the card's `at_setup` is kept for its version as first shown, with the
+  // draft whose confirm is its yes; drawn from what's kept; run once when that draft's confirm makes it live, and never else.
+  describe("the job in hand, once, on a change's yes", () => {
+    const FIRST = { runs: true, on: "your latest order mail", suggested: true };
+    const made = async (draft = "drf_job") => {
+      const t = await withNewer();
+      t.result({ note: "Also opens the carrier's page." });
+      const stored = t.w.agents.runs.find((r) => r.id === t.run.id)!;
+      (stored.requirements![0]!.input as Record<string, unknown>).at_setup = FIRST;
+      t.w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+      await t.note();
+      const n = t.answer()!.answer.version!, key = `t_acme#${RAE}`;
+      t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, draftBy: { [n]: draft }, madeIn: { [n]: { chat: t.run.session, by: "u_ana" } } } as never);
+      t.w.account.drafts = { [draft]: "draft" };
+      const card = async () => ((await call(t.w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps: t.deps })).body.components as Array<{ component: { id: string; at_setup?: unknown; taf?: { note?: string } } }>)
+        .map((c) => c.component).find((c) => c.id === "v");
+      const runs = () => t.w.agents.runs.filter((r) => r.trigger === "schedule" && r.agent === RAE).length;
+      // Firings sent, not runs started: the engine answers a repeated key with the same run, so only this shows a second send.
+      const fired = () => t.w.agents.calls.filter((c) => c === `trigger ${RAE}`).length;
+      // Its yes: the switch waits for the draft, whose confirm ends it by the next read, as a phone's yes does.
+      const yes = async (confirmed = draft) => {
+        t.w.agents.switching.set(`t_acme|${RAE}`, { n, at: t.w.now.toISOString(), draft: confirmed } as never);
+        t.w.account.drafts = { ...t.w.account.drafts, [confirmed]: { status: "confirmed", agent_id: "rae" } as never };
+        return call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps });
+      };
+      return { ...t, n, card, runs, fired, yes, held: () => t.w.tafs.held.get(key)! };
+    };
+
+    it("keeps it for its version as first shown, draws it on the card and in Versions, and runs it once at its yes", async () => {
+      const t = await made();
+      const shown = (await t.card())!;
+      expect(shown.at_setup).toEqual(FIRST);
+      // Said in words first on the card every app draws, as a new taf's first run is, marked as Coach's suggestion.
+      const line = "Once as soon as it's set up: your latest order mail";
+      expect(shown.taf!.note!.split("\n")[0]).toContain(line);
+      expect(t.held().atSetupBy?.[String(t.n)]).toEqual({ draft: "drf_job", at_setup: FIRST });
+      const list = (await call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps })).body.versions as Array<{ n: number; at_setup?: unknown; note: string }>;
+      expect(list.find((v) => v.n === t.n)!.at_setup).toEqual(FIRST);
+      expect(list.find((v) => v.n === t.n)!.note.split("\n")[0]).toContain(line);
+      const before = t.runs();
+      expect((await t.yes()).status).toBe(200);
+      expect(t.w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)!.n).toBe(t.n);
+      expect(t.runs() - before).toBe(1);
+      // Read again, nothing runs twice; marked run, it's at most once.
+      await call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps });
+      expect(t.runs() - before).toBe(1);
+      expect(t.held().atSetupBy?.[String(t.n)]!.ran).toBeDefined();
+    });
+
+    // At most once, each guard on its own: counted in firings sent, since the engine answers a repeated key with the same run.
+    it("sends no second firing where the same draft's yes makes it live again, marked run", async () => {
+      const t = await made();
+      await t.card();
+      expect((await t.yes()).status).toBe(200);
+      const once = t.fired();
+      const key = `t_acme|${RAE}`;
+      t.w.agents.versions.set(key, t.w.agents.versions.get(key)!.map((v) => ({ ...v, live: v.n === 1 })));
+      expect((await t.yes()).status).toBe(200);
+      expect(t.fired()).toBe(once);
+    });
+
+    // Going back with no switch, to a version that ran before (it kept its own dial), takes no draft of its own as the yes:
+    // the draft that made it live once isn't this install's. The mark is cleared here, so this holds that guard alone.
+    it("sends no firing going back to it with no switch, where it ran before", async () => {
+      const t = await made();
+      await t.card();
+      expect((await t.yes()).status).toBe(200);
+      const once = t.fired();
+      const key = `t_acme|${RAE}`, tafKey = `t_acme#${RAE}`;
+      const held = t.held();
+      t.w.tafs.held.set(tafKey, { ...held, atSetupBy: { [String(t.n)]: { ...held.atSetupBy![String(t.n)]!, ran: undefined } },
+        knobs: { ...held.knobs, [String(t.n)]: { wakes: [], busy: "skip", results: [], kept: true } } } as never);
+      t.w.agents.versions.set(key, t.w.agents.versions.get(key)!.map((v) => ({ ...v, live: v.n === 1 })));
+      t.w.agents.switching.delete(key);
+      // Its one run has ended, so nothing is in the way of going back.
+      for (const r of t.w.agents.runs.filter((r) => r.agent === RAE)) Object.assign(r, { status: "COMPLETED" });
+      const back = await call(t.w, "POST", `/v1/tafs/${RAE}/versions/${t.n}/live`, { token: "ana", deps: t.deps });
+      expect(back.status, JSON.stringify(back.body).slice(0, 200)).toBe(200);
+      expect(t.w.agents.versions.get(key)!.find((v) => v.live)!.n).toBe(t.n);
+      expect(t.fired()).toBe(once);
+      // Going back through a switch, which confirms no draft of this version's own: nothing fires either.
+      t.w.agents.switching.set(key, { n: t.n, at: t.w.now.toISOString() } as never);
+      await call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps });
+      expect(t.fired()).toBe(once);
+    });
+
+    it("draws no job in hand that couldn't be kept, and runs none", async () => {
+      const t = await made();
+      const putIf = t.w.tafs.putIf.bind(t.w.tafs);
+      t.w.tafs.putIf = async () => false;
+      const shown = (await t.card())!;
+      t.w.tafs.putIf = putIf;
+      expect(shown.at_setup).toBeUndefined();
+      expect(shown.taf!.note).not.toContain("Once as soon as it's set up");
+      expect(t.held().atSetupBy).toBeUndefined();
+    });
+
+    it("draws the one first shown when its card is shown again with another, and runs that one", async () => {
+      const t = await made();
+      await t.card();
+      const stored = t.w.agents.runs.find((r) => r.id === t.run.id)!;
+      (stored.requirements![0]!.input as Record<string, unknown>).at_setup = { runs: true, on: "every order mail since June" };
+      t.w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+      expect((await t.card())!.at_setup).toEqual(FIRST);
+      expect(t.held().atSetupBy?.[String(t.n)]!.at_setup).toEqual(FIRST);
+    });
+
+    // Each way it ends with no run is told to Coach in its own words, as a new taf's Start is: never a silent nothing.
+    it("tells Coach, in its own words, where the job in hand didn't run: no timetable, or one that couldn't be read", async () => {
+      const lines = async (t: Awaited<ReturnType<typeof made>>) => ((await t.deps.coach!.get(coachKeys.notes("t_acme", "u_ana"))) as Array<{ text: string }> | undefined ?? []).map((l) => l.text).join("\n");
+      const unread = await made();
+      await unread.card();
+      unread.w.agents.api.listSchedules = async () => { throw new AgentsError(503, "down"); };
+      expect((await unread.yes()).status).toBe(200);
+      expect(await lines(unread)).toContain("didn't run: its timetable couldn't be read just now");
+      const none = await made();
+      await none.card();
+      none.w.agents.schedules.delete(`t_acme|${RAE}`);
+      expect((await none.yes()).status).toBe(200);
+      expect(await lines(none)).toContain("didn't run: it has no timetable to run it by");
+    });
+
+    it("runs nothing where another draft's confirm made it live, or none was kept", async () => {
+      const other = await made();
+      await other.card();
+      const before = other.runs();
+      expect((await other.yes("drf_other")).status).toBe(200);
+      expect(other.runs() - before).toBe(0);
+      const none = await made();
+      const kept = none.held();
+      none.w.tafs.held.set(`t_acme#${RAE}`, { ...kept, atSetupBy: undefined } as never);
+      const from = none.runs();
+      // Served with none (the card not read), its yes runs nothing.
+      expect((await none.yes()).status).toBe(200);
+      expect(none.runs() - from).toBe(0);
+    });
+  });
+
   it("carries the newest version's instructions when the result doesn't rewrite them, and records it was built on it", async () => {
     const { w, result, note, made } = await withNewer();
     result({ note: "A test summary", summary: "Checked by the test." });

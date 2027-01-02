@@ -151,7 +151,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { appsSaid, appsWaitKey, ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, connectCardTitle, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, connectedOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
+import { appsSaid, appsWaitKey, atSetupOf, ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, connectCardTitle, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, connectedOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -764,6 +764,8 @@ export interface Taf {
    * other (tellCoachLive). A version made elsewhere, or from before this was kept, isn't listed.
    */
   madeIn?: Record<string, MadeIn>;
+  /** By version, the job in hand its card said runs once its yes is given, with the draft whose confirm is that yes (keepAtSetup). */
+  atSetupBy?: Record<string, { draft: string; at_setup: Record<string, unknown>; ran?: string }>;
   /**
    * The version each version was built on (makeVersion's base: the newest, tried or not, when it was made), by version:
    * what it carries of its own. A version from before this was kept isn't listed: what it was built on isn't known.
@@ -6207,6 +6209,80 @@ async function drawMade(tenant: string, components: ThreadComponent[], deps: Dep
 }
 
 /**
+ * The job in hand a change's card says runs once its yes is given (`at_setup`, as a new taf's approval carries it), kept for
+ * that version the first time tafs cloud serves its card, with the draft whose confirm is that yes. Fixed once shown: a later
+ * card for the same version with another one is served with the one kept, never the new one, so the job that runs is the one
+ * its person read above the yes. One whose card names none, or a version with no draft of its own, keeps none.
+ */
+async function keepAtSetup(tenant: string, taf: Taf, n: number, draft: string, raw: Record<string, unknown>, deps: Deps): Promise<{ draft: string; at_setup: Record<string, unknown> } | undefined> {
+  const had = taf.atSetupBy?.[String(n)];
+  if (had) {
+    if (had.draft !== draft || canonical(had.at_setup) !== canonical(raw)) console.log(JSON.stringify({ event: "at_setup_kept_as_shown", taf: taf.id, n }));
+    return had;
+  }
+  const kept = { draft, at_setup: raw };
+  const cur = await changeTaf(tenant, taf.id, (t) => (t.atSetupBy?.[String(n)] ? t : { ...t, atSetupBy: { ...t.atSetupBy, [String(n)]: kept } }), deps)
+    .catch((err: unknown) => { console.error(`at_setup of ${taf.id} v${n} not kept:`, errorKind(err)); return undefined; });
+  // Only what's stored is drawn: one that couldn't be kept isn't shown above a yes that wouldn't run it.
+  return cur?.atSetupBy?.[String(n)];
+}
+
+/**
+ * The line a change's card and its Versions entry draw for the job in hand its yes runs, in the words a new taf's card says
+ * its first run with (`dial_at_setup`), marked as Coach's suggestion where it was: written by tafs cloud into the text every
+ * app already draws above that yes, so no app needs to know the field for its person to read it.
+ */
+function atSetupLine(raw: Record<string, unknown>, lang: Lang): string | undefined {
+  const on = atSetupOf(raw)?.on;
+  if (!on) return undefined;
+  const line = wordsIn(lang).dial_at_setup(on);
+  return sentence(raw.suggested === true ? wordsIn(hoursLang(lang)).suggest_label(line) : line, hoursLang(lang));
+}
+
+/**
+ * Once version n is live through the yes on its card: the job in hand that card drew, run once, as a new taf's first run is
+ * (toldFiring), under a key of its own so the same install sent again runs it once. Only where that yes was the confirm of the
+ * very draft it was kept with (keepAtSetup): a version made live by another draft, going back, or with none kept, runs
+ * nothing. Its answer reaches Coach in the chat the version was made in, as a first run's does, in a turn with no tool.
+ */
+async function atSetupAtInstall(me: KIFFIdentity, tafID: string, n: number, draftID: string | undefined, deps: Deps, lang: Lang): Promise<void> {
+  const taf = await deps.tafs.get(me.tenantID, tafID);
+  const kept = taf?.atSetupBy?.[String(n)];
+  if (!taf || !kept || kept.ran || !draftID || kept.draft !== draftID) return;
+  const on = atSetupOf(kept.at_setup)?.on;
+  if (!on) return;
+  // Marked run before it's fired, so going back to this version later, or any other way it goes live again, runs nothing:
+  // at most once. One that can't be marked isn't fired.
+  let marked = false;
+  await changeTaf(me.tenantID, taf.id, (t) => {
+    const k = t.atSetupBy?.[String(n)];
+    if (!k || k.ran) return t;
+    marked = true;
+    return { ...t, atSetupBy: { ...t.atSetupBy, [String(n)]: { ...k, ran: nowOf(deps).toISOString() } } };
+  }, deps).catch((err: unknown) => console.error(`at_setup of ${taf.id} v${n} not marked:`, errorKind(err)));
+  if (!marked) return;
+  const made = taf.madeIn?.[String(n)];
+  const setup = made ? (await deps.tafs.list(me.tenantID)).find((t) => t.job === SETUP_JOB && !t.removing) : undefined;
+  const coachRun = setup && made ? (await deps.agents.runs(me.tenantID, setup.id, true, 10).catch(() => [])).find((r) => r.session === made.chat)?.id ?? "" : "";
+  // Each way it can end without a run is told to Coach in its own words, as a new taf's Start tells it (startTaf).
+  const notRun = async (why: string) => {
+    console.log(JSON.stringify({ event: "at_setup_at_install", taf: taf.id, n, ran: false, why }));
+    await noteForCoach(me.tenantID, made?.by ?? me.subject, taf, `[taf ${taf.name} version ${n} live] The job its card said runs once it's live, on ${JSON.stringify(on)}, didn't run: ${why}. Say so, and offer to hand it the job.`, "", deps);
+  };
+  const all = await deps.agents.listSchedules(me.tenantID, taf.id).catch(() => undefined);
+  if (!all) return notRun("its timetable couldn't be read just now");
+  const s = [taf.id, ...(taf.scheduleIds ?? [])].flatMap((id) => all.filter((x) => x.id === id))[0];
+  if (!s) return notRun("it has no timetable to run it by");
+  const first = await toldFiring(me.tenantID, taf, { schedule: s.id, cron: s.cron ?? "", timezone: s.time_zone ?? "UTC", kickoff: s.input },
+    { key: `${AT_SETUP}:v${n}`, coachRun, person: made?.by ?? me.subject, what: `the job in hand, on ${JSON.stringify(on)}, as version ${n}'s card said` }, deps, lang)
+    .catch((err: unknown) => { console.error(`at_setup of ${taf.id} v${n}: ${errorKind(err)}`); return undefined; });
+  if (!first) return notRun("it couldn't be started just now");
+  // A firing that began no run says why (a plan, a check with nothing new): told as a first run's is.
+  if (!first.run) return notRun(first.said.reason ?? first.said.plan_needed?.words ?? first.said.words ?? "no run began");
+  console.log(JSON.stringify({ event: "at_setup_at_install", taf: taf.id, n, ran: true }));
+}
+
+/**
  * Coach wrote a result's card before tafs cloud made what it names, so what's known since is said on it, in the reader's
  * language. A version is a change with a yes on its own card (yesOnCard), for an app that draws one (`changeCard`); else
  * what Versions says of it: above its note, what it changes (improvementWords). For a
@@ -6227,16 +6303,25 @@ async function markMade(me: KIFFIdentity, components: ThreadComponent[], deps: D
       const of = card.taf, taf = tafs.find((t) => t.id === of.improves || (!!of.agent && t.kiffAgent === of.agent));
       if (!taf) return;
       const versions = await deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions, () => undefined);
+      // The job in hand its yes runs once: kept for this version as first shown, with the draft whose confirm is that yes,
+      // and drawn from what's kept, never from a later card. None where the version has no draft of its own.
+      const { at_setup: asked, ...shown } = card as typeof card & { at_setup?: unknown }, v = versions?.find((x) => x.n === outcome.version);
+      const draft = v ? versionDraft(taf, v) : undefined;
+      const kept = taf.atSetupBy?.[String(outcome.version)] ?? (asked && typeof asked === "object" && atSetupOf(asked) && draft
+        ? await keepAtSetup(me.tenantID, taf, outcome.version, draft, asked as Record<string, unknown>, deps) : undefined);
+      const runs = kept ? { at_setup: kept.at_setup } : {};
       // The card with the yes on it, as a dial change has: the app reads its lines and its version from the taf's dial.
       if (changeCard && yesOnCard(taf, versions, outcome.version)) {
-        c.component = { type: "knob", id: `knob-v${outcome.version}`, version: outcome.version, taf_id: taf.id } as typeof c.component;
+        c.component = { type: "knob", id: `knob-v${outcome.version}`, version: outcome.version, taf_id: taf.id, ...runs } as typeof c.component;
         delete c.answer;
         return;
       }
       const changes = token ? await improvementWords(token, lang, me, taf, versions, outcome.version, deps) : undefined;
       // With nothing left to say yes to, its hours aren't said as those to come.
-      c.component = { ...card, taf: { ...of, note: changes ? [changes.join("\n"), str(of.note).trim()].filter(Boolean).join("\n\n")
-        : versionNote(str(of.note), outcome.version, taf, true, lang, deps) } } as typeof c.component;
+      // The job in hand its yes runs, first, in words every app draws above that yes.
+      const first = kept ? atSetupLine(kept.at_setup, lang) : undefined;
+      const said = changes ? [changes.join("\n"), str(of.note).trim()].filter(Boolean).join("\n\n") : versionNote(str(of.note), outcome.version, taf, true, lang, deps);
+      c.component = { ...shown, ...runs, taf: { ...of, note: first ? `${first}\n\n${said}` : said } } as typeof c.component;
     }
   }));
 }
@@ -11063,11 +11148,16 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const stands = listedNs.some((n) => n !== live) ? await hoursNow(me, taf, live, deps) : undefined;
     const versions = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => {
       const by = versionBy(v, me, w);
+      // The job in hand its yes runs once, said first on the entry where that yes is given, while it waits to be run.
+      const job = !v.live && !isDeclined(taf, v.n) && taf.atSetupBy?.[String(v.n)] && !taf.atSetupBy[String(v.n)]!.ran ? taf.atSetupBy[String(v.n)]! : undefined;
+      const first = job ? atSetupLine(job.at_setup, langOf(event)) : undefined;
       const created = v.n === 1 && taf.created && Date.parse(taf.created) < Date.parse(v.created) ? taf.created : v.created;
       const built = builtOnOf(v.n, taf, listedNs, w);
-      return { ...v, created, note: versionNote(noteOf(v, w), v.n, taf, v.live === true, langOf(event), deps, stands), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}),
+      const note = versionNote(noteOf(v, w), v.n, taf, v.live === true, langOf(event), deps, stands);
+      return { ...v, created, note: first ? `${first}\n\n${note}` : note, ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}),
         // Turned down by its person: listed, with the word, and never offered to install.
-        ...(isDeclined(taf, v.n) ? { declined: true, declined_words: isTakenBack(taf, v.n) ? w.approval_answer_taken_back : w.approval_answer_declined } : {}) };
+        ...(isDeclined(taf, v.n) ? { declined: true, declined_words: isTakenBack(taf, v.n) ? w.approval_answer_taken_back : w.approval_answer_declined } : {}),
+        ...(job ? { at_setup: job.at_setup } : {}) };
     });
     // Going back is picked here, among the versions as they stand: what this person read of an older one before no longer counts.
     if (live !== undefined && listedNs.some((n) => n !== live)) await keepShown(versionsShownKey(me, taf.id), live, taf.id, deps);
@@ -12619,6 +12709,8 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   await refuseCheckWithoutTool(me, taf, n, deps, lang, plan?.at);
   const cards = await liveCards(event, taf, deps);
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
+  // The draft whose confirm is this install's yes, if any: what the job in hand is kept with (atSetupAtInstall).
+  const yesDraft = state.switching?.n === n ? waitsForDraft(state.switching) : (() => { const v = state.versions.find((x) => x.n === n); return v && !ranBefore(taf, v) ? versionDraft(taf, v) : undefined; })();
   // What its one yes connects is in before anything of it changes, or it doesn't go live.
   await connectsBeforeLive(event, me, taf, n, state, deps);
   const from = state.versions.find((v) => v.live)?.n;
@@ -12666,6 +12758,8 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   let failed: { err: unknown } | undefined;
   await finishInstall(me, taf, n, deps, langOf(event), live ? async () => live().catch((err: unknown) => { failed = { err }; return undefined; }) : undefined);
   await installEnded(install, deps);
+  // The job in hand its card said runs once, now that the version is live.
+  if (from !== n) await atSetupAtInstall(me, taf.id, n, yesDraft, deps, langOf(event));
   if (failed) throw failed.err;
 }
 
