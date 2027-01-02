@@ -1639,6 +1639,21 @@ subscription, version}`). Whether it's approved is only tafs cloud's answer. A s
 but not recorded is kept for this account, so approving again records it, with no second
 confirmation or subscription. A refusal is said in planque's or tafs cloud's words.
 
+**The event at install** (docs/doors.md, "An app event at install"): a version with no Card draft whose dial (`GET …/knob?version=n`)
+has exactly one app event still `needed`, heard through this taf's own connection with an account, carries it in the install's
+one fingerprint (`AppModel.eventToCarry`, `liveWithEvent`). It carries only an event this version brings or changes: one the live
+version's dial already wakes on, the same through the same connection with the same filters, is a line the change's card needn't
+draw. A fingerprint never signs what its card didn't show, so that one keeps its own card, and so does any event when the live
+dial can't be read. The phone builds planque's subscribe body (`{account, slug, config}`,
+`PlanqueClient.subscribeEventBody`) and the install's body with `event: {trigger, grant, subscribe}`, one `signed_at` for both, and
+the approval key signs `kiff.requests.v1` over the two messages' hashes once. It sends `KIFF-Device-Signature` (`v3`, `with=` planque's
+hash), `Planque-Subscribe-Signature` (`v3`, `with=` the install's hash, this device's id) and planque's read proof. tafs cloud checks
+the pair and forwards the subscription as signed. Its answer's `event: {trigger, subscribed}` is read (`EventAtInstall`), and a
+subscribed event's card asks nothing more. None, or more than one, or a connection that isn't this taf's: the install goes as
+before and the event asks on its own card. A pair tafs cloud refuses (400 or 409 `event_…`, `one_pair_per_install`) made nothing,
+so the install is asked once more on its own. Any other refusal is said, and nothing is sent again (`PlanqueTest`, "One yes for a
+version and the one app event it wakes on"). The iPhone and iPad follow in their own batch.
+
 Every word on Setup's rows is tafs cloud's (each start's `words`, each place's `name`), except
 the section titles and tafs' own three places, which are the app's (`SetupWords`).
 
