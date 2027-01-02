@@ -6241,16 +6241,22 @@ async function atSetupAtInstall(me: KIFFIdentity, tafID: string, n: number, draf
   const made = taf.madeIn?.[String(n)];
   const setup = made ? (await deps.tafs.list(me.tenantID)).find((t) => t.job === SETUP_JOB && !t.removing) : undefined;
   const coachRun = setup && made ? (await deps.agents.runs(me.tenantID, setup.id, true, 10).catch(() => [])).find((r) => r.session === made.chat)?.id ?? "" : "";
-  const all = await deps.agents.listSchedules(me.tenantID, taf.id).catch(() => []);
+  // Each way it can end without a run is told to Coach in its own words, as a new taf's Start tells it (startTaf).
+  const notRun = async (why: string) => {
+    console.log(JSON.stringify({ event: "at_setup_at_install", taf: taf.id, n, ran: false, why }));
+    await noteForCoach(me.tenantID, made?.by ?? me.subject, taf, `[taf ${taf.name} version ${n} live] The job its card said runs once it's live, on ${JSON.stringify(on)}, didn't run: ${why}. Say so, and offer to hand it the job.`, "", deps);
+  };
+  const all = await deps.agents.listSchedules(me.tenantID, taf.id).catch(() => undefined);
+  if (!all) return notRun("its timetable couldn't be read just now");
   const s = [taf.id, ...(taf.scheduleIds ?? [])].flatMap((id) => all.filter((x) => x.id === id))[0];
-  if (!s) {
-    console.log(JSON.stringify({ event: "at_setup_at_install", taf: taf.id, n, ran: false, why: "no_schedule" }));
-    return;
-  }
+  if (!s) return notRun("it has no timetable to run it by");
   const first = await toldFiring(me.tenantID, taf, { schedule: s.id, cron: s.cron ?? "", timezone: s.time_zone ?? "UTC", kickoff: s.input },
     { key: `${AT_SETUP}:v${n}`, coachRun, person: made?.by ?? me.subject, what: `the job in hand, on ${JSON.stringify(on)}, as version ${n}'s card said` }, deps, lang)
     .catch((err: unknown) => { console.error(`at_setup of ${taf.id} v${n}: ${errorKind(err)}`); return undefined; });
-  console.log(JSON.stringify({ event: "at_setup_at_install", taf: taf.id, n, ran: !!first?.run }));
+  if (!first) return notRun("it couldn't be started just now");
+  // A firing that began no run says why (a plan, a check with nothing new): told as a first run's is.
+  if (!first.run) return notRun(first.said.reason ?? first.said.plan_needed?.words ?? first.said.words ?? "no run began");
+  console.log(JSON.stringify({ event: "at_setup_at_install", taf: taf.id, n, ran: true }));
 }
 
 /**

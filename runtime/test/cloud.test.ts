@@ -21245,6 +21245,21 @@ describe("Coach's improve builds on the newest version", () => {
       expect(t.held().atSetupBy?.[String(t.n)]!.at_setup).toEqual(FIRST);
     });
 
+    // Each way it ends with no run is told to Coach in its own words, as a new taf's Start is: never a silent nothing.
+    it("tells Coach, in its own words, where the job in hand didn't run: no timetable, or one that couldn't be read", async () => {
+      const lines = async (t: Awaited<ReturnType<typeof made>>) => ((await t.deps.coach!.get(coachKeys.notes("t_acme", "u_ana"))) as Array<{ text: string }> | undefined ?? []).map((l) => l.text).join("\n");
+      const unread = await made();
+      await unread.card();
+      unread.w.agents.api.listSchedules = async () => { throw new AgentsError(503, "down"); };
+      expect((await unread.yes()).status).toBe(200);
+      expect(await lines(unread)).toContain("didn't run: its timetable couldn't be read just now");
+      const none = await made();
+      await none.card();
+      none.w.agents.schedules.delete(`t_acme|${RAE}`);
+      expect((await none.yes()).status).toBe(200);
+      expect(await lines(none)).toContain("didn't run: it has no timetable to run it by");
+    });
+
     it("runs nothing where another draft's confirm made it live, or none was kept", async () => {
       const other = await made();
       await other.card();
