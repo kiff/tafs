@@ -689,6 +689,30 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
     }
   });
 
+  // A Coach chat streamed from an app keeps whether its person was alone, for the taf it hands over there (chat-people):
+  // what gives a new taf its person's own words. Alone is kept as such, two people as not alone, a count that failed as
+  // nothing at all, as on messages.
+  it("keeps with a streamed Coach chat whether its person is alone, and nothing where the count failed", async () => {
+    for (const [name, members, kept] of [["one person", "one", true], ["two people", "two", false], ["a count that fails", "fail", undefined]] as const) {
+      const w = await world();
+      const base = deps(w);
+      const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => {
+        if (!String(u).endsWith("/v1/tenant/members")) return base.fetch(u, i);
+        if (members === "fail") return new Response("{}", { status: 500 });
+        const list = [{ subject: ME.subject, status: "active" }, ...(members === "two" ? [{ subject: "u_bo", status: "active" }] : [])];
+        return new Response(JSON.stringify({ members: list }), { status: 200 });
+      }) as typeof fetch };
+      const r = await handleStream(event("POST", `/v1/tafs/${COACH}/messages/stream`, { text: "Every Friday, tell me which customers haven't paid." }), d);
+      let raw = "";
+      for await (const chunk of r.body) raw += chunk;
+      expect(r.statusCode, name).toBe(200);
+      const session = /"session":"([^"]+)"/.exec(raw)?.[1];
+      expect(session, name).toBeTruthy();
+      const held = (await w.coach.get(`t_acme#chat-people#${session}`)) as { one?: boolean } | undefined;
+      expect(held?.one, name).toBe(kept);
+    }
+  });
+
   it("on its own site: the page as the aside, read-only tools, the host kept, the page's text nowhere in the run's input", async () => {
     const w = await world();
     const d = withConnections(w, { sites: ["shop.example"] });
