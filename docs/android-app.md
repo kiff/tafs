@@ -1641,7 +1641,10 @@ confirmation or subscription. A refusal is said in planque's or tafs cloud's wor
 
 **The event at install** (docs/doors.md, "An app event at install"): a version with no Card draft whose dial (`GET …/knob?version=n`)
 has exactly one app event still `needed`, heard through this taf's own connection with an account, carries it in the install's
-one fingerprint (`AppModel.eventToCarry`, `liveWithEvent`). The phone builds planque's subscribe body (`{account, slug, config}`,
+one fingerprint (`AppModel.eventToCarry`, `liveWithEvent`). It carries only an event this version brings or changes: one the live
+version's dial already wakes on, the same through the same connection with the same filters, is a line the change's card needn't
+draw. A fingerprint never signs what its card didn't show, so that one keeps its own card, and so does any event when the live
+dial can't be read. The phone builds planque's subscribe body (`{account, slug, config}`,
 `PlanqueClient.subscribeEventBody`) and the install's body with `event: {trigger, grant, subscribe}`, one `signed_at` for both, and
 the approval key signs `kiff.requests.v1` over the two messages' hashes once. It sends `KIFF-Device-Signature` (`v3`, `with=` planque's
 hash), `Planque-Subscribe-Signature` (`v3`, `with=` the install's hash, this device's id) and planque's read proof. tafs cloud checks
