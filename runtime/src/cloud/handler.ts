@@ -765,7 +765,7 @@ export interface Taf {
    */
   madeIn?: Record<string, MadeIn>;
   /** By version, the job in hand its card said runs once its yes is given, with the draft whose confirm is that yes (keepAtSetup). */
-  atSetupBy?: Record<string, { draft: string; at_setup: Record<string, unknown> }>;
+  atSetupBy?: Record<string, { draft: string; at_setup: Record<string, unknown>; ran?: string }>;
   /**
    * The version each version was built on (makeVersion's base: the newest, tried or not, when it was made), by version:
    * what it carries of its own. A version from before this was kept isn't listed: what it was built on isn't known.
@@ -6214,7 +6214,7 @@ async function drawMade(tenant: string, components: ThreadComponent[], deps: Dep
  * card for the same version with another one is served with the one kept, never the new one, so the job that runs is the one
  * its person read above the yes. One whose card names none, or a version with no draft of its own, keeps none.
  */
-async function keepAtSetup(tenant: string, taf: Taf, n: number, draft: string, raw: Record<string, unknown>, deps: Deps): Promise<{ draft: string; at_setup: Record<string, unknown> }> {
+async function keepAtSetup(tenant: string, taf: Taf, n: number, draft: string, raw: Record<string, unknown>, deps: Deps): Promise<{ draft: string; at_setup: Record<string, unknown> } | undefined> {
   const had = taf.atSetupBy?.[String(n)];
   if (had) {
     if (had.draft !== draft || canonical(had.at_setup) !== canonical(raw)) console.log(JSON.stringify({ event: "at_setup_kept_as_shown", taf: taf.id, n }));
@@ -6223,7 +6223,20 @@ async function keepAtSetup(tenant: string, taf: Taf, n: number, draft: string, r
   const kept = { draft, at_setup: raw };
   const cur = await changeTaf(tenant, taf.id, (t) => (t.atSetupBy?.[String(n)] ? t : { ...t, atSetupBy: { ...t.atSetupBy, [String(n)]: kept } }), deps)
     .catch((err: unknown) => { console.error(`at_setup of ${taf.id} v${n} not kept:`, errorKind(err)); return undefined; });
-  return cur?.atSetupBy?.[String(n)] ?? kept;
+  // Only what's stored is drawn: one that couldn't be kept isn't shown above a yes that wouldn't run it.
+  return cur?.atSetupBy?.[String(n)];
+}
+
+/**
+ * The line a change's card and its Versions entry draw for the job in hand its yes runs, in the words a new taf's card says
+ * its first run with (`dial_at_setup`), marked as Coach's suggestion where it was: written by tafs cloud into the text every
+ * app already draws above that yes, so no app needs to know the field for its person to read it.
+ */
+function atSetupLine(raw: Record<string, unknown>, lang: Lang): string | undefined {
+  const on = atSetupOf(raw)?.on;
+  if (!on) return undefined;
+  const line = wordsIn(lang).dial_at_setup(on);
+  return sentence(raw.suggested === true ? wordsIn(hoursLang(lang)).suggest_label(line) : line, hoursLang(lang));
 }
 
 /**
@@ -6235,9 +6248,19 @@ async function keepAtSetup(tenant: string, taf: Taf, n: number, draft: string, r
 async function atSetupAtInstall(me: KIFFIdentity, tafID: string, n: number, draftID: string | undefined, deps: Deps, lang: Lang): Promise<void> {
   const taf = await deps.tafs.get(me.tenantID, tafID);
   const kept = taf?.atSetupBy?.[String(n)];
-  if (!taf || !kept || !draftID || kept.draft !== draftID) return;
+  if (!taf || !kept || kept.ran || !draftID || kept.draft !== draftID) return;
   const on = atSetupOf(kept.at_setup)?.on;
   if (!on) return;
+  // Marked run before it's fired, so going back to this version later, or any other way it goes live again, runs nothing:
+  // at most once. One that can't be marked isn't fired.
+  let marked = false;
+  await changeTaf(me.tenantID, taf.id, (t) => {
+    const k = t.atSetupBy?.[String(n)];
+    if (!k || k.ran) return t;
+    marked = true;
+    return { ...t, atSetupBy: { ...t.atSetupBy, [String(n)]: { ...k, ran: nowOf(deps).toISOString() } } };
+  }, deps).catch((err: unknown) => console.error(`at_setup of ${taf.id} v${n} not marked:`, errorKind(err)));
+  if (!marked) return;
   const made = taf.madeIn?.[String(n)];
   const setup = made ? (await deps.tafs.list(me.tenantID)).find((t) => t.job === SETUP_JOB && !t.removing) : undefined;
   const coachRun = setup && made ? (await deps.agents.runs(me.tenantID, setup.id, true, 10).catch(() => [])).find((r) => r.session === made.chat)?.id ?? "" : "";
@@ -6295,8 +6318,10 @@ async function markMade(me: KIFFIdentity, components: ThreadComponent[], deps: D
       }
       const changes = token ? await improvementWords(token, lang, me, taf, versions, outcome.version, deps) : undefined;
       // With nothing left to say yes to, its hours aren't said as those to come.
-      c.component = { ...shown, ...runs, taf: { ...of, note: changes ? [changes.join("\n"), str(of.note).trim()].filter(Boolean).join("\n\n")
-        : versionNote(str(of.note), outcome.version, taf, true, lang, deps) } } as typeof c.component;
+      // The job in hand its yes runs, first, in words every app draws above that yes.
+      const first = kept ? atSetupLine(kept.at_setup, lang) : undefined;
+      const said = changes ? [changes.join("\n"), str(of.note).trim()].filter(Boolean).join("\n\n") : versionNote(str(of.note), outcome.version, taf, true, lang, deps);
+      c.component = { ...shown, ...runs, taf: { ...of, note: first ? `${first}\n\n${said}` : said } } as typeof c.component;
     }
   }));
 }
@@ -11123,13 +11148,16 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const stands = listedNs.some((n) => n !== live) ? await hoursNow(me, taf, live, deps) : undefined;
     const versions = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => {
       const by = versionBy(v, me, w);
+      // The job in hand its yes runs once, said first on the entry where that yes is given, while it waits to be run.
+      const job = !v.live && !isDeclined(taf, v.n) && taf.atSetupBy?.[String(v.n)] && !taf.atSetupBy[String(v.n)]!.ran ? taf.atSetupBy[String(v.n)]! : undefined;
+      const first = job ? atSetupLine(job.at_setup, langOf(event)) : undefined;
       const created = v.n === 1 && taf.created && Date.parse(taf.created) < Date.parse(v.created) ? taf.created : v.created;
       const built = builtOnOf(v.n, taf, listedNs, w);
-      return { ...v, created, note: versionNote(noteOf(v, w), v.n, taf, v.live === true, langOf(event), deps, stands), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}),
+      const note = versionNote(noteOf(v, w), v.n, taf, v.live === true, langOf(event), deps, stands);
+      return { ...v, created, note: first ? `${first}\n\n${note}` : note, ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}),
         // Turned down by its person: listed, with the word, and never offered to install.
         ...(isDeclined(taf, v.n) ? { declined: true, declined_words: isTakenBack(taf, v.n) ? w.approval_answer_taken_back : w.approval_answer_declined } : {}),
-        // The job in hand its yes runs once (keepAtSetup), for the sheet where that yes is given to draw above it, while it waits.
-        ...(!v.live && !isDeclined(taf, v.n) && taf.atSetupBy?.[String(v.n)] ? { at_setup: taf.atSetupBy[String(v.n)]!.at_setup } : {}) };
+        ...(job ? { at_setup: job.at_setup } : {}) };
     });
     // Going back is picked here, among the versions as they stand: what this person read of an older one before no longer counts.
     if (live !== undefined && listedNs.some((n) => n !== live)) await keepShown(versionsShownKey(me, taf.id), live, taf.id, deps);
@@ -12682,7 +12710,7 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   const cards = await liveCards(event, taf, deps);
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   // The draft whose confirm is this install's yes, if any: what the job in hand is kept with (atSetupAtInstall).
-  const yesDraft = state.switching?.n === n ? waitsForDraft(state.switching) : (() => { const v = state.versions.find((x) => x.n === n); return v && !v.cards?.length ? versionDraft(taf, v) : undefined; })();
+  const yesDraft = state.switching?.n === n ? waitsForDraft(state.switching) : (() => { const v = state.versions.find((x) => x.n === n); return v && !ranBefore(taf, v) ? versionDraft(taf, v) : undefined; })();
   // What its one yes connects is in before anything of it changes, or it doesn't go live.
   await connectsBeforeLive(event, me, taf, n, state, deps);
   const from = state.versions.find((v) => v.live)?.n;

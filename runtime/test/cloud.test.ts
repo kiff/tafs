@@ -21208,7 +21208,7 @@ describe("Coach's improve builds on the newest version", () => {
       const n = t.answer()!.answer.version!, key = `t_acme#${RAE}`;
       t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, draftBy: { [n]: draft }, madeIn: { [n]: { chat: t.run.session, by: "u_ana" } } } as never);
       t.w.account.drafts = { [draft]: "draft" };
-      const card = async () => ((await call(t.w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps: t.deps })).body.components as Array<{ component: { id: string; at_setup?: unknown } }>)
+      const card = async () => ((await call(t.w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps: t.deps })).body.components as Array<{ component: { id: string; at_setup?: unknown; taf?: { note?: string } } }>)
         .map((c) => c.component).find((c) => c.id === "v");
       const runs = () => t.w.agents.runs.filter((r) => r.trigger === "schedule" && r.agent === RAE).length;
       // Its yes: the switch waits for the draft, whose confirm ends it by the next read, as a phone's yes does.
@@ -21222,17 +21222,39 @@ describe("Coach's improve builds on the newest version", () => {
 
     it("keeps it for its version as first shown, draws it on the card and in Versions, and runs it once at its yes", async () => {
       const t = await made();
-      expect((await t.card())!.at_setup).toEqual(FIRST);
+      const shown = (await t.card())!;
+      expect(shown.at_setup).toEqual(FIRST);
+      // Said in words first on the card every app draws, as a new taf's first run is, marked as Coach's suggestion.
+      const line = "Once as soon as it's set up: your latest order mail";
+      expect(shown.taf!.note!.split("\n")[0]).toContain(line);
       expect(t.held().atSetupBy?.[String(t.n)]).toEqual({ draft: "drf_job", at_setup: FIRST });
-      const list = (await call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps })).body.versions as Array<{ n: number; at_setup?: unknown }>;
+      const list = (await call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps })).body.versions as Array<{ n: number; at_setup?: unknown; note: string }>;
       expect(list.find((v) => v.n === t.n)!.at_setup).toEqual(FIRST);
+      expect(list.find((v) => v.n === t.n)!.note.split("\n")[0]).toContain(line);
       const before = t.runs();
       expect((await t.yes()).status).toBe(200);
       expect(t.w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)!.n).toBe(t.n);
       expect(t.runs() - before).toBe(1);
-      // Read again, nothing runs twice.
+      // Read again, nothing runs twice; marked run, it's at most once.
       await call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps });
       expect(t.runs() - before).toBe(1);
+      expect(t.held().atSetupBy?.[String(t.n)]!.ran).toBeDefined();
+      // Going back to it later through the same draft runs nothing again.
+      const key = `t_acme|${RAE}`;
+      t.w.agents.versions.set(key, t.w.agents.versions.get(key)!.map((v) => ({ ...v, live: v.n === 1 })));
+      expect((await t.yes()).status).toBe(200);
+      expect(t.runs() - before).toBe(1);
+    });
+
+    it("draws no job in hand that couldn't be kept, and runs none", async () => {
+      const t = await made();
+      const putIf = t.w.tafs.putIf.bind(t.w.tafs);
+      t.w.tafs.putIf = async () => false;
+      const shown = (await t.card())!;
+      t.w.tafs.putIf = putIf;
+      expect(shown.at_setup).toBeUndefined();
+      expect(shown.taf!.note).not.toContain("Once as soon as it's set up");
+      expect(t.held().atSetupBy).toBeUndefined();
     });
 
     it("draws the one first shown when its card is shown again with another, and runs that one", async () => {
