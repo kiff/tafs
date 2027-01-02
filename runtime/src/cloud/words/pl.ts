@@ -343,6 +343,7 @@ export const pl: Words = {
   approval_not_waiting: "Ta prośba nie czeka już na odpowiedź. Przeczytaj czat ponownie, aby zobaczyć, jak to wygląda.",
   version_decline_in_use: "Ta wersja jest już używana, więc nie można jej odrzucić. Aby ją zatrzymać, wstrzymaj taf lub wróć do wcześniejszej wersji.",
   approval_answer_failed: (why?: string) => why ? `Zatwierdź · nie powiodło się: ${why}` : `Zatwierdź · nie powiodło się`,
+  approval_put_right: "Coach otrzymał tę kartę z powrotem do poprawienia. Nic z niej nie zostało ustawione.",
   approval_reason_connect: (vendor: string, taf: string) => `Połącz ${vendor} z ${taf}`,
   approval_reason_card: (taf: string) => `Daj ${taf} jego Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Połącz ${vendor}`,

@@ -143,6 +143,7 @@ export const ar: Partial<Words> = {
   approval_not_waiting: "لم يعد هذا ينتظر إجابة. اقرأ الدردشة مرة أخرى لمعرفة الوضع.",
   version_decline_in_use: "هذا الإصدار قيد الاستخدام بالفعل، لذا لا يمكن رفضه. لإيقافه، أوقف taf مؤقتًا أو ارجع إلى إصدار سابق.",
   approval_answer_failed: (why) => (why ? `موافقة · لم تكتمل: ${why}` : "موافقة · لم تكتمل"),
+  approval_put_right: "عادت هذه البطاقة إلى Coach ليصحّحها. لم يُجهَّز منها أي شيء.",
   approval_reason_connect: (vendor, taf) => `توصيل ${vendor} بـ ${taf}`,
   approval_reason_card: (taf) => `منح ${taf} الـ Card الخاصة به`,
   approval_reason_connect_unnamed: (vendor) => `توصيل ${vendor}`,

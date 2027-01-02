@@ -344,6 +344,7 @@ export const ja: Words = {
   approval_not_waiting: "これはもう回答を待っていません。チャットをもう一度読んで、状況を確認してください。",
   version_decline_in_use: "このバージョンはすでに使われているため、断ることはできません。止めるには、taf を一時停止するか、以前のバージョンに戻してください。",
   approval_answer_failed: (why?: string) => why ? `承認・完了しませんでした：${why}` : `承認・完了しませんでした`,
+  approval_put_right: "このカードは直すためにCoachに戻されました。このカードからは何も設定されていません。",
   approval_reason_connect: (vendor: string, taf: string) => `${vendor}を${taf}に接続`,
   approval_reason_card: (taf: string) => `${taf}にCardを渡す`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor}を接続`,

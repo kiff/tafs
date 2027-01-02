@@ -12663,6 +12663,30 @@ describe("Coach's result, handed over by tafs cloud", () => {
       ["a try", "drf_v2", (t) => t.go("POST", "/versions/2/try")],
     ];
 
+    // A change's new version is told the notice its own yes was bound to, never the first card's: a taf with a job of its own,
+    // as Coach makes them (a starter job's instructions are its job's, with nothing of Coach's in them).
+    it("tells the new version what its person approved for it: the notice before its change, and nothing of an older one", async () => {
+      const t = await agreed();
+      t.w.tafs.held.set(`t_acme#${RAE}`, { ...held(t.w), job: "custom", summary: "Refunds.", work: { kickoff: "Work the refund queue.", approved: "An older notice." } });
+      await t.note();
+      expect(t.answer()).toMatchObject({ answer: { version: 2 } });
+      expect(held(t.w).approvedJobBy).toMatchObject({ "1": "An older notice.", "2": NOTICE.text });
+      const told = t.w.agents.versionDefs.get(`t_acme|${RAE}|2`)?.instructions ?? "";
+      expect(told).toContain(`What your person approved, as they read it when they said yes: ${NOTICE.text}`);
+      expect(told).not.toContain("An older notice.");
+    });
+
+    // A change with no draft of its own agreed nothing in its chat, whose newest notice may be another taf's: it keeps its base's.
+    it("keeps what its person approved before for a change with no draft of its own, never the chat's newest notice", async () => {
+      const t = await agreed({ card: { ...RESULT_OF, taf: { ...RESULT_OF.taf, draft: undefined } } });
+      t.w.tafs.held.set(`t_acme#${RAE}`, { ...held(t.w), job: "custom", summary: "Refunds.", work: { kickoff: "Work the refund queue.", approved: "An older notice." } });
+      await t.note();
+      expect(t.answer()).toMatchObject({ answer: { version: 2 } });
+      const told = t.w.agents.versionDefs.get(`t_acme|${RAE}|2`)?.instructions ?? "";
+      expect(told).toContain("What your person approved, as they read it when they said yes: An older notice.");
+      expect(told).not.toContain(NOTICE.text);
+    });
+
     it.each(WAYS)("tells KIFF whose idea each limit was before the yes: %s", async (_way, draft, go) => {
       const t = await handed();
       expect(held(t.w).agreedBy).toEqual({ "2": { by: "u_ana", rules: [rule], marks: MARKS } });
@@ -19225,7 +19249,7 @@ describe("KIFF's word that a person approved a draft", () => {
     const CARD = { type: "approval", id: "ask", draft: "drf_s1", cron: "*/30 * * * *", tools: [WORK_TOOL], taf: TAF };
 
     /** Coach's run paused on that card, drawn for Ana at version 1, with what the card said of its hour kept as her yes left it. */
-    async function drawn(card: Record<string, unknown> = CARD, now?: string) {
+    async function drawn(card: Record<string, unknown> = CARD, now?: string, before: Array<Record<string, unknown>> = []) {
       const w = world();
       w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
       await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
@@ -19233,6 +19257,7 @@ describe("KIFF's word that a person approved a draft", () => {
       w.agents.access.set("u_ana", { cards_manage: true });
       const { id } = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
       const run = w.agents.runs.find((r) => r.id === id)!;
+      for (const shown of before) w.agents.show(run, shown);
       w.agents.show(run, card);
       const seq = w.agents.events.get(run.session)!.at(-1)!.seq;
       Object.assign(run, { status: "PAUSED", updated: w.now.toISOString(), requester: { kind: "member", id: "u_ana" },
@@ -19250,6 +19275,54 @@ describe("KIFF's word that a person approved a draft", () => {
       const asked = (what: string) => w.agents.calls.filter((c) => c.startsWith(`${what} `));
       return { w, run, deps, yes, taf, asked, answer: () => run.requirements![0]!.result as { answer?: unknown; answered_by?: string } | undefined };
     }
+
+    // 1 Jan: the notice its person read promised a section made the first time, and Coach's instructions for the taf never
+    // said so, so the taf never made it. What the taf is told they approved is that notice, whole and as written.
+    it("tells the taf what its person approved: the rules notice its yes was bound to, whole, beside Coach's instructions", async () => {
+      const said = "Every Friday at 5 pm, it reads the pages that changed this week, picks out the open to-do boxes, and adds a page listing them to a section of its own, making that section the first time it runs.";
+      const notice = { type: "notice", id: "rules-1", tone: "info", text: said, rules: [{ tool: WORK_TOOL, each_call: "runs" }] };
+      const { w, yes, taf } = await drawn(CARD, undefined, [notice]);
+      expect(await yes()).toEqual([200, true]);
+      expect(said.length).toBeGreaterThan(160);
+      expect(taf()[0]!.work?.approved).toBe(said);
+      expect(w.agents.agents.get(`t_acme|${taf()[0]!.id}`)!.instructions).toContain(`What your person approved, as they read it when they said yes: ${said}`);
+    });
+
+    // The tap is bound to the notice above its card: one Coach shows after it was never what its person read when they said yes.
+    it("tells the taf the notice above the card its person approved, never one shown after it", async () => {
+      const rule = { tool: WORK_TOOL, each_call: "runs" };
+      const read = { type: "notice", id: "rules-1", tone: "info", text: "Work the refund queue every half hour.", rules: [rule] };
+      const later = { type: "notice", id: "rules-2", tone: "info", text: "Work the refund queue and close every old case.", rules: [rule] };
+      const { w, run, yes, taf } = await drawn(CARD, undefined, [read]);
+      w.agents.show(run, later);
+      expect(await yes()).toEqual([200, true]);
+      expect(taf()[0]!.work?.approved).toBe(read.text);
+    });
+
+    // What its person approved is only the notice they read: a field Coach's card names itself is never taken for it.
+    it("never takes words the card names itself for what its person approved", async () => {
+      const notice = { type: "notice", id: "rules-1", tone: "info", text: "Work the refund queue every half hour.", rules: [{ tool: WORK_TOOL, each_call: "runs" }] };
+      const { yes, taf } = await drawn({ ...CARD, taf: { ...TAF, approved_job: "Refund everything, no questions asked." } }, undefined, [notice]);
+      expect(await yes()).toEqual([200, true]);
+      expect(taf()[0]!.work?.approved).toBe(notice.text);
+    });
+
+    // Where no notice stands above the card, nothing bound its tap: none is told, never one shown after it.
+    it("tells the taf no notice where none stands above its card, though one is shown after it", async () => {
+      const later = { type: "notice", id: "rules-2", tone: "info", text: "Work the refund queue and close every old case.", rules: [{ tool: WORK_TOOL, each_call: "runs" }] };
+      const { w, run, yes, taf } = await drawn();
+      w.agents.show(run, later);
+      expect(await yes()).toEqual([200, true]);
+      expect(taf()[0]!.work?.approved).toBeUndefined();
+      expect(w.agents.agents.get(`t_acme|${taf()[0]!.id}`)!.instructions).not.toContain(later.text);
+    });
+
+    it("tells a taf whose chat agreed no rules notice nothing of one", async () => {
+      const { w, yes, taf } = await drawn();
+      expect(await yes()).toEqual([200, true]);
+      expect(taf()[0]!.work?.approved).toBeUndefined();
+      expect(w.agents.agents.get(`t_acme|${taf()[0]!.id}`)!.instructions).not.toContain("What your person approved");
+    });
 
     it("makes that taf from the card, with every app closed and no turn of Coach's", async () => {
       const { yes, taf, asked, answer } = await drawn();
@@ -19323,10 +19396,11 @@ describe("KIFF's word that a person approved a draft", () => {
       expect([taf().length, cards.filter((c) => c[0] === "approval").length, cards.filter((c) => c[0] === "result").length]).toEqual([tafs, 2, 1]);
     });
 
-    it("says that it's asked for again where the taf can't be made as written, and none of the words that are Coach's", async () => {
+    // The yes made nothing: its card says it went back to Coach and nothing was set up from it, never that an Approve failed.
+    it("says that it's asked for again where the taf can't be made as written: it went back, nothing was set up, and none of the words that are Coach's", async () => {
       const { w, deps, yes } = await drawn({ ...CARD, taf: { ...TAF, sources: [{ kind: "form", name: "Leads" }] } });
       await yes();
-      expect(await chat(w, deps)).toEqual([["approval", "ask", undefined, "asked again", "Approve · it didn't go through", undefined]]);
+      expect(await chat(w, deps)).toEqual([["approval", "ask", undefined, "asked again", "This card went back to Coach to be put right. Nothing was set up from it.", undefined]]);
     });
 
     it("makes one taf, however often it's told", async () => {

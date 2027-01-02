@@ -343,6 +343,7 @@ export const fr: Words = {
   approval_not_waiting: "Aucune réponse n'est plus attendue ici. Relisez la discussion pour voir où cela en est.",
   version_decline_in_use: "Cette version est déjà utilisée, elle ne peut donc pas être refusée. Pour l'arrêter, mettez le taf en pause ou revenez à une version précédente.",
   approval_answer_failed: (why?: string) => why ? `Approuver · cela n'a pas abouti : ${why}` : `Approuver · cela n'a pas abouti`,
+  approval_put_right: "Cette carte est retournée à Coach pour être corrigée. Rien n'a été mis en place à partir d'elle.",
   approval_reason_connect: (vendor: string, taf: string) => `Connecter ${vendor} à ${taf}`,
   approval_reason_card: (taf: string) => `Donner sa Card à ${taf}`,
   approval_reason_connect_unnamed: (vendor: string) => `Connecter ${vendor}`,

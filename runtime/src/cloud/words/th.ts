@@ -336,6 +336,7 @@ export const th: Words = {
   approval_not_waiting: "รายการนี้ไม่ได้รอคำตอบแล้ว อ่านแชทอีกครั้งเพื่อดูสถานะ",
   version_decline_in_use: "เวอร์ชันนี้กำลังใช้งานอยู่แล้ว จึงปฏิเสธไม่ได้ หากต้องการหยุด ให้หยุด taf ชั่วคราวหรือกลับไปใช้เวอร์ชันก่อนหน้า",
   approval_answer_failed: (why?: string) => why ? `อนุมัติ · ไม่สำเร็จ: ${why}` : `อนุมัติ · ไม่สำเร็จ`,
+  approval_put_right: "การ์ดนี้กลับไปที่ Coach เพื่อแก้ไข ไม่มีสิ่งใดถูกตั้งค่าจากการ์ดนี้",
   approval_reason_connect: (vendor: string, taf: string) => `เชื่อมต่อ ${vendor} กับ ${taf}`,
   approval_reason_card: (taf: string) => `ให้ Card แก่ ${taf}`,
   approval_reason_connect_unnamed: (vendor: string) => `เชื่อมต่อ ${vendor}`,
