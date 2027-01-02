@@ -1145,15 +1145,21 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     ]);
   });
 
-  it("hands a task over as Coach itself, in Coach's own chat with the taf", async () => {
+  // Each conversation is new: a task handed over opens a chat of its own, so no earlier chat's turns (an old order, an old
+  // refusal) are carried into it; it goes on in Coach's live chat with the taf only where Coach asks for that chat.
+  it("hands a task over as Coach itself, in a new chat unless Coach asks for its live one", async () => {
     const w = world();
     const first = await w.tool("taf_task", { taf: RAE, text: "Refund order 42" });
     const second = await w.tool("taf_task", { taf: RAE, text: "Refund order 43" });
-    const fresh = await w.tool("taf_task", { taf: RAE, text: "Refund order 44", chat: "new" });
-    const runs = [first.json.run, second.json.run, fresh.json.run].map((id) => w.agents.runs.find((r) => r.id === id)!);
+    const onward = await w.tool("taf_task", { taf: RAE, text: "And order 44", chat: "live" });
+    const runs = [first.json.run, second.json.run, onward.json.run].map((id) => w.agents.runs.find((r) => r.id === id)!);
     expect(runs.map((r) => r.requester?.kind)).toEqual(["agent", "agent", "agent"]);
-    expect(runs[1]!.session).toBe(runs[0]!.session);
-    expect(runs[2]!.session).not.toBe(runs[0]!.session);
+    expect(runs[1]!.session).not.toBe(runs[0]!.session);
+    expect(runs[2]!.session).toBe(runs[1]!.session);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${RAE} new`, `startRun ${RAE} new`, `startRun ${RAE} live`]);
+    // Said in the answer, whatever the field's words a Coach was connected with: where it started, and how to go on.
+    expect(first.json.started_in).toBe("a new chat, with none of an earlier chat's turns: to go on from what the taf said or asked there, hand it over with chat \"live\"");
+    expect(onward.json.started_in).toBe("your live chat with the taf");
   });
 
   it("in a person's chat, does only what KIFF says they may, and hands tasks over as theirs", async () => {

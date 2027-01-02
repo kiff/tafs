@@ -1,0 +1,1 @@
+- A task Coach hands a taf now opens a new chat by default, so nothing said in an earlier chat with that taf (an older order, an older answer) is carried in as if it were today's. Coach can still ask to go on in its live chat with the taf.
