@@ -69,8 +69,8 @@
 # first takes the function's own URL), neither of them a kiff.dev host or an address by number. Every other address or
 # domain it's given (doors, the voice relay, the welcome video) is held to the same, and a secret named by ARN must be in
 # the expected account. It refuses production's account (by its hash, as kiff/agents' infra/stack.sh pins it), and a
-# production run refuses any other account. KIFF stays production's (api.kiff.dev) on test by design: the test stack
-# uses KIFF through test accounts, as kiff/agents' does.
+# production run refuses any other account. Its KIFF is its own too, never production's: KIFF_API_URL and
+# KIFF_GATEWAY_URL name the test stack's KIFF and its gateway, each held to the same as the other addresses.
 #
 # Applied on 2026-10-14 step by step (each part checked before the next), not by
 # running this file; it records what exists and can repair it.

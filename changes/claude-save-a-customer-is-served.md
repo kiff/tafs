@@ -1,0 +1,2 @@
+- **"Save a customer who cancels" is offered on Home again:** its tools on Stripe are served. It offers 20% off for three months by email, each coupon waits for its person's yes and shows its percent and months, and messages to the customer go up to 10 a day. It no longer offers a free month, which its Card didn't name.
+- **The test stack's setup says its KIFF is its own:** a comment that still called it production's is mended.
