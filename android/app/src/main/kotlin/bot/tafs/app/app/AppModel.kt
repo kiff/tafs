@@ -11940,6 +11940,22 @@ class AppModel(
     val item = dial.wakes.filter { it.kind == "app_event" && it.approval?.needed == true }.singleOrNull() ?: return null
     val approval = item.approval ?: return null
     if (!Regex("^trg_event_[1-9][0-9]{0,3}$").matches(item.id) || approval.event.isBlank()) return null
+    // Only an event this version brings or changes is carried: one the live version already wakes on, the same through the same
+    // connection with the same filters, is a line the change's card needn't draw, and a fingerprint never signs what its card
+    // didn't show. That one keeps its own card. The live dial unread: nothing is carried.
+    val live = try {
+      cloud.knob(cloudId)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      return null
+    }
+    val unchanged = live.wakes.any { w ->
+      val a = w.approval
+      w.kind == "app_event" && a != null && a.grant == approval.grant && a.event == approval.event &&
+        bot.tafs.app.kiff.Jcs.canonical(a.config) == bot.tafs.app.kiff.Jcs.canonical(approval.config)
+    }
+    if (unchanged) return null
     val grant = _state.value.grants.firstOrNull { it.id == approval.grant && it.connected && it.request.agent == tafId } ?: return null
     val account = grant.account?.takeIf { it.isNotBlank() } ?: return null
     return CarriedEvent(item.id, approval.grant, account, approval.event, approval.config)

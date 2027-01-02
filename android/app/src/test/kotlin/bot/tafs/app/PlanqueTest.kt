@@ -2578,10 +2578,27 @@ class PlanqueTest {
         "approval":{"state":"needed","grant":"gs","event":"HUBSPOT_DEAL_WON","config":$filters}}"""
     }}],"rim":{}}"""
 
-  private fun installReads(knob: String) {
+  /** The live version's dial: by default it wakes on no app event, so the version's one is new in it. */
+  private val liveKnobNoEvent = """{"version":1,"wakes":[],"rim":{}}"""
+
+  private fun installReads(knob: String, live: String = liveKnobNoEvent) {
     transport.answer(installVersions, 200, """{"versions":[{"n":1,"created":"2026-10-20T09:00:00Z","live":true},{"n":2,"created":"2026-10-27T09:00:00Z","live":false}],"switching":null}""")
     transport.answer(installSwitch, 200, """{"switching":{"n":2,"draft":null,"at":"2026-10-28T09:00:00Z"}}""")
     transport.answer(knobRoute, 200, knob)
+    transport.answer(knobRoute, 200, live)
+  }
+
+  @Test fun anEventTheLiveVersionAlreadyWakesOnIsNeverCarried() = runTest {
+    // The same event, through the same connection, with the same filters, in the live version: the change's card needn't draw
+    // its line, so the one fingerprint doesn't sign it, and it keeps its own card.
+    val m = slackModel()
+    installReads(installEventKnob(), live = installEventKnob().replace("\"shown\":2,", ""))
+    transport.answer(installLive, 200, """{"live":2}""")
+    assertTrue(m.useVersion(installV2, "refunds-1"))
+    val live = transport.requestsTo(installLive).single()
+    assertNull(KiffClient.json.parseToJsonElement(String(live.body!!)).jsonObject["event"])
+    assertTrue(live.headers.getValue("KIFF-Device-Signature").contains(",v1="))
+    assertEquals("the version's dial, then the live one", 2, transport.requestsTo(knobRoute).size)
   }
 
   private fun header(request: bot.tafs.app.kiff.HttpRequest, name: String): Map<String, String> =
