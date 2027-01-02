@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { PAGE_TOOLS, TOOLS } from "../src/cloud/coach.js";
 import { SETUP_JOB } from "../src/cloud/definition-of.js";
-import { handle, handleStream, type HTTPEvent, PAGE, pageReadKey, pageReadsKey, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
+import { type Deps, handle, handleStream, type HTTPEvent, PAGE, pageReadKey, pageReadsKey, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
 import { givePageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -603,6 +603,116 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
   // Category: privacy
   // Attack: a taf scoped to one shop gets the text of any page the person sends from, or a page steers it to act, pay or call another app, or stays in the chat kiff/agents keeps
   // Refused: off its sites, signed for any public site, no connection, or planque unread: 400 page_refused and nothing starts; on them: the page as the aside with TAF_PAGE_TOOLS alone, and the host the only thing kept
+  // kiff/agents takes a question's answer as the person's words alone, and refuses one with a page: so a line that carries a
+  // page, while the taf's timetable question waits, goes to the chat with its page, and the question is left waiting.
+  it("sends a line with a page to the chat while the taf's question waits, never as its answer", async () => {
+    const w = await world();
+    const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+    Object.assign(w.agents.runs.find((x) => x.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+    const base = withConnections(w, { sites: ["shop.example"] });
+    const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => String(u).endsWith("/v1/tenant/members")
+      ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+      : base.fetch(u, i)) as typeof fetch };
+    const r = await sendTo(d, { text: "Is this the one?", page: PAGE_SENT });
+    expect(r.status).toBe(200);
+    expect(r.body.answers).toBeUndefined();
+    expect(w.agents.asides.get(r.body.run as string)).toBeDefined();
+    expect(r.body.run).not.toBe(q);
+    expect(w.agents.runs.find((x) => x.id === q)!.status).toBe("PAUSED");
+  });
+
+  // The apps stream a line that names no question: while the taf's question waits, it goes on in the run that asked, as
+  // messages sends it, and the stream says where it went (2 Jan: such a line was lost to a new turn).
+  it("sends a streamed line with no question named to the taf's waiting question, and the stream says which", async () => {
+    const w = await world();
+    const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+    Object.assign(w.agents.runs.find((x) => x.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+    const session = w.agents.runs.find((x) => x.id === q)!.session;
+    const base = withConnections(w, { sites: ["shop.example"] });
+    const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => String(u).endsWith("/v1/tenant/members")
+      ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+      : base.fetch(u, i)) as typeof fetch };
+    const r = await handleStream(event("POST", `/v1/tafs/${RAE}/messages/stream`, { text: "Yes, she's staying." }), d);
+    let raw = "";
+    for await (const chunk of r.body) raw += chunk;
+    expect(r.statusCode).toBe(200);
+    expect(raw).toContain('"answers":{"run":"' + q + '","card":"stay"}');
+    expect(raw).toContain("event: taken");
+    expect(w.agents.calls).toContain(`startRun ${RAE} ${session}`);
+  });
+
+  // Only a line to the live chat is handed to a waiting question: one for a chosen chat, or a new one, keeps its stream.
+  it("streams a line for a chosen or a new chat while the taf's question waits", async () => {
+    for (const to of ["chosen", "new"] as const) {
+      const w = await world();
+      const base = withConnections(w, { sites: ["shop.example"] });
+      const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => String(u).endsWith("/v1/tenant/members")
+        ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+        : base.fetch(u, i)) as typeof fetch };
+      // The person's own chat, then the timetable's question, asked after it.
+      const first = await sendTo(d, { text: "Hello" });
+      const chat = first.body.session as string;
+      const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+      Object.assign(w.agents.runs.find((x) => x.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined, updated: new Date(Date.now() + 60_000).toISOString(),
+        requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+      const r = await handleStream(event("POST", `/v1/tafs/${RAE}/messages/stream`, { text: "Yes, she's staying.", ...(to === "chosen" ? { session: chat } : { new_chat: true }) }), d);
+      let raw = "";
+      for await (const chunk of r.body) raw += chunk;
+      expect(r.statusCode, to).toBe(200);
+      expect(raw, to).not.toContain("event: taken");
+      expect(w.agents.runs.find((x) => x.id === q)!.status, to).toBe("PAUSED");
+    }
+  });
+
+  // The route every app uses says what messages says: whether its person is alone on the account, so the chat's turn is
+  // told what a run nobody asked for just said to them (kiff/agents' one_person). Counted by the server from KIFF's list,
+  // never taken from the app; two people, or a count that fails, say nothing (2 Jan: a line lost twice on the stream).
+  it("tells the streamed run whether its person is alone, as messages does, and nothing where that isn't known", async () => {
+    for (const [name, members, alone] of [["one person", "one", true], ["two people", "two", false], ["a count that fails", "fail", false]] as const) {
+      const w = await world();
+      const base = withConnections(w, { sites: ["shop.example"] });
+      const seen: Array<{ onePerson?: true }> = [];
+      const d = { ...base,
+        agents: { ...base.agents, streamRun: ((...a: Parameters<Deps["agents"]["streamRun"]>) => { seen.push(a[3] ?? {}); return base.agents.streamRun(...a); }) as Deps["agents"]["streamRun"] },
+        fetch: (async (u: RequestInfo | URL, i?: RequestInit) => {
+          if (!String(u).endsWith("/v1/tenant/members")) return base.fetch(u, i);
+          if (members === "fail") return new Response("{}", { status: 500 });
+          const list = [{ subject: ME.subject, status: "active" }, ...(members === "two" ? [{ subject: "u_bo", status: "active" }] : [])];
+          return new Response(JSON.stringify({ members: list }), { status: 200 });
+        }) as typeof fetch };
+      const r = await handleStream(event("POST", `/v1/tafs/${RAE}/messages/stream`, { text: "Yes, he's staying." }), d);
+      for await (const _ of r.body) { /* read to its end */ }
+      expect(r.statusCode, name).toBe(200);
+      expect(seen.map((a) => a.onePerson), name).toEqual([alone ? true : undefined]);
+    }
+  });
+
+  // A Coach chat streamed from an app keeps whether its person was alone, for the taf it hands over there (chat-people):
+  // what gives a new taf its person's own words. Alone is kept as such, two people as not alone, a count that failed as
+  // nothing at all, as on messages.
+  it("keeps with a streamed Coach chat whether its person is alone, and nothing where the count failed", async () => {
+    for (const [name, members, kept] of [["one person", "one", true], ["two people", "two", false], ["a count that fails", "fail", undefined]] as const) {
+      const w = await world();
+      const base = deps(w);
+      const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => {
+        if (!String(u).endsWith("/v1/tenant/members")) return base.fetch(u, i);
+        if (members === "fail") return new Response("{}", { status: 500 });
+        const list = [{ subject: ME.subject, status: "active" }, ...(members === "two" ? [{ subject: "u_bo", status: "active" }] : [])];
+        return new Response(JSON.stringify({ members: list }), { status: 200 });
+      }) as typeof fetch };
+      const r = await handleStream(event("POST", `/v1/tafs/${COACH}/messages/stream`, { text: "Every Friday, tell me which customers haven't paid." }), d);
+      let raw = "";
+      for await (const chunk of r.body) raw += chunk;
+      expect(r.statusCode, name).toBe(200);
+      const session = /"session":"([^"]+)"/.exec(raw)?.[1];
+      expect(session, name).toBeTruthy();
+      const held = (await w.coach.get(`t_acme#chat-people#${session}`)) as { one?: boolean } | undefined;
+      expect(held?.one, name).toBe(kept);
+    }
+  });
+
   it("on its own site: the page as the aside, read-only tools, the host kept, the page's text nowhere in the run's input", async () => {
     const w = await world();
     const d = withConnections(w, { sites: ["shop.example"] });
