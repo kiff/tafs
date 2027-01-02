@@ -657,8 +657,18 @@ data class AgentDraft(
   val drawsNothing: Boolean
     get() = if (lines != null) lines.isEmpty() else cardLines.all { KiffMapping.shownLines(it).isEmpty() }
 
-  /** Read, with something to read: what a version's sheet and its Install question give a yes over. */
-  val drawable: Boolean get() = cards != null && !drawsNothing
+  /**
+   * Read, with something to read: what a version's sheet and its Install question give a yes over. A draft that connects an app
+   * without KIFF's line for each connection isn't: where this build couldn't read KIFF's lines, the Cards' own lines are drawn
+   * instead, and they don't say what the yes connects ([connectsUnworded]).
+   */
+  val drawable: Boolean get() = cards != null && !drawsNothing && !connectsUnworded
+
+  /**
+   * What Coach's card gives a yes over, once read: what the taf is for can be put before the person ([jobUnshown]), and each
+   * connection the yes makes stands in KIFF's own line for it ([connectsUnworded]), as Needs you asks of a computer's ask.
+   */
+  val signable: Boolean get() = !jobUnshown && !connectsUnworded
 
   /** The served lines by group, in the drawn order: only groups with a line, each line in KIFF's order. */
   val linesByGroup: List<Pair<String, List<DraftLine>>>

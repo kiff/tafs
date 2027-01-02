@@ -791,6 +791,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   DraftCardsView(picked ?: draft)
                   // What the taf is for is signed with it and can't be put before the person: said, with Try again, and Approve waits.
                   if (draft.jobUnshown) DraftNotRead(Words.Error.onOurSide) { actions.loadDraft(c.draft) }
+                  // It connects an app that no line above names (this build couldn't read KIFF's lines): said, and no Approve.
+                  else if (draft.connectsUnworded) Text(Words.Coach.cardOtherDevice, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(DRAFT_CONNECTS_UNWORDED))
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
                   val picking = LocalKindPicking.current
@@ -855,7 +857,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
               // With a profile, nothing is approved before KIFF's words for it are read and shown; with a draft, nor before it's read,
               // whatever the card's mark, nor for a moment after its lines changed.
               enabled = !busy && !bot.tafs.app.app.AppModel.approveWaits(
-                c, draftRead = draft != null && !draft.jobUnshown, profiled = profiled, wordsRead = words != null,
+                c, draftRead = draft != null && draft.signable, profiled = profiled, wordsRead = words != null,
                 reask = reask != null, reaskRead = reaskCard != null, changed = changed,
               ),
             )
@@ -1133,6 +1135,8 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
         noAppOffered(c, draft) == null -> Text(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(NO_APP_DRAFT_DIFFERS))
         // What the taf is for is signed with it and can't be put before the person: said, with Try again, and Approve waits.
         draft.jobUnshown -> DraftNotRead(Words.Error.onOurSide) { actions.loadDraft(id) }
+        // It connects an app that no line above names: said, and no Approve.
+        draft.connectsUnworded -> Text(Words.Coach.cardOtherDevice, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(DRAFT_CONNECTS_UNWORDED))
       }
     }
     // Read, and marked by tafs cloud as nothing this fingerprint can sign (`signs.card` false, no words of its own): said at once,
@@ -1158,7 +1162,7 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
       },
       { actions.approve(c, null, offered.draftVersion) },
       Modifier.weight(1f).confirms().testTag("no-app-approve-" + c.id),
-      enabled = !busy && draft?.jobUnshown != true,
+      enabled = !busy && draft?.signable != false,
     )
     OutlineButton(Words.Coach.Approval.decline, { actions.answer("approval", c.id, "declined") }, Modifier.weight(1f), color = Theme.no, enabled = !busy)
   }
@@ -1626,3 +1630,6 @@ internal fun coachFirst(state: AppState): Boolean = state.coachImproving == null
 
 /** A Coach confirm card's answer button, by its value (`confirm-option-agree`). */
 internal fun confirmOptionTag(value: String) = "confirm-option-$value"
+
+/** Said on Coach's card in Approve's place when the draft connects an app that no line of KIFF's names. */
+internal const val DRAFT_CONNECTS_UNWORDED = "draft-connects-unworded"

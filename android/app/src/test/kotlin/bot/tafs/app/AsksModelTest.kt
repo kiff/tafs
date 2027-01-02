@@ -449,6 +449,29 @@ class AsksModelTest {
     assertEquals(false, none.connectsUnworded)
   }
 
+  // A version's sheet, its Install question and Coach's card give no yes over a draft that connects an app no line of KIFF's
+  // names. The case it's for: KIFF served its lines, and this build couldn't read them (a group it doesn't know), so the Cards'
+  // own lines are drawn instead, and they don't say what the yes connects.
+  @Test fun aYesIsGivenOnlyWhereEachConnectionStandsInKiffsLine() {
+    val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+    val card = """"cards":[{"grants":[{"action":"open_page","title":"Open a page"}],"lines":["Open a page: opens pages"]}]"""
+    fun draft(body: String) = json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), """{"id":"dr_1","version":"v1",$card,$body}""")
+    val worded = draft(""""connections":[{"app":"site"}],"category_lines":[{"group":"goes_ahead","category":"connection","words":"Connects a site"},{"group":"goes_ahead","category":"read","words":"Reads pages"}]""")
+    assertTrue("each connection in KIFF's line: a yes", worded.drawable)
+    assertTrue(worded.signable)
+    val unread = draft(""""connections":[{"app":"site"}],"category_lines":[{"group":"a_later_group","category":"connection","words":"Connects a site"}]""")
+    assertNull("lines this build can't read are none", unread.lines)
+    assertTrue("the Cards' own lines still draw", unread.cardLines.flatten().isNotEmpty())
+    assertFalse("but they don't say what it connects: no yes on a version's sheet", unread.drawable)
+    assertFalse("nor on Coach's card", unread.signable)
+    val twoForOne = draft(""""connections":[{"app":"site"},{"app":"mail"}],"category_lines":[{"group":"goes_ahead","category":"connection","words":"Connects a site"}]""")
+    assertFalse("two connections, one line: no yes", twoForOne.drawable)
+    assertFalse(twoForOne.signable)
+    val connectsNothing = draft(""""category_lines":[{"group":"a_later_group","category":"read","words":"Reads"}]""")
+    assertTrue("connecting nothing, the Cards' lines are enough, as before", connectsNothing.drawable)
+    assertTrue(connectsNothing.signable)
+  }
+
   /** A draft's ask title: KIFF's, cleaned as every served line is; the phone's own words only where KIFF sends none to read. */
   @Test fun aDraftsAskTitleIsKiffsOwn() {
     fun d(t: String?) = bot.tafs.app.kiff.AgentDraft(id = "dr_1", cardTitle = t)
