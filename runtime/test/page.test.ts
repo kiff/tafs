@@ -603,6 +603,25 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
   // Category: privacy
   // Attack: a taf scoped to one shop gets the text of any page the person sends from, or a page steers it to act, pay or call another app, or stays in the chat kiff/agents keeps
   // Refused: off its sites, signed for any public site, no connection, or planque unread: 400 page_refused and nothing starts; on them: the page as the aside with TAF_PAGE_TOOLS alone, and the host the only thing kept
+  // kiff/agents takes a question's answer as the person's words alone, and refuses one with a page: so a line that carries a
+  // page, while the taf's timetable question waits, goes to the chat with its page, and the question is left waiting.
+  it("sends a line with a page to the chat while the taf's question waits, never as its answer", async () => {
+    const w = await world();
+    const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+    Object.assign(w.agents.runs.find((x) => x.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+    const base = withConnections(w, { sites: ["shop.example"] });
+    const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => String(u).endsWith("/v1/tenant/members")
+      ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+      : base.fetch(u, i)) as typeof fetch };
+    const r = await sendTo(d, { text: "Is this the one?", page: PAGE_SENT });
+    expect(r.status).toBe(200);
+    expect(r.body.answers).toBeUndefined();
+    expect(w.agents.asides.get(r.body.run as string)).toBeDefined();
+    expect(r.body.run).not.toBe(q);
+    expect(w.agents.runs.find((x) => x.id === q)!.status).toBe("PAUSED");
+  });
+
   it("on its own site: the page as the aside, read-only tools, the host kept, the page's text nowhere in the run's input", async () => {
     const w = await world();
     const d = withConnections(w, { sites: ["shop.example"] });

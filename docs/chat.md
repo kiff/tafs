@@ -1023,7 +1023,7 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
   alone (`replies_waiting`, [api.md](api.md#replies-waiting)). A run with no person behind it (a schedule's, a door's)
   isn't listed, and it stops after its day.
 - **A schedule's or an app event's question, answered in its taf's chat:** on an account that is one person's, a line they
-  type under it, with no files, goes to that run as the question's answer in their words. The app names the card it drew
+  type under it, with no files and no page, goes to that run as the question's answer in their words. The app names the card it drew
   above the line: walking back from the input and passing over the person's own lines (sent, pending or failed), the first
   thing from the taf's side, its message, a card, a result or a held call, must be its question with no answer, or the
   line names nothing. So a second try at an answer still names it, and a line typed after the taf said something else

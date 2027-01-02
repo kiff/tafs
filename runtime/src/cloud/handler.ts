@@ -10919,7 +10919,10 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   // whatever each app drew after the question. Only ever for the one person on the account, so the words are always theirs.
   const named = answersOf(parseBody(event));
   let answered: { run: string; card: string } | undefined;
-  if (at.live && one && !attached.length && taf.job !== SETUP_JOB) {
+  // The page the person had open, read first: a line that carries one (Chrome's, or any app's that sends it) is never a
+  // question's answer, since kiff/agents takes an answer as the person's words alone and refuses one with a page (400).
+  const page = await pageFor(event, me, taf, deps);
+  if (at.live && one && !attached.length && !page && taf.job !== SETUP_JOB) {
     const asked = named ? await questionWaiting(me.tenantID, taf, named, deps).then((q) => q && { ...named, ...q }) : await newestQuestion(me.tenantID, taf, deps);
     if (asked) {
       delete at.live;
@@ -10930,7 +10933,6 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   }
   // The watch's ask (`notify`) never joins: it follows the run it started to its answer.
   if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE, ...(deps.coach && !notify ? { joins: true } : {}) });
-  const page = await pageFor(event, me, taf, deps);
   withPage(at, page, taf);
   if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
   const coached = await withCoachSkills(me, taf, at, text, event, deps);
