@@ -19635,16 +19635,19 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
         throw agentsFailure(err);
       }
     }
+    // A task handed over opens a chat of its own unless Coach asks to go on in its live one: a live chat that went quiet
+    // is followed on from, its last turns carried in, and a task's person never saw those (an old answer said as today's).
+    const live = args.chat === "live";
     // Coach doesn't know yet whose conversation it runs in, so it asks as itself, an
     // agent: its tasks go on in its own chat with the taf, which no person lists.
-    let at: RunAt = { requester: { kind: "agent", id: me.subject }, live: args.chat !== "new" };
+    let at: RunAt = { requester: { kind: "agent", id: me.subject }, live };
     if (may) {
       // In a person's chat, the task is theirs: their own chat with the taf, under the
       // grant KIFF gave for it.
       if (!may.use) throw new ToolRefusal(`${taf.name} isn't shared with them: ask an admin to share it`);
       // KIFF gives one grant per permit and taf: a retried call gets none.
       if (!may.grant) throw new ToolRefusal("KIFF gave no grant for this call: try again");
-      at = { grant: may.grant, live: args.chat !== "new" };
+      at = { grant: may.grant, live };
     }
     if (taf.waits) throw new ToolRefusal(`${wordsIn("en").start_first(taf.name)} Until then, a practice run is how it's tried.`);
     // The taf's run answers Coach, not a person in the moment: its runs' consent (consent.ts).
