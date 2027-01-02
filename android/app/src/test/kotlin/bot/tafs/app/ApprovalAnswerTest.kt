@@ -38,6 +38,16 @@ class ApprovalAnswerTest {
     }
   }
 
+  /** Coach took the card back and asks again (tafs cloud's `asked again` or `rules first`): never approved, and never a failure. */
+  @Test fun aCardCoachAskedAgainIsNeitherApprovedNorFailedWhateverTheWords() {
+    for (settled in listOf("asked again", "rules first")) for (w in failed + declined + approvedElsewhere + "Approved") {
+      val text = outcome(approval, w, settled)
+      assertEquals("$settled, $w", "asked again", text)
+      assertFalse("$settled, $w read as approved", readsApproved(text))
+      assertFalse("$settled, $w read as failed", SetupShape.recorded(CardAnswer(words = w, answer = settled), approval)!!.failed)
+    }
+  }
+
   @Test fun theStoredAnswerSaysApprovedOrConnectedAndOnlyThenItsDone() {
     assertEquals("approved", outcome(approval, "Refusé", "approved"))
     // A connect step that worked, its Card next: tafs cloud settles it as connected, so the card is done, never failed.

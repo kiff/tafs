@@ -215,6 +215,27 @@ class SetupShapeTest {
     assertNull("written past, and declined", SetupShape.Thread(declined, wrote, grants).waiting)
   }
 
+  /**
+   * A card Coach took back before anyone pressed it, or whose yes made nothing, and asks again with a new one: tafs cloud settles
+   * it as `asked again` (or `rules first`). Its step reads as set aside, never as a failed Approve, and it no longer waits; a real
+   * failure still reads as one. Its words are tafs cloud's, whatever they say: they're never read for the state.
+   */
+  @Test fun aCardCoachAskedAgainIsNeverAFailedStep() {
+    val grants = listOf(grant("pending"))
+    for (settled in listOf("asked again", "rules first")) {
+      val components = listOf(
+        shown("""{"type":"approval","id":"connect","grant":"g_01"}""", 2, CardAnswer(words = "Approve · it didn't go through: Fix this", answer = settled)),
+      )
+      val thread = SetupShape.Thread(components, emptyList(), grants)
+      assertEquals(settled, CardState.AskedAgain, thread.cardState(components[0].component))
+      assertNull("$settled: it no longer waits for its person", thread.waiting)
+      val states = mapOf("connect" to thread.cardState(components[0].component))
+      assertEquals(settled, Step.State.skipped, shape(components, grants = grants, states = states).steps.last().state)
+    }
+    val failed = listOf(shown("""{"type":"approval","id":"connect","grant":"g_01"}""", 2, CardAnswer(words = "Approve · it didn't go through: no answer", answer = "failed: no answer")))
+    assertEquals("a real failure is still one", CardState.Failed("no answer"), SetupShape.Thread(failed, emptyList(), grants).cardState(failed[0].component))
+  }
+
   /** The app's state reads as the panel shows it: Coach's thread, planque's grants and KIFF's drafts. */
   @Test fun fromTheAppsState() {
     val components = listOf(

@@ -60,7 +60,9 @@ each connected (with what the taf calls through it), signed in, waiting for you,
 in planque's words for its state (`status_words`), never planque's `reason`, which is English, for the log; and the Card KIFF drafted, dashed until it's confirmed. Before anything, one
 line says what will show there. Nothing is fetched, signed or sent from it, and the cards to answer
 stay in the conversation; beside it, the plan's line above the thread steps aside, since the panel
-shows it (`SetupShapeTest`).
+shows it (`SetupShapeTest`). An approval card Coach took back and asks again with a new one (tafs cloud's settled `asked again`
+or `rules first`) is a step set aside there, never a failed one, and no longer the card that waits: nobody's press failed
+(`SetupShape.approvalFromStored`, `CardState.AskedAgain`, as iOS's `askedAgain`; `SetupShapeTest`, `ApprovalAnswerTest`).
 
 **Nothing on screen moves while you watch.** A chat screen keeps the order it has already drawn
 (`Chat.steady`, one `Chat.Shown` per open chat): a turn that streams, a card that comes with it, and the thread read again
