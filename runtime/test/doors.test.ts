@@ -14,6 +14,7 @@ import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, FOR_OWNER, heldRepliesOf, localPart, parseDoorMessage, plainText, PROPOSAL, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
+import { triggerWords } from "../src/cloud/triggers.js";
 import { caseID as caseIDOf, caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseCall, parseReceived, type ReceivedCall, type ReceivedEmail } from "../src/cloud/doors/email.js";
@@ -7963,5 +7964,135 @@ describe("a knock's words and a question that waits", () => {
     expect(r.statusCode).toBe(200);
     expect(w.agents.calls.filter((c) => c === `startRun ${REFUNDS} ${session}`)).toEqual([]);
     expect(w.agents.runs.find((x) => x.id === q)!.status).toBe("PAUSED");
+  });
+});
+
+// Last in the file, so no count an earlier test keeps moves.
+describe("one yes for a version and its app event (install-event.ts)", () => {
+  const PLANQUE = "https://planque.test";
+  const AT = "2026-12-10T16:00:00Z";
+  const EVENT = "STRIPE_SUBSCRIPTION_UPDATED";
+  const FILTERS = { status: "canceled" };
+  const path = (g: string) => `/v1/accounts/t_acme/grants/${g}/triggers`;
+  const body = (config: unknown = FILTERS, slug = EVENT) => JSON.stringify({ account: "ca_1", slug, config });
+  const sum = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+  const kiffSig = (subscribe: string, g = "grt_stripe") => `t=${AT},v3=c2ln,with=sha256:${sum(planqueMessage(PLANQUE, "t_acme", "POST", path(g), subscribe, AT))}`;
+  const planqueSig = `t=${AT},v3=c2ln,with=sha256:${"a".repeat(64)}`;
+
+  function eventWorld(opts: { refuse?: boolean; notOwn?: boolean; seenOnce?: boolean; on?: boolean } = {}) {
+    const w = world();
+    const base = depsOf(w);
+    const subscribes: Array<{ url: string; body: string; sig: string | null }> = [];
+    const grants = [{ id: "grt_stripe", status: "connected", digest: "d", request: { agent: opts.notOwn ? "someone-else" : "refunds", connector: { toolkit: "stripe" } } }];
+    const deps: Deps = { ...base, planqueBase: PLANQUE, fetch: (async (url: string, init?: RequestInit) => {
+      const u = String(url);
+      if (u.endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      if (u === `${PLANQUE}/v1/accounts/t_acme/grants`) return new Response(JSON.stringify({ grants }), { status: 200 });
+      if (u.startsWith(`${PLANQUE}/v1/accounts/t_acme/grants/`) && init?.method === "POST") {
+        subscribes.push({ url: u, body: String(init.body), sig: new Headers(init.headers).get("planque-device-signature") });
+        if (opts.refuse || (opts.seenOnce && subscribes.length > 1)) return new Response(JSON.stringify({ error: "signature_replayed" }), { status: 409 });
+        return new Response(JSON.stringify({ id: "ti_ev1", slug: EVENT }), { status: 201 });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    w.agents.versions.set(`t_acme|${REFUNDS}`, [
+      { n: 1, note: "First", by: "setup", created: "2026-12-01T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Wakes on a cancel", by: "setup", created: "2026-12-10T09:00:00Z", digest: "d2", live: false },
+    ]);
+    const taf = w.tafs.held.get(`t_acme#${REFUNDS}`)!;
+    const wake = { kind: "app_event" as const, grant: "grt_stripe", event: EVENT, config: FILTERS, name: "Stripe · a subscription cancelled" };
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...taf, knobs: { "2": { wakes: [wake], busy: "skip", results: ["app"] } },
+      // An earlier version woke on the same event, subscribed then.
+      ...(opts.on ? { appEvents: [{ ...wake, subscription: "ti_before" }] } : {}) } as Taf);
+    const install = async (parts: Record<string, unknown>, headers: Record<string, string>) => {
+      const spy = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      try {
+        const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/versions/2/live`, requestContext: { http: { method: "POST" } },
+          headers: { Authorization: "Bearer ana_key", "planque-device-signature": "t=1,v1=sig,d=dev_1", ...headers }, body: JSON.stringify(parts) }, deps);
+        return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+      } finally { spy.mockRestore(); }
+    };
+    const pairHeaders = (subscribe: string, g = "grt_stripe") => ({ "kiff-device-signature": kiffSig(subscribe, g), "planque-subscribe-signature": planqueSig });
+    const heldNow = () => w.tafs.held.get(`t_acme#${REFUNDS}`)!;
+    return { w, deps, subscribes, install, pairHeaders, heldNow };
+  }
+  const ev = (subscribe: string, trigger = "trg_event_1", grant = "grt_stripe") => ({ event: { trigger, grant, subscribe } });
+
+  // Invariant: what the person's one fingerprint signed is what planque subscribes, byte for byte, and its card isn't asked again
+  // Category: authorization
+  // Attack: an install subscribes an event, a slug or a filter its person never signed, or takes a second yes they never gave
+  it("subscribes the version's one event with the install's own yes, as signed, and asks no second card for it", async () => {
+    const t = eventWorld();
+    const r = await t.install(ev(body()), t.pairHeaders(body()));
+    expect(r).toMatchObject({ status: 200, body: { live: 2, event: { trigger: "trg_event_1", subscribed: true } } });
+    expect(t.subscribes).toEqual([{ url: `${PLANQUE}${path("grt_stripe")}`, body: body(), sig: planqueSig }]);
+    expect(t.heldNow().appEvents).toEqual([expect.objectContaining({ grant: "grt_stripe", event: EVENT, subscription: "ti_ev1" })]);
+    // What the person reads of it says every filter their one yes signed, as the event's own card did.
+    const knob = await handle({ rawPath: `/v1/tafs/${REFUNDS}/knob`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_key" } }, t.deps);
+    expect(knob.body).toContain("Wakes on Stripe · a subscription cancelled · status: canceled");
+  });
+
+  // The line for an app event, wherever it's drawn for the owner to confirm, says its filters whole, from the same values the
+  // install's signed body must equal: never the name alone, where a yes would sign what nobody read.
+  it("draws an app event's filters whole on its line, and the name alone only where nothing narrows it", () => {
+    const at = { kind: "app_event" as const, grant: "grt_stripe", event: EVENT, name: "Stripe · a subscription cancelled" };
+    expect(triggerWords({ ...at, config: { status: "canceled", plans: ["basic", "pro"] } })).toBe("Wakes on Stripe · a subscription cancelled · status: canceled; plans: basic, pro");
+    expect(triggerWords({ ...at, config: {} })).toBe("Wakes on Stripe · a subscription cancelled");
+    expect(triggerWords(at)).toBe("Wakes on Stripe · a subscription cancelled");
+  });
+
+  it("refuses, before anything is subscribed, an event not signed with the install, filters other than the version's, or one it doesn't wake on", async () => {
+    const cases: Array<[string, Record<string, unknown>, Record<string, string>, number, string]> = [
+      ["signed over another body", ev(body()), { "kiff-device-signature": kiffSig(body({})), "planque-subscribe-signature": planqueSig }, 409, "event_pair_mismatch"],
+      ["a filter widened", ev(body({})), {}, 409, "event_pair_mismatch"],
+      ["another filter", ev(body({ status: "active" })), {}, 409, "event_pair_mismatch"],
+      ["another event", ev(body(FILTERS, "STRIPE_INVOICE_PAID")), {}, 409, "event_pair_mismatch"],
+      ["an event the version doesn't wake on", ev(body(), "trg_event_2"), {}, 409, "event_not_woken"],
+      ["another connection", ev(body(), "trg_event_1", "grt_other"), {}, 409, "event_pair_mismatch"],
+      ["a door beside it", { ...ev(body()), door: { grant: "grt_bot", channel: "C0REFUNDS", subscribe: "{}" } }, {}, 400, "one_pair_per_install"],
+      ["planque's half unsigned", ev(body()), { "planque-subscribe-signature": "" }, 409, "event_pair_unsigned"],
+      // planque sweeps a subscription that asked to be confirmed and wasn't, a quarter of an hour on: never asked here.
+      ["a body asking to be confirmed", ev(JSON.stringify({ account: "ca_1", slug: EVENT, config: FILTERS, confirm: true })), {}, 400, "event_pair_invalid"],
+    ];
+    for (const [name, parts, headers, status, code] of cases) {
+      const t = eventWorld();
+      const sub = (parts.event as { subscribe: string }).subscribe;
+      const r = await t.install(parts, { ...t.pairHeaders(sub), ...headers });
+      expect([r.status, r.body.code], name).toEqual([status, code]);
+      expect(t.subscribes, name).toEqual([]);
+      expect((t.heldNow().appEvents ?? []).filter((a) => a.subscription), name).toEqual([]);
+    }
+  });
+
+  // An app whose first answer was lost sends the same install again, and planque refuses that signature as seen: the event
+  // the taf holds on is answered as on, forwarded once, and no card is promised that afterInstall will never show.
+  it("answers an event the taf already holds on as on, forwarding nothing again, sent twice or carried from an earlier version", async () => {
+    const twice = eventWorld({ seenOnce: true });
+    const first = await twice.install(ev(body()), twice.pairHeaders(body()));
+    const again = await twice.install(ev(body()), twice.pairHeaders(body()));
+    expect(first.body.event).toEqual({ trigger: "trg_event_1", subscribed: true });
+    expect(again.body.event).toEqual({ trigger: "trg_event_1", subscribed: true });
+    expect(twice.subscribes).toHaveLength(1);
+    const carried = eventWorld({ on: true });
+    const r = await carried.install(ev(body()), carried.pairHeaders(body()));
+    expect(r.body.event).toEqual({ trigger: "trg_event_1", subscribed: true });
+    expect(carried.subscribes).toEqual([]);
+    expect(carried.heldNow().appEvents).toEqual([expect.objectContaining({ subscription: "ti_before" })]);
+  });
+
+  it("refuses an event heard through a connection that isn't this taf's own", async () => {
+    const t = eventWorld({ notOwn: true });
+    const r = await t.install(ev(body()), t.pairHeaders(body()));
+    expect([r.status, r.body.code]).toEqual([409, "event_not_own"]);
+    expect(t.subscribes).toEqual([]);
+  });
+
+  // Nothing older moves: an event planque refuses (late, replayed) still waits on its own card, and the version is live.
+  it("leaves an event planque refuses to its own card, with the version live", async () => {
+    const t = eventWorld({ refuse: true });
+    const r = await t.install(ev(body()), t.pairHeaders(body()));
+    expect(r).toMatchObject({ status: 200, body: { live: 2, event: { trigger: "trg_event_1", subscribed: false } } });
+    // The dial lists the event once live, with no subscription of planque's: its own card still asks for it.
+    expect((t.heldNow().appEvents ?? []).filter((a) => a.subscription)).toEqual([]);
   });
 });
