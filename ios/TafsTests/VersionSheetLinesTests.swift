@@ -34,6 +34,23 @@ final class VersionSheetLinesTests: XCTestCase {
         XCTAssertFalse(unsaid.versionInstallable, "a Card taken away with none of KIFF's lines would show nothing of what goes")
     }
 
+    /// A version whose one yes connects an app or a site says each connection in KIFF's own line for it, on top: with none,
+    /// or none that reads, the sheet would fall back to each Card's lines, which don't say what's connected, so it takes no
+    /// yes. A draft that connects nothing is as before. Plant: drop `connectionsNamed` from `versionInstallable` and the
+    /// first two go red.
+    func testAVersionThatConnectsSaysEachConnectionInKIFFsLinesOrTakesNoYes() throws {
+        let connects = #""connections":[{"grant":"g_post","app":"laposte.fr"}]"#
+        let connectionLine = #"{"group":"goes_ahead","category":"connection","words":"Opens laposte.fr, for this taf"}"#
+        let unsaid = try draft(",\(kiffLines),\(connects),\"cards\":[\(card)]")
+        XCTAssertFalse(unsaid.versionInstallable, "a connection with no line of KIFF's would be signed unseen")
+        let cardsOnly = try draft(",\(connects),\"cards\":[\(card)]")
+        XCTAssertFalse(cardsOnly.versionInstallable, "each Card's own lines don't say what's connected")
+        let said = try draft(#","category_lines":[\#(connectionLine),{"group":"goes_ahead","category":"money","words":"Refund a payment: up to 50 each"}],"# + connects + ",\"cards\":[\(card)]")
+        XCTAssertTrue(said.connectionsNamed)
+        XCTAssertTrue(said.versionInstallable, "the connection said in KIFF's line: the yes stands")
+        XCTAssertTrue(try draft(",\(kiffLines),\"cards\":[\(card)]").versionInstallable, "connecting nothing needs no such line")
+    }
+
     func testASheetThatWouldDrawNothingTakesNoYes() throws {
         XCTAssertFalse(try draft(",\"cards\":[]").versionInstallable, "nothing drawn, no yes")
         XCTAssertFalse(try draft("").versionInstallable, "no Cards read at all")

@@ -786,8 +786,10 @@ keeps unchanged, keeps its own panel and place, and the Cards it removes follow,
 Windows': when the draft carries KIFF's lines by category (`category_lines`), the sheet draws them as the approval card does
 (`MayDoLinesView`), and each Card's own lines only where it carries none, with no struck-through panel for a Card it takes
 away (read alone, that panel said a limit that went with the Card staying was gone, and what stayed as going). Install
-takes no yes over a sheet whose Cards weren't read, that would draw nothing, or that takes a Card away with none of KIFF's
-lines (`AgentDraft.versionInstallable`). A trial's sheets keep `DraftCardsView` as before. Tests: `VersionSheetLinesTests`.
+takes no yes over a sheet whose Cards weren't read, that would draw nothing, that takes a Card away with none of KIFF's
+lines, or whose one yes connects an app or a site without KIFF's own line for each connection (`category: "connection"`,
+`AgentDraft.connectionsNamed`, as a computer's ask holds it), since each Card's own lines don't say what's connected
+(`AgentDraft.versionInstallable`). A trial's sheets keep `DraftCardsView` as before. Tests: `VersionSheetLinesTests`.
 
 ## Home's line
 
