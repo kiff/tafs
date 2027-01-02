@@ -491,6 +491,9 @@ reads the account's connections with it and makes the door only on the taf's own
 `not_slack_bot`; planque unread is 502. Then, in Doors, add a Slack door on one of its channels. A message
 there is handed over by planque, and the taf works it like any door's. The app subscribes the channel in planque first (signed), then adds the door with `{app: "slack", grant, channel, trigger}`, `trigger` being planque's subscription id; the door gives `grant`, `channel` and `trigger` back, so removing it deletes that subscription too.
 
+**Which app sends which pair:** Android sends an app event at install (below, docs/android-app.md, "The event at install"). No app
+sends a door's pair yet, so a door is still added in Doors after the install, and the iPhone and iPad send neither yet.
+
 **A door made at install.** A version that wakes on an event planque serves as a door (its event listing says `door: true`)
 gets its door from the person's install, not from a second add in Doors. The app reads the channel from the taf's bot
 connection and signs two requests with one fingerprint (`kiff.requests.v1`): the install, `POST /v1/tafs/{id}/versions/{n}/live`
@@ -524,6 +527,18 @@ as signed, at once, and makes the door with the trigger planque answers. The ins
 - `working`: written once, on the first message that arrives. Nothing is polled.
 
 A door made before this has no `link`. Nothing signed is kept or logged: only the trigger's id and the codes.
+
+**An app event at install.** A version that wakes on an app event gets it subscribed with the install's own yes, as a door is,
+so the event's card on the dial isn't a second yes (`install-event.ts`). The install carries `event: {trigger, grant, subscribe}`:
+the version's stop for it (`trg_event_<n>`, its n-th app event), the connection, and planque's app-event body (`{account, slug,
+config}`) as a string, byte for byte as signed, with planque's signature as `Planque-Subscribe-Signature` and the read proof as
+`Planque-Device-Signature`. tafs cloud checks the pair as it checks a door's: the same one fingerprint over both (`checkPair`); the
+body is planque's app-event form alone, for that wake's event through that wake's connection, with exactly its filters; and the
+connection is this taf's own. A door and an event together are 400 `one_pair_per_install`. Any other mismatch refuses the whole
+install (400 `event_pair_invalid`, 409 `event_pair_unsigned`, `event_pair_mismatch`, `event_not_woken`, `event_not_own`), and nothing
+goes live. Once live, tafs cloud forwards the subscription as signed and records planque's id. The answer says `event: {trigger,
+subscribed}`. An event that's already on answers subscribed with nothing forwarded again. A forward planque refuses leaves the
+event waiting on its own card, as before.
 
 **How it arrives.** planque listens through the bot's triggers and hands each message to
 `POST /v1/doors/planque` as `planque.door.v1`: `{id, tenant, agent, grant, provider, account, trigger,

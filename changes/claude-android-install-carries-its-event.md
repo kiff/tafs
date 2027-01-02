@@ -1,0 +1,1 @@
+- Android: installing a version whose one app event still waits for its yes now carries that event in the same fingerprint, so its card on the dial asks nothing more; tafs cloud refusing the pair sends the install on its own, as before (docs/android-app.md, docs/doors.md).
