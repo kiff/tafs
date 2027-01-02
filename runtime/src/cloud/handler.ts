@@ -124,6 +124,7 @@ import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, ty
 import { type HandlingCount, handlingCountOf, HandlingCursorError, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
+import { type EventPair, eventPairOf, eventSubscribeOf, forwardEvent } from "./doors/install-event.js";
 import { checkTogether, CONFIRM_SIGNATURE, type DraftAt, sendConfirm, TogetherError } from "./signed-together.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting, setPhoneMode, sweepLiveDoors } from "./doors/doors.js";
 import type { EmailProvider } from "./doors/email.js";
@@ -1809,20 +1810,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const events = (taf.knobs?.[String(live)]?.wakes ?? []).filter((t) => t.kind === "app_event");
     const t = /^trg_event_([1-9][0-9]{0,3})$/.test(trigger) ? events[Number(trigger.slice(10)) - 1] : undefined;
     if (!t) throw new HTTPError(409, "that isn't an app event of the live version");
-    let current: Taf | undefined;
-    for (let attempt = 0; attempt < 3 && !current; attempt++) {
-      const cur = await deps.tafs.get(me.tenantID, taf.id);
-      if (!cur) throw new HTTPError(404, "not found");
-      // Checked again on each try: a version applied since the read (applyKnob) means these filters may no longer be the taf's.
-      const still = (cur.knobs?.[String(version)]?.wakes ?? []).filter((x) => x.kind === "app_event")[Number(trigger.slice(10)) - 1];
-      if (cur.knobApplied !== version || !still || !sameAppEvent(still, t)) {
-        throw new HTTPError(409, "the dial changed since it was read: read it again and approve that one");
-      }
-      const kept = (cur.appEvents ?? []).filter((a) => !sameAppEvent(a, t));
-      const next: Taf = { ...cur, appEvents: [...kept, { ...t, subscription }] };
-      if (await deps.tafs.putIf(me.tenantID, next, cur)) current = next;
-    }
-    if (!current) throw new HTTPError(503, "the subscription wasn't recorded: try again");
+    const current = await keepAppEventSubscription(me, taf.id, version, trigger, t, subscription, deps);
     await tellChange(me.tenantID, "taf", taf.id, deps);
     await within(answerAppEventCards(me, current, version, trigger, deps), APP_EVENT_CARDS_MS);
     if (!waitsOnOwner(current.knobs?.[String(version)], current.appEvents, await heardOf(deps, me.tenantID, current.id)).length) await tellCoachListening(me, current, version, deps);
@@ -11230,7 +11218,13 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const carries = !approves(me);
     // A Slack door made by this install (install-door.ts): the pair is checked, and the install's signature with it, before
     // anything else is read or begun. A mismatch refuses the whole install, so no install is ever half-tied to another door.
+    // One pair per install: the signature's `with` holds one subscribe body, a door's or an event's, never both.
+    if (!carries && parseBody(event).door !== undefined && parseBody(event).event !== undefined) {
+      throw new HTTPError(400, "an install carries a door or one app event, not both", { code: "one_pair_per_install" });
+    }
     const pair = carries ? undefined : await doorPairChecked(event, me, taf, n, deps);
+    // The one app event this install carries, checked the same way, and signed with it: so its card isn't a second yes.
+    const heard = carries ? undefined : await eventPairChecked(event, me, taf, n, deps);
     // Asked by a computer: signed and checked now, before anything is read or begun, whatever the install needs after.
     if (!carries) await askedSigned(event, "POST", deps);
     // The draft whose yes is this install's: the one the switch waits for, or the version's own while it's the first time it
@@ -11263,7 +11257,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       // One with a door was signed already, by the approval key, with its door (doorPairChecked): its signature is used once.
       const change = await versionChangeOf(event, me, taf, n, undefined, deps);
       if (weighed) changeWasRead(event, n, state.versions, change);
-      if (!pair) {
+      if (!pair && !heard) {
         await versionSigned(event, me, taf, n, change, deps)
           .catch((err: unknown) => installRefused(err, me, taf, n, pending ? sw : undefined, deps));
       }
@@ -11280,11 +11274,16 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     }
     // The read its check moves to, as the owner was shown it (the switch's check_moved: its tool and grant): carried back, or none.
     let door: Awaited<ReturnType<typeof doorAtInstall>> | undefined;
+    let subscribed: boolean | undefined;
     await goLive(event, me, taf, n, deps, shown, pair ? async () => {
       door = await doorAtInstall(event, me, taf, pair.pair, pair.grants, deps);
       return `This install made its Slack door (${door.link}): tafs_state says how it stands.`;
+    } : heard ? async () => {
+      const out = await eventAtInstall(me, taf, n, heard.pair, heard.wake, deps);
+      subscribed = out.subscribed;
+      return out.line;
     } : undefined);
-    return { live: n, ...(door ? { door } : {}) };
+    return { live: n, ...(door ? { door } : {}), ...(heard ? { event: { trigger: heard.pair.trigger, subscribed: subscribed === true } } : {}) };
   }
   throw new HTTPError(404, "not found");
 }
@@ -12374,6 +12373,78 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
     }
     throw err;
   }
+}
+
+/**
+ * The one app event an install carries (`event: {trigger, grant, subscribe}`, with planque's subscribe signature in
+ * Planque-Subscribe-Signature), checked before anything is made, as a Slack door's is: the pair is one fingerprint over this
+ * install and exactly this subscribe body (checkPair); the body is for an event this version wakes on, through that wake's
+ * connection, with exactly its filters (eventSubscribeOf); the connection is this taf's own, as planque lists it with the
+ * phone's read proof; and KIFF says the install's signature is this person's approval key. One pair per install: a door and
+ * an event together are refused, since the signature's `with` holds one subscribe body. Undefined for an install with none.
+ */
+async function eventPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<{ pair: EventPair; wake: Trigger } | undefined> {
+  const body = parseBody(event);
+  if (body.event === undefined) return undefined;
+  if (!deps.planqueBase) throw new HTTPError(503, "Connect apps isn't set up here");
+  const signature = event.headers?.["kiff-device-signature"] ?? "";
+  try {
+    const pair = eventPairOf(body.event, event.headers?.["planque-subscribe-signature"]);
+    if (!pair) return undefined;
+    const { wake } = eventSubscribeOf(pair, taf.knobs?.[String(n)]?.wakes ?? []);
+    // The door's own pair check, said as the event's: a pair not signed together, or over another body.
+    try {
+      checkPair(pair, { signature }, { base: deps.planqueBase, tenant: me.tenantID });
+    } catch (err) {
+      if (err instanceof PairError) throw new PairError(err.code === "door_pair_unsigned" ? "event_pair_unsigned" : "event_pair_mismatch", "this event isn't the one signed with the install");
+      throw err;
+    }
+    const proof = event.headers?.["planque-device-signature"] ?? "";
+    const grants = await readGrants(deps.planqueBase, me.tenantID, proof, deps.fetch ?? fetch).catch((err: unknown) => {
+      throw err instanceof ApprovalError ? new HTTPError(err.status, err.message) : err;
+    });
+    const g = grants.find((x) => x.id === pair.grant);
+    if (!g || g.request.agent !== taf.kiffAgent) throw new PairError("event_not_own", "an event at install is heard through this taf's own connection");
+    const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+    const ask = kiffAskOf(event);
+    const { slip } = await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+      signed: { method: "POST", uri, body: rawBody(event), signature, ...(ask ? { ask } : {}) } }, "approval").catch((err) => {
+      if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
+      return approvalFailure(err);
+    });
+    if (ask) askChecked.set(event, { ask, slip });
+    console.log(JSON.stringify({ event: "version_install", signed: true, app_event: true, taf: taf.id, n }));
+    return { pair, wake };
+  } catch (err) {
+    if (err instanceof PairError) {
+      console.log(JSON.stringify({ event: "event_pair_refused", code: err.code, taf: taf.id, n }));
+      throw new HTTPError(err.code === "event_pair_invalid" || err.code === "one_pair_per_install" ? 400 : 409, err.message, { code: err.code });
+    }
+    throw err;
+  }
+}
+
+/**
+ * Once the version is live: the app event's subscription forwarded as signed, then recorded on the taf, so its card isn't
+ * asked again (afterInstall reads the record next). One planque refuses (late, replayed, the connection changed), or one that
+ * can't be recorded, leaves the event waiting on its own card, as before: nothing is lost. Its codes are logged, never what
+ * was signed. The answer is whether it's subscribed, and Coach's line for it.
+ */
+async function eventAtInstall(me: KIFFIdentity, taf: Taf, n: number, pair: EventPair, wake: Trigger, deps: Deps): Promise<{ subscribed: boolean; line: string }> {
+  const sent = await forwardEvent(deps.fetch ?? fetch, { base: deps.planqueBase!, tenant: me.tenantID }, pair);
+  const name = (wake.name ?? wake.event ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 100);
+  if ("refused" in sent) {
+    console.log(JSON.stringify({ event: "event_at_install", taf: taf.id, n, subscribed: false, planque: sent.refused }));
+    return { subscribed: false, line: `Its app event (${JSON.stringify(name)}) wasn't subscribed with the install, so its own card asks for it.` };
+  }
+  const kept = await keepAppEventSubscription(me, taf.id, n, pair.trigger, wake, sent.subscription, deps).then(() => true, (err: unknown) => {
+    console.error(`event at install, ${taf.id} v${n}:`, errorKind(err));
+    return false;
+  });
+  console.log(JSON.stringify({ event: "event_at_install", taf: taf.id, n, subscribed: kept }));
+  return kept
+    ? { subscribed: true, line: `Its app event (${JSON.stringify(name)}) was subscribed with the install, on the same yes.` }
+    : { subscribed: false, line: `Its app event (${JSON.stringify(name)}) wasn't recorded with the install, so its own card asks for it.` };
 }
 
 /**
@@ -19838,6 +19909,27 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     return { taf: taf.name, version: n, installed: false, say: `Open ${taf.name} in tafs to finish installing version ${n}.` };
   }
   throw new ToolRefusal(`there is no tool ${name}`);
+}
+
+/**
+ * Records planque's subscription to one of a version's app events on the taf (its `appEvents`), so the dial shows it on and
+ * the taf wakes on that subscription's events: from the owner's approval of its own card (POST …/knob/subscriptions) or the
+ * install that signed it (eventAtInstall). Checked again on each try: a version applied since (applyKnob) means these
+ * filters may no longer be the taf's, and then nothing is recorded. 409 for that; 503 if it can't be written.
+ */
+async function keepAppEventSubscription(me: KIFFIdentity, tafID: string, version: number, trigger: string, t: Trigger, subscription: string, deps: Deps): Promise<Taf> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const cur = await deps.tafs.get(me.tenantID, tafID);
+    if (!cur) throw new HTTPError(404, "not found");
+    const still = (cur.knobs?.[String(version)]?.wakes ?? []).filter((x) => x.kind === "app_event")[Number(trigger.slice(10)) - 1];
+    if (cur.knobApplied !== version || !still || !sameAppEvent(still, t)) {
+      throw new HTTPError(409, "the dial changed since it was read: read it again and approve that one");
+    }
+    const kept = (cur.appEvents ?? []).filter((a) => !sameAppEvent(a, t));
+    const next: Taf = { ...cur, appEvents: [...kept, { ...t, subscription }] };
+    if (await deps.tafs.putIf(me.tenantID, next, cur)) return next;
+  }
+  throw new HTTPError(503, "the subscription wasn't recorded: try again");
 }
 
 /**

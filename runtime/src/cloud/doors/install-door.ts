@@ -29,7 +29,8 @@ export type DoorLink = "door_missing" | "subscription_missing" | "bot_not_in_cha
 
 /** Why a pair is refused before anything is made: the whole install is refused with it. */
 export class PairError extends Error {
-  constructor(readonly code: "door_pair_invalid" | "door_pair_unsigned" | "door_pair_mismatch" | "door_not_in_version" | "door_not_slack_bot" | "door_taken" | "door_not_offered", message: string) {
+  constructor(readonly code: "door_pair_invalid" | "door_pair_unsigned" | "door_pair_mismatch" | "door_not_in_version" | "door_not_slack_bot" | "door_taken" | "door_not_offered"
+    | "event_pair_invalid" | "event_pair_unsigned" | "event_pair_mismatch" | "event_not_woken" | "event_not_own" | "one_pair_per_install", message: string) {
     super(message);
   }
 }
@@ -104,7 +105,7 @@ export function v3Of(header: string): { at: string; signature: string; with: str
  * own message for exactly this subscribe body, at the same signed_at, and planque's header carries that same signature.
  * KIFF then checks the signature itself (checkSigned, the approval key); planque checks its half when it's forwarded.
  */
-export function checkPair(pair: DoorPair, install: { signature: string }, planque: { base: string; tenant: string }): void {
+export function checkPair(pair: Pick<DoorPair, "grant" | "subscribe" | "signature">, install: { signature: string }, planque: { base: string; tenant: string }): void {
   const kiff = v3Of(install.signature);
   const theirs = v3Of(pair.signature);
   if (!kiff || !theirs) throw new PairError("door_pair_unsigned", "the install and its door are signed together, with one fingerprint");
