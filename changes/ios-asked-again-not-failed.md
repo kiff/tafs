@@ -1,0 +1,1 @@
+- **iPhone and iPad:** a card Coach takes back and asks again with a new one reads as tafs cloud says it, folded, and never as an Approve that didn't go through, since nobody pressed it.

@@ -50,6 +50,21 @@ final class ApprovalAnswerTests: XCTestCase {
         }
     }
 
+    /// A card Coach took back and asks again with a new one (tafs cloud's settled `asked again`, or `rules first`) is
+    /// neither approved nor failed, in any language, even where tafs cloud's words beside it still say it didn't go
+    /// through: its person never pressed it, and the card draws tafs cloud's words folded (`AppModel.CardState.askedAgain`).
+    func testACardCoachAskedAgainIsNeitherApprovedNorFailedInAnyLanguage() throws {
+        for (lang, w) in langs {
+            for settled in ["asked again", "rules first"] {
+                let answer = SetupThread.answer(TafsCloud.CardAnswer(words: w.failed, answer: settled), to: try card())
+                XCTAssertEqual(answer?.text, "asked again", "\(lang) \(settled)")
+                XCTAssertEqual(answer?.failed, false, "\(lang) \(settled): never a failed Approve")
+                XCTAssertFalse(readsApproved(answer?.text), "\(lang) \(settled)")
+            }
+        }
+        XCTAssertNil(AppModel.feel(approving: .askedAgain), "nothing plays for a card Coach took back")
+    }
+
     /// With the settled answer, approved, already approved and connected (its Card next) read as done, in any language.
     func testApprovedAlreadyApprovedAndConnectedReadDone() throws {
         for (lang, w) in langs {

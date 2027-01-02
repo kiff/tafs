@@ -52,6 +52,12 @@ final class QuestionCardFoldTests: XCTestCase {
               let live = view.range(of: "card(state, grant)", range: approval.upperBound..<view.endIndex) else { return XCTFail("the approval card's ways") }
         XCTAssertLessThan(back.lowerBound, live.lowerBound, "taken back folds before the live card")
         XCTAssertLessThan(wrote.lowerBound, live.lowerBound, "written past folds before the live card")
+        // A card Coach asked again with a new one folds to tafs cloud's words too, before the live card, never as a
+        // failed Approve.
+        guard let again = view.range(of: "} else if state == .askedAgain, !open {", range: approval.upperBound..<view.endIndex) else {
+            return XCTFail("the approval card's asked-again way")
+        }
+        XCTAssertLessThan(again.lowerBound, live.lowerBound, "asked again folds before the live card")
     }
 
     /// Your brief's next move offers Start only to somebody who may use Coach, or the sample: Start opens Coach with its

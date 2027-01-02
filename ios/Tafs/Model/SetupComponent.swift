@@ -702,6 +702,10 @@ struct SetupThread: Equatable {
         switch stored {
         case "approved", "connected": return "approved"
         case "declined": return "declined"
+        // Coach took it back to put it right, or to show the rules first, and asks again: nothing was approved and nothing
+        // failed, whoever pressed what. tafs cloud's words for it are drawn; never "it didn't go through" (as the Mac's
+        // `ApprovalLines.answer` and tafs cloud's `settledApprovalAnswer`).
+        case "asked again", "rules first": return "asked again"
         default:
             if stored == "already approved" || stored.hasPrefix("already approved:") { return "already approved" }
             if stored.hasPrefix("failed: ") { return stored }
