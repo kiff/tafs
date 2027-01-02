@@ -1626,6 +1626,11 @@ where the draft is read (`KiffClient`), in Coach's chat and in Versions alike: "
 the app." Which lines doesn't matter: KIFF never serves a change it can't say whole, and one that moves a sum retires a Card
 and says it by its new lines. A sheet that would draw nothing (`drawsNothing`: no Card with a line, no line served) gives no
 yes either, the try's, the Install question's and Versions' alike (`drawable`; `VersionTakesAwayTest`).
+Nor does a draft that connects an app without one of KIFF's `connection` lines for each connection (`AgentDraft.connectsUnworded`,
+in `drawable` and in Coach's card's `signable`): KIFF serves no such draft, but where this build can't read the lines it served (a
+group it doesn't know), the Cards' own lines are drawn in their place, and they don't say what the yes connects. The try, the
+Install question, Versions and Coach's card then say "This needs a newer tafs. Open it on another device, or update the app." and
+give no yes, as Needs you does for a computer's ask (`AsksModelTest`).
 
 **An app's event** (`kind: app_event`) waits for the owner while its `approval` is `needed`:
 Approve opens its filters, as tafs cloud gives them, and **Approve with your fingerprint**

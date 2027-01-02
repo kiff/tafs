@@ -43,6 +43,7 @@ class JobOnTheCardTest {
     val d = draft(null, nothing)
     assertNull(d.headline)
     assertTrue("a job is signed that nothing draws", d.jobUnshown)
+    assertFalse("and Coach's card gives no yes over it", d.signable)
     assertTrue(draft(nothing, nothing).jobUnshown)
   }
 
@@ -56,8 +57,11 @@ class JobOnTheCardTest {
   /** Each card with Approve waits on it, and the one view of a draft's lines draws the headline, once. */
   @Test fun everyCardWithApproveWaitsForTheJobToShow() {
     val coach = File("src/main/kotlin/bot/tafs/app/views/CoachViews.kt").readText()
-    assertTrue(coach.contains("draftRead = draft != null && !draft.jobUnshown"))
-    assertTrue(coach.contains("enabled = !busy && draft?.jobUnshown != true"))
+    // Coach's card waits on `signable`, which holds the job's check and the connections' (AgentDraft.signable).
+    assertTrue(coach.contains("draftRead = draft != null && draft.signable"))
+    assertTrue(coach.contains("enabled = !busy && draft?.signable != false"))
+    val model = File("src/main/kotlin/bot/tafs/app/kiff/Versions.kt").readText()
+    assertTrue(model.contains("val signable: Boolean get() = !jobUnshown && !connectsUnworded"))
     assertEquals(2, Regex("""jobUnshown\) DraftNotRead|jobUnshown -> DraftNotRead""").findAll(coach).count())
     val versions = File("src/main/kotlin/bot/tafs/app/views/VersionViews.kt").readText()
     assertTrue(versions.contains("if (titled) draft.headline?.let"))
