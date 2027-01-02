@@ -786,8 +786,10 @@ keeps unchanged, keeps its own panel and place, and the Cards it removes follow,
 Windows': when the draft carries KIFF's lines by category (`category_lines`), the sheet draws them as the approval card does
 (`MayDoLinesView`), and each Card's own lines only where it carries none, with no struck-through panel for a Card it takes
 away (read alone, that panel said a limit that went with the Card staying was gone, and what stayed as going). Install
-takes no yes over a sheet whose Cards weren't read, that would draw nothing, or that takes a Card away with none of KIFF's
-lines (`AgentDraft.versionInstallable`). A trial's sheets keep `DraftCardsView` as before. Tests: `VersionSheetLinesTests`.
+takes no yes over a sheet whose Cards weren't read, that would draw nothing, that takes a Card away with none of KIFF's
+lines, or whose one yes connects an app or a site without KIFF's own line for each connection (`category: "connection"`,
+`AgentDraft.connectionsNamed`, as a computer's ask holds it), since each Card's own lines don't say what's connected
+(`AgentDraft.versionInstallable`). A trial's sheets keep `DraftCardsView` as before. Tests: `VersionSheetLinesTests`.
 
 ## Home's line
 
@@ -2262,6 +2264,26 @@ Installing a version with no Card to confirm used to ask Face ID every time, for
   - every other `change` signs the POST;
   - the lenient read;
   - the signed request carries the check, and a signed install sends exactly the bytes it signed (JSONEncoder doesn't promise the same key order twice, so the body is never encoded again).
+
+## The event at install
+
+A version that wakes on an app event still waiting for its yes gets it subscribed under the install's own Face ID, so its card
+on the dial asks nothing more (docs/doors.md, "An app event at install"), as on Android.
+
+- **Which event** (`AppModel.eventToCarry`): only on an install with no Card draft that isn't a tap, where the approval key signs
+  the POST anyway. The version's dial must have one app event whose approval is `needed`, its stop a well-formed `trg_event_<n>`,
+  heard through this taf's own connected grant with an account. Only an event the version brings or changes is carried: one the
+  live dial already wakes on, the same through the same connection with the same filters, keeps its own card, since a Face ID
+  never signs what the change's card didn't show. None, more than one, or a dial that can't be read: the install goes as before.
+- **One Face ID for both** (`signLive(carrying:)`): the install (`kiff.request.v1`) and planque's subscribe (`planque.request.v1`)
+  are built with one `signed_at`, and the approval key signs both hashes once (`kiff.requests.v1`). The POST carries
+  `event: {trigger, grant, subscribe}` with planque's body as its UTF-8 text, the bytes hashed, under `KIFF-Device-Signature`
+  (`v3`, with the subscribe's hash), `Planque-Subscribe-Signature` (with the install's hash and this device) and planque's read
+  proof. The phone doesn't call planque: tafs cloud forwards the subscription as signed.
+- **Refused:** a 400 or 409 `event_…` or `one_pair_per_install` made nothing, so the install is asked once more on its own, and
+  the event waits on its own card. Any other refusal says so, and nothing is sent again.
+- **The answer:** `event: {trigger, subscribed}` is read only with a non-blank trigger and a real boolean (`LiveAnswer.event`).
+- **Tests** (`InstallEventTests`): which event is carried, each case; the body and its bytes; planque's two headers; the refusal codes; the answer.
 
 ## Account › Brand: changing the kit
 

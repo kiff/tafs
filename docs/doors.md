@@ -491,8 +491,9 @@ reads the account's connections with it and makes the door only on the taf's own
 `not_slack_bot`; planque unread is 502. Then, in Doors, add a Slack door on one of its channels. A message
 there is handed over by planque, and the taf works it like any door's. The app subscribes the channel in planque first (signed), then adds the door with `{app: "slack", grant, channel, trigger}`, `trigger` being planque's subscription id; the door gives `grant`, `channel` and `trigger` back, so removing it deletes that subscription too.
 
-**Which app sends which pair:** Android sends an app event at install (below, docs/android-app.md, "The event at install"). No app
-sends a door's pair yet, so a door is still added in Doors after the install, and the iPhone and iPad send neither yet.
+**Which app sends which pair:** Android, the iPhone and the iPad send an app event at install (below; docs/android-app.md, "The
+event at install"; docs/ios-app.md, "The event at install"). No app sends a door's pair yet, so a door is still added in Doors
+after the install.
 
 **A door made at install.** A version that wakes on an event planque serves as a door (its event listing says `door: true`)
 gets its door from the person's install, not from a second add in Doors. The app reads the channel from the taf's bot

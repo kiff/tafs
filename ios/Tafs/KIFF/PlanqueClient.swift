@@ -961,15 +961,39 @@ final class PlanqueClient {
     /// account and event. No device-specific filters or defaults are added.
     func subscribe(grantID: String, account: String, slug: String, config: [String: JSONValue],
                    signedBy: (@MainActor (Data) throws -> String)? = nil) async throws -> String {
-        struct Body: Encodable { let account: String; let slug: String; let config: [String: JSONValue] }
         struct Response: Decodable { let id: String?; let trigger: String? }
-        let body = try JSONEncoder().encode(Body(account: account, slug: slug, config: config))
+        let body = try Self.subscribeEventBody(account: account, slug: slug, config: config)
         let data = try await raw("POST", "grants/\(escaped(grantID))/triggers", body: body, signer: signedBy)
         let response = try KIFFClient.decoder.decode(Response.self, from: data)
         guard let id = response.id ?? response.trigger, !id.isEmpty else {
             throw PlanqueError.server(status: 502, message: Words.Setup.Knob.noSubscription)
         }
         return id
+    }
+
+    /// planque's app-event subscribe body (`{account, slug, config}`), encoded once, so the hash signed is the hash of
+    /// what's sent: the server's filters as they are, with no filter or default of this phone's.
+    static func subscribeEventBody(account: String, slug: String, config: [String: JSONValue]) throws -> Data {
+        struct Body: Encodable { let account: String; let slug: String; let config: [String: JSONValue] }
+        return try JSONEncoder().encode(Body(account: account, slug: slug, config: config))
+    }
+
+    /// planque's own message for subscribing `grantID` with `body` at `signedAt` (`planque.request.v1`), whose SHA-256
+    /// goes into `kiff.requests.v1` beside an install's: the install carries the subscription, and tafs cloud forwards it
+    /// as signed, so this phone doesn't call planque for it.
+    func subscribeEventMessage(grantID: String, body: Data, signedAt: String) throws -> Data {
+        guard let tenant else { throw PlanqueError.notSigning }
+        return try preparedMessage(tenant: tenant, path: "grants/\(escaped(grantID))/triggers", body: body, signedAt: signedAt)
+    }
+
+    /// planque's header for a request signed together with another and carried by tafs cloud
+    /// (`Planque-Subscribe-Signature`): the approval key's one signature over both hashes, the other request's hash, and
+    /// this device's id, as a request signed together here sends it.
+    func togetherHeader(signedAt: String, signature: String, with other: String) async throws -> String {
+        guard tenant != nil else { throw PlanqueError.notSigning }
+        if deviceID == nil, let load = deviceLoader { deviceID = await load() }
+        guard let device = deviceID else { throw PlanqueError.noDevice }
+        return "\(RequestsTogether.header(signedAt: signedAt, signature: signature, with: other)),d=\(device)"
     }
 
     /// Stops a trigger: planque turns its delivery off, then removes it upstream.

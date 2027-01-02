@@ -6846,6 +6846,8 @@ final class AppModel: ObservableObject {
         var signedLive: TafsCloud.SignedLive?
         // Installed on a plain tap, unsigned (`change.installsOnTap`).
         var tapped = false
+        // The one app event this install carries under its Face ID (docs/doors.md, "An app event at install"), if any.
+        var carriedEvent: CarriedEvent?
         changedVersionCards[tafID] = nil
         // Begun before any Card changes, with the draft tafs cloud prepared: from here
         // nothing of the taf runs. Again for a switch under way is the same switch.
@@ -6860,8 +6862,34 @@ final class AppModel: ObservableObject {
         let moved = kept.checkMoved
         /// The approval key signs the POST that makes it live, behind Face ID or Touch ID. False when the owner backed
         /// out: the switch it began is dropped, and the taf runs again as it was.
-        func signLive() async -> Bool {
+        ///
+        /// `carrying`: the one app event the install subscribes, signed with it under the same Face ID. The install
+        /// (`kiff.request.v1`) and planque's subscribe (`planque.request.v1`) are built here with one `signed_at`, and the
+        /// approval key signs both hashes once (`kiff.requests.v1`), as a Chrome's pairing is. tafs cloud checks the pair
+        /// before anything is made and forwards the subscription as signed; planque's read proof, under the same step, lets
+        /// it check the connection is this taf's own.
+        func signLive(carrying carried: CarriedEvent? = nil) async -> Bool {
             do {
+                if let carried {
+                    let subscribe = try PlanqueClient.subscribeEventBody(account: carried.account, slug: carried.event, config: carried.config)
+                    let request = try cloud.liveRequest(c.id, version: version.n, check: moved,
+                                                        event: .init(trigger: carried.trigger, grant: carried.grant, subscribe: subscribe))
+                    planque.tenant = tenant
+                    let signedAt = SigningTime.next()
+                    let installHash = RequestsTogether.hash(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: request.path,
+                                                                                      body: request.body, signedAt: signedAt))
+                    let subscribeHash = RequestsTogether.hash(try planque.subscribeEventMessage(grantID: carried.grant, body: subscribe,
+                                                                                                signedAt: signedAt))
+                    let signature = try await signer.signApproval(RequestsTogether.message(tenant: tenant, signedAt: signedAt, installHash, subscribeHash),
+                                                                  reason: Words.Version.Prompt.use(n: "\(version.n)", taf: "\(taf.name)"))
+                    guard gen == accountGeneration else { return false }
+                    let together = try await planque.togetherHeader(signedAt: signedAt, signature: signature, with: installHash)
+                    let proof = try await planque.grantsReadProof { try signer.signConfirmed($0) }
+                    signedLive = TafsCloud.SignedLive(path: request.path, body: request.body,
+                                                      signature: RequestsTogether.header(signedAt: signedAt, signature: signature, with: subscribeHash),
+                                                      headers: ["Planque-Subscribe-Signature": together, "Planque-Device-Signature": proof])
+                    return true
+                }
                 let request = try cloud.liveRequest(c.id, version: version.n, check: moved)
                 let signature = try await signDoorRequest(method: "POST", path: request.path, body: request.body,
                                                           reason: Words.Version.Prompt.use(n: "\(version.n)", taf: "\(taf.name)"))
@@ -6950,8 +6978,12 @@ final class AppModel: ObservableObject {
             tapped = true
         } else {
             // No Card to confirm and not a tap: the approval key signs the POST that makes it live, behind Face ID or
-            // Touch ID, and tafs cloud asks KIFF whether this phone signed it, as for a removal.
-            guard await signLive() else { return false }
+            // Touch ID, and tafs cloud asks KIFF whether this phone signed it, as for a removal. The one app event the
+            // version brings, still waiting for its yes, goes with it under the same Face ID, so its card asks nothing
+            // more; none, or more than one, and it goes as before.
+            carriedEvent = await eventToCarry(tafID, version: version.n)
+            guard gen == accountGeneration else { return false }
+            guard await signLive(carrying: carriedEvent) else { return false }
         }
         guard gen == accountGeneration else { return false }
         var live: TafsCloud.LiveAnswer?
@@ -6960,6 +6992,15 @@ final class AppModel: ObservableObject {
             live = try await cloud.makeLive(c.id, version: version.n, check: moved, signed: signedLive)
         } catch let e as TafsCloud.CloudError where tapped && signedLive == nil && e.status == 403 && e.code == "signature_required" {
             // A tap install tafs cloud wants signed after all: Face ID, then the signed POST once. Never sent unsigned again.
+            guard gen == accountGeneration, await signLive(), gen == accountGeneration else { return false }
+            do { live = try await cloud.makeLive(c.id, version: version.n, check: moved, signed: signedLive) } catch {
+                guard gen == accountGeneration else { return false }
+                versionErrors[tafID] = Words.Version.notLive(n: "\(version.n)", why: "\(error.localizedDescription)")
+                return false
+            }
+        } catch let e as TafsCloud.CloudError where carriedEvent != nil && Self.carriedPairRefused(e) {
+            // tafs cloud refuses the whole install when the pair doesn't hold (`event_…`, `one_pair_per_install`): nothing
+            // was made, so the install is asked once more on its own, and the event waits on its own card, as before.
             guard gen == accountGeneration, await signLive(), gen == accountGeneration else { return false }
             do { live = try await cloud.makeLive(c.id, version: version.n, check: moved, signed: signedLive) } catch {
                 guard gen == accountGeneration else { return false }
@@ -6990,6 +7031,53 @@ final class AppModel: ObservableObject {
             await answer(answering, with: .approveOnce, confirmed: signedLive != nil || cardSigned, installed: true)
         }
         return gen == accountGeneration
+    }
+
+    /// Whether tafs cloud refused an install for the app event it carried (400 or 409 with `event_…` or
+    /// `one_pair_per_install`): nothing was made, and the install goes again on its own. Any other refusal is said.
+    nonisolated static func carriedPairRefused(_ e: TafsCloud.CloudError) -> Bool {
+        guard e.status == 400 || e.status == 409, let code = e.code else { return false }
+        return code.hasPrefix("event_") || code == "one_pair_per_install"
+    }
+
+    /// The one app event an install carries (docs/doors.md, "An app event at install"): its stop on the dial, its
+    /// connection, the account it's heard on, its event and its filters, as the version's dial serves them.
+    struct CarriedEvent: Equatable {
+        let trigger: String
+        let grant: String
+        let account: String
+        let event: String
+        let config: [String: JSONValue]
+    }
+
+    /// Which app event version `n` carries at install, from its dial and the live one, as Android's `eventToCarry`:
+    /// the one app event still waiting for its yes (`needed`), its stop a well-formed `trg_event_<n>`, heard through this
+    /// taf's own connected grant with an account. Only one the version brings or changes is carried: one the live dial
+    /// already wakes on, the same through the same connection with the same filters, is a line the change's card needn't
+    /// draw, and a Face ID never signs what its card didn't show; that one keeps its own card. None, or more than one:
+    /// nothing is carried, and the install goes as before.
+    nonisolated static func eventToCarry(version: TafsCloud.Knob, live: TafsCloud.Knob, grants: [PlanqueClient.Grant],
+                                         agent: String) -> CarriedEvent? {
+        let waiting = version.wakes.filter { $0.kind == "app_event" && $0.approval?.state == "needed" }
+        guard waiting.count == 1, let item = waiting.first, let approval = item.approval,
+              item.id.range(of: #"^trg_event_[1-9][0-9]{0,3}$"#, options: .regularExpression) != nil,
+              !approval.event.isEmpty else { return nil }
+        let unchanged = live.wakes.contains { w in
+            guard w.kind == "app_event", let a = w.approval else { return false }
+            return a.grant == approval.grant && a.event == approval.event && a.config == approval.config
+        }
+        guard !unchanged,
+              let grant = grants.first(where: { $0.id == approval.grant && $0.connected && $0.request.agent == agent }),
+              let account = grant.account, !account.isEmpty else { return nil }
+        return CarriedEvent(trigger: item.id, grant: approval.grant, account: account, event: approval.event, config: approval.config)
+    }
+
+    /// The app event version `n` of this taf carries at install, read now from both dials: none when this phone can't
+    /// sign planque's half, or either dial can't be read.
+    func eventToCarry(_ tafID: UUID, version n: Int) async -> CarriedEvent? {
+        guard mode == .kiff, sessionHasKey, planqueReady, let c = cloudTaf(for: tafID), let agent = c.kiffAgent, !agent.isEmpty else { return nil }
+        guard let version = try? await cloud.knob(c.id, version: n), let live = try? await cloud.knob(c.id) else { return nil }
+        return Self.eventToCarry(version: version, live: live, grants: grants, agent: agent)
     }
 
     /// Coach's held install of version `n` of this taf, if KIFF holds one: matched on KIFF's own record of the held call,
