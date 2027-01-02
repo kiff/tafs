@@ -10814,8 +10814,12 @@ export async function sweepConsent(deps: Deps): Promise<Array<{ tenant: string; 
   return out;
 }
 
-/** How long a person's message waits for KIFF's count of the account's people: past it, the count isn't said. */
-const PEOPLE_READ_MS = 1500;
+/**
+ * How long a person's message waits for KIFF's count of the account's people: past it, the count isn't said, and they're
+ * never counted alone. KIFF answers it in about 0.2 s; the bound is wide because tafs cloud runs one thread, and a short
+ * one raced beside the chat's other reads counted a one-person account as several (2 Jan: a typed answer lost).
+ */
+const PEOPLE_READ_MS = 6000;
 
 /**
  * Whether the person is the only one on the account (onlyMember), for their message to a taf (RunAt.onePerson). False when it
@@ -10824,7 +10828,13 @@ const PEOPLE_READ_MS = 1500;
  * alone; when they can't be taken out, the run doesn't start.
  */
 async function onePerson(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<boolean> {
-  const one = await within(onlyMember(me.subject, bearer(event), deps.fetch, deps.kiffBase), PEOPLE_READ_MS).catch(() => undefined);
+  const began = Date.now();
+  // Couldn't be read (late or failed) is told apart from several in the log, and is never alone: it fails closed.
+  const unread = (why: string) => { console.log(JSON.stringify({ event: "people_unread", why, ms: Date.now() - began })); return undefined; };
+  // within gives undefined past its bound, onlyMember never does: so undefined is a read that came too late.
+  const one = await within(onlyMember(me.subject, bearer(event), deps.fetch, deps.kiffBase), PEOPLE_READ_MS)
+    .then((v) => v ?? unread("late"), (err: unknown) => unread(err instanceof KIFFError ? `kiff_${err.status}` : errorKind(err)));
+  if (one !== undefined) console.log(JSON.stringify({ event: "people_read", alone: one, ms: Date.now() - began }));
   if (taf.job === SETUP_JOB) {
     if (one !== undefined) peopleTold.set(me, one);
     return false;
@@ -10870,6 +10880,29 @@ async function questionWaiting(tenant: string, taf: Taf, answers: { run: string;
   return q && q.reply === true && cardWaits(r, q) && Date.parse(q.expires) > now ? { session: r.session, call: q.call_id } : undefined;
 }
 
+/** How many of a taf's runs not ended are read for a question its person's line may answer. */
+const WAITING_RUNS_READ = 10;
+
+/**
+ * The question a line its person typed answers, when their app names none: the newest of this taf's runs that nobody asked
+ * for (its timetable's or an app event's) whose own question still waits, as questionWaiting reads it. Decided here once,
+ * for every app and version, so a line under a question reaches the run that asked whatever an app drew after it (2 Jan:
+ * the run's own message after its question, and the line went to a new turn). None where none waits, or runs can't be read.
+ */
+async function newestQuestion(tenant: string, taf: Taf, deps: Deps): Promise<{ run: string; card: string; session: string; call: string } | undefined> {
+  const runs = await deps.agents.runs(tenant, taf.id, true, WAITING_RUNS_READ).catch(() => [] as Run[]);
+  const waiting = runs.filter((r) => r.status === "PAUSED" && (r.trigger === "schedule" || r.trigger === "event") && !r.requester)
+    .sort((a, b) => Date.parse(b.updated ?? b.created) - Date.parse(a.updated ?? a.created));
+  for (const r of waiting) {
+    const full = await deps.agents.getRun(tenant, taf.id, r.id).catch(() => undefined);
+    const asked = [...(full?.requirements ?? [])].reverse().find((q) => q.kind === "card" && q.reply === true && typeof (q.input as { id?: unknown } | undefined)?.id === "string");
+    const card = asked ? (asked.input as { id: string }).id : undefined;
+    const at = card ? await questionWaiting(tenant, taf, { run: r.id, card }, deps) : undefined;
+    if (card && at) return { run: r.id, card, ...at };
+  }
+  return undefined;
+}
+
 async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
   await requireAIConsent(event, me, deps);
   const own = ownCredits(event, me, taf, deps);
@@ -10882,13 +10915,17 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   // (`answers`), goes to that run as the question's answer in their words: the answer lands where it was asked, and the
   // card ends answered. Only for the one person on the account (RunAt.onePerson), never with files, and only while that
   // card is the one still waiting; anything else goes to the live chat as before, with the card left as it was.
-  const answers = answersOf(parseBody(event));
-  if (answers && at.live && one && !attached.length && taf.job !== SETUP_JOB) {
-    const asked = await questionWaiting(me.tenantID, taf, answers, deps);
+  // With no card named, the newest question of this taf's that still waits takes it (newestQuestion): the server decides,
+  // whatever each app drew after the question. Only ever for the one person on the account, so the words are always theirs.
+  const named = answersOf(parseBody(event));
+  let answered: { run: string; card: string } | undefined;
+  if (at.live && one && !attached.length && taf.job !== SETUP_JOB) {
+    const asked = named ? await questionWaiting(me.tenantID, taf, named, deps).then((q) => q && { ...named, ...q }) : await newestQuestion(me.tenantID, taf, deps);
     if (asked) {
       delete at.live;
       at.session = asked.session;
       at.answersCard = asked.call;
+      answered = { run: asked.run, card: asked.card };
     }
   }
   // The watch's ask (`notify`) never joins: it follows the run it started to its answer.
@@ -10917,7 +10954,10 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   if (read) await keepPageRead(me, run.id, read, deps);
   // A run from before this send: the words answered a card that waited there.
   await (startedBy(run, began) ? tellTafChat(me.tenantID, me.subject, taf, deps) : tellOwnChange(me.tenantID, me.subject, taf.id, deps));
-  return { session: run.session, new_session: newSession(at, run), run: run.id, message: { id: inputID(run.id), at: run.created, ...(read ? { reading: read } : {}) } };
+  // Which question the line was taken for, so the app can say so under it: only where it went there (not moved to the chat
+  // by a card that stopped waiting meanwhile, startOrLive).
+  const took = answered && run.session === at.session ? { answers: answered } : {};
+  return { session: run.session, new_session: newSession(at, run), run: run.id, message: { id: inputID(run.id), at: run.created, ...(read ? { reading: read } : {}) }, ...took };
 }
 
 /**

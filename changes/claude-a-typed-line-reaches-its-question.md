@@ -1,0 +1,1 @@
+- A line a person types in their taf's chat while the taf's question waits reaches that question, even where their app named none: tafs cloud takes it for the newest question still waiting, on an account of one person, and says which. Whether the person is alone is no longer raced against a short timer, and a count that can't be read is never taken as alone, and is logged.

@@ -8623,7 +8623,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   // A line typed under a taf's question drawn by its timetable's run is that question's answer, so it goes to that run, and
   // not to a new chat that never saw the question: only with the card the person's app drew above it (`answers`), only for
   // the one person on the account, and only while that card is the one still waiting.
-  it("sends a line typed under a timetable run's question to that run, naming the card, for the one person on the account", async () => {
+  it("sends a line typed under a timetable run's question to that run, the card named or, with none, its newest question that waits, for the one person on the account", async () => {
     const ana = { subject: ME.subject, status: "active" };
     const bo = { subject: "u_bo", status: "active" };
     const stay = { call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" };
@@ -8633,7 +8633,13 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const cases: Array<[string, unknown[], Array<Record<string, unknown>>, unknown, string | undefined, Record<string, unknown>?]> = [
       ["its question waits", [ana], [run()], saw, "sess_q"],
       ["an app event's run", [ana], [run({ trigger: "event" })], saw, "sess_q"],
-      ["no card drawn above the line", [ana], [run()], undefined, undefined],
+      // With no card named, the server takes the newest question of the taf's that still waits (2 Jan: an app named none,
+      // since the run wrote a message after its question, and the line was lost to a new turn).
+      ["no card named: the newest question that waits takes it", [ana], [run()], undefined, "sess_q"],
+      ["no card named, on an account of two people", [ana, bo], [run()], undefined, undefined],
+      ["no card named, with files", [ana], [run()], undefined, undefined, { attachments: ["att_" + "0".repeat(31) + "1"] }],
+      ["no card named, and no question waits", [ana], [run({}, { answered: "2026-12-31T00:00:00Z" })], undefined, undefined],
+      ["no card named, and the run is a person's own", [ana], [run({ requester: { kind: "member", id: ME.subject } })], undefined, undefined],
       ["two people on the account", [ana, bo], [run()], saw, undefined],
       ["the card replaced before the line was sent", [ana], [run({}, { answered: "2026-12-31T00:00:00Z" }, [{ ...stay, call_id: "q2", input: { type: "ask_owner", id: "which" } }])], saw, undefined],
       ["a card that isn't the taf's question", [ana], [run({}, { reply: undefined })], saw, undefined],
@@ -8656,6 +8662,39 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         }) as typeof fetch };
       await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "She's staying. Go ahead.", ...(answers ? { answers } : {}), ...(extra ?? {}) }, deps });
       expect(at.map((a) => [a.session, a.live, a.answersCard]), name).toEqual([session ? [session, undefined, "q1"] : [undefined, true, undefined]]);
+    }
+  });
+
+  // The server says which question it took the line for, so the app can show it under the line; and a count of the account's
+  // people that can't be read is never "alone", so nothing is taken for an answer on a guess, and the log says which.
+  it("says which question it took a line for, and takes none where the account's people can't be counted", async () => {
+    for (const [name, members, took] of [["counted alone", "ok", true], ["KIFF answering 500", "fail", false], ["KIFF never answering", "hang", false]] as const) {
+      const w = world();
+      const base = depsOf(w);
+      // The timetable's run, in a session of its own as kiff/agents keeps it, paused on its question.
+      const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+      Object.assign(w.agents.runs.find((r) => r.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+        requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+      const logs: string[] = [];
+      const log = vi.spyOn(console, "log").mockImplementation((s: unknown) => { logs.push(String(s)); });
+      if (members === "hang") vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const deps = { ...base,
+        fetch: (async (url: string, init?: RequestInit) => {
+          if (!String(url).endsWith("/v1/tenant/members")) return (base.fetch as typeof fetch)(url, init);
+          if (members === "fail") return new Response("{}", { status: 500 });
+          if (members === "hang") return new Promise<Response>(() => undefined);
+          return new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 });
+        }) as typeof fetch };
+      const sending = call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "She's staying." }, deps });
+      if (members === "hang") await vi.advanceTimersByTimeAsync(7000);
+      const sent = await sending;
+      vi.useRealTimers();
+      log.mockRestore();
+      expect(sent.status, name).toBeLessThan(300);
+      expect(sent.body.answers, name).toEqual(took ? { run: q, card: "stay" } : undefined);
+      expect(logs.some((l) => l.includes(took ? '"event":"people_read"' : '"event":"people_unread"')), name).toBe(true);
+      // The line goes to the run as words alone: no card's approval is answered, and whatever KIFF holds stays held.
+      expect(w.agents.calls.filter((c) => /^answer(Card|Result)/.test(c)), name).toEqual([]);
     }
   });
 

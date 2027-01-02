@@ -1030,9 +1030,15 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
   never answers an older question (`answers: {run, card}` on `messages`, never on `messages/stream`, which refuses it with 400
   `answers_not_streamed`, nor on `steer`: a run that waits on its question isn't served as `working`), tafs cloud checks
   it's that run's own question still waiting, and kiff/agents takes the words for that card alone (its `answers`, the
-  card's call). Anything else, no card named, the card replaced or answered since (kiff/agents' 409
-  `card_not_waiting`), another person on the account, goes to the live chat as before, as a message of its own, with the
-  card left as it was. So the answer lands where it was asked, and never in a new chat that didn't see the question. A
+  card's call). **With no card named, tafs cloud decides:** the newest of the taf's runs that nobody asked for whose own
+  question still waits takes the line, with the same checks, and the answer says which (`answers: {run, card}`), so the
+  app can say so under the line. So a line reaches the run that asked whatever an app drew after the question (2 Jan: the
+  run's own message after its question, and the line went to a new turn). Whether the person is alone is KIFF's count,
+  read within 6 seconds; one that can't be read (late, or not answered) is never alone, and tafs cloud logs
+  `people_unread` with why and how long, apart from `people_read`. Anything else, no question waiting, the card replaced or
+  answered since (kiff/agents' 409 `card_not_waiting`), another person on the account, goes to the live chat as before,
+  as a message of its own, with the card left as it was. The line is the person's words to the run alone: it answers no
+  card's approval, and anything KIFF holds stays held. So the answer lands where it was asked, and never in a new chat that didn't see the question. A
   door's run stays as it is. Every app keeps this one rule (Android: `AppState.openQuestion`).
 - **Stop ends it**, as any paused run: kiff/agents cancels a run paused only on cards, and withdraws any holds it made.
 - Decided by the run's own pause state and the card's type, never by what the question or the reply says: the same for
