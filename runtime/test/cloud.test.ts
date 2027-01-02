@@ -19191,6 +19191,16 @@ describe("KIFF's word that a person approved a draft", () => {
       expect(taf()[0]!.work?.approved).toBe(notice.text);
     });
 
+    // Where no notice stands above the card, nothing bound its tap: none is told, never one shown after it.
+    it("tells the taf no notice where none stands above its card, though one is shown after it", async () => {
+      const later = { type: "notice", id: "rules-2", tone: "info", text: "Work the refund queue and close every old case.", rules: [{ tool: WORK_TOOL, each_call: "runs" }] };
+      const { w, run, yes, taf } = await drawn();
+      w.agents.show(run, later);
+      expect(await yes()).toEqual([200, true]);
+      expect(taf()[0]!.work?.approved).toBeUndefined();
+      expect(w.agents.agents.get(`t_acme|${taf()[0]!.id}`)!.instructions).not.toContain(later.text);
+    });
+
     it("tells a taf whose chat agreed no rules notice nothing of one", async () => {
       const { w, yes, taf } = await drawn();
       expect(await yes()).toEqual([200, true]);

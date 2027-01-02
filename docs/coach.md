@@ -1107,7 +1107,7 @@ paragraph naming the four old ones "only" (29 Nov). A starter job's taf takes no
 **What its person approved** (a taf with its own job): the rules notice's `text` that their yes
 was bound to, "the job as the owner would tell it", is told to the taf whole and as written, as
 its own paragraph after the job line: "What your person approved, as they read it when they said
-yes: …". A whole card's is the notice above that card in its chat. A result's, and a change's, is
+yes: …". A whole card's is the notice above that card in its chat, and where none stands above it, none: never one shown after it. A result's, and a change's, is
 the notice its chat agreed, the one its rules are read from, and a change with no draft of its own
 agreed nothing there, so it keeps its base's. It's only ever a notice its person read: a field a
 result or an app names itself is never taken for it. tafs cloud keeps each version's

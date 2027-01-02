@@ -21531,7 +21531,7 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
     const came = askedAgain(card.taf.agent !== undefined && card.taf.agent !== approved.agent
       ? sentBack(r.id, "another_agent", ANOTHER_AGENT)
       : misfit ? sentBack(r.id, "check_misfit", misfit)
-      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent }, tafs, deps, at.connects, approvedJobIn(events, at.session, at.seq)).catch((err: unknown) => {
+      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent }, tafs, deps, at.connects, approvedJobIn(events, at.session, at.seq) ?? null).catch((err: unknown) => {
         // KIFF tells the yes again each minute, which connects an app that was down for a moment. Past its first hour the next
         // failing try is its last, as a hand-over's is: its person is told which app, and asked again.
         if (!(err instanceof HTTPError && err.extra?.code === "apps_not_connected" && now.getTime() - Date.parse(approved.at ?? "") >= HANDOVER_FIRST_HOUR_MS)) throw err;
@@ -21991,8 +21991,11 @@ function faultsWithin(faults: string[]): string {
 }
 
 /** `connect`: the taf's draft names apps, which its own key connects as it's claimed (allConnected). */
-/** `approvedJob`: a whole card's, the notice above it (makeApproved); with none, the notice its chat agreed. Never a result's own words. */
-async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps, connect?: boolean, approvedJob?: string): Promise<ResultOutcome> {
+/**
+ * `approvedJob`: a whole card's, the notice above it (makeApproved), or null where none stands above it, which is none and never
+ * the chat's newest, since no notice bound its tap; left out, for a result, the notice its chat agreed. Never a result's own words.
+ */
+async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps, connect?: boolean, approvedJob?: string | null): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
   const made = tafs.find((t) => t.kiffAgent && t.kiffAgent === taf.agent && !t.removing);
   // A taf that existed before this run isn't this result's to make: what the result changes (its schedule, its check, its
@@ -22033,7 +22036,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, async () => makeTaf({ ...resultBody({ ...taf, owner_lang: await toldIn(tenant, r.session, taf.owner_lang, deps) }),
       // What its person approved: a whole card's own, the notice above it (makeApproved); a result's, the one its chat agreed.
       // Only ever a notice its person read, beside the result's body: a field the result names itself is never taken for it.
-      ...withApprovedJob(approvedJob ?? await approvedJobOfChat(me, r.session, deps)) }, me, deps, undefined, undefined, words, each, r.id, undefined, connect));
+      ...withApprovedJob(approvedJob === null ? undefined : approvedJob ?? await approvedJobOfChat(me, r.session, deps)) }, me, deps, undefined, undefined, words, each, r.id, undefined, connect));
     const id = (out.taf as { id: string }).id;
     // Its name was kept for a setup that had stopped partway: the taf says it now.
     if (taf.agent) await deps.coach?.remove(halfMadeKey(tenant, taf.agent)).catch(() => undefined);
