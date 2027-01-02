@@ -667,12 +667,15 @@ export const CUSTOM = "custom";
  * words. Its schedule is the taf's own, so `cron` is empty: a job of its own says when it runs
  * when it starts, or works from its chat.
  */
-export function ownJob(own: { name: string; summary: string; kickoff: string; instructions?: string; sources?: Source[]; disclose?: Job["disclose"]; writesFor?: string }): Job {
+export function ownJob(own: { name: string; summary: string; approved?: string; kickoff: string; instructions?: string; sources?: Source[]; disclose?: Job["disclose"]; writesFor?: string }): Job {
   const summary = own.summary.trim();
+  // The job as its person read it on the notice their yes agreed to, whole and as written: what Coach wrote for the taf is
+  // another writing of it, and a promise that stood only on the notice never reached the taf (1 Jan: a section to make).
+  const approved = own.approved?.trim();
   const how = own.instructions?.trim();
   return {
     id: CUSTOM, name: own.name, summary, kickoff: own.kickoff, cron: "",
-    instructions: [summary ? `What this job does: ${summary}` : "", how, sourceLines(own.sources)].filter(Boolean).join("\n\n")
+    instructions: [summary ? `What this job does: ${summary}` : "", approved ? `What your person approved, as they read it when they said yes: ${approved}` : "", how, sourceLines(own.sources)].filter(Boolean).join("\n\n")
       || `You do this job for the company: ${own.name}.`,
     // Where the AI disclosure goes in its calls that write outside, as Coach named it (kiff/tafs#476, gap 9).
     ...(own.disclose?.length ? { disclose: own.disclose } : {}),

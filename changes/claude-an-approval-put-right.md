@@ -1,1 +1,2 @@
 - An approval card sent back to Coach to be put right, before anybody pressed it or after a yes that couldn't make its taf, no longer reads "Approve · it didn't go through". It says that the card went back to Coach to be put right, and that nothing was set up from it, in every language tafs cloud writes.
+- A taf made or changed from Coach's card is told what its person approved: the rules notice they read when they said yes, whole and as written, beside what Coach wrote for it. A promise that stood on the notice alone no longer goes unsaid to the taf.

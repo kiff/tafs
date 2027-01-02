@@ -597,7 +597,11 @@ export interface Taf {
    * to do (its kickoff, the first instruction) and how it works. A taf with one has the job `custom`;
    * one of the five starter jobs has none.
    */
-  work?: { kickoff: string; instructions?: string; sources?: Source[] };
+  work?: {
+    kickoff: string; instructions?: string; sources?: Source[];
+    /** The job as its person read it on the rules notice their yes was bound to, whole and as written: what the taf is told they approved. */
+    approved?: string;
+  };
   /**
    * Where the AI disclosure goes in its calls that write outside the company, as Coach's results named
    * it (kiff/tafs#476, gap 9): at creation, and added to by improvements, never taken away. Merged with
@@ -696,6 +700,8 @@ export interface Taf {
    * line comes back with it. A version not listed keeps the line it had.
    */
   summaries?: Record<string, string>;
+  /** What each version's person approved, the notice its yes was bound to: the live one's becomes `work.approved` when it goes live. "" is none. */
+  approvedJobBy?: Record<string, string>;
   /**
    * What each version works from (a folder, a sheet, a form, a board, each by id), as an improvement's result set it
    * ("add this to the setup"), by version, recorded for every version of a taf with its own job: the live one's
@@ -814,6 +820,33 @@ export function oneLine(text: string, max: number): string {
 export function summaryLine(text: string, max: number): string {
   const line = oneLine(text.replace(/[\r\n\t\u2028\u2029]/g, " ").replace(new RegExp(HIDDEN.source, "gu"), ""), max);
   return /[\p{L}\p{N}\p{S}\p{P}]/u.test(line) ? line : "";
+}
+
+/**
+ * What its person approved, as a result hands it on (`approved_job`): the rules notice's text their yes was bound to, whole
+ * and as written, never cut. Undefined where none was sent; past MAX_KICKOFF, the bound of what Coach writes for the taf and of
+ * the notice itself, it's refused (tooLongToTell), so what its person read is what the taf is told, with no second cut.
+ */
+export function approvedJobOf(sent: unknown): string | undefined {
+  return typeof sent === "string" && sent.trim() ? sent.trim() : undefined;
+}
+
+/** Why what its person approved can't be handed to its taf whole, or undefined where it can. */
+export function tooLongToTell(sent: unknown): string | undefined {
+  const whole = approvedJobOf(sent);
+  return whole !== undefined && whole.length > MAX_KICKOFF ? `the notice its person approved is over ${MAX_KICKOFF} characters, so its taf can't be told it whole: keep the notice's text to ${MAX_KICKOFF}` : undefined;
+}
+
+/**
+ * The job its person approved, as they read it when they said yes: the text of the newest rules notice before the card in
+ * its chat, the one the tap is bound to (rulesAgreement). Undefined where none was agreed.
+ */
+/** What a result or a whole card's taf carries of it: its person's approved notice, where one was agreed. */
+const withApprovedJob = (text: string | undefined): { approved_job?: string } => text ? { approved_job: text } : {};
+
+export function approvedJobIn(events: readonly SessionEvent[], session: string, before: number): string | undefined {
+  const agreement = rulesAgreement(events.filter((e) => e.session === session && e.seq < before));
+  return agreement.state === "agreed" ? approvedJobOf(agreement.text) : undefined;
 }
 
 /** How many of a taf's latest runs are read for its last run: enough to see past a trial's. */
@@ -2661,6 +2694,10 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   if (timed && unscheduled) bad("a timed job runs at its times: leave unscheduled out");
   // What it does, from Coach's result: one line, never a reason to refuse the taf.
   const summary = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
+  // What the taf is told it does: the same summary whole, as its person read it, where the one line cut it.
+  const tooLong = tooLongToTell(body.approved_job);
+  if (tooLong) bad(tooLong);
+  const approvedJob = approvedJobOf(body.approved_job);
   // Its job: its own, as Coach drafted it (kiff/tafs#476), with no `job` or `job: "custom"`,
   // or one of the five starter jobs, for the apps and recipes from before.
   let job: Job;
@@ -2712,8 +2749,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
       const unknown = disclose.filter((d) => !tools.includes(d.tool)).map((d) => d.tool);
       if (unknown.length) bad(`disclose names ${unknown.join(", ")}, which isn't among the taf's tools (${tools.join(", ") || "none named"}): name each as the result's tools do`);
     }
-    work = { kickoff, ...(instructions ? { instructions } : {}), ...(sources?.length ? { sources } : {}) };
-    job = ownJob({ name, summary: summary ?? "", kickoff, instructions, sources, disclose });
+    work = { kickoff, ...(instructions ? { instructions } : {}), ...(sources?.length ? { sources } : {}), ...(approvedJob ? { approved: approvedJob } : {}) };
+    job = ownJob({ name, summary: summary ?? "", approved: approvedJob, kickoff, instructions, sources, disclose });
   } else {
     if (body.check !== undefined || body.checks !== undefined) bad("checks are for a job of its own, which says what it checks first; a starter job has none");
     if (once !== undefined) bad("once is for a job of its own; a starter job comes back");
@@ -9377,6 +9414,15 @@ async function agreedRules(me: KIFFIdentity, session: string, deps: Deps): Promi
   return agreement?.state === "agreed" && agreement.given ? { by: me.subject, ...agreement.given } : undefined;
 }
 
+/**
+ * What its person approved in a chat of theirs, as they read it: the text of the rules notice agreed there, read as the rules a
+ * version is installed on are (agreementOf), so the two are one notice. Undefined where none was agreed, or the chat can't be read.
+ */
+async function approvedJobOfChat(me: KIFFIdentity, session: string, deps: Deps): Promise<string | undefined> {
+  const agreement = await agreementOf(me, session, deps).catch(() => undefined);
+  return agreement?.state === "agreed" ? approvedJobOf(agreement.text) : undefined;
+}
+
 /** The agreement in a chat of this person's. A chat that isn't there any more is none; one that can't be read now throws. */
 async function agreementOf(me: KIFFIdentity, session: string, deps: Deps): Promise<RulesAgreement | undefined> {
   const read = await deps.agents.session(me.tenantID, session, ownerKey(me)).catch((err: unknown) => {
@@ -11686,6 +11732,9 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   if (tryWith !== undefined && tryWith.length > VERSION_TRY) throw new HTTPError(400, `what to try is at most ${VERSION_TRY} characters`);
   // What the taf does under it, from Coach's result: one line, never a reason to refuse it.
   const summarySent = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
+  const tooLong = tooLongToTell(body.approved_job);
+  if (tooLong) throw new HTTPError(400, tooLong);
+  const approvedSent = approvedJobOf(body.approved_job);
   // The result's agent, when the app sends it: an improvement of another taf
   // never becomes this one's version, with a draft or without.
   const agent = str(body.agent).trim();
@@ -11748,7 +11797,11 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // job does: …"), so a version's own summary is in its definition, never the live version's (29 Nov: a version's summary
   // dropped "screenshots", but its definition kept the live one's line).
   const howed = how ? { ...sourced, work: { ...sourced.work!, instructions: how } } : sourced;
-  const built = summary !== undefined ? { ...howed, summary } : howed;
+  const summed = summary !== undefined ? { ...howed, summary } : howed;
+  // What its person approved for this version: this change's notice, else the version it builds on's, else the live one's.
+  const approvedJob = approvedSent !== undefined ? approvedSent : base && !base.live ? base.approved ?? "" : undefined;
+  const built = approvedJob !== undefined && summed.work ? { ...summed, work: { ...summed.work, approved: approvedJob || undefined } } : summed;
+  if (built.work && !built.work.approved) delete built.work.approved;
   // How it browses under this version, when the improvement says (Coach's pick changed with the way): kept per version.
   let browse: Browse | undefined;
   try { browse = browseOf(body.browse) ?? base?.browse; } catch (err) { throw new HTTPError(400, (err as Error).message); }
@@ -11795,7 +11848,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const n = await agentsCall(() => deps.agents.createVersion(me.tenantID, taf.id, { definition: def, note, by: "setup", by_kind: "agent", ...(draft ? { draft } : {}) }));
   // Whether it's told something else than the live one, from the texts themselves: Coach's note may say that nothing changes.
   const rewords = (notes ?? taf.ownerNotes ?? "").trim() !== (taf.ownerNotes ?? "").trim() || (how ?? taf.work?.instructions ?? "").trim() !== (taf.work?.instructions ?? "").trim();
-  if (from || tryWith || summary || kept || browse || keepBoth || how || base || ownWords || rewords || agreed || dialed) {
+  if (from || tryWith || summary || approvedJob !== undefined || kept || browse || keepBoth || how || base || ownWords || rewords || agreed || dialed) {
     // Kept so the same result hands over this version again, with what to
     // try it with and what it does. A record that changed meanwhile is read again once.
     let written = false;
@@ -11809,10 +11862,12 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       // A version that says how it browses keeps it; the live one's own pick is kept first, so going back brings it back.
       const browseBy = browse ? { ...(live !== undefined && cur.browse && cur.browseBy?.[String(live)] === undefined ? { [String(live)]: cur.browse } : {}), ...cur.browseBy, [String(n)]: browse } : undefined;
       // Its job's instructions too: the live version's own first ("" for none), so going back to it brings them back.
+      // What its person approved for it, beside its line: the live version's own first ("" for none).
+      const approvedJobBy = approvedJob !== undefined || summaries ? { ...(live !== undefined && cur.approvedJobBy?.[String(live)] === undefined ? { [String(live)]: cur.work?.approved ?? "" } : {}), ...cur.approvedJobBy, [String(n)]: built.work?.approved ?? "" } : undefined;
       const howBy = how ? { ...(live !== undefined && cur.howBy?.[String(live)] === undefined ? { [String(live)]: cur.work?.instructions ?? "" } : {}), ...cur.howBy, [String(n)]: how } : undefined;
       // What its person wrote to Coach, with the live version's own kept too.
       const ownWordsBy = ownWords || cur.ownWords ? { ...(live !== undefined && cur.ownWords ? { [String(live)]: cur.ownWords } : {}), ...cur.ownWordsBy, ...(ownWords ? { [String(n)]: ownWords } : {}) } : undefined;
-      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(chat ? { madeIn: newestOf({ ...cur.madeIn, [String(n)]: { chat, by: me.subject } }, MADE_IN_KEPT) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}), ...(dialed ? { knobs: { ...cur.knobs, [String(n)]: dialed } } : {}) };
+      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(chat ? { madeIn: newestOf({ ...cur.madeIn, [String(n)]: { chat, by: me.subject } }, MADE_IN_KEPT) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(approvedJobBy ? { approvedJobBy } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}), ...(dialed ? { knobs: { ...cur.knobs, [String(n)]: dialed } } : {}) };
       written = await deps.tafs.putIf(me.tenantID, next, cur);
     }
     if (agreed && !written) agreementNotKept(taf, n);
@@ -11842,7 +11897,7 @@ function builtOnOf(n: number, taf: Taf, listed: readonly number[], w: ReturnType
  * (makeVersion): the owner's instructions as its definition has them, and its job instructions, summary, sources,
  * browse and dial as the record keeps them by version (never its Card draft, which only its own switch confirms). Withdrawn versions are never a base. Undefined when none can be read.
  */
-async function newestVersion(tenant: string, taf: Taf, deps: Deps): Promise<{ n: number; live: boolean; notes?: string; how?: string; summary?: string; sources?: Source[]; browse?: Browse; dial?: KnobSetting } | undefined> {
+async function newestVersion(tenant: string, taf: Taf, deps: Deps): Promise<{ n: number; live: boolean; notes?: string; how?: string; summary?: string; approved?: string; sources?: Source[]; browse?: Browse; dial?: KnobSetting } | undefined> {
   // None yet (404) is no base. Any other failed read is a 503, never "no base": building on the live version alone is
   // what this guards against.
   const unread = (what: string) => (err: unknown) => {
@@ -11866,6 +11921,7 @@ async function newestVersion(tenant: string, taf: Taf, deps: Deps): Promise<{ n:
     ...(notes !== undefined ? { notes } : {}),
     ...(taf.howBy?.[k] !== undefined ? { how: taf.howBy[k] } : {}),
     ...(summary ? { summary } : {}),
+    ...(taf.approvedJobBy?.[k] ? { approved: taf.approvedJobBy[k] } : {}),
     ...(taf.sourcesBy?.[k] !== undefined ? { sources: taf.sourcesBy[k] } : {}),
     ...(taf.browseBy?.[k] ? { browse: taf.browseBy[k] } : {}),
     ...(taf.knobs?.[k] && !taf.knobs[k].kept ? { dial: taf.knobs[k] } : {}),
@@ -13913,6 +13969,10 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, id: str
     const how = taf.howBy?.[String(n)];
     if (how !== undefined && named.work) named.work = { ...named.work, ...(how ? { instructions: how } : { instructions: undefined }) };
     if (named.work && !named.work.instructions) delete named.work.instructions;
+    // What its person approved is the live version's; "" is none.
+    const approvedJob = taf.approvedJobBy?.[String(n)];
+    if (approvedJob !== undefined && named.work) named.work = { ...named.work, ...(approvedJob ? { approved: approvedJob } : { approved: undefined }) };
+    if (named.work && !named.work.approved) delete named.work.approved;
     // How it browses is the live version's, when one said it.
     const pick = taf.browseBy?.[String(n)];
     if (pick) named.browse = pick;
@@ -13933,7 +13993,7 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, id: str
     if (summary) next.summary = summary; else if (summary === "") delete next.summary;
     if (next.ownerNotes !== taf.ownerNotes || JSON.stringify([next.ownWords, next.ownWordsBy]) !== JSON.stringify([taf.ownWords, taf.ownWordsBy]) || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom || next.agreedBy !== taf.agreedBy || next.wayBack !== taf.wayBack ||
       JSON.stringify(next.work?.sources ?? []) !== JSON.stringify(taf.work?.sources ?? []) || JSON.stringify(next.browse) !== JSON.stringify(taf.browse) ||
-      (next.work?.instructions ?? "") !== (taf.work?.instructions ?? "")) await deps.tafs.putIf(me.tenantID, next, taf);
+      (next.work?.instructions ?? "") !== (taf.work?.instructions ?? "") || (next.work?.approved ?? "") !== (taf.work?.approved ?? "")) await deps.tafs.putIf(me.tenantID, next, taf);
   } catch (err) {
     // The switch stands; the next switch, or the upgrade's read-back, catches the record up.
     console.error(`keep notes: ${id} v${n}:`, errorKind(err));
@@ -21468,7 +21528,7 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
     const came = askedAgain(card.taf.agent !== undefined && card.taf.agent !== approved.agent
       ? sentBack(r.id, "another_agent", ANOTHER_AGENT)
       : misfit ? sentBack(r.id, "check_misfit", misfit)
-      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent }, tafs, deps, at.connects).catch((err: unknown) => {
+      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent, ...withApprovedJob(approvedJobIn(events, at.session, at.seq)) }, tafs, deps, at.connects).catch((err: unknown) => {
         // KIFF tells the yes again each minute, which connects an app that was down for a moment. Past its first hour the next
         // failing try is its last, as a hand-over's is: its person is told which app, and asked again.
         if (!(err instanceof HTTPError && err.extra?.code === "apps_not_connected" && now.getTime() - Date.parse(approved.at ?? "") >= HANDOVER_FIRST_HOUR_MS)) throw err;
@@ -21748,6 +21808,8 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   try { writesFor = writesForOf(want.writes_for); } catch (err) { return sentBack(r.id, "field", (err as Error).message); }
   // A fresh sign-in while the owner tries a version is for that version: its Card re-pointed, never a new version.
   const agreed = want.draft ? await agreedRules(me, r.session, deps) : undefined;
+  // What its person approved for this change: the notice its yes is bound to, the same one its rules are read from.
+  const approvedJob = approvedJobOf((want as { approved_job?: unknown }).approved_job) ?? await approvedJobOfChat(me, r.session, deps);
   if (want.repoints !== undefined) {
     const out = await repointVersion(tenant, taf, want, agreed, deps);
     return "failed" in out ? sentBack(r.id, "field", out.failed) : out;
@@ -21762,6 +21824,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
       ...(typeof want.how === "string" ? { how: want.how } : {}),
       ...(want.browse !== undefined ? { browse: want.browse } : {}),
       ...(typeof want.summary === "string" ? { summary: want.summary } : {}),
+      ...withApprovedJob(approvedJob),
       ...(typeof want.owner_lang === "string" ? { owner_lang: want.owner_lang } : {}),
       ...(want.keep_both !== undefined ? { keep_both: want.keep_both } : {}),
       ...(want.once !== undefined ? { once: want.once } : {}), ...(want.cron !== undefined ? { cron: want.cron } : {}), ...(zone ? { timezone: zone } : {}),
@@ -21877,6 +21940,7 @@ const resultBody = (taf: NewTaf): Record<string, unknown> => ({
   ...(typeof taf.owner_lang === "string" ? { owner_lang: taf.owner_lang } : {}),
   ...(typeof taf.kickoff === "string" ? { kickoff: taf.kickoff } : {}),
   ...(typeof taf.instructions === "string" ? { instructions: taf.instructions } : {}),
+  ...(typeof (taf as { approved_job?: unknown }).approved_job === "string" ? { approved_job: (taf as { approved_job: string }).approved_job } : {}),
   ...(taf.sources !== undefined ? { sources: taf.sources } : {}),
   ...(typeof taf.cron === "string" ? { cron: taf.cron } : {}),
   ...(typeof taf.once === "string" ? { once: taf.once } : {}),
@@ -21962,7 +22026,9 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     const reads = lists.length ? lists.map((c) => (c as { tool?: unknown } | null)?.tool) : [lookOf(taf.look)?.tool];
     const agent = typeof taf.agent === "string" ? taf.agent : "";
     const each = await Promise.all(reads.map(async (tool) => (typeof tool === "string" && tool ? await eachCallIn(me, r.session, tool, agent, deps) ?? "free" : "free")));
-    const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, async () => makeTaf(resultBody({ ...taf, owner_lang: await toldIn(tenant, r.session, taf.owner_lang, deps) }), me, deps, undefined, undefined, words, each, r.id, undefined, connect));
+    const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, async () => makeTaf(resultBody({ ...taf, owner_lang: await toldIn(tenant, r.session, taf.owner_lang, deps),
+      // What its person approved: a whole card's own, the notice before it (makeApproved); a result's, the one its chat agreed.
+      ...withApprovedJob(approvedJobOf((taf as { approved_job?: unknown }).approved_job) ?? await approvedJobOfChat(me, r.session, deps)) }), me, deps, undefined, undefined, words, each, r.id, undefined, connect));
     const id = (out.taf as { id: string }).id;
     // Its name was kept for a setup that had stopped partway: the taf says it now.
     if (taf.agent) await deps.coach?.remove(halfMadeKey(tenant, taf.agent)).catch(() => undefined);

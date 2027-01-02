@@ -1104,6 +1104,17 @@ rewrites them in full as `how` when a change touches what they say. tafs cloud k
 Before, a version could replace only the owner's block, so a version that added two sites kept a
 paragraph naming the four old ones "only" (29 Nov). A starter job's taf takes no `how`.
 
+**What its person approved** (a taf with its own job): the rules notice's `text` that their yes
+was bound to, "the job as the owner would tell it", is told to the taf whole and as written, as
+its own paragraph after the job line: "What your person approved, as they read it when they said
+yes: …". A whole card's is the notice above that card in its chat. A result's, and a change's, is
+the notice its chat agreed, the one its rules are read from. tafs cloud keeps each version's
+(`approvedJobBy`), and the taf's `work.approved` follows the version that's live. A notice past
+2,000 characters, the bound of what Coach writes for a taf, is refused before its card is shown,
+never cut. Before, a promise that stood on the notice alone never reached the taf: a section its
+person agreed would be made the first time was never made (1 Jan). A starter job's taf is told
+none: its instructions are its job's.
+
 **A browser taf's sites** are checked as a version is made. tafs cloud keeps each taf's live browser
 sites, its connected browser connections' as planque lists them (`live-sites.ts`), read with the
 person's own session wherever it reads the account's connections anyway: a Coach conversation's start,
