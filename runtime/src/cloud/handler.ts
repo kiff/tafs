@@ -12566,7 +12566,8 @@ function refuseGoneDate(taf: Taf, n: number, dial: KnobSetting, deps: Deps, lang
  * What a version's one yes connects, connected before it goes live: a change's draft names its connections as a new taf's
  * does (a site Coach suggested, an app signed in to), and the one confirm that put its Card in force approved them. planque
  * connects them from KIFF's own record of that approval (connectApproved, as for a new taf), so asking again is safe. The
- * version goes live only once every one is in: one still connecting is 409 `connecting`, and going live again goes on; one
+ * version goes live only once every one is in: one still connecting is 409 `connecting`, and going live again goes on, as is a
+ * draft that couldn't be read (409 `connects_unread`), which can't say whether it names one; one
  * that changed or closed is 409 `connect_failed`, with its words, and nothing of the version is live. A version with no
  * draft of its own, or one that names no connection, asks nothing of planque.
  */
@@ -12574,8 +12575,10 @@ async function connectsBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, 
   const sw = state.switching, version = state.versions.find((v) => v.n === n);
   const draftID = sw?.n === n ? waitsForDraft(sw) : version ? versionDraft(taf, version) : undefined;
   if (!draftID) return;
+  // A draft that couldn't be read can't say whether it names a connection: held as one still being made, never taken as none.
   const d = await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => undefined);
-  if (!d || !issued(d.status) || !isJob(d) || !d.job.connects.length) return;
+  if (!d) throw new HTTPError(409, `version ${n}'s draft couldn't be read to connect what its yes named: it goes live once it's read`, { code: "connects_unread", words: wordsIn(langOf(event)).cards_unread });
+  if (!issued(d.status) || !isJob(d) || !d.job.connects.length) return;
   const ctx = { ...checkContext(event, me, deps), taf: taf.id };
   const grants = ctx.planqueBase && ctx.proof ? await readGrants(ctx.planqueBase, me.tenantID, ctx.proof, ctx.fetch).catch(() => []) : [];
   const got = await connectApproved(draftID, d, d.job.connects, grants, ctx, JOB_CONNECT_READ_MS);
@@ -12586,7 +12589,7 @@ async function connectsBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, 
 }
 
 /** Whether going live was held by what its yes connects (connectsBeforeLive): the switch stands, and says why. */
-const heldByConnects = (err: unknown): err is HTTPError => err instanceof HTTPError && (err.extra?.code === "connecting" || err.extra?.code === "connect_failed");
+const heldByConnects = (err: unknown): err is HTTPError => err instanceof HTTPError && ["connecting", "connects_unread", "connect_failed"].includes(String(err.extra?.code));
 
 /**
  * Makes version n live: its hours, then its words, both or neither, and keeps the record in step. Every version has its

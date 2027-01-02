@@ -8564,6 +8564,31 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         expect(liveN()).toBe(1);
       });
 
+      // A draft KIFF couldn't serve just then can't say "none": held as one being connected, never taken as naming nothing.
+      it("stays switching where the draft can't be read at going live, and goes live on a later read", async () => {
+        const { w, liveN } = await switched();
+        let down = true;
+        const p = planqueAnswers(w, () => new Response(JSON.stringify({ connections: [{ grant: "grt_site1", status: "connected" }] }), { status: 200 }));
+        const base = depsOf(w).fetch as typeof fetch;
+        w.account.status = undefined;
+        const deps = { ...depsOf(w), coach: memoryCoach(() => new Date()), planqueBase: "https://planque.test",
+          fetch: (async (url: string, init?: RequestInit) => {
+            if (url === "https://planque.test/v1/accounts/t_acme/drafts/drf_v2/connect") { p.connects.push("POST"); return new Response(JSON.stringify({ connections: [{ grant: "grt_site1", status: "connected" }] }), { status: 200 }); }
+            if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ grants: [] }), { status: 200 });
+            // Only the read made to connect what the yes named fails, as KIFF slow for that one call.
+            if (down && url.endsWith("/v1/me/agent-drafts/drf_v2") && (new Error().stack ?? "").includes("connectsBeforeLive")) return new Response("{}", { status: 503 });
+            return base(url, init);
+          }) as typeof fetch };
+        const read = () => call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps });
+        const held = await read();
+        expect(held.status).toBe(200);
+        expect(held.body.switching).toMatchObject({ n: 2, words: wordsIn("en").cards_unread });
+        expect([liveN(), p.connects]).toEqual([1, []]);
+        down = false;
+        expect((await read()).status).toBe(200);
+        expect([liveN(), p.connects]).toEqual([2, ["POST"]]);
+      });
+
       it("asks nothing of planque for a change whose draft names no connection", async () => {
         const { w, liveN } = await switched();
         w.account.drafts = { drf_v2: "confirmed" };
