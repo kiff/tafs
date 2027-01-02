@@ -1,5 +1,5 @@
 {
-  "about": "A real ask: run a taf now, once, outside its schedule. Coach hands it the task with taf_task in its live chat and says what started; the run's result comes back to Coach when it ends. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "about": "A real ask: run a taf now, once, outside its schedule. Coach hands it the task with taf_task, which starts in a new chat, and says what started; the run's result comes back to Coach when it ends. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
   "state": {
     "tafs": [
@@ -26,6 +26,7 @@
             "taf": "Shop price check",
             "run": "run2",
             "chat": "sess1",
+            "started_in": "a new chat, with none of an earlier chat's turns: to go on from what the taf said or asked there, hand it over with chat \"live\"",
             "status": "PENDING",
             "result": "comes back to you when the run ends: don't poll"
           },
