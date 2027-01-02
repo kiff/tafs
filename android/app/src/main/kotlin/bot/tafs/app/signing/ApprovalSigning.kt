@@ -75,6 +75,12 @@ interface ApprovalSigning {
    * one is made in its place, which KIFF learns at the next sign-in). True where there's no key to check.
    */
   fun approvalKeyUsable(): Boolean = true
+
+  /**
+   * What the phone asks before a fingerprint, asked now and not as part of the next signature ([Authenticator.beforePrompt]):
+   * for a confirmation bounded in time, so the person's reading isn't counted in it. Throws [PromptClosed] when they left it.
+   */
+  suspend fun beforePrompt() {}
 }
 
 /** The messages the owner signs, as KIFF and tafs cloud read them: stable across versions. */
@@ -133,6 +139,13 @@ interface Authenticator {
    * confirm (a lockout, say). Throws [PromptClosed] when they closed the prompt.
    */
   suspend fun authenticate(reason: String, signature: Signature): Boolean
+
+  /**
+   * What this phone asks before its prompt, when there is anything (the page about the yes, [FirstYesAuthenticator]): done here,
+   * a confirmation bounded in time can start its clock at the prompt, not while the person reads. Throws [PromptClosed] when they
+   * left it. Nothing by default.
+   */
+  suspend fun beforePrompt() {}
 }
 
 /**
@@ -154,6 +167,10 @@ class DeviceSigner(
 ) : ApprovalSigning {
   override val publicKeyDER: ByteArray get() = keys.publicKeyDER
   override val approvalPublicKeyDER: ByteArray get() = keys.approvalPublicKeyDER
+
+  override suspend fun beforePrompt() {
+    if (authenticator.canAuthenticate) authenticator.beforePrompt()
+  }
 
   override suspend fun sign(reason: String, built: () -> ByteArray): String {
     if (!authenticator.canAuthenticate) {
