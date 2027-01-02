@@ -914,6 +914,7 @@ export const vi: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Thay đổi ${taf}: ` : ""}${what} thất bại.${said ? ` Ứng dụng nói: "${said}"` : ""}`,
   refused_conn: (why: string) => `Kết nối đã từ chối: ${why}. Chưa gửi gì cả.`,
   refused_conn_none: "Kết nối đã từ chối trước khi gửi. Chưa gửi gì cả.",
+  refused_site: "Trang web đã từ chối trình duyệt của taf, nên mọi việc dừng lại ở đó. Nhiều nhất, trang web chỉ nhận được địa chỉ của trang, và không gì khác.",
   stopped_conn: "Kết nối đã dừng nó giữa chừng: các bước trước đó đã chạy, và không có gì sau đó.",
   rw_halt_unknown: "nó không kiểm tra được taf có bị dừng hay không",
   rw_halted: "taf hoặc tài khoản của nó đã bị dừng",

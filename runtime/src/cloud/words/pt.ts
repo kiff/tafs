@@ -920,6 +920,7 @@ export const pt: Words = {
   next_ask_message: (taf, what, said) => `${taf ? `Altera ${taf}: ` : ""}${what} falhou.${said ? ` A app disse: «${said}»` : ""}`,
   refused_conn: (why) => `A ligação recusou: ${why}. Nada foi enviado.`,
   refused_conn_none: "A ligação recusou antes do envio. Nada foi enviado.",
+  refused_site: "O site recusou o navegador do taf, por isso a chamada parou aí. No máximo, o site recebeu o endereço da página, e nada mais.",
   stopped_conn: "A ligação interrompeu a chamada a meio caminho: os passos anteriores foram feitos, e nada depois.",
   rw_halt_unknown: "não conseguiu verificar se o taf estava bloqueado",
   rw_halted: "o taf ou a sua conta está bloqueado",

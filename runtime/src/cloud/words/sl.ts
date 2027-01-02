@@ -914,6 +914,7 @@ export const sl: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Spremeni ${taf}: ` : ""}${what} ni uspelo.${said ? ` Aplikacija je rekla: »${said}«` : ""}`,
   refused_conn: (why: string) => `Povezava je zavrnila: ${why}. Nič ni bilo poslano.`,
   refused_conn_none: "Povezava je zavrnila pred pošiljanjem. Nič ni bilo poslano.",
+  refused_site: "Spletno mesto je zavrnilo brskalnik tafa, zato se je klic tam ustavil. Spletno mesto je prejelo največ naslov strani in nič drugega.",
   stopped_conn: "Povezava je to ustavila na pol poti: koraki pred tem so se izvedli, nič pozneje.",
   rw_halt_unknown: "ni mogel preveriti, ali je bil taf ustavljen",
   rw_halted: "taf ali njegov račun je ustavljen",

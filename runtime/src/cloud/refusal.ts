@@ -12,6 +12,9 @@ const REASONS: Record<string, keyof Words> = {
 export function connectionRefusalWords(outcome: { status: string; refused_by?: string; code?: string } | null | undefined, lang: Lang = "en"): string | undefined {
   if (outcome?.status !== "refused_by_tool" || outcome.refused_by !== "connection" || !/^[a-z_]{1,40}$/.test(outcome.code ?? "")) return;
   const w = wordsIn(lang);
+  // A site that turned the taf's browser away: the call may have reached it with the page's address, so it's never said as
+  // refused before sending, nor as "Nothing was sent" (planque's `site_refused`, for a call refused or one stopped after it).
+  if (outcome.code === "site_refused") return w.refused_site;
   const key = Object.hasOwn(REASONS, outcome.code!) ? REASONS[outcome.code!] : undefined;
   return key ? w.refused_conn(w[key] as string) : w.refused_conn_none;
 }

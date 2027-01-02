@@ -914,6 +914,7 @@ export const cs: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Změň ${taf}: ` : ""}${what} selhalo.${said ? ` Aplikace řekla: „${said}“` : ""}`,
   refused_conn: (why: string) => `Připojení to odmítlo: ${why}. Nic nebylo odesláno.`,
   refused_conn_none: "Připojení to odmítlo před odesláním. Nic nebylo odesláno.",
+  refused_site: "Web odmítl prohlížeč tafu, takže to skončilo tam. Web dostal nanejvýš adresu stránky a nic jiného.",
   stopped_conn: "Připojení to zastavilo v půli cesty: kroky před tím proběhly, nic potom už ne.",
   rw_halt_unknown: "nemohl zjistit, jestli byl taf zastaven",
   rw_halted: "taf nebo jeho účet je zastaven",

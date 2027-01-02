@@ -914,6 +914,7 @@ export const ro: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `Schimbați ${taf}: ` : ""}${what} a eșuat.${said ? ` Aplicația a spus: „${said}”` : ""}`,
   refused_conn: (why: string) => `Conexiunea a refuzat: ${why}. Nu s-a trimis nimic.`,
   refused_conn_none: "Conexiunea a refuzat înainte de trimitere. Nu s-a trimis nimic.",
+  refused_site: "Site-ul a refuzat browserul tafului, așa că apelul s-a oprit acolo. Cel mult, site-ul a primit adresa paginii și nimic altceva.",
   stopped_conn: "Conexiunea a oprit apelul la jumătatea drumului: pașii dinainte s-au făcut, nimic după.",
   rw_halt_unknown: "nu a putut verifica dacă taful era oprit",
   rw_halted: "taful sau contul lui este oprit",

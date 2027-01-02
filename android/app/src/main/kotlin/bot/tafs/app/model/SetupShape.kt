@@ -61,6 +61,11 @@ data class SetupShape(
     data object Done : CardState
     data object Declined : CardState
     data class Failed(val why: String?) : CardState
+    /**
+     * Coach took the card back and asks again with a new one (tafs cloud's settled `asked again` or `rules first`): neither
+     * approved, declined nor failed, and no longer waiting for its person (as iOS's `askedAgain`).
+     */
+    data object AskedAgain : CardState
   }
 
   val isEmpty: Boolean get() = name == null && steps.isEmpty() && tools.isEmpty() && card == null
@@ -108,6 +113,7 @@ data class SetupShape(
       val answer = answer(c.id)
       if (c.type == "approval" && approvalFinished(c, answer)) return CardState.Done
       if (answer?.text == "declined" || answer?.text == "not now") return CardState.Declined
+      if (c.type == "approval" && answer?.text == CoachWords.ASKED_AGAIN) return CardState.AskedAgain
       if (answer != null && answer.failed) return CardState.Failed(answer.why)
       if (c.type == "sign_in" && (answer != null || grant?.connected == true || grant?.listed == true)) return CardState.Done
       // planque's words for its state, in the person's language; never its `reason`, which is English for the log.
@@ -162,11 +168,15 @@ data class SetupShape(
       return Answer(text)
     }
 
-    /** An approval's stored answer: approved, or connected with its Card next, is done; declined; failed with why; else not approved. */
+    /**
+     * An approval's stored answer: approved, or connected with its Card next, is done; declined; Coach took it back and asks again
+     * (tafs cloud's `asked again` or `rules first`), which nobody's press failed; failed with why; else not approved.
+     */
     internal fun approvalFromStored(stored: String, words: String): String = when {
       stored == "approved" || stored == "connected" -> "approved"
       stored.startsWith("already approved") -> stored
       stored == "declined" -> "declined"
+      stored in CoachWords.NOTE_ALONE -> CoachWords.ASKED_AGAIN
       stored.startsWith("failed: ") -> stored
       else -> notApproved(words)
     }
@@ -245,7 +255,7 @@ data class SetupShape(
             c.type == "confirm" -> Step(label, if (thread.answer(c.id) != null) Step.State.done else Step.State.skipped)
             else -> Step(label, when (states[c.id] ?: CardState.NeedsYou) {
               CardState.Done -> Step.State.done
-              CardState.Declined -> Step.State.skipped
+              CardState.Declined, CardState.AskedAgain -> Step.State.skipped
               is CardState.Failed -> Step.State.failed
               CardState.Working -> Step.State.now
               CardState.NeedsYou -> Step.State.toDo

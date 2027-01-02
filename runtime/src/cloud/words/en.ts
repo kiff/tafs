@@ -1057,6 +1057,9 @@ export const en = {
   // A connection's refusal (refusal.ts), by its code: "The connection refused it: <why>. Nothing was sent."
   refused_conn: (why: string) => `The connection refused it: ${why}. Nothing was sent.`,
   refused_conn_none: "The connection refused it before sending. Nothing was sent.",
+  // A site that turned the taf's browser away (KIFF's `site_refused`): the site may have got the page's address, and
+  // nothing else, so never "Nothing was sent".
+  refused_site: "The site turned the taf's browser away, so it stopped there. At most, the site got the page's address, and nothing else.",
   stopped_conn: "The connection stopped it part of the way: the steps before it ran, and nothing after.",
   rw_halt_unknown: "it couldn't check whether the taf was halted",
   rw_halted: "the taf or its account is halted",

@@ -920,6 +920,7 @@ export const fr: Words = {
   next_ask_message: (taf, what, said) => `${taf ? `Modifier ${taf} : ` : ""}${what} a échoué.${said ? ` L'app a dit : « ${said} »` : ""}`,
   refused_conn: (why) => `La connexion l'a refusé : ${why}. Rien n'a été envoyé.`,
   refused_conn_none: "La connexion l'a refusé avant l'envoi. Rien n'a été envoyé.",
+  refused_site: "Le site a refusé le navigateur du taf, donc tout s'est arrêté là. Au plus, le site a reçu l'adresse de la page, et rien d'autre.",
   stopped_conn: "La connexion l'a arrêté en cours de route : les étapes d'avant ont eu lieu, rien après.",
   rw_halt_unknown: "elle n'a pas pu vérifier si le taf était bloqué",
   rw_halted: "le taf ou son compte est bloqué",
