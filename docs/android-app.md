@@ -870,7 +870,10 @@ a place of its own.
 Resume's confirmation is bounded: unanswered after 10 seconds, the fingerprint check is
 cancelled, the prompt with it, so a late answer sends nothing, and the screen says "The fingerprint
 check timed out. Try again." (`RESUME_CONFIRM_MS`). Android can't tell whether its prompt is on
-screen, so the wait itself is what's bounded, and only for Resume.
+screen, so the wait itself is what's bounded, and only for Resume. The page about the yes
+("Your fingerprint is your yes"), shown before a fingerprint until its person has read it, is
+asked before those 10 seconds start (`ApprovalSigning.beforePrompt`), so reading it never runs
+them out; leaving it resumes nothing and says "Cancelled. Nothing changed."
 
 **One account per phone, and signing out asks first.** Account ends with **Sign out**: another
 account is signing out, then signing in with it. Sign out, and Sign in again on the line shown
