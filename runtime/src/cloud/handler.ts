@@ -823,7 +823,8 @@ export function summaryLine(text: string, max: number): string {
 }
 
 /**
- * What its person approved, as a result hands it on (`approved_job`): the rules notice's text their yes was bound to, whole
+ * What its person approved, as tafs cloud hands it to makeTaf and makeVersion (`approved_job`, taken out of every caller's own body,
+ * and never a result's field): the rules notice's text their yes was bound to, whole
  * and as written, never cut. Undefined where none was sent; past MAX_KICKOFF, the bound of what Coach writes for the taf and of
  * the notice itself, it's refused (tooLongToTell), so what its person read is what the taf is told, with no second cut.
  */
@@ -834,7 +835,7 @@ export function approvedJobOf(sent: unknown): string | undefined {
 /** Why what its person approved can't be handed to its taf whole, or undefined where it can. */
 export function tooLongToTell(sent: unknown): string | undefined {
   const whole = approvedJobOf(sent);
-  return whole !== undefined && whole.length > MAX_KICKOFF ? `the notice its person approved is over ${MAX_KICKOFF} characters, so its taf can't be told it whole: keep the notice's text to ${MAX_KICKOFF}` : undefined;
+  return whole !== undefined && [...whole].length > MAX_KICKOFF ? `the notice its person approved is over ${MAX_KICKOFF} characters, so its taf can't be told it whole: keep the notice's text to ${MAX_KICKOFF}` : undefined;
 }
 
 /**
@@ -2667,7 +2668,8 @@ function need(me: KIFFIdentity, capability: string): void {
 
 async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   const zone = personZone(event, me);
-  const body = parseBody(event);
+  // What its person approved is only ever the notice their yes was bound to, as tafs cloud reads it: never a caller's field.
+  const { approved_job: _approved, ...body } = parseBody(event);
   return oneStartOf(me.tenantID, body.from_setup === true ? str(body.draft_id).trim() : "", deps, () => makeTaf(body, zone ? { ...me, timeZone: zone } : me, deps, langOf(event), bearer(event)));
 }
 
@@ -11694,7 +11696,8 @@ const VERSION_NOTES = JOB_INSTRUCTIONS_MAX;
  */
 async function createVersion(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (taf.job === SETUP_JOB) throw new HTTPError(404, "not found");
-  const body = parseBody(event);
+  // What its person approved is only ever the notice their yes was bound to, as tafs cloud reads it: never a caller's field.
+  const { approved_job: _approved, ...body } = parseBody(event);
   // A result of Coach's that rewrites what the taf is told is made by its hand-over, which knows whether its chat read it.
   const from = str(body.from).trim();
   if (from && taf.versionsFrom?.[from] === undefined && (body.notes !== undefined || body.how !== undefined) && rewrites(body, await setupTexts(me.tenantID, taf, deps))) {
@@ -21528,7 +21531,7 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
     const came = askedAgain(card.taf.agent !== undefined && card.taf.agent !== approved.agent
       ? sentBack(r.id, "another_agent", ANOTHER_AGENT)
       : misfit ? sentBack(r.id, "check_misfit", misfit)
-      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent, ...withApprovedJob(approvedJobIn(events, at.session, at.seq)) }, tafs, deps, at.connects).catch((err: unknown) => {
+      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent }, tafs, deps, at.connects, approvedJobIn(events, at.session, at.seq)).catch((err: unknown) => {
         // KIFF tells the yes again each minute, which connects an app that was down for a moment. Past its first hour the next
         // failing try is its last, as a hand-over's is: its person is told which app, and asked again.
         if (!(err instanceof HTTPError && err.extra?.code === "apps_not_connected" && now.getTime() - Date.parse(approved.at ?? "") >= HANDOVER_FIRST_HOUR_MS)) throw err;
@@ -21808,8 +21811,9 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   try { writesFor = writesForOf(want.writes_for); } catch (err) { return sentBack(r.id, "field", (err as Error).message); }
   // A fresh sign-in while the owner tries a version is for that version: its Card re-pointed, never a new version.
   const agreed = want.draft ? await agreedRules(me, r.session, deps) : undefined;
-  // What its person approved for this change: the notice its yes is bound to, the same one its rules are read from.
-  const approvedJob = approvedJobOf((want as { approved_job?: unknown }).approved_job) ?? await approvedJobOfChat(me, r.session, deps);
+  // What its person approved for this change: the notice its yes is bound to, read where its rules are, with its draft. A change
+  // with no draft of its own agreed nothing in this chat, so it keeps its base's: the chat's notice may be another taf's.
+  const approvedJob = want.draft ? await approvedJobOfChat(me, r.session, deps) : undefined;
   if (want.repoints !== undefined) {
     const out = await repointVersion(tenant, taf, want, agreed, deps);
     return "failed" in out ? sentBack(r.id, "field", out.failed) : out;
@@ -21940,7 +21944,6 @@ const resultBody = (taf: NewTaf): Record<string, unknown> => ({
   ...(typeof taf.owner_lang === "string" ? { owner_lang: taf.owner_lang } : {}),
   ...(typeof taf.kickoff === "string" ? { kickoff: taf.kickoff } : {}),
   ...(typeof taf.instructions === "string" ? { instructions: taf.instructions } : {}),
-  ...(typeof (taf as { approved_job?: unknown }).approved_job === "string" ? { approved_job: (taf as { approved_job: string }).approved_job } : {}),
   ...(taf.sources !== undefined ? { sources: taf.sources } : {}),
   ...(typeof taf.cron === "string" ? { cron: taf.cron } : {}),
   ...(typeof taf.once === "string" ? { once: taf.once } : {}),
@@ -21988,7 +21991,8 @@ function faultsWithin(faults: string[]): string {
 }
 
 /** `connect`: the taf's draft names apps, which its own key connects as it's claimed (allConnected). */
-async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps, connect?: boolean): Promise<ResultOutcome> {
+/** `approvedJob`: a whole card's, the notice above it (makeApproved); with none, the notice its chat agreed. Never a result's own words. */
+async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps, connect?: boolean, approvedJob?: string): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
   const made = tafs.find((t) => t.kiffAgent && t.kiffAgent === taf.agent && !t.removing);
   // A taf that existed before this run isn't this result's to make: what the result changes (its schedule, its check, its
@@ -22026,9 +22030,10 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     const reads = lists.length ? lists.map((c) => (c as { tool?: unknown } | null)?.tool) : [lookOf(taf.look)?.tool];
     const agent = typeof taf.agent === "string" ? taf.agent : "";
     const each = await Promise.all(reads.map(async (tool) => (typeof tool === "string" && tool ? await eachCallIn(me, r.session, tool, agent, deps) ?? "free" : "free")));
-    const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, async () => makeTaf(resultBody({ ...taf, owner_lang: await toldIn(tenant, r.session, taf.owner_lang, deps),
-      // What its person approved: a whole card's own, the notice before it (makeApproved); a result's, the one its chat agreed.
-      ...withApprovedJob(approvedJobOf((taf as { approved_job?: unknown }).approved_job) ?? await approvedJobOfChat(me, r.session, deps)) }), me, deps, undefined, undefined, words, each, r.id, undefined, connect));
+    const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, async () => makeTaf({ ...resultBody({ ...taf, owner_lang: await toldIn(tenant, r.session, taf.owner_lang, deps) }),
+      // What its person approved: a whole card's own, the notice above it (makeApproved); a result's, the one its chat agreed.
+      // Only ever a notice its person read, beside the result's body: a field the result names itself is never taken for it.
+      ...withApprovedJob(approvedJob ?? await approvedJobOfChat(me, r.session, deps)) }, me, deps, undefined, undefined, words, each, r.id, undefined, connect));
     const id = (out.taf as { id: string }).id;
     // Its name was kept for a setup that had stopped partway: the taf says it now.
     if (taf.agent) await deps.coach?.remove(halfMadeKey(tenant, taf.agent)).catch(() => undefined);

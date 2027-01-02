@@ -1,3 +1,4 @@
+import { tooLongToTell } from "../src/cloud/handler.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DISCLOSURE_LINE, DISCLOSURE_MAX_BYTES, disclosureLine, disclosureLineFor, disclosureLines, JOBS, jobById, languageOf, OLD_DISCLOSURE_LINE, ownJob, systemPrompt, WRITES_FOR_MAX_BYTES, writesForIn, writesForOf } from "../src/jobs.js";
@@ -8,6 +9,14 @@ const APP_LANGUAGES = ["ar", "az", "bg", "bn", "ca", "cs", "de", "el", "es", "et
 
 
 describe("a taf's own job, told what its person approved", () => {
+  // The engine bounds a notice at 2,000 characters by code points: one it shows is never refused after the yes.
+  it("bounds what its person approved as the engine bounds the notice, by code points", () => {
+    const at = "😀" + "a".repeat(1999);
+    expect(at.length).toBe(2001);
+    expect(tooLongToTell(at)).toBeUndefined();
+    expect(tooLongToTell(at + "b")).toMatch(/over 2000 characters/);
+  });
+
   it("says what its person approved, whole and as written, beside the job's own line and Coach's instructions", () => {
     const said = "x".repeat(170) + " and make the section the first time.";
     const job = ownJob({ name: "Pages", summary: "Adds a weekly page.", approved: said, kickoff: "Make the page.", instructions: "Read the notebook." });

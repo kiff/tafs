@@ -1108,9 +1108,11 @@ paragraph naming the four old ones "only" (29 Nov). A starter job's taf takes no
 was bound to, "the job as the owner would tell it", is told to the taf whole and as written, as
 its own paragraph after the job line: "What your person approved, as they read it when they said
 yes: …". A whole card's is the notice above that card in its chat. A result's, and a change's, is
-the notice its chat agreed, the one its rules are read from. tafs cloud keeps each version's
+the notice its chat agreed, the one its rules are read from, and a change with no draft of its own
+agreed nothing there, so it keeps its base's. It's only ever a notice its person read: a field a
+result or an app names itself is never taken for it. tafs cloud keeps each version's
 (`approvedJobBy`), and the taf's `work.approved` follows the version that's live. A notice past
-2,000 characters, the bound of what Coach writes for a taf, is refused before its card is shown,
+2,000 characters (by code points, as the engine counts it), the bound of what Coach writes for a taf, is refused before its card is shown,
 never cut. Before, a promise that stood on the notice alone never reached the taf: a section its
 person agreed would be made the first time was never made (1 Jan). A starter job's taf is told
 none: its instructions are its job's.
