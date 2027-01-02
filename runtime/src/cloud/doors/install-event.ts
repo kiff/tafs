@@ -7,7 +7,7 @@
  * own connection, with exactly that wake's filters. An install that carries no event meets today's second card, unchanged.
  */
 import { PairError, subscribePath } from "./install-door.js";
-import type { Trigger } from "../triggers.js";
+import { canonical, type Trigger } from "../triggers.js";
 
 type Fetch = typeof fetch;
 
@@ -39,13 +39,6 @@ export function eventPairOf(v: unknown, signature: string | undefined): EventPai
   }
   if (!signature || signature.length > 4096) throw new PairError("event_pair_unsigned", "an event at install comes with planque's subscription, signed with the install");
   return { trigger, grant, subscribe, signature };
-}
-
-/** The same JSON value, whatever its keys' order: filters compared as values, never as a string a client spelled. */
-function canonical(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
-  if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`).join(",")}}`;
-  return JSON.stringify(v);
 }
 
 /**

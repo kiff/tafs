@@ -12431,8 +12431,15 @@ async function eventPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n:
  * was signed. The answer is whether it's subscribed, and Coach's line for it.
  */
 async function eventAtInstall(me: KIFFIdentity, taf: Taf, n: number, pair: EventPair, wake: Trigger, deps: Deps): Promise<{ subscribed: boolean; line: string }> {
-  const sent = await forwardEvent(deps.fetch ?? fetch, { base: deps.planqueBase!, tenant: me.tenantID }, pair);
   const name = (wake.name ?? wake.event ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 100);
+  // Already on, as the taf holds it (an install sent again once its first answer was lost, or an event an earlier version
+  // had): answered as on, with nothing forwarded, so a signature planque refuses as seen or late never says it's off.
+  const held = (await deps.tafs.get(me.tenantID, taf.id).catch(() => undefined))?.appEvents ?? taf.appEvents ?? [];
+  if (held.some((a) => a.subscription && sameAppEvent(a, wake))) {
+    console.log(JSON.stringify({ event: "event_at_install", taf: taf.id, n, subscribed: true, already: true }));
+    return { subscribed: true, line: `Its app event (${JSON.stringify(name)}) is already subscribed.` };
+  }
+  const sent = await forwardEvent(deps.fetch ?? fetch, { base: deps.planqueBase!, tenant: me.tenantID }, pair);
   if ("refused" in sent) {
     console.log(JSON.stringify({ event: "event_at_install", taf: taf.id, n, subscribed: false, planque: sent.refused }));
     return { subscribed: false, line: `Its app event (${JSON.stringify(name)}) wasn't subscribed with the install, so its own card asks for it.` };

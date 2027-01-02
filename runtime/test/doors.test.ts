@@ -7979,7 +7979,7 @@ describe("one yes for a version and its app event (install-event.ts)", () => {
   const kiffSig = (subscribe: string, g = "grt_stripe") => `t=${AT},v3=c2ln,with=sha256:${sum(planqueMessage(PLANQUE, "t_acme", "POST", path(g), subscribe, AT))}`;
   const planqueSig = `t=${AT},v3=c2ln,with=sha256:${"a".repeat(64)}`;
 
-  function eventWorld(opts: { refuse?: boolean; notOwn?: boolean } = {}) {
+  function eventWorld(opts: { refuse?: boolean; notOwn?: boolean; seenOnce?: boolean; on?: boolean } = {}) {
     const w = world();
     const base = depsOf(w);
     const subscribes: Array<{ url: string; body: string; sig: string | null }> = [];
@@ -7990,7 +7990,7 @@ describe("one yes for a version and its app event (install-event.ts)", () => {
       if (u === `${PLANQUE}/v1/accounts/t_acme/grants`) return new Response(JSON.stringify({ grants }), { status: 200 });
       if (u.startsWith(`${PLANQUE}/v1/accounts/t_acme/grants/`) && init?.method === "POST") {
         subscribes.push({ url: u, body: String(init.body), sig: new Headers(init.headers).get("planque-device-signature") });
-        if (opts.refuse) return new Response(JSON.stringify({ error: "signature_expired" }), { status: 409 });
+        if (opts.refuse || (opts.seenOnce && subscribes.length > 1)) return new Response(JSON.stringify({ error: "signature_replayed" }), { status: 409 });
         return new Response(JSON.stringify({ id: "ti_ev1", slug: EVENT }), { status: 201 });
       }
       return (base.fetch as typeof fetch)(url, init);
@@ -8000,7 +8000,10 @@ describe("one yes for a version and its app event (install-event.ts)", () => {
       { n: 2, note: "Wakes on a cancel", by: "setup", created: "2026-12-10T09:00:00Z", digest: "d2", live: false },
     ]);
     const taf = w.tafs.held.get(`t_acme#${REFUNDS}`)!;
-    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...taf, knobs: { "2": { wakes: [{ kind: "app_event", grant: "grt_stripe", event: EVENT, config: FILTERS, name: "Stripe · a subscription cancelled" }], busy: "skip", results: ["app"] } } } as Taf);
+    const wake = { kind: "app_event" as const, grant: "grt_stripe", event: EVENT, config: FILTERS, name: "Stripe · a subscription cancelled" };
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...taf, knobs: { "2": { wakes: [wake], busy: "skip", results: ["app"] } },
+      // An earlier version woke on the same event, subscribed then.
+      ...(opts.on ? { appEvents: [{ ...wake, subscription: "ti_before" }] } : {}) } as Taf);
     const install = async (parts: Record<string, unknown>, headers: Record<string, string>) => {
       const spy = vi.spyOn(console, "log").mockImplementation(() => undefined);
       try {
@@ -8059,6 +8062,22 @@ describe("one yes for a version and its app event (install-event.ts)", () => {
       expect(t.subscribes, name).toEqual([]);
       expect((t.heldNow().appEvents ?? []).filter((a) => a.subscription), name).toEqual([]);
     }
+  });
+
+  // An app whose first answer was lost sends the same install again, and planque refuses that signature as seen: the event
+  // the taf holds on is answered as on, forwarded once, and no card is promised that afterInstall will never show.
+  it("answers an event the taf already holds on as on, forwarding nothing again, sent twice or carried from an earlier version", async () => {
+    const twice = eventWorld({ seenOnce: true });
+    const first = await twice.install(ev(body()), twice.pairHeaders(body()));
+    const again = await twice.install(ev(body()), twice.pairHeaders(body()));
+    expect(first.body.event).toEqual({ trigger: "trg_event_1", subscribed: true });
+    expect(again.body.event).toEqual({ trigger: "trg_event_1", subscribed: true });
+    expect(twice.subscribes).toHaveLength(1);
+    const carried = eventWorld({ on: true });
+    const r = await carried.install(ev(body()), carried.pairHeaders(body()));
+    expect(r.body.event).toEqual({ trigger: "trg_event_1", subscribed: true });
+    expect(carried.subscribes).toEqual([]);
+    expect(carried.heldNow().appEvents).toEqual([expect.objectContaining({ subscription: "ti_before" })]);
   });
 
   it("refuses an event heard through a connection that isn't this taf's own", async () => {
