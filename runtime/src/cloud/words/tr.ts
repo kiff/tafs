@@ -336,6 +336,7 @@ export const tr: Words = {
   approval_not_waiting: "Bu artık bir yanıt beklemiyor. Durumunu görmek için sohbeti yeniden okuyun.",
   version_decline_in_use: "Bu sürüm zaten kullanımda, bu yüzden reddedilemez. Durdurmak için taf'ı duraklatın veya önceki bir sürüme dönün.",
   approval_answer_failed: (why?: string) => why ? `Onayla · olmadı: ${why}` : `Onayla · olmadı`,
+  approval_put_right: "Bu kart düzeltilmek üzere Coach'a geri döndü. Ondan hiçbir şey kurulmadı.",
   approval_reason_connect: (vendor: string, taf: string) => `${vendor} uygulamasını ${taf} taf'ına bağla`,
   approval_reason_card: (taf: string) => `${taf} taf'ına Card'ını ver`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor} uygulamasını bağla`,

@@ -214,6 +214,7 @@ export const ca: Partial<Words> = {
   approval_answer_taken_back: "Retirat per Coach",
   approval_no_not_kept: "El teu no encara no s'ha desat, així que això encara es podria aprovar. Torna-ho a provar d'aquí a un moment.",
   approval_replaced: "Una targeta més recent ha substituït aquesta.",
+  approval_put_right: "Aquesta targeta ha tornat a Coach per corregir-la. No s'ha configurat res a partir d'ella.",
   approval_said_no: "Hi vas dir que no, així que ja no es pot aprovar. Demana'n un de nou a Coach.",
   approval_not_waiting: "Això ja no espera cap resposta. Torna a llegir el xat per veure com està.",
   version_decline_in_use: "Aquesta versió ja s'està fent servir, així que no es pot rebutjar. Per aturar-la, posa en pausa el taf o torna a una versió anterior.",

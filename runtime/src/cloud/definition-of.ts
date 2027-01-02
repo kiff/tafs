@@ -24,7 +24,7 @@ export function definitionOf(record: Taf): AgentDefinition {
 
 /** The taf's job: its own, as Coach drafted it (kiff/tafs#476), or one of the five starter jobs. Throws for a job id tafs doesn't know. */
 export function jobOf(taf: Pick<Taf, "name" | "job" | "summary" | "work" | "disclose" | "writesFor" | "ownerLang" | "ownerLangFrom">): Job {
-  const job = taf.job === CUSTOM ? ownJob({ name: taf.name, summary: taf.summary ?? "", kickoff: taf.work?.kickoff ?? "", instructions: taf.work?.instructions, sources: taf.work?.sources }) : jobById(taf.job);
+  const job = taf.job === CUSTOM ? ownJob({ name: taf.name, summary: taf.summary ?? "", approved: taf.work?.approved, kickoff: taf.work?.kickoff ?? "", instructions: taf.work?.instructions, sources: taf.work?.sources }) : jobById(taf.job);
   // The disclosure Coach named for this taf, on top of its job's own, only ever wider; and who it writes for.
   const disclose = withDisclose(job.disclose, taf.disclose);
   // English is said where the taf was set up in it: one from before that was written down keeps the instructions it has.

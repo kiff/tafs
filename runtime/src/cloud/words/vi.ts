@@ -336,6 +336,7 @@ export const vi: Words = {
   approval_not_waiting: "Mục này không còn chờ câu trả lời. Hãy đọc lại cuộc trò chuyện để xem tình trạng.",
   version_decline_in_use: "Phiên bản này đang được dùng, nên không thể từ chối. Để dừng nó, hãy tạm dừng taf hoặc quay lại một phiên bản trước.",
   approval_answer_failed: (why?: string) => why ? `Phê duyệt · không thành công: ${why}` : `Phê duyệt · không thành công`,
+  approval_put_right: "Thẻ này đã được trả lại cho Coach để sửa. Không có gì được thiết lập từ thẻ này.",
   approval_reason_connect: (vendor: string, taf: string) => `Kết nối ${vendor} với ${taf}`,
   approval_reason_card: (taf: string) => `Cấp cho ${taf} Card của nó`,
   approval_reason_connect_unnamed: (vendor: string) => `Kết nối ${vendor}`,

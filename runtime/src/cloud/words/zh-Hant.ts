@@ -336,6 +336,7 @@ export const zhHant: Words = {
   approval_not_waiting: "這一項已不再等待回覆。請重新閱讀聊天以了解目前狀況。",
   version_decline_in_use: "這個版本已在使用中，因此無法拒絕。若要停止，請暫停 taf，或回到較早的版本。",
   approval_answer_failed: (why?: string) => why ? `核准 · 未成功：${why}` : `核准 · 未成功`,
+  approval_put_right: "這張卡片已退回給 Coach 修正。沒有依據它設定任何東西。",
   approval_reason_connect: (vendor: string, taf: string) => `將 ${vendor} 連接到 ${taf}`,
   approval_reason_card: (taf: string) => `給 ${taf} 它的 Card`,
   approval_reason_connect_unnamed: (vendor: string) => `連接 ${vendor}`,

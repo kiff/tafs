@@ -1,3 +1,4 @@
+import { tooLongToTell } from "../src/cloud/handler.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DISCLOSURE_LINE, DISCLOSURE_MAX_BYTES, disclosureLine, disclosureLineFor, disclosureLines, JOBS, jobById, languageOf, OLD_DISCLOSURE_LINE, ownJob, systemPrompt, WRITES_FOR_MAX_BYTES, writesForIn, writesForOf } from "../src/jobs.js";
@@ -5,6 +6,25 @@ import { KIFF_SKILL } from "../src/kiff-skill.js";
 
 /** Every language the apps speak that a disclosure line comes in (tafs app/strings/languages.json, with Hindi, Urdu and Turkmen): the five of #363 and the 37 after them. */
 const APP_LANGUAGES = ["ar", "az", "bg", "bn", "ca", "cs", "de", "el", "es", "et", "fr", "he", "hi", "hr", "hu", "hy", "id", "it", "ja", "ka", "km", "ko", "lo", "lt", "lv", "mk", "mn", "ne", "nl", "pl", "pt", "ro", "sk", "sl", "sq", "sr", "th", "tk", "tr", "ur", "vi", "zh"];
+
+
+describe("a taf's own job, told what its person approved", () => {
+  // The engine bounds a notice at 2,000 characters by code points: one it shows is never refused after the yes.
+  it("bounds what its person approved as the engine bounds the notice, by code points", () => {
+    const at = "😀" + "a".repeat(1999);
+    expect(at.length).toBe(2001);
+    expect(tooLongToTell(at)).toBeUndefined();
+    expect(tooLongToTell(at + "b")).toMatch(/over 2000 characters/);
+  });
+
+  it("says what its person approved, whole and as written, beside the job's own line and Coach's instructions", () => {
+    const said = "x".repeat(170) + " and make the section the first time.";
+    const job = ownJob({ name: "Pages", summary: "Adds a weekly page.", approved: said, kickoff: "Make the page.", instructions: "Read the notebook." });
+    expect(job.instructions).toBe(`What this job does: Adds a weekly page.\n\nWhat your person approved, as they read it when they said yes: ${said}\n\nRead the notebook.`);
+    expect(ownJob({ name: "Pages", summary: "Adds a weekly page.", kickoff: "Make the page.", instructions: "Read the notebook." }).instructions)
+      .toBe("What this job does: Adds a weekly page.\n\nRead the notebook.");
+  });
+});
 
 describe("the disclosure line, in the message's language (kiff/agents#363)", () => {
   it("names nobody for an address, or for KIFF's label of an account nobody named, whoever kept it there", () => {

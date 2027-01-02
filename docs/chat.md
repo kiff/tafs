@@ -806,7 +806,9 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   in no language (tafs#1283): `approved` (also where Coach is told `already approved: …`: to its person a yes is a yes) and
   `connected` (a connect step that worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
   agreed to the rules: nothing approved, nothing failed; an app draws it as a step still to come, never as a failure);
-  `asked again` (the same for a connection of an earlier chat, and for an app signed in to whose tools come next);
+  `asked again` (the same for a connection of an earlier chat, for an app signed in to whose tools come next, and for a
+  card sent back to Coach to be put right, before any press or after a yes that made nothing: its words say that it went
+  back and that nothing was set up from it, and never that an Approve didn't go through);
   `failed: why`; or a sign-in's `signed in`. `words`
   are in the owner's language, so they're never read for an outcome, except tafs cloud's exact English
   while `answer` isn't sent. **Nothing reads as approved by default:** any other value or words read as

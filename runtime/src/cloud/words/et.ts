@@ -336,6 +336,7 @@ export const et: Words = {
   approval_not_waiting: "See ei oota enam vastust. Loe vestlust uuesti, et näha, mis seis on.",
   version_decline_in_use: "See versioon on juba kasutusel, seega ei saa seda tagasi lükata. Selle peatamiseks peata taf või mine tagasi varasema versiooni juurde.",
   approval_answer_failed: (why?: string) => why ? `Kinnita · see ei läinud läbi: ${why}` : `Kinnita · see ei läinud läbi`,
+  approval_put_right: "Coach sai selle kaardi parandamiseks tagasi. Selle põhjal ei seadistatud midagi.",
   approval_reason_connect: (vendor: string, taf: string) => `Ühenda ${vendor} tafiga ${taf}`,
   approval_reason_card: (taf: string) => `Anna tafile ${taf} selle Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Ühenda ${vendor}`,

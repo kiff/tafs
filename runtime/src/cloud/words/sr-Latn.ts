@@ -214,6 +214,7 @@ export const srLatn: Partial<Words> = {
   approval_answer_taken_back: "Povukao Coach",
   approval_no_not_kept: "Vaše „ne“ još nije sačuvano, pa ovo još može biti odobreno. Pokušajte ponovo za trenutak.",
   approval_replaced: "Novija kartica je zamenila ovu.",
+  approval_put_right: "Coach je dobio ovu karticu nazad na ispravku. Iz nje ništa nije podešeno.",
   approval_said_no: "Na ovo ste rekli „ne“, pa više ne može da se odobri. Zatražite od Coach-a novi.",
   approval_not_waiting: "Ovo više ne čeka odgovor. Pročitajte ponovo razgovor da vidite gde stoji.",
   version_decline_in_use: "Ova verzija se već koristi, pa ne može da se odbije. Da biste je zaustavili, pauzirajte taf ili se vratite na raniju verziju.",

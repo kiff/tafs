@@ -141,6 +141,7 @@ export const ur: Partial<Words> = {
   approval_not_waiting: "یہ اب جواب کا انتظار نہیں کر رہا۔ صورتِ حال دیکھنے کے لیے چیٹ دوبارہ پڑھیں۔",
   version_decline_in_use: "یہ ورژن پہلے سے استعمال میں ہے، اس لیے اسے مسترد نہیں کیا جا سکتا۔ اسے روکنے کے لیے taf کو روکیں یا کسی پچھلے ورژن پر واپس جائیں۔",
   approval_answer_failed: (why) => (why ? `منظوری · یہ مکمل نہیں ہوئی: ${why}` : "منظوری · یہ مکمل نہیں ہوئی"),
+  approval_put_right: "یہ کارڈ درست کرنے کے لیے Coach کو واپس گیا۔ اس سے کچھ بھی ترتیب نہیں دیا گیا۔",
   approval_reason_connect: (vendor, taf) => `${vendor} کو ${taf} سے منسلک کریں`,
   approval_reason_card: (taf) => `${taf} کو اس کا Card دیں`,
   approval_reason_connect_unnamed: (vendor) => `${vendor} منسلک کریں`,

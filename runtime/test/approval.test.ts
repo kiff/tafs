@@ -10,7 +10,7 @@ import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerW
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { triggerOf, wakeOf } from "../src/cloud/triggers.js";
-import { approvalAnswerWords, checkedOnReadFor, handle, hourWords, runsRead, runsReadWords, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, hourWords, madeAnswer, runsRead, runsReadWords, handleStream, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -3993,6 +3993,28 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
     expect(approvalAnswerWords({ type: "approval", answer: "failed: draft it again over the taf's connected tools only", note: "Nothing was approved. Coach drafts it again." }, "en"))
       .toBe("Approve · it didn't go through: Nothing was approved. Coach drafts it again.");
     expect(approvalAnswerWords({ type: "approval", answer: "failed: draft it again" }, "fr")).toBe("Approuver · cela n'a pas abouti");
+  });
+
+  // 1 Jan: a card that holds its taf, sent back to Coach as it was shown, before anybody pressed it, was struck through on every
+  // app as "Approve · it didn't go through": an Approve nobody gave. It's a re-ask, as the settled answer says. The same answer
+  // comes after a yes that made nothing (madeAnswer), so its line is true in both: it went back, and nothing was set up from it.
+  // One with a note of tafs cloud's beside it keeps that note, as before.
+  it("says a card sent back to be put right went back and set nothing up, before a press and after a yes alike, never that an Approve didn't go through", () => {
+    const back = "failed: Fix this and show the approval again, with a new draft: disclose doesn't name send_mail";
+    expect(approvalAnswerWords({ type: "approval", answer: back }, "en")).toBe("This card went back to Coach to be put right. Nothing was set up from it.");
+    expect(settledApprovalAnswer(back)).toBe("asked again");
+    for (const lang of ["fr", "es", "ja", "pt-BR"] as const) {
+      const said = approvalAnswerWords({ type: "approval", answer: back }, lang);
+      expect(said, lang).toBe(wordsIn(lang).approval_put_right);
+      expect(said, lang).not.toMatch(/·/);
+    }
+    // After a yes that made nothing, the made card's answer carries the same fix: the same line, and the same settled answer.
+    for (const lang of ["en", "de", "ja"] as const) expect(madeAnswer({ failed: back.slice("failed: ".length) }, lang), lang).toEqual({ answer: "asked again", words: wordsIn(lang).approval_put_right });
+    // Any other failure after a yes still says that it didn't go through.
+    expect(madeAnswer({ failed: "KIFF didn't issue the taf's Cards" }, "en")).toEqual({ answer: "failed: KIFF didn't issue the taf's Cards", words: "Approve · it didn't go through" });
+    // With tafs cloud's own note beside it (an app that changed, after a yes), the note is still what's read.
+    expect(approvalAnswerWords({ type: "approval", answer: back, note: "Outlook changed since you read it, so it isn't connected. Coach shows it again." }, "en"))
+      .toBe("Approve · it didn't go through: Outlook changed since you read it, so it isn't connected. Coach shows it again.");
   });
 
   // The owner's Reject read "Approved · signed in to Stripe" on Windows (17 Nov): an app read anything that wasn't the

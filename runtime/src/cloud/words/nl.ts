@@ -343,6 +343,7 @@ export const nl: Words = {
   approval_not_waiting: "Hier wordt geen antwoord meer verwacht. Lees de chat opnieuw om te zien hoe het ervoor staat.",
   version_decline_in_use: "Deze versie is al in gebruik, dus je kunt hem niet afwijzen. Pauzeer het taf of ga terug naar een eerdere versie om hem te stoppen.",
   approval_answer_failed: (why?: string) => why ? `Goedkeuren · het is niet gelukt: ${why}` : `Goedkeuren · het is niet gelukt`,
+  approval_put_right: "Deze kaart ging terug naar Coach om te worden verbeterd. Er is niets mee ingesteld.",
   approval_reason_connect: (vendor: string, taf: string) => `${vendor} koppelen aan ${taf}`,
   approval_reason_card: (taf: string) => `${taf} zijn Card geven`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor} koppelen`,

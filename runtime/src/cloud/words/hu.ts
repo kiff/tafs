@@ -336,6 +336,7 @@ export const hu: Words = {
   approval_not_waiting: "Ez már nem vár válaszra. Olvasd el újra a csevegést, hogy lásd, hol tart.",
   version_decline_in_use: "Ez a verzió már használatban van, ezért nem utasítható el. A leállításához szüneteltesd a tafot, vagy térj vissza egy korábbi verzióhoz.",
   approval_answer_failed: (why?: string) => why ? `Jóváhagyás · nem sikerült: ${why}` : `Jóváhagyás · nem sikerült`,
+  approval_put_right: "Ez a kártya javításra visszakerült a Coachhoz. Semmit sem állítottak be belőle.",
   approval_reason_connect: (vendor: string, taf: string) => `${vendor} csatlakoztatása ehhez: ${taf}`,
   approval_reason_card: (taf: string) => `Card adása ennek: ${taf}`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor} csatlakoztatása`,
