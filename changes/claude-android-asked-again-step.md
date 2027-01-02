@@ -1,0 +1,1 @@
+- **Android:** an approval card Coach took back and asks again with a new one is a step set aside in Taking shape, and no longer a failed one, since nobody's press failed ([docs/android-app.md](../docs/android-app.md)).
