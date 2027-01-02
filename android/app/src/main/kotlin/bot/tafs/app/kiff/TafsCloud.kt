@@ -1425,7 +1425,7 @@ class TafsCloud(
       if (event != null) put("event", kotlinx.serialization.json.buildJsonObject {
         put("trigger", event.trigger)
         put("grant", event.grant)
-        put("subscribe", String(event.subscribe))
+        put("subscribe", String(event.subscribe, Charsets.UTF_8))
       })
     }
     return KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray()
