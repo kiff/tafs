@@ -7939,3 +7939,29 @@ describe("the owner's own mail to their taf is run and answered", () => {
     expect(w.agents.calls.filter((c) => c.startsWith(`startRun ${REFUNDS}`))).toEqual([`startRun ${REFUNDS} new`, `startRun ${REFUNDS} ${run.session}`]);
   });
 });
+
+// Last in the file: the case ids the contracts above keep come from a count that every earlier test moves.
+describe("a knock's words and a question that waits", () => {
+  // The owner's words said through a knock go through the same send as a typed line, with no typed words: they're never
+  // taken for the answer to a question of the taf's that waits, even on an account of one person.
+  it("never takes the owner's words said through a knock for a waiting question's answer", async () => {
+    const w = world();
+    await emailDoor(w);
+    await emailHook(w, mail(w, { from: "Ana Lima <ana@northwind.example>", text: "Can I cancel my order?" }));
+    const knock = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks[0];
+    const { id: q } = await w.agents.api.startRun("t_acme", REFUNDS, "Look at the cancellations");
+    Object.assign(w.agents.runs.find((x) => x.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+    const session = w.agents.runs.find((x) => x.id === q)!.session;
+    const base = depsOf(w);
+    const deps = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => new URL(String(u)).pathname === "/v1/tenant/members"
+      ? new Response(JSON.stringify({ members: [{ subject: OWNER.subject, status: "active" }] }), { status: 200 })
+      : (base.fetch as typeof fetch)(u, i)) as typeof fetch };
+    const path = `/v1/tafs/${REFUNDS}/doors/knocks/${knock.id}`;
+    const r = await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", path) },
+      body: JSON.stringify({ action: "do", say: "Refund order 4471 only." }) }, deps);
+    expect(r.statusCode).toBe(200);
+    expect(w.agents.calls.filter((c) => c === `startRun ${REFUNDS} ${session}`)).toEqual([]);
+    expect(w.agents.runs.find((x) => x.id === q)!.status).toBe("PAUSED");
+  });
+});

@@ -8623,7 +8623,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   // A line typed under a taf's question drawn by its timetable's run is that question's answer, so it goes to that run, and
   // not to a new chat that never saw the question: only with the card the person's app drew above it (`answers`), only for
   // the one person on the account, and only while that card is the one still waiting.
-  it("sends a line typed under a timetable run's question to that run, naming the card, for the one person on the account", async () => {
+  it("sends a line typed under a timetable run's question to that run, the card named or, with none, its newest question that waits, for the one person on the account", async () => {
     const ana = { subject: ME.subject, status: "active" };
     const bo = { subject: "u_bo", status: "active" };
     const stay = { call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" };
@@ -8633,7 +8633,13 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const cases: Array<[string, unknown[], Array<Record<string, unknown>>, unknown, string | undefined, Record<string, unknown>?]> = [
       ["its question waits", [ana], [run()], saw, "sess_q"],
       ["an app event's run", [ana], [run({ trigger: "event" })], saw, "sess_q"],
-      ["no card drawn above the line", [ana], [run()], undefined, undefined],
+      // With no card named, the server takes the newest question of the taf's that still waits (2 Jan: an app named none,
+      // since the run wrote a message after its question, and the line was lost to a new turn).
+      ["no card named: the newest question that waits takes it", [ana], [run()], undefined, "sess_q"],
+      ["no card named, on an account of two people", [ana, bo], [run()], undefined, undefined],
+      ["no card named, with files", [ana], [run()], undefined, undefined, { attachments: ["att_" + "0".repeat(31) + "1"] }],
+      ["no card named, and no question waits", [ana], [run({}, { answered: "2026-12-31T00:00:00Z" })], undefined, undefined],
+      ["no card named, and the run is a person's own", [ana], [run({ requester: { kind: "member", id: ME.subject } })], undefined, undefined],
       ["two people on the account", [ana, bo], [run()], saw, undefined],
       ["the card replaced before the line was sent", [ana], [run({}, { answered: "2026-12-31T00:00:00Z" }, [{ ...stay, call_id: "q2", input: { type: "ask_owner", id: "which" } }])], saw, undefined],
       ["a card that isn't the taf's question", [ana], [run({}, { reply: undefined })], saw, undefined],
@@ -8657,6 +8663,116 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "She's staying. Go ahead.", ...(answers ? { answers } : {}), ...(extra ?? {}) }, deps });
       expect(at.map((a) => [a.session, a.live, a.answersCard]), name).toEqual([session ? [session, undefined, "q1"] : [undefined, true, undefined]]);
     }
+  });
+
+  // The server says which question it took the line for, so the app can show it under the line; and a count of the account's
+  // people that can't be read is never "alone", so nothing is taken for an answer on a guess, and the log says which.
+  it("says which question it took a line for, and takes none where the account's people can't be counted", async () => {
+    for (const [name, members, took] of [["counted alone", "ok", true], ["KIFF answering 500", "fail", false], ["KIFF never answering", "hang", false]] as const) {
+      const w = world();
+      const base = depsOf(w);
+      // The timetable's run, in a session of its own as kiff/agents keeps it, paused on its question.
+      const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+      Object.assign(w.agents.runs.find((r) => r.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+        requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+      const logs: string[] = [];
+      const log = vi.spyOn(console, "log").mockImplementation((s: unknown) => { logs.push(String(s)); });
+      if (members === "hang") vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const deps = { ...base,
+        fetch: (async (url: string, init?: RequestInit) => {
+          if (!String(url).endsWith("/v1/tenant/members")) return (base.fetch as typeof fetch)(url, init);
+          if (members === "fail") return new Response("{}", { status: 500 });
+          if (members === "hang") return new Promise<Response>(() => undefined);
+          return new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 });
+        }) as typeof fetch };
+      const sending = call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "She's staying." }, deps });
+      if (members === "hang") await vi.advanceTimersByTimeAsync(7000);
+      const sent = await sending;
+      vi.useRealTimers();
+      log.mockRestore();
+      expect(sent.status, name).toBeLessThan(300);
+      expect(sent.body.answers, name).toEqual(took ? { run: q, card: "stay" } : undefined);
+      expect(logs.some((l) => l.includes(took ? '"event":"people_read"' : '"event":"people_unread"')), name).toBe(true);
+      // The line goes to the run as words alone: no card's approval is answered, and whatever KIFF holds stays held.
+      expect(w.agents.calls.filter((c) => /^answer(Card|Result)/.test(c)), name).toEqual([]);
+    }
+  });
+
+  // The order of what was said decides, never the words: a line answers the waiting question only where nothing came in the
+  // person's chat since it was asked (a "Yes, please." to what the chat just asked never releases last night's question).
+  it("takes a line for the waiting question only where nothing of the taf's came after it, its own words passed over", async () => {
+    const cases = [
+      ["the run's own closing message after its question, and nothing else", "before", undefined, false, true],
+      ["a turn of the person's own chat after the question", "after", undefined, false, false],
+      ["a later run of the taf's that ended with words for the person", "before", "said", false, false],
+      ["a later timetable firing that told the person nothing", "before", "silent", false, true],
+      ["an older run of the taf's that only ended after the question", "before", "older", false, true],
+      ["the taf's runs can't be read", "before", undefined, true, false],
+    ] as const;
+    for (const [name, chatWhen, laterRun, unread, took] of cases) {
+      const w = world();
+      const base = depsOf(w);
+      const t0 = w.now.getTime();
+      const iso = (ms: number) => new Date(ms).toISOString();
+      // The person's own chat turn, before or after the question was asked (the timetable's run paused on it at t0 - 10 min).
+      const chat = await w.agents.api.startRun("t_acme", RAE, "What's new?", { requester: { kind: "member", id: ME.subject }, live: true });
+      Object.assign(w.agents.runs.find((r) => r.id === chat.id)!, { status: "COMPLETED",
+        created: iso(chatWhen === "before" ? t0 - 3600_000 : t0 - 300_000), updated: iso(chatWhen === "before" ? t0 - 3500_000 : t0 - 240_000) });
+      const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+      Object.assign(w.agents.runs.find((r) => r.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined, created: iso(t0 - 1800_000), updated: iso(t0 - 600_000),
+        requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+      if (laterRun) {
+        const { id: later } = await w.agents.api.startRun("t_acme", RAE, "A new order came in");
+        Object.assign(w.agents.runs.find((r) => r.id === later)!, { trigger: "schedule", status: "COMPLETED", requester: undefined,
+          created: iso(laterRun === "older" ? t0 - 3000_000 : t0 - 300_000), updated: iso(t0 - 200_000), ...(laterRun === "silent" ? {} : { output: "Sales were 4,200. Shall I mail them to Bo?" }) });
+      }
+      if (unread) w.agents.fail.set("runs", new Error("down"));
+      const deps = { ...base,
+        fetch: (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/tenant/members")
+          ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+          : (base.fetch as typeof fetch)(url, init)) as typeof fetch };
+      const sent = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Yes, please." }, deps });
+      expect(sent.status, name).toBeLessThan(300);
+      expect(sent.body.answers, name).toEqual(took ? { run: q, card: "stay" } : undefined);
+      expect(w.agents.runs.find((r) => r.id === q)!.status, name).toBe("PAUSED");
+    }
+  });
+
+  // A question that gates an action is never answered by voice, and whoever speaks may not have the chat in front of them:
+  // a spoken line answers no question it doesn't name, a confirm's or an ask's.
+  it("never takes a spoken line for the answer to a question it didn't name", async () => {
+    for (const type of ["confirm", "ask_owner"]) {
+      const w = world();
+      const base = depsOf(w);
+      const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the old files");
+      Object.assign(w.agents.runs.find((r) => r.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+        requirements: [{ call_id: "q1", tool: "show", input: { type, id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+      const deps = { ...base,
+        fetch: (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/tenant/members")
+          ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+          : (base.fetch as typeof fetch)(url, init)) as typeof fetch };
+      const sent = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Yes, delete them.", spoken: true }, deps });
+      expect(sent.status, type).toBeLessThan(300);
+      expect(sent.body.answers, type).toBeUndefined();
+      expect(w.agents.runs.find((r) => r.id === q)!.status, type).toBe("PAUSED");
+    }
+  });
+
+  // A spoken line that names a timetable's question that gates a step (a confirm) goes to the phone, as one to the
+  // person's own run does: it never answers it by voice, and the confirm still waits.
+  it("sends a spoken line that names a timetable's confirm to the phone, and leaves it waiting", async () => {
+    const w = world();
+    const base = depsOf(w);
+    const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the old files");
+    Object.assign(w.agents.runs.find((r) => r.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "confirm", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+    const deps = { ...base,
+      fetch: (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/tenant/members")
+        ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+        : (base.fetch as typeof fetch)(url, init)) as typeof fetch };
+    const sent = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Yes, delete them.", spoken: true, answers: { run: q, card: "stay" } }, deps });
+    expect([sent.status, sent.body.code]).toEqual([409, "needs_your_phone"]);
+    expect(w.agents.runs.find((r) => r.id === q)!.status).toBe("PAUSED");
   });
 
   // The run is read under the taf it's sent for, and kiff/agents answers one of that taf's alone; should a read ever give back
