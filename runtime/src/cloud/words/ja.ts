@@ -920,6 +920,7 @@ export const ja: Words = {
   next_ask_message: (taf: string | undefined, what: string, said: string | undefined) => `${taf ? `${taf}を変更：` : ""}${what}が失敗しました。${said ? `アプリの応答：「${said}」` : ""}`,
   refused_conn: (why: string) => `接続先が拒否しました：${why}。何も送信されていません。`,
   refused_conn_none: "送信前に接続先が拒否しました。何も送信されていません。",
+  refused_site: "サイトが taf のブラウザーを拒否したため、呼び出しはそこで止まりました。サイトが受け取ったのは、多くてもページのアドレスだけで、それ以外は何もありません。",
   stopped_conn: "接続先が途中で止めました。それより前の手順は実行され、その後は何も実行されていません。",
   rw_halt_unknown: "tafが遮断されているかどうかを確認できませんでした",
   rw_halted: "tafまたはそのアカウントが遮断されています",

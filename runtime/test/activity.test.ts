@@ -1,4 +1,5 @@
 import { contract } from "./contract.js";
+import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it } from "vitest";
 import { activityPage, activityEntry, activityMatches, quotable, representationTag, vendorAnswer, type ActivityCall } from "../src/cloud/activity.js";
 import { handle, type Deps, type HTTPEvent } from "../src/cloud/handler.js";
@@ -175,6 +176,29 @@ describe("Activity pages from the source", () => {
     expect(activityEntry({ ...call(0, "not_sent") }, "UTC", now).next?.kind).toBe("try_later");
     for (const c of [call(0), call(0, "unknown"), { ...call(0), outcome: "owner_required" }, { ...call(0), outcome: "denied" }]) expect(activityEntry(c, "UTC", now).next).toBeUndefined();
   });
+  // 1 Jan: a site turned the taf's browser away, and its person read that nothing was sent, while the site had the page's
+  // address. planque's `site_refused` comes for a call the site refused and for one stopped after it, with the same data, so
+  // what's said holds in both: at most the page's address, and nothing else; and no step, since neither a sign-in nor a retry
+  // changes a site's refusal, whatever status its message carries.
+  it("says a site that turned the taf's browser away may have had the page's address, never that nothing was sent, and offers no sign-in", () => {
+    const site = (message?: string, lang?: string) => activityEntry({ ...call(0, "refused_by_tool"),
+      tool_outcome: { status: "refused_by_tool", refused_by: "connection", code: "site_refused", ...(message ? { message } : {}) } }, "UTC", now, undefined, lang as never);
+    const en = site();
+    expect([en.kind, en.detail, en.next]).toEqual(["not_done", "The site turned the taf's browser away, so it stopped there. At most, the site got the page's address, and nothing else.", undefined]);
+    expect(en.detail).not.toMatch(/nothing was sent|before sending/i);
+    // A 401 or a 403 in its message is the site's, never the connection's: no "Sign in again".
+    for (const status of [401, 403, 429]) expect(site(`laposte.fr refused it (it answered ${status})`).next, String(status)).toBeUndefined();
+    // In every language that writes the line, never a connection's "Nothing was sent" in its place.
+    for (const lang of ["fr", "es", "de", "ja"]) {
+      const said = site(undefined, lang).detail;
+      expect(said, lang).not.toBe(en.detail);
+      expect(said, lang).not.toBe(wordsIn(lang as never).refused_conn_none);
+    }
+    // KIFF's own line for it, where it sends one, is the line.
+    const detail = "The site turned the taf's browser away. At most, it got the page's address.";
+    expect(activityEntry({ ...call(0, "refused_by_tool"), detail, tool_outcome: { status: "refused_by_tool", refused_by: "connection", code: "site_refused" } }, "UTC", now).detail).toBe(detail);
+  });
+
   it("returns twenty newest entries and a cursor, without dropping the next entry", async () => {
     const s = source(Array.from({ length: 45 }, (_, i) => call(i)));
     const one = await activityPage(input(), s.net);
