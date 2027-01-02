@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { PAGE_TOOLS, TOOLS } from "../src/cloud/coach.js";
 import { SETUP_JOB } from "../src/cloud/definition-of.js";
-import { handle, handleStream, type HTTPEvent, PAGE, pageReadKey, pageReadsKey, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
+import { type Deps, handle, handleStream, type HTTPEvent, PAGE, pageReadKey, pageReadsKey, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
 import { givePageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -663,6 +663,53 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
       expect(r.statusCode, to).toBe(200);
       expect(raw, to).not.toContain("event: taken");
       expect(w.agents.runs.find((x) => x.id === q)!.status, to).toBe("PAUSED");
+    }
+  });
+
+  // The route every app uses says what messages says: whether its person is alone on the account, so the chat's turn is
+  // told what a run nobody asked for just said to them (kiff/agents' one_person). Counted by the server from KIFF's list,
+  // never taken from the app; two people, or a count that fails, say nothing (2 Jan: a line lost twice on the stream).
+  it("tells the streamed run whether its person is alone, as messages does, and nothing where that isn't known", async () => {
+    for (const [name, members, alone] of [["one person", "one", true], ["two people", "two", false], ["a count that fails", "fail", false]] as const) {
+      const w = await world();
+      const base = withConnections(w, { sites: ["shop.example"] });
+      const seen: Array<{ onePerson?: true }> = [];
+      const d = { ...base,
+        agents: { ...base.agents, streamRun: ((...a: Parameters<Deps["agents"]["streamRun"]>) => { seen.push(a[3] ?? {}); return base.agents.streamRun(...a); }) as Deps["agents"]["streamRun"] },
+        fetch: (async (u: RequestInfo | URL, i?: RequestInit) => {
+          if (!String(u).endsWith("/v1/tenant/members")) return base.fetch(u, i);
+          if (members === "fail") return new Response("{}", { status: 500 });
+          const list = [{ subject: ME.subject, status: "active" }, ...(members === "two" ? [{ subject: "u_bo", status: "active" }] : [])];
+          return new Response(JSON.stringify({ members: list }), { status: 200 });
+        }) as typeof fetch };
+      const r = await handleStream(event("POST", `/v1/tafs/${RAE}/messages/stream`, { text: "Yes, he's staying." }), d);
+      for await (const _ of r.body) { /* read to its end */ }
+      expect(r.statusCode, name).toBe(200);
+      expect(seen.map((a) => a.onePerson), name).toEqual([alone ? true : undefined]);
+    }
+  });
+
+  // A Coach chat streamed from an app keeps whether its person was alone, for the taf it hands over there (chat-people):
+  // what gives a new taf its person's own words. Alone is kept as such, two people as not alone, a count that failed as
+  // nothing at all, as on messages.
+  it("keeps with a streamed Coach chat whether its person is alone, and nothing where the count failed", async () => {
+    for (const [name, members, kept] of [["one person", "one", true], ["two people", "two", false], ["a count that fails", "fail", undefined]] as const) {
+      const w = await world();
+      const base = deps(w);
+      const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => {
+        if (!String(u).endsWith("/v1/tenant/members")) return base.fetch(u, i);
+        if (members === "fail") return new Response("{}", { status: 500 });
+        const list = [{ subject: ME.subject, status: "active" }, ...(members === "two" ? [{ subject: "u_bo", status: "active" }] : [])];
+        return new Response(JSON.stringify({ members: list }), { status: 200 });
+      }) as typeof fetch };
+      const r = await handleStream(event("POST", `/v1/tafs/${COACH}/messages/stream`, { text: "Every Friday, tell me which customers haven't paid." }), d);
+      let raw = "";
+      for await (const chunk of r.body) raw += chunk;
+      expect(r.statusCode, name).toBe(200);
+      const session = /"session":"([^"]+)"/.exec(raw)?.[1];
+      expect(session, name).toBeTruthy();
+      const held = (await w.coach.get(`t_acme#chat-people#${session}`)) as { one?: boolean } | undefined;
+      expect(held?.one, name).toBe(kept);
     }
   });
 
