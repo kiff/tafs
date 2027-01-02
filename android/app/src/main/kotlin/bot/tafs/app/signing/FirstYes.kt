@@ -24,6 +24,12 @@ class FirstYesAuthenticator(
     return inner.authenticate(reason, signature)
   }
 
+  /** The page, asked ahead of a confirmation bounded in time (Resume): once read, the prompt that follows goes straight on. */
+  override suspend fun beforePrompt() {
+    first()
+    inner.beforePrompt()
+  }
+
   private suspend fun first() {
     val asking = ask() ?: return
     if (!asking()) throw PromptClosed()

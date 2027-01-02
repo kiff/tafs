@@ -12,6 +12,7 @@ import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
 import java.time.Instant
 import java.util.Base64
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,7 +46,12 @@ class HaltTest {
   private fun halt(state: String, runtime: Boolean = false, kiff: Boolean = false, planque: Boolean = false, account: Boolean = false, at: String? = null) =
     """{"halt":{"state":"$state","runtime":$runtime,"kiff":$kiff,"planque":$planque,"account":$account${at?.let { ""","halted_at":"$it"""" } ?: ""}}}"""
 
-  private suspend fun model(keyed: Boolean = true, approvalKey: Boolean = true, scope: kotlinx.coroutines.CoroutineScope? = null): AppModel {
+  private suspend fun model(
+    keyed: Boolean = true,
+    approvalKey: Boolean = true,
+    scope: kotlinx.coroutines.CoroutineScope? = null,
+    signer: bot.tafs.app.signing.ApprovalSigning = this.signer,
+  ): AppModel {
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     if (keyed) secrets.save("1", AppModel.KEYED)
@@ -260,6 +266,51 @@ class HaltTest {
     assertEquals("The fingerprint check timed out. Try again.", m.state.value.haltError)
     testScheduler.advanceTimeBy(60_000)
     testScheduler.runCurrent()
+    assertTrue(transport.requests.none { it.url.endsWith("/resume") || it.method == "DELETE" })
+  }
+
+  /**
+   * The page about the yes, shown before the fingerprint, is read with no clock on it: half a minute on it still resumes, and
+   * its 10 seconds are the prompt's alone. Plant: asking the page inside the 10 seconds (no `beforePrompt` in resumeHalt) times
+   * it out at 10 seconds, with nothing resumed.
+   */
+  @Test fun thePageAboutTheYesIsReadBeforeResumesTenSecondsStart() = runTest {
+    reads()
+    transport.answer("POST /v1/agents/refunds-1/resume", 200, "{}")
+    transport.answer("DELETE /v1/tafs/taf_1/halt", 200, halt("running"))
+    val page = kotlinx.coroutines.CompletableDeferred<Boolean>()
+    var shown = 0
+    // As the app's own page: asked until it's read, then never again.
+    val paged = bot.tafs.app.signing.DeviceSigner(
+      bot.tafs.app.signing.SoftwareKeys(),
+      bot.tafs.app.signing.FirstYesAuthenticator(auth) { if (page.isCompleted) null else ({ shown += 1; page.await() }) },
+    )
+    val m = model(signer = paged)
+    val resumed = async { m.resumeHalt("refunds-1") }
+    testScheduler.advanceTimeBy(30_000)
+    testScheduler.runCurrent()
+    assertFalse("still on the page after half a minute, and not timed out", resumed.isCompleted)
+    assertNull(m.state.value.haltError)
+    assertTrue("no fingerprint asked while the page is up", auth.asked.isEmpty())
+    page.complete(true)
+    assertTrue(resumed.await())
+    assertEquals(1, shown)
+    assertEquals(listOf("Resume Refunds"), auth.asked)
+    assertEquals(1, transport.requestsTo("POST /v1/agents/refunds-1/resume").size)
+    assertNull(m.state.value.haltError)
+  }
+
+  /** Leaving the page (Not now, back): nothing is resumed, nobody is asked for a fingerprint, and it says Cancelled. */
+  @Test fun leavingThePageAboutTheYesResumesNothing() = runTest {
+    reads()
+    val paged = bot.tafs.app.signing.DeviceSigner(
+      bot.tafs.app.signing.SoftwareKeys(),
+      bot.tafs.app.signing.FirstYesAuthenticator(auth) { { false } },
+    )
+    val m = model(signer = paged)
+    assertFalse(m.resumeHalt("refunds-1"))
+    assertEquals(bot.tafs.app.signing.PromptClosed.WORDS, m.state.value.haltError)
+    assertTrue(auth.asked.isEmpty())
     assertTrue(transport.requests.none { it.url.endsWith("/resume") || it.method == "DELETE" })
   }
 
