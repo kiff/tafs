@@ -14010,6 +14010,10 @@ class AppModel(
     val generation = accountGeneration
     _state.update { it.copy(haltError = null) }
     try {
+      // What the phone asks before its prompt (the page about the yes) is asked first, with no clock on it: the 10 seconds below
+      // are the prompt's, and reading that page never runs them out.
+      signer.beforePrompt()
+      if (generation != accountGeneration) return false
       // Resuming gives authority back: the approval key signs KIFF's request, behind its own fingerprint. A confirmation still
       // unanswered after 10 seconds is cancelled, the prompt with it, so a late answer sends nothing (#464 item 18).
       kotlinx.coroutines.withTimeoutOrNull(RESUME_CONFIRM_MS) {
