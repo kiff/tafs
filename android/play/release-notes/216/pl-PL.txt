@@ -1,4 +1,4 @@
 Nowości:
 • Przed pierwszym odciskiem palca jedna strona wyjaśnia, do czego służy i że zostaje w Twoim telefonie.
 • Krok czekający na Twoje „tak” pokazuje każdą liczbę, którą wysyła, np. procent lub liczbę miesięcy.
-• Odpowiedź wpisana tuż pod pytaniem tafa trafia teraz do tego pytania, na koncie, które należy tylko do Ciebie, nawet gdy taf zadał je według własnego harmonogramu.
+• Gdy taf pyta z przyciskami do wyboru, odpowiedź wpisana tuż pod jego pytaniem trafia teraz do tego pytania, na koncie, które należy tylko do Ciebie, nawet gdy taf zadał je według własnego harmonogramu.

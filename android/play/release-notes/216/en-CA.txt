@@ -1,4 +1,4 @@
 New:
 • Before your first fingerprint, one page says what it does, and that it stays on your phone.
 • A step waiting for your yes shows every figure it sends, such as a percent or a number of months.
-• An answer you type right under a taf's question now reaches that question, on an account that's yours alone, even when the taf asked it on its own schedule.
+• When a taf asks with buttons to choose from, an answer you type right under its question now reaches that question, on an account that's yours alone, even when the taf asked it on its own schedule.
