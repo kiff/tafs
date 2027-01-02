@@ -8704,7 +8704,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const cases = [
       ["the run's own closing message after its question, and nothing else", "before", undefined, false, true],
       ["a turn of the person's own chat after the question", "after", undefined, false, false],
-      ["a later run of the taf's after the question", "before", "event", false, false],
+      ["a later run of the taf's that ended with words for the person", "before", "said", false, false],
+      ["a later timetable firing that told the person nothing", "before", "silent", false, true],
+      ["an older run of the taf's that only ended after the question", "before", "older", false, true],
       ["the taf's runs can't be read", "before", undefined, true, false],
     ] as const;
     for (const [name, chatWhen, laterRun, unread, took] of cases) {
@@ -8721,7 +8723,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
       if (laterRun) {
         const { id: later } = await w.agents.api.startRun("t_acme", RAE, "A new order came in");
-        Object.assign(w.agents.runs.find((r) => r.id === later)!, { trigger: laterRun, status: "COMPLETED", requester: undefined, created: iso(t0 - 300_000), updated: iso(t0 - 200_000) });
+        Object.assign(w.agents.runs.find((r) => r.id === later)!, { trigger: "schedule", status: "COMPLETED", requester: undefined,
+          created: iso(laterRun === "older" ? t0 - 3000_000 : t0 - 300_000), updated: iso(t0 - 200_000), ...(laterRun === "silent" ? {} : { output: "Sales were 4,200. Shall I mail them to Bo?" }) });
       }
       if (unread) w.agents.fail.set("runs", new Error("down"));
       const deps = { ...base,
@@ -8733,6 +8736,43 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(sent.body.answers, name).toEqual(took ? { run: q, card: "stay" } : undefined);
       expect(w.agents.runs.find((r) => r.id === q)!.status, name).toBe("PAUSED");
     }
+  });
+
+  // A question that gates an action is never answered by voice, and whoever speaks may not have the chat in front of them:
+  // a spoken line answers no question it doesn't name, a confirm's or an ask's.
+  it("never takes a spoken line for the answer to a question it didn't name", async () => {
+    for (const type of ["confirm", "ask_owner"]) {
+      const w = world();
+      const base = depsOf(w);
+      const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the old files");
+      Object.assign(w.agents.runs.find((r) => r.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+        requirements: [{ call_id: "q1", tool: "show", input: { type, id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+      const deps = { ...base,
+        fetch: (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/tenant/members")
+          ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+          : (base.fetch as typeof fetch)(url, init)) as typeof fetch };
+      const sent = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Yes, delete them.", spoken: true }, deps });
+      expect(sent.status, type).toBeLessThan(300);
+      expect(sent.body.answers, type).toBeUndefined();
+      expect(w.agents.runs.find((r) => r.id === q)!.status, type).toBe("PAUSED");
+    }
+  });
+
+  // A spoken line that names a timetable's question that gates a step (a confirm) goes to the phone, as one to the
+  // person's own run does: it never answers it by voice, and the confirm still waits.
+  it("sends a spoken line that names a timetable's confirm to the phone, and leaves it waiting", async () => {
+    const w = world();
+    const base = depsOf(w);
+    const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the old files");
+    Object.assign(w.agents.runs.find((r) => r.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "confirm", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+    const deps = { ...base,
+      fetch: (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/tenant/members")
+        ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+        : (base.fetch as typeof fetch)(url, init)) as typeof fetch };
+    const sent = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Yes, delete them.", spoken: true, answers: { run: q, card: "stay" } }, deps });
+    expect([sent.status, sent.body.code]).toEqual([409, "needs_your_phone"]);
+    expect(w.agents.runs.find((r) => r.id === q)!.status).toBe("PAUSED");
   });
 
   // The run is read under the taf it's sent for, and kiff/agents answers one of that taf's alone; should a read ever give back

@@ -1031,10 +1031,15 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
   `answers_not_streamed`, nor on `steer`: a run that waits on its question isn't served as `working`), tafs cloud checks
   it's that run's own question still waiting, and kiff/agents takes the words for that card alone (its `answers`, the
   card's call). **With no card named, tafs cloud decides, on `messages` and `messages/stream` alike:** the newest of the
-  taf's runs that nobody asked for whose own question still waits takes a line its person typed, with the same checks,
-  only while nothing of the taf's came after the question: no turn of the person's chat and no other run moved since that
-  run paused on it (its own words after its question are its own). The order decides, never the words: a "Yes, please."
-  to something said since goes to the chat, and the older question stays waiting. The answer says which question it took
+  taf's runs that nobody asked for whose own question still waits takes a line its person typed, to their live chat,
+  with the same checks, only while nothing was said to the person after the question: no turn of their own chat moved
+  since that run paused on it, and no run nobody asked for began since and ended with words (its `output`). A later
+  firing that told them nothing, an older run that only ended since, and a door's run with its sender don't count; the
+  run's own words after its question are its own. The order decides, never the words: a "Yes, please." to something said
+  since goes to the chat, and the older question stays waiting. A spoken line and a watch's ask take no question they
+  don't name (whoever asks that way may not have it in front of them), and a spoken line that names a timetable's
+  question that gates a step goes to the phone (409 `needs_your_phone`), as one to the person's own run does. A line for
+  a chosen chat or a new one keeps its stream. The answer says which question it took
   (`answers: {run, card}`; on the stream, the `session` event carries it, then `taken`), so the app can say so under the
   line. A door's or a case's line, which no person typed, never answers one. So a line reaches the run that asked whatever
   an app drew after the question (2 Jan: the run's own message after its question, and the line went to a new turn). Whether the person is alone is KIFF's count,

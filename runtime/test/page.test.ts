@@ -643,6 +643,29 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
     expect(w.agents.calls).toContain(`startRun ${RAE} ${session}`);
   });
 
+  // Only a line to the live chat is handed to a waiting question: one for a chosen chat, or a new one, keeps its stream.
+  it("streams a line for a chosen or a new chat while the taf's question waits", async () => {
+    for (const to of ["chosen", "new"] as const) {
+      const w = await world();
+      const base = withConnections(w, { sites: ["shop.example"] });
+      const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => String(u).endsWith("/v1/tenant/members")
+        ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+        : base.fetch(u, i)) as typeof fetch };
+      // The person's own chat, then the timetable's question, asked after it.
+      const first = await sendTo(d, { text: "Hello" });
+      const chat = first.body.session as string;
+      const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+      Object.assign(w.agents.runs.find((x) => x.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined, updated: new Date(Date.now() + 60_000).toISOString(),
+        requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+      const r = await handleStream(event("POST", `/v1/tafs/${RAE}/messages/stream`, { text: "Yes, she's staying.", ...(to === "chosen" ? { session: chat } : { new_chat: true }) }), d);
+      let raw = "";
+      for await (const chunk of r.body) raw += chunk;
+      expect(r.statusCode, to).toBe(200);
+      expect(raw, to).not.toContain("event: taken");
+      expect(w.agents.runs.find((x) => x.id === q)!.status, to).toBe("PAUSED");
+    }
+  });
+
   it("on its own site: the page as the aside, read-only tools, the host kept, the page's text nowhere in the run's input", async () => {
     const w = await world();
     const d = withConnections(w, { sites: ["shop.example"] });

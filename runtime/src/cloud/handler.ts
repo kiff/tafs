@@ -8165,7 +8165,12 @@ async function refuseSpokenGatingAnswer(event: HTTPEvent, me: KIFFIdentity, taf:
   if (!runs || runs.length >= SPOKEN_RUNS_READ) throw needsYourPhone("message");
   const now = deps.now?.() ?? new Date();
   const mine = (r: Run) => r.requester?.kind === "member" && r.requester.id === me.subject;
-  const gates = runs.filter((r) => mine(r) && (!chosen || r.session === chosen) && waitsOnAGate(r, now));
+  // A run nobody asked for (a timetable's or an app event's) is reached only by naming it (`answers`): a spoken line
+  // that names one that waits on a gate goes to the phone as one to their own run does. One that names none never
+  // reaches it (startMessage takes no question for a spoken line).
+  const named = answersOf(body);
+  const reached = (r: Run) => (mine(r) && (!chosen || r.session === chosen)) || (!!named && r.id === named.run && !r.requester);
+  const gates = runs.filter((r) => reached(r) && waitsOnAGate(r, now));
   if (!gates.length) return;
   const steered = (await approvalWaiting(event, me, taf, deps))?.run;
   if (!gates.every((r) => gatesStay(r, now, steered))) throw needsYourPhone("message");
@@ -10900,11 +10905,15 @@ async function newestQuestion(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{
   const asked = active.filter((r) => r.status === "PAUSED" && (r.trigger === "schedule" || r.trigger === "event") && !r.requester)
     .sort((a, b) => at(b) - at(a))[0];
   if (!asked) return undefined;
-  // The order decides, never the words: the question is the line's only while nothing of the taf's came after it, in
-  // the person's chat or any other run. The run's own words after its question are its own, and passed over. So a yes to
-  // something said since never goes to an older question, and goes to the chat as before.
+  // The order decides, never the words: the question is the line's only while nothing was said to the person after it
+  // (the run paused on it). Said: a turn of their own chat that moved since, or a run nobody asked for, begun since, that
+  // ended with words (its `output`). Not said: a later firing that told them nothing (the engine fires a timetable while
+  // a run waits on its person), an older run that only ended since, a door's run with its sender. The run's own words
+  // after its question are its own, and passed over. So a yes to something said since goes to the chat, as before.
   const since = at(asked);
-  if ([...active, ...recent].some((r) => r.id !== asked.id && at(r) > since)) return undefined;
+  const mine = (r: Run) => r.requester?.kind === "member" && r.requester.id === me.subject;
+  const saidSince = (r: Run) => r.id !== asked.id && (mine(r) ? at(r) > since : !r.requester && Date.parse(r.created) > since && !!r.output);
+  if ([...active, ...recent].some(saidSince)) return undefined;
   const full = await deps.agents.getRun(tenant, taf.id, asked.id).catch(() => undefined);
   const q = [...(full?.requirements ?? [])].reverse().find((x) => x.kind === "card" && x.reply === true && typeof (x.input as { id?: unknown } | undefined)?.id === "string");
   const card = q ? (q.input as { id: string }).id : undefined;
@@ -10917,7 +10926,11 @@ async function newestQuestion(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{
  * (startMessage), since a question's answer goes on in the run that asked it, never in a new chat's stream.
  */
 async function streamedAnswers(event: HTTPEvent, me: KIFFIdentity, taf: Taf, attached: string[], page: unknown, deps: Deps): Promise<boolean> {
-  if (attached.length || page || taf.job === SETUP_JOB || answersOf(parseBody(event)) || !chatText(event, false).trim()) return false;
+  const body = parseBody(event);
+  // Only a typed line to the live chat: one for a chosen or a new chat keeps its stream, and a spoken one answers no
+  // question it doesn't name (whoever speaks may not have the chat in front of them).
+  if (attached.length || page || taf.job === SETUP_JOB || answersOf(body) || !chatText(event, false).trim() || spokenOf(body)
+    || str(body.session).trim() || body.new_chat === true) return false;
   return !!(await within(onlyMember(me.subject, bearer(event), deps.fetch, deps.kiffBase), PEOPLE_READ_MS).catch(() => undefined)) && !!(await newestQuestion(me, taf, deps));
 }
 
@@ -10942,7 +10955,9 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const page = await pageFor(event, me, taf, deps);
   if (at.live && one && !attached.length && !page && taf.job !== SETUP_JOB) {
     // With no card named, only a line its person typed: a door's or a case's line (`say`) is no person's answer.
-    const asked = named ? await questionWaiting(me.tenantID, taf, named, deps).then((q) => q && { ...named, ...q }) : typed ? await newestQuestion(me, taf, deps) : undefined;
+    // Nor a spoken line or a watch's ask (`notify`): whoever asks that way may not have the question in front of them.
+    const unseen = spokenOf(parseBody(event)) || !!notify;
+    const asked = named ? await questionWaiting(me.tenantID, taf, named, deps).then((q) => q && { ...named, ...q }) : typed && !unseen ? await newestQuestion(me, taf, deps) : undefined;
     if (asked) {
       delete at.live;
       at.session = asked.session;
