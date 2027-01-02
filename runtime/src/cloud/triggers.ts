@@ -323,6 +323,19 @@ export const hoursLang = (lang: Lang): Lang => lineLang(lang, "dial_on_schedule"
 
 const WORKDAYS = ["mon", "tue", "wed", "thu", "fri"];
 
+/**
+ * An app event's filters, said whole, as its subscription holds them (`config`, the same values an install's signed body
+ * must equal, install-event.ts): each `key: value`, in the body's own order, a list's values joined. The app's own names and
+ * values, said as found, never a word list of ours, and never cut, so the person reads every filter their yes signs.
+ * Empty where nothing narrows it.
+ */
+export function filtersWords(config: Record<string, unknown> | undefined): string {
+  const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  const said = (v: unknown): string => Array.isArray(v) ? v.map(said).join(", ")
+    : typeof v === "string" ? clean(v) : v && typeof v === "object" ? clean(JSON.stringify(v)) : String(v);
+  return Object.entries(config ?? {}).filter(([, v]) => v !== undefined).map(([k, v]) => `${clean(k)}: ${said(v)}`).join("; ");
+}
+
 /** The words for what a version's rings change, one line each, for the owner to confirm: in the person's language. */
 export function triggerWords(t: Trigger, persons: Lang = "en", now: Date = new Date()): string {
   const lang = t.kind === "schedule" || t.kind === "app_check" ? hoursLang(persons) : persons;
@@ -332,7 +345,11 @@ export function triggerWords(t: Trigger, persons: Lang = "en", now: Date = new D
     case "vendor_event": return w.dial_wakes_vendor;
     case "app_check": return w.dial_checks(t.operation ?? "", midLine(everyWords(lang, t.every_minutes ?? 0)));
     case "before_event": return w.dial_wakes_before;
-    case "app_event": return w.dial_wakes_on((t.name ?? t.event ?? w.dial_an_app_event).replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 100));
+    case "app_event": {
+      const named = w.dial_wakes_on((t.name ?? t.event ?? w.dial_an_app_event).replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 100));
+      const filters = filtersWords(t.config);
+      return filters ? `${named} \u00b7 ${filters}` : named;
+    }
   }
   switch (t.form) {
     case "daily": return w.dial_daily(t.at ?? "");
