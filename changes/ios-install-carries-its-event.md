@@ -1,0 +1,1 @@
+- **iPhone and iPad:** installing a version that brings or changes its one app event now carries that event in the same Face ID, so its card on the dial asks nothing more; an event the live version already wakes on keeps its own card, and tafs cloud refusing the pair sends the install on its own, as before (docs/ios-app.md, docs/doors.md).

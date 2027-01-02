@@ -53,11 +53,37 @@ extension TafsCloud {
         init(tool: String, grant: String) { check = Read(tool: tool, grant: grant) }
     }
 
+    /// The one app event an install carries (docs/doors.md, "An app event at install"): the version's stop for it on the
+    /// dial (`trg_event_<n>`), the connection it's heard through, and planque's subscribe body, byte for byte as it's signed.
+    struct InstallEvent: Equatable {
+        let trigger: String
+        let grant: String
+        let subscribe: Data
+    }
+
+    /// `…/live`'s body when it carries an event: the check it moves, if any, and the event with planque's subscribe body as
+    /// its UTF-8 text, the bytes that were hashed.
+    private struct LiveBody: Encodable {
+        struct Event: Encodable { let trigger: String; let grant: String; let subscribe: String }
+        let check: CheckBody.Read?
+        let event: Event
+    }
+
+    /// The app event an install carried, as tafs cloud answers it (`event: {trigger, subscribed}`): its stop, and whether
+    /// planque subscribed it. Not subscribed leaves it waiting on its own card, as before; subscribed, that card asks
+    /// nothing more.
+    struct EventAtInstall: Equatable {
+        let trigger: String
+        let subscribed: Bool
+    }
+
     /// What going live answered about the version's check: moved (`check_moved`), or not moved after the switch
-    /// (`check_not_moved`, with its retry). Neither when it had nothing to move.
+    /// (`check_not_moved`, with its retry). Neither when it had nothing to move. `event`: the app event the install
+    /// carried, or none when it carried none or the answer doesn't say.
     struct LiveAnswer: Equatable {
         var moved: CheckMoved? = nil
         var notMoved: CheckNotMoved? = nil
+        var event: EventAtInstall? = nil
     }
 
     /// What Try answered for a version: the KIFF draft to confirm as its trial Card, or a trial with no Card of its own
@@ -107,35 +133,53 @@ extension TafsCloud {
     func makeLive(_ id: String, version n: Int, check: CheckMoved?, signed: SignedLive? = nil) async throws -> LiveAnswer {
         guard let signed else { return try await makeLive(id, version: n, read: check.map { CheckBody($0) }) }
         let data = try await sendData("POST", signed.path, body: signed.body.isEmpty ? nil : KIFFClient.RawJSON(data: signed.body),
-                                      headers: ["KIFF-Device-Signature": signed.signature])
+                                      headers: signed.headers.merging(["KIFF-Device-Signature": signed.signature]) { _, kiff in kiff })
         return try Self.liveAnswer(data)
     }
 
     /// The POST that makes a version live as the approval key signed it: its path, its body's bytes and the signature.
+    /// `headers`: planque's two, when the install carries an app event signed with it (`Planque-Subscribe-Signature`, and
+    /// the read proof `Planque-Device-Signature`, for tafs cloud to check the connection is this taf's own).
     struct SignedLive: Equatable {
         let path: String
         let body: Data
         let signature: String
+        var headers: [String: String] = [:]
     }
 
     /// The POST that makes version n live, as it goes out: its path, and its body's bytes (empty with no check to carry
-    /// back). What the approval key signs for an install that isn't a plain tap.
-    func liveRequest(_ id: String, version n: Int, check: CheckMoved?) throws -> (path: String, body: Data) {
-        (livePath(id, version: n), try check.map { try JSONEncoder().encode(CheckBody($0)) } ?? Data())
+    /// back). What the approval key signs for an install that isn't a plain tap. With `event`, the body carries the one
+    /// app event the install subscribes, signed with it; without, the bytes are as they always were.
+    func liveRequest(_ id: String, version n: Int, check: CheckMoved?, event: InstallEvent? = nil) throws -> (path: String, body: Data) {
+        guard let event else { return (livePath(id, version: n), try check.map { try JSONEncoder().encode(CheckBody($0)) } ?? Data()) }
+        let body = LiveBody(check: check.map { CheckBody($0).check },
+                            event: .init(trigger: event.trigger, grant: event.grant, subscribe: String(decoding: event.subscribe, as: UTF8.self)))
+        return (livePath(id, version: n), try JSONEncoder().encode(body))
     }
 
     func livePath(_ id: String, version n: Int) -> String { "/v1/tafs/\(escaped(id))/versions/\(n)/live" }
+
+    /// tafs cloud's `event`: `{trigger, subscribed}` with a non-blank trigger and a real boolean, else none.
+    private struct EventAtInstallSent: Decodable {
+        let trigger: String?
+        let subscribed: Bool?
+        var value: EventAtInstall? {
+            guard let trigger, !trigger.isEmpty, let subscribed else { return nil }
+            return EventAtInstall(trigger: trigger, subscribed: subscribed)
+        }
+    }
 
     private struct LiveResponse: Decodable {
         let live: Int
         let checkMoved: LenientItem<CheckMovedSent>?
         let checkNotMoved: LenientItem<CheckNotMovedSent>?
-        enum CodingKeys: String, CodingKey { case live, checkMoved = "check_moved", checkNotMoved = "check_not_moved" }
+        let event: LenientItem<EventAtInstallSent>?
+        enum CodingKeys: String, CodingKey { case live, checkMoved = "check_moved", checkNotMoved = "check_not_moved", event }
     }
 
     static func liveAnswer(_ data: Data) throws -> LiveAnswer {
         let r = try KIFFClient.decoder.decode(LiveResponse.self, from: data)
-        return LiveAnswer(moved: r.checkMoved?.value?.value, notMoved: r.checkNotMoved?.value?.value)
+        return LiveAnswer(moved: r.checkMoved?.value?.value, notMoved: r.checkNotMoved?.value?.value, event: r.event?.value?.value)
     }
 
     /// Move the check: the read `check_not_moved` named, sent back to the live version's `…/live`.
