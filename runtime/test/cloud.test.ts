@@ -21194,6 +21194,73 @@ describe("Coach's improve builds on the newest version", () => {
     return { w, deps, run, result, note, made, read, answer, said };
   }
 
+  // One yes for a change and the job in hand (NOW 5): the card's `at_setup` is kept for its version as first shown, with the
+  // draft whose confirm is its yes; drawn from what's kept; run once when that draft's confirm makes it live, and never else.
+  describe("the job in hand, once, on a change's yes", () => {
+    const FIRST = { runs: true, on: "your latest order mail", suggested: true };
+    const made = async (draft = "drf_job") => {
+      const t = await withNewer();
+      t.result({ note: "Also opens the carrier's page." });
+      const stored = t.w.agents.runs.find((r) => r.id === t.run.id)!;
+      (stored.requirements![0]!.input as Record<string, unknown>).at_setup = FIRST;
+      t.w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+      await t.note();
+      const n = t.answer()!.answer.version!, key = `t_acme#${RAE}`;
+      t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, draftBy: { [n]: draft }, madeIn: { [n]: { chat: t.run.session, by: "u_ana" } } } as never);
+      t.w.account.drafts = { [draft]: "draft" };
+      const card = async () => ((await call(t.w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps: t.deps })).body.components as Array<{ component: { id: string; at_setup?: unknown } }>)
+        .map((c) => c.component).find((c) => c.id === "v");
+      const runs = () => t.w.agents.runs.filter((r) => r.trigger === "schedule" && r.agent === RAE).length;
+      // Its yes: the switch waits for the draft, whose confirm ends it by the next read, as a phone's yes does.
+      const yes = async (confirmed = draft) => {
+        t.w.agents.switching.set(`t_acme|${RAE}`, { n, at: t.w.now.toISOString(), draft: confirmed } as never);
+        t.w.account.drafts = { ...t.w.account.drafts, [confirmed]: { status: "confirmed", agent_id: "rae" } as never };
+        return call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps });
+      };
+      return { ...t, n, card, runs, yes, held: () => t.w.tafs.held.get(key)! };
+    };
+
+    it("keeps it for its version as first shown, draws it on the card and in Versions, and runs it once at its yes", async () => {
+      const t = await made();
+      expect((await t.card())!.at_setup).toEqual(FIRST);
+      expect(t.held().atSetupBy?.[String(t.n)]).toEqual({ draft: "drf_job", at_setup: FIRST });
+      const list = (await call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps })).body.versions as Array<{ n: number; at_setup?: unknown }>;
+      expect(list.find((v) => v.n === t.n)!.at_setup).toEqual(FIRST);
+      const before = t.runs();
+      expect((await t.yes()).status).toBe(200);
+      expect(t.w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)!.n).toBe(t.n);
+      expect(t.runs() - before).toBe(1);
+      // Read again, nothing runs twice.
+      await call(t.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: t.deps });
+      expect(t.runs() - before).toBe(1);
+    });
+
+    it("draws the one first shown when its card is shown again with another, and runs that one", async () => {
+      const t = await made();
+      await t.card();
+      const stored = t.w.agents.runs.find((r) => r.id === t.run.id)!;
+      (stored.requirements![0]!.input as Record<string, unknown>).at_setup = { runs: true, on: "every order mail since June" };
+      t.w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+      expect((await t.card())!.at_setup).toEqual(FIRST);
+      expect(t.held().atSetupBy?.[String(t.n)]!.at_setup).toEqual(FIRST);
+    });
+
+    it("runs nothing where another draft's confirm made it live, or none was kept", async () => {
+      const other = await made();
+      await other.card();
+      const before = other.runs();
+      expect((await other.yes("drf_other")).status).toBe(200);
+      expect(other.runs() - before).toBe(0);
+      const none = await made();
+      const kept = none.held();
+      none.w.tafs.held.set(`t_acme#${RAE}`, { ...kept, atSetupBy: undefined } as never);
+      const from = none.runs();
+      // Served with none (the card not read), its yes runs nothing.
+      expect((await none.yes()).status).toBe(200);
+      expect(none.runs() - from).toBe(0);
+    });
+  });
+
   it("carries the newest version's instructions when the result doesn't rewrite them, and records it was built on it", async () => {
     const { w, result, note, made } = await withNewer();
     result({ note: "A test summary", summary: "Checked by the test." });

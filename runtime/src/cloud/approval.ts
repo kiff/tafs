@@ -3014,7 +3014,7 @@ export const AT_SETUP_ON_MAX = 60;
  * The first run a card says, or a kept record: only one that says what it works on, in one line that can be drawn whole. The
  * stop at its end, in any script, is left to the sentence it's drawn in.
  */
-function atSetupOf(v: unknown): CardTime["at_setup"] {
+export function atSetupOf(v: unknown): CardTime["at_setup"] {
   const s = v as { runs?: unknown; on?: unknown } | null | undefined;
   if (s?.runs !== true || typeof s.on !== "string" || HIDDEN.test(s.on)) return undefined;
   const on = s.on.trim().replace(/[\s\p{Sentence_Terminal}]+$/u, "");

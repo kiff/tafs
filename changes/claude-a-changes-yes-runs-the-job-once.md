@@ -1,0 +1,1 @@
+- A change to a taf can say on its card the job in hand it will do once its person says yes, as a new taf's first card can. tafs cloud keeps what the card first showed for that version, and runs it once when that yes makes the version live, so the answer comes without asking again; a card shown again can't change it, and a version made live any other way runs nothing.
