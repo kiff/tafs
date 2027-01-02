@@ -14,6 +14,7 @@ import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, FOR_OWNER, heldRepliesOf, localPart, parseDoorMessage, plainText, PROPOSAL, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
+import { triggerWords } from "../src/cloud/triggers.js";
 import { caseID as caseIDOf, caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseCall, parseReceived, type ReceivedCall, type ReceivedEmail } from "../src/cloud/doors/email.js";
@@ -8023,6 +8024,18 @@ describe("one yes for a version and its app event (install-event.ts)", () => {
     expect(r).toMatchObject({ status: 200, body: { live: 2, event: { trigger: "trg_event_1", subscribed: true } } });
     expect(t.subscribes).toEqual([{ url: `${PLANQUE}${path("grt_stripe")}`, body: body(), sig: planqueSig }]);
     expect(t.heldNow().appEvents).toEqual([expect.objectContaining({ grant: "grt_stripe", event: EVENT, subscription: "ti_ev1" })]);
+    // What the person reads of it says every filter their one yes signed, as the event's own card did.
+    const knob = await handle({ rawPath: `/v1/tafs/${REFUNDS}/knob`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_key" } }, t.deps);
+    expect(knob.body).toContain("Wakes on Stripe · a subscription cancelled · status: canceled");
+  });
+
+  // The line for an app event, wherever it's drawn for the owner to confirm, says its filters whole, from the same values the
+  // install's signed body must equal: never the name alone, where a yes would sign what nobody read.
+  it("draws an app event's filters whole on its line, and the name alone only where nothing narrows it", () => {
+    const at = { kind: "app_event" as const, grant: "grt_stripe", event: EVENT, name: "Stripe · a subscription cancelled" };
+    expect(triggerWords({ ...at, config: { status: "canceled", plans: ["basic", "pro"] } })).toBe("Wakes on Stripe · a subscription cancelled · status: canceled; plans: basic, pro");
+    expect(triggerWords({ ...at, config: {} })).toBe("Wakes on Stripe · a subscription cancelled");
+    expect(triggerWords(at)).toBe("Wakes on Stripe · a subscription cancelled");
   });
 
   it("refuses, before anything is subscribed, an event not signed with the install, filters other than the version's, or one it doesn't wake on", async () => {
@@ -8035,6 +8048,8 @@ describe("one yes for a version and its app event (install-event.ts)", () => {
       ["another connection", ev(body(), "trg_event_1", "grt_other"), {}, 409, "event_pair_mismatch"],
       ["a door beside it", { ...ev(body()), door: { grant: "grt_bot", channel: "C0REFUNDS", subscribe: "{}" } }, {}, 400, "one_pair_per_install"],
       ["planque's half unsigned", ev(body()), { "planque-subscribe-signature": "" }, 409, "event_pair_unsigned"],
+      // planque sweeps a subscription that asked to be confirmed and wasn't, a quarter of an hour on: never asked here.
+      ["a body asking to be confirmed", ev(JSON.stringify({ account: "ca_1", slug: EVENT, config: FILTERS, confirm: true })), {}, 400, "event_pair_invalid"],
     ];
     for (const [name, parts, headers, status, code] of cases) {
       const t = eventWorld();
