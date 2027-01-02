@@ -11194,7 +11194,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       : await beginSwitch(me, taf, n, draft, parseBody(event).stop_blocking === true, deps, langOf(event));
     if (whole) {
       console.log(JSON.stringify({ event: "version_install", signed: true, kind: moved.change.kind, taf: taf.id, n, asked: true }));
-      await goLive(event, me, taf, n, deps).catch(async (err: unknown) => { throw await switchEnded(err, me, taf, n, deps); });
+      await goLive(event, me, taf, n, deps).catch(async (err: unknown) => { throw heldByConnects(err) ? err : await switchEnded(err, me, taf, n, deps); });
     }
     // A task that waited on the owner's answer and was stopped to let the version in: said, so the apps tell the owner (and
     // offer to send its message again), never a silent stop (23 Nov, the owner's panel test).
@@ -12563,6 +12563,35 @@ function refuseGoneDate(taf: Taf, n: number, dial: KnobSetting, deps: Deps, lang
 }
 
 /**
+ * What a version's one yes connects, connected before it goes live: a change's draft names its connections as a new taf's
+ * does (a site Coach suggested, an app signed in to), and the one confirm that put its Card in force approved them. planque
+ * connects them from KIFF's own record of that approval (connectApproved, as for a new taf), so asking again is safe. The
+ * version goes live only once every one is in: one still connecting is 409 `connecting`, and going live again goes on, as is a
+ * draft that couldn't be read (409 `connects_unread`), which can't say whether it names one; one
+ * that changed or closed is 409 `connect_failed`, with its words, and nothing of the version is live. A version with no
+ * draft of its own, or one that names no connection, asks nothing of planque.
+ */
+async function connectsBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, state: VersionState, deps: Deps): Promise<void> {
+  const sw = state.switching, version = state.versions.find((v) => v.n === n);
+  const draftID = sw?.n === n ? waitsForDraft(sw) : version ? versionDraft(taf, version) : undefined;
+  if (!draftID) return;
+  // A draft that couldn't be read can't say whether it names a connection: held as one still being made, never taken as none.
+  const d = await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => undefined);
+  if (!d) throw new HTTPError(409, `version ${n}'s draft couldn't be read to connect what its yes named: it goes live once it's read`, { code: "connects_unread", words: wordsIn(langOf(event)).cards_unread });
+  if (!issued(d.status) || !isJob(d) || !d.job.connects.length) return;
+  const ctx = { ...checkContext(event, me, deps), taf: taf.id };
+  const grants = ctx.planqueBase && ctx.proof ? await readGrants(ctx.planqueBase, me.tenantID, ctx.proof, ctx.fetch).catch(() => []) : [];
+  const got = await connectApproved(draftID, d, d.job.connects, grants, ctx, JOB_CONNECT_READ_MS);
+  console.log(JSON.stringify({ event: "version_connects", taf: taf.id, n, state: got.state }));
+  if (got.state === "connecting") throw new HTTPError(409, `version ${n}'s connections are being made: it goes live once they're in`, { code: "connecting", words: got.note });
+  if (got.connection) await keepApprovedConnection(event, me, got.connection, deps);
+  if (got.state === "failed") throw new HTTPError(409, `version ${n} isn't live: ${got.answer.slice("failed: ".length)}`, { code: "connect_failed", words: got.note });
+}
+
+/** Whether going live was held by what its yes connects (connectsBeforeLive): the switch stands, and says why. */
+const heldByConnects = (err: unknown): err is HTTPError => err instanceof HTTPError && ["connecting", "connects_unread", "connect_failed"].includes(String(err.extra?.code));
+
+/**
  * Makes version n live: its hours, then its words, both or neither, and keeps the record in step. Every version has its
  * timetable: its own where a change gave it one, what it ran with where it was live before, else the live version's as it
  * is now. kiff/agents starts no run of the taf while it switches, so no run meets one without the other. What stops
@@ -12590,6 +12619,8 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   await refuseCheckWithoutTool(me, taf, n, deps, lang, plan?.at);
   const cards = await liveCards(event, taf, deps);
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
+  // What its one yes connects is in before anything of it changes, or it doesn't go live.
+  await connectsBeforeLive(event, me, taf, n, state, deps);
   const from = state.versions.find((v) => v.live)?.n;
   const standing = from !== undefined ? await standingDial(me, taf, from, deps) : undefined;
   let dial = own ?? (standing ? { ...standing, kept: true as const } : undefined);
@@ -14185,7 +14216,13 @@ async function settleSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: 
     // switching, as it is: reading the versions never fails for it (28 Nov: the list answered 409 at every read).
     const refused = await refusedBeforeLive(event, me, taf, sw.n, deps);
     if (refused) return waitsBecause(state, sw, typeof refused.extra?.words === "string" ? refused.extra.words : wordsIn(langOf(event)).switch_cant_go_live(sw.n));
-    await goLive(event, me, taf, sw.n, deps);
+    try {
+      await goLive(event, me, taf, sw.n, deps);
+    } catch (err) {
+      // Its connections still being made, or one that closed: it stays switching, and says why, as a read never fails for it.
+      if (heldByConnects(err)) return waitsBecause(state, sw, String(err.extra?.words ?? wordsIn(langOf(event)).switch_cant_go_live(sw.n)));
+      throw err;
+    }
   } else if (dropped(status)) {
     await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
   } else {

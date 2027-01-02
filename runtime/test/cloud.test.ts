@@ -8509,6 +8509,95 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(liveN()).toBe(2);
     });
 
+    // One yes for a change and the site it adds (NOW 5): the Card's confirm approved its connections, and planque connects
+    // them from KIFF's record before the version goes live, as for a new taf; until they're in, it doesn't go live.
+    describe("connects what a change's one yes named before it goes live", () => {
+      const SITE = { grant: "grt_site1", digest: "a".repeat(64), app: "laposte.fr", account: "", profile: "browser", tools: ["browse_open_site1"] };
+      const confirmed = { status: "confirmed", agent_id: "rae", connections: [SITE],
+        category_lines: [{ group: "goes_ahead", category: "connection", words: "Connects \"laposte.fr\" (suggested for this job, not named by you)" }] };
+      const planqueAnswers = (w: World, answer: () => Response) => {
+        const connects: string[] = [];
+        const deps = { ...depsOf(w), coach: memoryCoach(() => new Date()), planqueBase: "https://planque.test",
+          fetch: (async (url: string, init?: RequestInit) => {
+            if (url === "https://planque.test/v1/accounts/t_acme/drafts/drf_v2/connect") { connects.push(String(init?.method)); return answer(); }
+            if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ grants: [] }), { status: 200 });
+            return (depsOf(w).fetch as typeof fetch)(url, init);
+          }) as typeof fetch };
+        return { connects, read: () => call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps }) };
+      };
+      const switched = async () => {
+        const t = await wordsOnly();
+        Object.assign(t.w.agents.versions.get(`t_acme|${RAE}`)![1]!, { draft: "drf_v2" });
+        t.w.account.drafts = { drf_v2: "draft" };
+        expect(await t.post(SWITCH, { ...t.sig, ...t.ask })).toMatchObject({ status: 200, body: { switching: { n: 2, draft: "drf_v2" } } });
+        t.w.account.drafts = { drf_v2: confirmed as never };
+        return t;
+      };
+
+      it("connects the site its confirm approved, then makes it live", async () => {
+        const { w, liveN } = await switched();
+        const p = planqueAnswers(w, () => new Response(JSON.stringify({ connections: [{ grant: "grt_site1", status: "connected" }] }), { status: 200 }));
+        expect((await p.read()).status).toBe(200);
+        expect(p.connects).toEqual(["POST"]);
+        expect(liveN()).toBe(2);
+      });
+
+      it("stays switching while its site is being connected, saying so, and goes live on a later read once it's in", async () => {
+        const { w, liveN } = await switched();
+        let up = false;
+        const p = planqueAnswers(w, () => up ? new Response(JSON.stringify({ connections: [{ grant: "grt_site1", status: "connected" }] }), { status: 200 }) : new Response("{}", { status: 503 }));
+        const waiting = await p.read();
+        expect(waiting.status).toBe(200);
+        expect(waiting.body.switching).toMatchObject({ n: 2, words: expect.stringContaining("laposte.fr") });
+        expect([liveN(), w.agents.switching.size]).toEqual([1, 1]);
+        up = true;
+        expect((await p.read()).status).toBe(200);
+        expect(liveN()).toBe(2);
+      });
+
+      it("doesn't go live where the site's approval no longer connects it", async () => {
+        const { w, liveN } = await switched();
+        const p = planqueAnswers(w, () => new Response("{}", { status: 403 }));
+        const held = await p.read();
+        expect(held.status).toBe(200);
+        expect(held.body.switching).toMatchObject({ n: 2, words: expect.any(String) });
+        expect(liveN()).toBe(1);
+      });
+
+      // A draft KIFF couldn't serve just then can't say "none": held as one being connected, never taken as naming nothing.
+      it("stays switching where the draft can't be read at going live, and goes live on a later read", async () => {
+        const { w, liveN } = await switched();
+        let down = true;
+        const p = planqueAnswers(w, () => new Response(JSON.stringify({ connections: [{ grant: "grt_site1", status: "connected" }] }), { status: 200 }));
+        const base = depsOf(w).fetch as typeof fetch;
+        w.account.status = undefined;
+        const deps = { ...depsOf(w), coach: memoryCoach(() => new Date()), planqueBase: "https://planque.test",
+          fetch: (async (url: string, init?: RequestInit) => {
+            if (url === "https://planque.test/v1/accounts/t_acme/drafts/drf_v2/connect") { p.connects.push("POST"); return new Response(JSON.stringify({ connections: [{ grant: "grt_site1", status: "connected" }] }), { status: 200 }); }
+            if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ grants: [] }), { status: 200 });
+            // Only the read made to connect what the yes named fails, as KIFF slow for that one call.
+            if (down && url.endsWith("/v1/me/agent-drafts/drf_v2") && (new Error().stack ?? "").includes("connectsBeforeLive")) return new Response("{}", { status: 503 });
+            return base(url, init);
+          }) as typeof fetch };
+        const read = () => call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps });
+        const held = await read();
+        expect(held.status).toBe(200);
+        expect(held.body.switching).toMatchObject({ n: 2, words: wordsIn("en").cards_unread });
+        expect([liveN(), p.connects]).toEqual([1, []]);
+        down = false;
+        expect((await read()).status).toBe(200);
+        expect([liveN(), p.connects]).toEqual([2, ["POST"]]);
+      });
+
+      it("asks nothing of planque for a change whose draft names no connection", async () => {
+        const { w, liveN } = await switched();
+        w.account.drafts = { drf_v2: "confirmed" };
+        const p = planqueAnswers(w, () => new Response("{}", { status: 500 }));
+        expect((await p.read()).status).toBe(200);
+        expect([p.connects, liveN()]).toEqual([[], 2]);
+      });
+    });
+
     it("holds one whose Card is confirmed to the checks of going live, and stops nothing", async () => {
       const { w, post, liveN, sig, ask } = await wordsOnly();
       Object.assign(w.agents.versions.get(`t_acme|${RAE}`)![1]!, { draft: "drf_v2" });

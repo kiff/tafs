@@ -1,0 +1,1 @@
+- A version whose one yes connects something, such as a site Coach suggested for the job, now has it connected before the version goes live, as a new taf's yes already does; while it's being connected the version waits and says so, and it never goes live without it.
