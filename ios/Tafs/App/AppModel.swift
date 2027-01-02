@@ -7075,9 +7075,9 @@ final class AppModel: ObservableObject {
     /// The app event version `n` of this taf carries at install, read now from both dials: none when this phone can't
     /// sign planque's half, or either dial can't be read.
     func eventToCarry(_ tafID: UUID, version n: Int) async -> CarriedEvent? {
-        guard mode == .kiff, sessionHasKey, planqueReady, let c = cloudTaf(for: tafID) else { return nil }
+        guard mode == .kiff, sessionHasKey, planqueReady, let c = cloudTaf(for: tafID), let agent = c.kiffAgent, !agent.isEmpty else { return nil }
         guard let version = try? await cloud.knob(c.id, version: n), let live = try? await cloud.knob(c.id) else { return nil }
-        return Self.eventToCarry(version: version, live: live, grants: grants, agent: c.kiffAgent)
+        return Self.eventToCarry(version: version, live: live, grants: grants, agent: agent)
     }
 
     /// Coach's held install of version `n` of this taf, if KIFF holds one: matched on KIFF's own record of the held call,
