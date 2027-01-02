@@ -1,0 +1,1 @@
+- Android: a version's sheet, its Install question and Coach's card give no yes over a draft that connects an app when this build couldn't read KIFF's line for each connection; they say it needs a newer tafs, as Needs you already did (docs/android-app.md).
