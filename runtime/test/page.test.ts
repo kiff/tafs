@@ -622,6 +622,27 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
     expect(w.agents.runs.find((x) => x.id === q)!.status).toBe("PAUSED");
   });
 
+  // The apps stream a line that names no question: while the taf's question waits, it goes on in the run that asked, as
+  // messages sends it, and the stream says where it went (2 Jan: such a line was lost to a new turn).
+  it("sends a streamed line with no question named to the taf's waiting question, and the stream says which", async () => {
+    const w = await world();
+    const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+    Object.assign(w.agents.runs.find((x) => x.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined,
+      requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+    const session = w.agents.runs.find((x) => x.id === q)!.session;
+    const base = withConnections(w, { sites: ["shop.example"] });
+    const d = { ...base, fetch: (async (u: RequestInfo | URL, i?: RequestInit) => String(u).endsWith("/v1/tenant/members")
+      ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+      : base.fetch(u, i)) as typeof fetch };
+    const r = await handleStream(event("POST", `/v1/tafs/${RAE}/messages/stream`, { text: "Yes, she's staying." }), d);
+    let raw = "";
+    for await (const chunk of r.body) raw += chunk;
+    expect(r.statusCode).toBe(200);
+    expect(raw).toContain('"answers":{"run":"' + q + '","card":"stay"}');
+    expect(raw).toContain("event: taken");
+    expect(w.agents.calls).toContain(`startRun ${RAE} ${session}`);
+  });
+
   it("on its own site: the page as the aside, read-only tools, the host kept, the page's text nowhere in the run's input", async () => {
     const w = await world();
     const d = withConnections(w, { sites: ["shop.example"] });

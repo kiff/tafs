@@ -10889,18 +10889,36 @@ const WAITING_RUNS_READ = 10;
  * for every app and version, so a line under a question reaches the run that asked whatever an app drew after it (2 Jan:
  * the run's own message after its question, and the line went to a new turn). None where none waits, or runs can't be read.
  */
-async function newestQuestion(tenant: string, taf: Taf, deps: Deps): Promise<{ run: string; card: string; session: string; call: string } | undefined> {
-  const runs = await deps.agents.runs(tenant, taf.id, true, WAITING_RUNS_READ).catch(() => [] as Run[]);
-  const waiting = runs.filter((r) => r.status === "PAUSED" && (r.trigger === "schedule" || r.trigger === "event") && !r.requester)
-    .sort((a, b) => Date.parse(b.updated ?? b.created) - Date.parse(a.updated ?? a.created));
-  for (const r of waiting) {
-    const full = await deps.agents.getRun(tenant, taf.id, r.id).catch(() => undefined);
-    const asked = [...(full?.requirements ?? [])].reverse().find((q) => q.kind === "card" && q.reply === true && typeof (q.input as { id?: unknown } | undefined)?.id === "string");
-    const card = asked ? (asked.input as { id: string }).id : undefined;
-    const at = card ? await questionWaiting(tenant, taf, { run: r.id, card }, deps) : undefined;
-    if (card && at) return { run: r.id, card, ...at };
-  }
-  return undefined;
+async function newestQuestion(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ run: string; card: string; session: string; call: string } | undefined> {
+  const tenant = me.tenantID;
+  // The taf's runs not ended (where a question waits) and its newest runs of any kind (what came after it).
+  const [active, recent] = await Promise.all([deps.agents.runs(tenant, taf.id, true, WAITING_RUNS_READ), deps.agents.runs(tenant, taf.id, false, WAITING_RUNS_READ)])
+    .catch(() => [undefined, undefined] as const);
+  // Nothing read is nothing taken: a line is never an answer on a guess.
+  if (!active || !recent) return undefined;
+  const at = (r: Run) => Date.parse(r.updated ?? r.created);
+  const asked = active.filter((r) => r.status === "PAUSED" && (r.trigger === "schedule" || r.trigger === "event") && !r.requester)
+    .sort((a, b) => at(b) - at(a))[0];
+  if (!asked) return undefined;
+  // The order decides, never the words: the question is the line's only while nothing of the taf's came after it, in
+  // the person's chat or any other run. The run's own words after its question are its own, and passed over. So a yes to
+  // something said since never goes to an older question, and goes to the chat as before.
+  const since = at(asked);
+  if ([...active, ...recent].some((r) => r.id !== asked.id && at(r) > since)) return undefined;
+  const full = await deps.agents.getRun(tenant, taf.id, asked.id).catch(() => undefined);
+  const q = [...(full?.requirements ?? [])].reverse().find((x) => x.kind === "card" && x.reply === true && typeof (x.input as { id?: unknown } | undefined)?.id === "string");
+  const card = q ? (q.input as { id: string }).id : undefined;
+  const waits = card ? await questionWaiting(tenant, taf, { run: asked.id, card }, deps) : undefined;
+  return card && waits ? { run: asked.id, card, ...waits } : undefined;
+}
+
+/**
+ * Whether a streamed line would answer a question of its taf's (newestQuestion): then it's sent as messages sends it
+ * (startMessage), since a question's answer goes on in the run that asked it, never in a new chat's stream.
+ */
+async function streamedAnswers(event: HTTPEvent, me: KIFFIdentity, taf: Taf, attached: string[], page: unknown, deps: Deps): Promise<boolean> {
+  if (attached.length || page || taf.job === SETUP_JOB || answersOf(parseBody(event)) || !chatText(event, false).trim()) return false;
+  return !!(await within(onlyMember(me.subject, bearer(event), deps.fetch, deps.kiffBase), PEOPLE_READ_MS).catch(() => undefined)) && !!(await newestQuestion(me, taf, deps));
 }
 
 async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
@@ -10923,7 +10941,8 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   // question's answer, since kiff/agents takes an answer as the person's words alone and refuses one with a page (400).
   const page = await pageFor(event, me, taf, deps);
   if (at.live && one && !attached.length && !page && taf.job !== SETUP_JOB) {
-    const asked = named ? await questionWaiting(me.tenantID, taf, named, deps).then((q) => q && { ...named, ...q }) : await newestQuestion(me.tenantID, taf, deps);
+    // With no card named, only a line its person typed: a door's or a case's line (`say`) is no person's answer.
+    const asked = named ? await questionWaiting(me.tenantID, taf, named, deps).then((q) => q && { ...named, ...q }) : typed ? await newestQuestion(me, taf, deps) : undefined;
     if (asked) {
       delete at.live;
       at.session = asked.session;
@@ -15637,6 +15656,12 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     const waiting = await approvalWaiting(event, me, taf, deps);
     const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key, saidOf(owner)).catch(async (err) => { await lines.afterFailure(err, true, async () => undefined); throw err; }) : undefined;
     if (held) return takenStream({ session: held.session, new_session: false, run: held.id, held: "approval" });
+    // A line that answers its taf's waiting question goes on in the run that asked it, as messages sends it, and the stream
+    // says where it went (2 Jan: the apps stream a line that names no question, and it was lost to a new turn).
+    if (await streamedAnswers(event, me, taf, attached, page, deps)) {
+      const sent = await startMessage(event, me, taf, lines.text(owner), deps, key, undefined, saidOf(owner)) as { session: string; new_session: boolean; run: string; answers?: unknown };
+      return takenStream({ session: sent.session, new_session: sent.new_session, run: sent.run, ...(sent.answers ? { answers: sent.answers } : {}) });
+    }
     let run: AsyncGenerator<RunStreamEvent> | undefined;
     let first: IteratorResult<RunStreamEvent> | undefined;
     let at: RunAt;

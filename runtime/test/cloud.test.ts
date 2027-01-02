@@ -8698,6 +8698,43 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     }
   });
 
+  // The order of what was said decides, never the words: a line answers the waiting question only where nothing came in the
+  // person's chat since it was asked (a "Yes, please." to what the chat just asked never releases last night's question).
+  it("takes a line for the waiting question only where nothing of the taf's came after it, its own words passed over", async () => {
+    const cases = [
+      ["the run's own closing message after its question, and nothing else", "before", undefined, false, true],
+      ["a turn of the person's own chat after the question", "after", undefined, false, false],
+      ["a later run of the taf's after the question", "before", "event", false, false],
+      ["the taf's runs can't be read", "before", undefined, true, false],
+    ] as const;
+    for (const [name, chatWhen, laterRun, unread, took] of cases) {
+      const w = world();
+      const base = depsOf(w);
+      const t0 = w.now.getTime();
+      const iso = (ms: number) => new Date(ms).toISOString();
+      // The person's own chat turn, before or after the question was asked (the timetable's run paused on it at t0 - 10 min).
+      const chat = await w.agents.api.startRun("t_acme", RAE, "What's new?", { requester: { kind: "member", id: ME.subject }, live: true });
+      Object.assign(w.agents.runs.find((r) => r.id === chat.id)!, { status: "COMPLETED",
+        created: iso(chatWhen === "before" ? t0 - 3600_000 : t0 - 300_000), updated: iso(chatWhen === "before" ? t0 - 3500_000 : t0 - 240_000) });
+      const { id: q } = await w.agents.api.startRun("t_acme", RAE, "Look at the cancellations");
+      Object.assign(w.agents.runs.find((r) => r.id === q)!, { trigger: "schedule", status: "PAUSED", requester: undefined, created: iso(t0 - 1800_000), updated: iso(t0 - 600_000),
+        requirements: [{ call_id: "q1", tool: "show", input: { type: "ask_owner", id: "stay" }, operation: "o", kind: "card", reply: true, expires: "2099-01-01T00:00:00Z" }] });
+      if (laterRun) {
+        const { id: later } = await w.agents.api.startRun("t_acme", RAE, "A new order came in");
+        Object.assign(w.agents.runs.find((r) => r.id === later)!, { trigger: laterRun, status: "COMPLETED", requester: undefined, created: iso(t0 - 300_000), updated: iso(t0 - 200_000) });
+      }
+      if (unread) w.agents.fail.set("runs", new Error("down"));
+      const deps = { ...base,
+        fetch: (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/tenant/members")
+          ? new Response(JSON.stringify({ members: [{ subject: ME.subject, status: "active" }] }), { status: 200 })
+          : (base.fetch as typeof fetch)(url, init)) as typeof fetch };
+      const sent = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Yes, please." }, deps });
+      expect(sent.status, name).toBeLessThan(300);
+      expect(sent.body.answers, name).toEqual(took ? { run: q, card: "stay" } : undefined);
+      expect(w.agents.runs.find((r) => r.id === q)!.status, name).toBe("PAUSED");
+    }
+  });
+
   // The run is read under the taf it's sent for, and kiff/agents answers one of that taf's alone; should a read ever give back
   // another taf's run, tafs cloud still sends nothing there, and the line goes to the live chat.
   it("sends no line to another taf's run, even when the read gives one back", async () => {

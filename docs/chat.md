@@ -1030,10 +1030,14 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
   never answers an older question (`answers: {run, card}` on `messages`, never on `messages/stream`, which refuses it with 400
   `answers_not_streamed`, nor on `steer`: a run that waits on its question isn't served as `working`), tafs cloud checks
   it's that run's own question still waiting, and kiff/agents takes the words for that card alone (its `answers`, the
-  card's call). **With no card named, tafs cloud decides:** the newest of the taf's runs that nobody asked for whose own
-  question still waits takes the line, with the same checks, and the answer says which (`answers: {run, card}`), so the
-  app can say so under the line. So a line reaches the run that asked whatever an app drew after the question (2 Jan: the
-  run's own message after its question, and the line went to a new turn). Whether the person is alone is KIFF's count,
+  card's call). **With no card named, tafs cloud decides, on `messages` and `messages/stream` alike:** the newest of the
+  taf's runs that nobody asked for whose own question still waits takes a line its person typed, with the same checks,
+  only while nothing of the taf's came after the question: no turn of the person's chat and no other run moved since that
+  run paused on it (its own words after its question are its own). The order decides, never the words: a "Yes, please."
+  to something said since goes to the chat, and the older question stays waiting. The answer says which question it took
+  (`answers: {run, card}`; on the stream, the `session` event carries it, then `taken`), so the app can say so under the
+  line. A door's or a case's line, which no person typed, never answers one. So a line reaches the run that asked whatever
+  an app drew after the question (2 Jan: the run's own message after its question, and the line went to a new turn). Whether the person is alone is KIFF's count,
   read within 6 seconds; one that can't be read (late, or not answered) is never alone, and tafs cloud logs
   `people_unread` with why and how long, apart from `people_read`. Anything else, no question waiting, the card replaced or
   answered since (kiff/agents' 409 `card_not_waiting`), another person on the account, goes to the live chat as before,
