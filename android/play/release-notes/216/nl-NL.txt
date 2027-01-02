@@ -1,4 +1,4 @@
 Nieuw:
 • Voor je eerste vingerafdruk legt één pagina uit waarvoor die dient en dat die op je telefoon blijft.
 • Een stap die op je ja wacht, toont elk getal dat hij stuurt, zoals een percentage of een aantal maanden.
-• Een antwoord dat je direct onder de vraag van een taf typt, bereikt nu die vraag, op een account dat alleen van jou is, ook als de taf die volgens zijn eigen schema stelde.
+• Als een taf iets vraagt met knoppen om uit te kiezen, bereikt een antwoord dat je direct onder zijn vraag typt nu die vraag, op een account dat alleen van jou is, ook als de taf die volgens zijn eigen schema stelde.

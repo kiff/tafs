@@ -1,0 +1,1 @@
+- Android 216's Play notes, in all 15 languages, say that a typed answer reaches a taf's question when the taf asks with buttons to choose from, as was seen on its build, and no longer claim it for a question asked in plain words (android/play/release-notes/216).
