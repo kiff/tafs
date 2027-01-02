@@ -1048,7 +1048,9 @@ KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.t
   answered since (kiff/agents' 409 `card_not_waiting`), another person on the account, goes to the live chat as before,
   as a message of its own, with the card left as it was. The line is the person's words to the run alone: it answers no
   card's approval, and anything KIFF holds stays held. So the answer lands where it was asked, and never in a new chat that didn't see the question. A
-  door's run stays as it is. Every app keeps this one rule (Android: `AppState.openQuestion`).
+  door's run stays as it is. A question asked in plain words, with no card, has the engine's half: on an account of one
+  person, the chat's next turn is told what that run last said to them, marked as the taf's own words (`one_person`, sent
+  on `messages` and on `messages/stream` alike; until 2 January the stream never sent it). Every app keeps this one rule (Android: `AppState.openQuestion`).
 - **Stop ends it**, as any paused run: kiff/agents cancels a run paused only on cards, and withdraws any holds it made.
 - Decided by the run's own pause state and the card's type, never by what the question or the reply says: the same for
   every taf, page and language.

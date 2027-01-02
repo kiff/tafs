@@ -1,0 +1,1 @@
+- A line a person types in their taf's chat, streamed as every app sends it, now tells the engine whether they're alone on the account, as the plain route always did. So a chat turn after a run that asked them something in plain words is told what that run said, and their answer isn't lost; and a Coach chat streamed from an app keeps that count for the taf it hands over.

@@ -10925,19 +10925,19 @@ async function newestQuestion(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{
  * Whether a streamed line would answer a question of its taf's (newestQuestion): then it's sent as messages sends it
  * (startMessage), since a question's answer goes on in the run that asked it, never in a new chat's stream.
  */
-async function streamedAnswers(event: HTTPEvent, me: KIFFIdentity, taf: Taf, attached: string[], page: unknown, deps: Deps): Promise<boolean> {
+async function streamedAnswers(event: HTTPEvent, me: KIFFIdentity, taf: Taf, attached: string[], page: unknown, one: boolean, deps: Deps): Promise<boolean> {
   const body = parseBody(event);
   // Only a typed line to the live chat: one for a chosen or a new chat keeps its stream, and a spoken one answers no
   // question it doesn't name (whoever speaks may not have the chat in front of them).
   if (attached.length || page || taf.job === SETUP_JOB || answersOf(body) || !chatText(event, false).trim() || spokenOf(body)
     || str(body.session).trim() || body.new_chat === true) return false;
-  return !!(await within(onlyMember(me.subject, bearer(event), deps.fetch, deps.kiffBase), PEOPLE_READ_MS).catch(() => undefined)) && !!(await newestQuestion(me, taf, deps));
+  return one && !!(await newestQuestion(me, taf, deps));
 }
 
-async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
+async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string, counted?: boolean): Promise<unknown> {
   await requireAIConsent(event, me, deps);
   const own = ownCredits(event, me, taf, deps);
-  const [at, ai, one] = await Promise.all([chatAt(event, me, taf, deps), aiBound(event, deps), onePerson(event, me, taf, deps)]);
+  const [at, ai, one] = await Promise.all([chatAt(event, me, taf, deps), aiBound(event, deps), counted ?? onePerson(event, me, taf, deps)]);
   if (typed) at.said = typed;
   if (one) at.onePerson = true;
   const attached = files(event);
@@ -15673,8 +15673,12 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     if (held) return takenStream({ session: held.session, new_session: false, run: held.id, held: "approval" });
     // A line that answers its taf's waiting question goes on in the run that asked it, as messages sends it, and the stream
     // says where it went (2 Jan: the apps stream a line that names no question, and it was lost to a new turn).
-    if (await streamedAnswers(event, me, taf, attached, page, deps)) {
-      const sent = await startMessage(event, me, taf, lines.text(owner), deps, key, undefined, saidOf(owner)) as { session: string; new_session: boolean; run: string; answers?: unknown };
+    // Whether its person is alone on the account, counted once for this line, as messages counts it (onePerson): it
+    // tells the run's chat turn what a run nobody asked for just said to them (RunAt.onePerson), and keeps the count with
+    // a Coach chat. The route every app uses: without it, no streamed turn was ever told (2 Jan, a line lost twice).
+    const one = await onePerson(event, me, taf, deps);
+    if (await streamedAnswers(event, me, taf, attached, page, one, deps)) {
+      const sent = await startMessage(event, me, taf, lines.text(owner), deps, key, undefined, saidOf(owner), one) as { session: string; new_session: boolean; run: string; answers?: unknown };
       return takenStream({ session: sent.session, new_session: sent.new_session, run: sent.run, ...(sent.answers ? { answers: sent.answers } : {}) });
     }
     let run: AsyncGenerator<RunStreamEvent> | undefined;
@@ -15689,6 +15693,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
       timing.mark("chat");
       at = chosen;
       titles = known;
+      if (one) at.onePerson = true;
       if (attached.length) at.attachments = attached;
       if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE, ...(deps.coach ? { joins: true } : {}) });
       withPage(at, page, taf);
